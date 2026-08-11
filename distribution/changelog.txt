@@ -13,6 +13,7 @@
 - Fix: [#9519] The scatter tool is rate limited in multiplayer, placing only one object per click.
 - Fix: [#12717] ‘Minimise fullscreen on focus loss’ only takes effect after restarting the game.
 - Fix: [#15937] Signs placed in multiplayer cannot be edited after previewing a track design that contains a sign.
+- Fix: [#16409] The scatter tool cannot be used in multiplayer, even when the group permission is enabled.
 - Fix: [#19061] When opening the scenery window, the sound is played on the wrong side of the screen.
 - Fix: [#21973] The mouse pointer is misaligned on macOS when the game window is larger than the screen allows, e.g. after using fullscreen.
 - Fix: [#22947, #26375] Game freezes when the backs of two stations of the same coaster touch (original bug).
