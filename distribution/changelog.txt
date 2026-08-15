@@ -1,5 +1,6 @@
 0.5.9 (in development)
 ------------------------------------------------------------------------
+- Feature: [#14221] [Plugin] Add `ridesetbreakdown` game action and `Ride.supportedBreakdowns`.
 - Feature: [#27496] [Plugin] Add `customerHistory` to ride API.
 - Feature: [#27509] [Plugin] Add `isFocused` getter for textbox widgets.
 - Feature: [#27529] [Plugin] Add `itemsSold` to ride API.
@@ -9,6 +10,7 @@
 - Improved: [#27524] The ‘Custom currency configuration’ window is now themeable, copying the Options window by default.
 - Fix: [#24546] Crash when opening the scenery window when no scenery objects are available.
 - Fix: [#26023] Saving a track design of a ride whose name contains characters not allowed in file names creates an empty file.
+- Fix: [#26290] [Plugin] The BreakdownType declaration does not cover the ‘none’ value that ride.breakdown reports.
 - Fix: [#26900] Raising land below a very high coaster can sometimes fail with ‘Supports for track above can’t be extended any further!’.
 - Fix: [#27165] Progress window keeps showing the previous stage’s progress count.
 - Fix: [#27565] Object Selection tool cannot focus on subtabs when reporting a selection error (e.g. no Stations selected).
