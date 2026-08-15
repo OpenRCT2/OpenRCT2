@@ -1250,6 +1250,17 @@ namespace OpenRCT2
         return entry != nullptr && !entry->flags.has(RideEntryFlag::cannotBreakDown);
     }
 
+    FlagHolder<uint8_t, Breakdown> Ride::getSupportedBreakdowns() const
+    {
+        auto breakdowns = getRideTypeDescriptor().availableBreakdowns;
+
+        // Brakes failure can not happen if block brakes are used (so long as there is more than one train).
+        if (isBlockSectioned() && numTrains != 1)
+            breakdowns.unset(Breakdown::brakesFailure);
+
+        return breakdowns;
+    }
+
     void Ride::forceFixBreakdown()
     {
         // A mechanic redirected from an inspection can be on the way before the ride is flagged as broken down, which is

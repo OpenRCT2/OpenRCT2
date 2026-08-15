@@ -4,6 +4,7 @@
 - Feature: [#27509] [Plugin] Add `isFocused` getter for textbox widgets.
 - Feature: [#27529] [Plugin] Add `itemsSold` to ride API.
 - Feature: [#27600] [Plugin] Add `bonusValue` to ride API.
+- Improved: [#14544] Forcing a ride breakdown is now a game action, making it available in multiplayer.
 - Improved: [#27507] Reduce image fragmentation, making hitting the maximum image limit way less likely in long play sessions.
 - Improved: [#27524] The ‘Custom currency configuration’ window is now themeable, copying the Options window by default.
 - Fix: [#24546] Crash when opening the scenery window when no scenery objects are available.
