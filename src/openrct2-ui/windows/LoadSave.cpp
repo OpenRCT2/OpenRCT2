@@ -875,6 +875,12 @@ namespace OpenRCT2::Ui::Windows
 
                 case WIDX_SAVE:
                 {
+                    if (!Platform::IsFilenameValid(_currentFilename))
+                    {
+                        ContextShowError(STR_CANNOT_SAVE_FILE, STR_ERROR_INVALID_CHARACTERS, {});
+                        return;
+                    }
+
                     const u8string path = Path::WithExtension(
                         Path::Combine(_directory, _currentFilename), RemovePatternWildcard(_extensionPattern));
 
