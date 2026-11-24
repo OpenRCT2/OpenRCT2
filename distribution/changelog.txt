@@ -1,5 +1,6 @@
 0.5.9 (in development)
 ------------------------------------------------------------------------
+- Improved: [#27436] Shop/stall auto-rotation doesn’t orient towards walls/fences unless that’s the only option.
 
 0.5.8 (2026-12-06)
 ------------------------------------------------------------------------
