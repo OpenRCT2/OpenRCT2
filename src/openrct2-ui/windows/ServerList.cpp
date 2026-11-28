@@ -348,14 +348,16 @@ namespace OpenRCT2::Ui::Windows
                 const auto screenRect = ScreenRect{ { 0, screenCoords.y },
                                                     { listWidgetWidth, screenCoords.y + kItemHeight - 1 } };
 
-                // If hovering over item, change the color and fill the backdrop.
+                // If hovering over item, change the colour and fill the backdrop.
                 if (highlighted)
                 {
                     Rectangle::fill(rt, screenRect, getColourMap(colours[1].colour).midDark);
                     _version = serverDetails.Version;
                 }
-                else if ((i & 1) != 0) // odd / even check
+                else if ((i & 1) != 0)
+                {
                     Rectangle::fill(rt, screenRect, getColourMap(colours[1].colour).light);
+                }
 
                 auto colour = colours[1];
                 if (serverDetails.Favourite)
