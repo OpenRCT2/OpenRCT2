@@ -47,7 +47,6 @@ using namespace OpenRCT2::TrackMetadata;
 namespace OpenRCT2::Ui::Windows
 {
     static constexpr StringId WindowTitle = kStringIdNone;
-    static constexpr int32_t kWindowHeightResearch = 194;
     static constexpr int32_t RideListItemsMax = kMaxRideObjects;
     static constexpr int32_t RideTabCount = 6;
     static constexpr int32_t GroupByTrackTypeWidth = 172;
@@ -187,7 +186,6 @@ namespace OpenRCT2::Ui::Windows
         THRILL_TAB,
         WATER_TAB,
         SHOP_TAB,
-        RESEARCH_TAB,
         TAB_COUNT,
     };
 
@@ -205,13 +203,8 @@ namespace OpenRCT2::Ui::Windows
         WIDX_TAB_4,
         WIDX_TAB_5,
         WIDX_TAB_6,
-        WIDX_TAB_7,
+        WIDX_OPEN_RESEARCH,
         WIDX_RIDE_LIST,
-
-        WIDX_CURRENTLY_IN_DEVELOPMENT_GROUP,
-        WIDX_LAST_DEVELOPMENT_GROUP,
-        WIDX_LAST_DEVELOPMENT_BUTTON,
-        WIDX_RESEARCH_FUNDING_BUTTON,
 
         WIDX_FILTER_TEXT_BOX,
         WIDX_FILTER_CLEAR_BUTTON,
@@ -231,12 +224,8 @@ namespace OpenRCT2::Ui::Windows
         Widgets::Tab(                      { 96,  17},                                                        STR_THRILL_RIDES_TIP                                           ),
         Widgets::Tab(                      {127,  17},                                                        STR_WATER_RIDES_TIP                                            ),
         Widgets::Tab(                      {158,  17},                                                        STR_SHOPS_STALLS_TIP                                           ),
-        Widgets::Tab(                      {189,  17},                                                        STR_RESEARCH_AND_DEVELOPMENT_TIP                               ),
+        makeWidget({575, 17 },             { 24,  24 },        WidgetType::flatBtn,  WindowColour::primary, SPR_G2_RESEARCH_BUTTON, STR_RESEARCH_MORE_RIDES_TIP ),
         makeWidget({  3,  62},             {595, 256},         WidgetType::scroll,   WindowColour::secondary, SCROLL_VERTICAL                                                ),
-        makeWidget({  3,  47},             {290,  70},         WidgetType::groupbox, WindowColour::tertiary,  STR_CURRENTLY_IN_DEVELOPMENT                                   ),
-        makeWidget({  3, 124},             {290,  65},         WidgetType::groupbox, WindowColour::tertiary,  STR_LAST_DEVELOPMENT                                           ),
-        makeWidget({265, 161},             { 24,  24},         WidgetType::flatBtn,  WindowColour::tertiary,  0xFFFFFFFF,                       STR_RESEARCH_SHOW_DETAILS_TIP),
-        makeWidget({265,  68},             { 24,  24},         WidgetType::flatBtn,  WindowColour::tertiary,  ImageId(SPR_FINANCE),             STR_FINANCES_RESEARCH_TIP    ),
         makeWidget({  4,  46},             {211, 14},          WidgetType::textBox,  WindowColour::secondary                                                                 ),
         makeWidget({218,  46},             { 70, 14},          WidgetType::button,   WindowColour::secondary, STR_OBJECT_SEARCH_CLEAR                                        ),
         Widgets::Checkbox(kGroupByTrackTypeOrigin, kGroupTrackTypeSize, WindowColour::secondary, STR_GROUP_BY_TRACK_TYPE,          STR_GROUP_BY_TRACK_TYPE_TIP  )
@@ -246,13 +235,12 @@ namespace OpenRCT2::Ui::Windows
 #pragma endregion
 
     static constexpr StringId RideTitles[] = {
-        STR_NEW_TRANSPORT_RIDES,      // TRANSPORT_TAB
-        STR_NEW_GENTLE_RIDES,         // GENTLE_TAB
-        STR_NEW_ROLLER_COASTERS,      // ROLLER_COASTER_TAB
-        STR_NEW_THRILL_RIDES,         // THRILL_TAB
-        STR_NEW_WATER_RIDES,          // WATER_TAB
-        STR_NEW_SHOPS_STALLS,         // SHOP_TAB
-        STR_RESEARCH_AND_DEVELOPMENT, // RESEARCH_TAB
+        STR_NEW_TRANSPORT_RIDES, // TRANSPORT_TAB
+        STR_NEW_GENTLE_RIDES,    // GENTLE_TAB
+        STR_NEW_ROLLER_COASTERS, // ROLLER_COASTER_TAB
+        STR_NEW_THRILL_RIDES,    // THRILL_TAB
+        STR_NEW_WATER_RIDES,     // WATER_TAB
+        STR_NEW_SHOPS_STALLS,    // SHOP_TAB
     };
     static_assert(std::size(RideTitles) == TAB_COUNT);
 
@@ -263,7 +251,6 @@ namespace OpenRCT2::Ui::Windows
         72, // THRILL_TAB
         24, // WATER_TAB
         28, // SHOP_TAB
-        16, // RESEARCH_TAB
     };
     static_assert(std::size(TabAnimationLoops) == TAB_COUNT);
 
@@ -274,7 +261,6 @@ namespace OpenRCT2::Ui::Windows
         4, // THRILL_TAB
         4, // WATER_TAB
         4, // SHOP_TAB
-        2, // RESEARCH_TAB
     };
     static_assert(std::size(TabAnimationDivisor) == TAB_COUNT);
 
@@ -325,7 +311,7 @@ namespace OpenRCT2::Ui::Windows
             width = 1;
             RefreshWidgetSizing();
 
-            if (_currentTab < RESEARCH_TAB)
+            if (_currentTab < TAB_COUNT)
             {
                 setPage(_currentTab);
                 RestoreScrollPositionForCurrentTab();
@@ -353,16 +339,13 @@ namespace OpenRCT2::Ui::Windows
 
             PopulateRideList();
 
-            if (_currentTab < RESEARCH_TAB)
-            {
-                _windowNewRideTabScroll[_currentTab] = scrolls[0].contentOffsetY;
+            _windowNewRideTabScroll[_currentTab] = scrolls[0].contentOffsetY;
 
-                // Remove highlight when mouse leaves rides list
-                if (!widgetIsHighlighted(*this, WIDX_RIDE_LIST) && _newRideVars.HighlightedRide.Type != kRideTypeNull)
-                {
-                    _newRideVars.HighlightedRide = { kRideTypeNull, kObjectEntryIndexNull };
-                    invalidateWidget(WIDX_RIDE_LIST);
-                }
+            // Remove highlight when mouse leaves rides list
+            if (!widgetIsHighlighted(*this, WIDX_RIDE_LIST) && _newRideVars.HighlightedRide.Type != kRideTypeNull)
+            {
+                _newRideVars.HighlightedRide = { kRideTypeNull, kObjectEntryIndexNull };
+                invalidateWidget(WIDX_RIDE_LIST);
             }
         }
 
@@ -373,11 +356,8 @@ namespace OpenRCT2::Ui::Windows
                 case WIDX_CLOSE:
                     close();
                     break;
-                case WIDX_LAST_DEVELOPMENT_BUTTON:
-                    WindowResearchDevelopmentMouseUp(widgetIndex, WIDX_CURRENTLY_IN_DEVELOPMENT_GROUP);
-                    break;
-                case WIDX_RESEARCH_FUNDING_BUTTON:
-                    ContextOpenWindowView(WindowView::financesResearch);
+                case WIDX_OPEN_RESEARCH:
+                    ContextOpenWindowView(WindowView::rideResearch);
                     break;
                 case WIDX_GROUP_BY_TRACK_TYPE:
                     Config::Get().interface.listRideVehiclesSeparately = !Config::Get().interface.listRideVehiclesSeparately;
@@ -398,7 +378,7 @@ namespace OpenRCT2::Ui::Windows
 
         void onMouseDown(WidgetIndex widgetIndex) override
         {
-            if (widgetIndex >= WIDX_TAB_1 && widgetIndex <= WIDX_TAB_7)
+            if (widgetIndex >= WIDX_TAB_1 && widgetIndex <= WIDX_TAB_6)
             {
                 setPage(widgetIndex - WIDX_TAB_1);
             }
@@ -413,12 +393,7 @@ namespace OpenRCT2::Ui::Windows
             widgets[WIDX_TITLE].text = RideTitles[_currentTab];
             widgets[WIDX_FILTER_TEXT_BOX].string = _filter.data();
 
-            widgets[WIDX_TAB_7].setHidden(gLegacyScene == LegacyScene::trackDesigner);
-
-            if (_currentTab == RESEARCH_TAB)
-            {
-                WindowResearchDevelopmentPrepareDraw(this, WIDX_CURRENTLY_IN_DEVELOPMENT_GROUP);
-            }
+            widgets[WIDX_OPEN_RESEARCH].setHidden(gLegacyScene == LegacyScene::trackDesigner);
 
             const auto& ls = GetContext()->GetLocalisationService();
             auto string = ls.GetString(STR_GROUP_BY_TRACK_TYPE);
@@ -432,16 +407,9 @@ namespace OpenRCT2::Ui::Windows
             drawWidgets(rt);
             DrawTabImages(rt);
 
-            if (_currentTab != RESEARCH_TAB)
-            {
-                RideSelection item = _newRideVars.HighlightedRide;
-                if (item.Type != kRideTypeNull || item.EntryIndex != kObjectEntryIndexNull)
-                    DrawRideInformation(rt, item, windowPos + ScreenCoordsXY{ 3, height - 64 }, width - 6);
-            }
-            else
-            {
-                WindowResearchDevelopmentDraw(this, rt, WIDX_CURRENTLY_IN_DEVELOPMENT_GROUP);
-            }
+            RideSelection item = _newRideVars.HighlightedRide;
+            if (item.Type != kRideTypeNull || item.EntryIndex != kObjectEntryIndexNull)
+                DrawRideInformation(rt, item, windowPos + ScreenCoordsXY{ 3, height - 64 }, width - 6);
         }
 
         ScreenSize onScrollGetSize(int32_t scrollIndex) override
@@ -487,11 +455,6 @@ namespace OpenRCT2::Ui::Windows
 
         void onScrollDraw(int32_t scrollIndex, RenderTarget& rt) override
         {
-            if (_currentTab == RESEARCH_TAB)
-            {
-                return;
-            }
-
             GfxClear(rt, getColourMap(colours[1].colour).midLight);
 
             ScreenCoordsXY coords{ 1, 1 };
@@ -563,10 +526,7 @@ namespace OpenRCT2::Ui::Windows
             RefreshWidgetSizing();
             invalidate();
 
-            if (tab < RESEARCH_TAB)
-            {
-                RestoreScrollPositionForCurrentTab();
-            }
+            RestoreScrollPositionForCurrentTab();
         }
 
     private:
@@ -817,22 +777,8 @@ namespace OpenRCT2::Ui::Windows
         {
             setWidgetDisabled(WIDX_GROUP_BY_TRACK_TYPE, _currentTab >= SHOP_TAB);
 
-            const bool isResearchTab = _currentTab == RESEARCH_TAB;
-            const bool moneyEnabled = !getGameState().park.flags.has(ParkFlag::noMoney);
-
-            // Show or hide unrelated widgets
-            widgets[WIDX_GROUP_BY_TRACK_TYPE].setHidden(isResearchTab);
-            widgets[WIDX_RIDE_LIST].setHidden(isResearchTab);
-            widgets[WIDX_FILTER_TEXT_BOX].setHidden(isResearchTab);
-            widgets[WIDX_FILTER_CLEAR_BUTTON].setHidden(isResearchTab);
-
-            widgets[WIDX_CURRENTLY_IN_DEVELOPMENT_GROUP].setVisible(isResearchTab);
-            widgets[WIDX_LAST_DEVELOPMENT_GROUP].setVisible(isResearchTab);
-            widgets[WIDX_LAST_DEVELOPMENT_BUTTON].setVisible(isResearchTab);
-            widgets[WIDX_RESEARCH_FUNDING_BUTTON].setVisible(isResearchTab && moneyEnabled);
-
-            auto newMinSize = !isResearchTab ? kWindowSize : ScreenSize{ 300, kWindowHeightResearch };
-            auto newMaxSize = !isResearchTab ? kWindowMaxSize : newMinSize;
+            auto newMinSize = kWindowSize;
+            auto newMaxSize = kWindowMaxSize;
 
             // Handle new window size
             if (width != newMinSize.width || height != newMinSize.height)
@@ -850,6 +796,8 @@ namespace OpenRCT2::Ui::Windows
             widgets[WIDX_GROUP_BY_TRACK_TYPE].right = width - 8;
             widgets[WIDX_RIDE_LIST].right = width - 3 - 1;
             widgets[WIDX_RIDE_LIST].bottom = height - 65;
+            auto& openResearch = widgets[WIDX_OPEN_RESEARCH];
+            openResearch.moveToX(width - openResearch.width() - 2);
         }
 
         uint8_t getNumImagesPerRow()
@@ -1018,7 +966,6 @@ namespace OpenRCT2::Ui::Windows
             DrawTabImage(rt, THRILL_TAB, SPR_TAB_RIDES_THRILL_0);
             DrawTabImage(rt, WATER_TAB, SPR_TAB_RIDES_WATER_0);
             DrawTabImage(rt, SHOP_TAB, SPR_TAB_RIDES_SHOP_0);
-            DrawTabImage(rt, RESEARCH_TAB, SPR_TAB_FINANCES_RESEARCH_0);
         }
 
         StringId GetDesignsAvailableStringId(int32_t count)
@@ -1076,13 +1023,6 @@ namespace OpenRCT2::Ui::Windows
             WindowClass::constructRide, kWindowSize,
             { WindowFlag::higherContrastOnPress, WindowFlag::autoPosition, WindowFlag::resizable });
         return window;
-    }
-
-    WindowBase* NewRideOpenResearch()
-    {
-        auto w = static_cast<NewRideWindow*>(NewRideOpen());
-        w->setPage(RESEARCH_TAB);
-        return w;
     }
 
     /**
