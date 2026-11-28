@@ -74,8 +74,8 @@ namespace OpenRCT2::Ui::Windows
         makeWindowShim(STR_SERVER_LIST, kWindowSize),
         makeWidget({  6,  21}, { 200,  12}, WidgetType::label,       WindowColour::secondary, STR_PLAYER_NAME                         ), // player name label
         makeWidget({ 90,  20}, { 200,  14}, WidgetType::textBox,     WindowColour::secondary                                          ), // player name text box
-        makeWidget({446,  16}, kButtonSize, WidgetType::flatBtn,     WindowColour::secondary, SPR_G2_SERVER_ADD,     STR_ADD_SERVER   ), // add server button
-        makeWidget({470,  16}, kButtonSize, WidgetType::flatBtn,     WindowColour::secondary, SPR_G2_SERVER_REFRESH, STR_FETCH_SERVERS), // fetch servers button
+        makeWidget({446,  16}, kButtonSize, WidgetType::flatBtn,     WindowColour::secondary, SPR_G2_SERVER_REFRESH, STR_FETCH_SERVERS), // fetch servers button
+        makeWidget({470,  16}, kButtonSize, WidgetType::flatBtn,     WindowColour::secondary, SPR_G2_SERVER_ADD,     STR_ADD_SERVER   ), // add server button
         makeWidget({  6,  40}, { 489, 226}, WidgetType::scroll,      WindowColour::secondary, SCROLL_VERTICAL                         ), // server list
         makeWidget({  6, 268}, { 489,  14}, WidgetType::placeholder, WindowColour::secondary                                          )  // status bar
     );
@@ -526,10 +526,10 @@ namespace OpenRCT2::Ui::Windows
             widgets[WIDX_LIST].right = width - kMargin;
             widgets[WIDX_LIST].bottom = height - kMargin - 15;
 
-            widgets[WIDX_FETCH_SERVERS].right = width - kMargin;
-            widgets[WIDX_FETCH_SERVERS].left = width - kMargin - kButtonSize.width;
-            widgets[WIDX_ADD_SERVER].right = width - kMargin * 2 - kButtonSize.width;
-            widgets[WIDX_ADD_SERVER].left = width - kMargin * 2 - kButtonSize.width * 2;
+            widgets[WIDX_FETCH_SERVERS].right = width - kMargin * 2 - kButtonSize.width;
+            widgets[WIDX_FETCH_SERVERS].left = width - kMargin * 2 - kButtonSize.width * 2;
+            widgets[WIDX_ADD_SERVER].right = width - kMargin;
+            widgets[WIDX_ADD_SERVER].left = width - kMargin - kButtonSize.width;
 
             numListItems = static_cast<uint16_t>(_serverList.GetCount());
         }
