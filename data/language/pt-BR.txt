@@ -2660,7 +2660,6 @@ STR_5561    :Falhou ao carregar idioma
 STR_5562    :AVISO!
 STR_5563    :Esta característica está atualmente instável, tome um cuidado maior.
 STR_5566    :Senha:
-STR_5567    :Promover
 STR_5568    :Senha Requerida
 STR_5569    :Este servidor requer uma senha
 STR_5570    :Buscar Servidores
@@ -2773,7 +2772,7 @@ STR_5714    :Mostrar janela de opções
 STR_5715    :Novo Jogo
 STR_5716    :Não é permitido no modo multijogador
 # For identifying client network version in server list window
-STR_5717    :Versão da rede: {STRING}
+STR_5717    :Versão da rede: {BLACK}{STRING}
 STR_5718    :Versão da rede: {STRING}
 STR_5719    :Ensolarado
 STR_5720    :Parcialmente Nublado
@@ -2837,7 +2836,6 @@ STR_5783    :{WINDOW_COLOUR_2}Cenário Trancado
 STR_5784    :{BLACK}Complete os cenários anteriores para destravar este cenário.
 STR_5785    :Impossível renomear grupo…
 STR_5786    :Nome de grupo inválido
-STR_5787    :{COMMA32} jogadores online
 STR_5788    :Intervalo de inspeção:
 STR_5789    :Desabilitar efeitos de relâmpago
 STR_5790    :Ativa preço estilo RCT1{NEWLINE}(atrações e entradas ambos pagos)

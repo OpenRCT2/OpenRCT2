@@ -2654,7 +2654,6 @@ STR_5561    :Kunne ikke laste språk
 STR_5562    :ADVARSEL!
 STR_5563    :Denne funksjonen er for tiden ustabil, vær ekstra forsiktig.
 STR_5566    :Passord:
-STR_5567    :Reklamer
 STR_5568    :Passord Kreves
 STR_5569    :Denne serveren krever et passord
 STR_5570    :Hent Servere
@@ -2767,7 +2766,7 @@ STR_5714    :Vis vindu for alternativer
 STR_5715    :Nytt Spill
 STR_5716    :Ikke tillatt i flerspillermodus
 # For identifying client network version in server list window
-STR_5717    :Nettverkversjon: {STRING}
+STR_5717    :Nettverkversjon: {BLACK}{STRING}
 STR_5718    :Nettverkversjon: {STRING}
 STR_5719    :Sol
 STR_5720    :Delvis skyet
@@ -2831,7 +2830,6 @@ STR_5783    :{WINDOW_COLOUR_2}Scenario Låst
 STR_5784    :{BLACK}Fullfør tidligere scenarier for å låse opp dette scenariet.
 STR_5785    :Kan ikke gi nytt navn til gruppe…
 STR_5786    :Ugyldig gruppenavn
-STR_5787    :{COMMA32} spillere online
 STR_5788    :Standard inspeksjonsintervall:
 STR_5789    :Deaktiver lyneffekt
 STR_5790    :Skrur på prisgivning i RCT1-stil{NEWLINE}(f.eks både attraksjonspriser og inngangspris)

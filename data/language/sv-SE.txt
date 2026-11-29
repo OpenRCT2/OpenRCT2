@@ -2666,7 +2666,6 @@ STR_5562    :VARNING!
 STR_5563    :Denna funktion är i nuläget instabil, använd med försiktighet.
 
 STR_5566    :Lösenord:
-STR_5567    :Visa för alla spelare
 STR_5568    :Lösenord krävs
 STR_5569    :Denna server kräver lösenord
 STR_5570    :Hämta servrar
@@ -2779,7 +2778,7 @@ STR_5714    :Visa inställningsfönstret
 STR_5715    :Nytt spel
 STR_5716    :Inte tillåtet online
 # For identifying client network version in server list window
-STR_5717    :Nätverksversion: {STRING}
+STR_5717    :Nätverksversion: {BLACK}{STRING}
 STR_5718    :Nätverkets version: {STRING}
 STR_5719    :Soligt
 STR_5720    :Växlande molnighet
@@ -2843,7 +2842,6 @@ STR_5783    :{WINDOW_COLOUR_2}Scenario låst
 STR_5784    :{BLACK}Klara tidigare scenarion för att låsa upp denna
 STR_5785    :Kan inte byta gruppnamn…
 STR_5786    :Ogiltigt gruppnamn
-STR_5787    :{COMMA32} spelare anslutna
 STR_5788    :Standard inspektionsintervall:
 STR_5789    :Avaktivera åskeffekter
 STR_5790    :Aktiverar prissättning av RCT1-stil{NEWLINE}(både karusellbiljett- och entrépriser)

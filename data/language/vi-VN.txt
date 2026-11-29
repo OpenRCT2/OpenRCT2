@@ -2606,7 +2606,6 @@ STR_5561    :Không thể tải ngôn ngữ
 STR_5562    :CẢNH BÁO!
 STR_5563    :Tính năng này hiện không ổn định, hãy cực kỳ cẩn trọng.
 STR_5566    :Mật khẩu:
-STR_5567    :Quảng cáo
 STR_5568    :Yêu cầu mật khẩu
 STR_5569    :Máy chủ này yêu cầu mật khẩu
 STR_5570    :Tìm máy chủ
@@ -2718,7 +2717,7 @@ STR_5713    :Đuổi người chơi
 STR_5714    :Hiển thị cửa sổ tùy chọn
 STR_5715    :Trò chơi mới
 STR_5716    :Không được phép trong chế độ nhiều người chơi
-STR_5717    :Phiên bản mạng: {STRING}
+STR_5717    :Phiên bản mạng: {BLACK}{STRING}
 STR_5718    :Phiên bản mạng: {STRING}
 STR_5719    :Trời nắng
 STR_5720    :Trời có mây một phần
@@ -2781,7 +2780,6 @@ STR_5783    :{WINDOW_COLOUR_2}Kịch bản bị khóa
 STR_5784    :{BLACK}Hoàn thành các kịch bản trước đó để mở khóa kịch bản này.
 STR_5785    :Không thể đổi tên nhóm…
 STR_5786    :Tên nhóm không hợp lệ
-STR_5787    :{COMMA32} người chơi trực tuyến
 STR_5788    :Khoảng thời gian kiểm tra mặc định:
 STR_5789    :Tắt hiệu ứng sét
 STR_5790    :Bật/tắt giá kiểu RCT1 (ví dụ: cả giá trò chơi và giá vào cửa)

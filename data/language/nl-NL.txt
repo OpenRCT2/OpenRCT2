@@ -2661,7 +2661,6 @@ STR_5561    :Kon taal niet laden
 STR_5562    :WAARSCHUWING:
 STR_5563    :Deze functie is momenteel niet helemaal stabiel, wees voorzichtig.
 STR_5566    :Wachtwoord:
-STR_5567    :Bekendmaken
 STR_5568    :Wachtwoord vereist
 STR_5569    :Deze server vereist een wachtwoord.
 STR_5570    :Lijst verversen
@@ -2774,7 +2773,7 @@ STR_5714    :Optiesvenster tonen
 STR_5715    :Nieuw spel
 STR_5716    :Niet toegestaan in multiplayer
 # For identifying client network version in server list window
-STR_5717    :Netwerkversie: {STRING}
+STR_5717    :Netwerkversie: {BLACK}{STRING}
 STR_5718    :Netwerkversie: {STRING}
 STR_5719    :Zon
 STR_5720    :Lichte bewolking
@@ -2838,7 +2837,6 @@ STR_5783    :{WINDOW_COLOUR_2}Scenario is vergrendeld
 STR_5784    :{BLACK}Dit scenario is pas beschikbaar als je eerdere scenario’s hebt voltooid.
 STR_5785    :Kan de groep niet hernoemen…
 STR_5786    :Ongeldige groepsnaam
-STR_5787    :{COMMA32} spelers online
 STR_5788    :Standaard inspectie-interval:
 STR_5789    :Bliksemeffect uitschakelen
 STR_5790    :Maakt geld vragen voor zowel het park als de attracties mogelijk,{NEWLINE}zoals in RCT1.
@@ -3866,3 +3864,7 @@ STR_7083    :Baanontwerp was al geïnstalleerd.
 STR_7084    :Stijlpipet. Hiermee kun je op een vakje in het landschap klikken om het type land te kopiëren.
 STR_7085    :Meedoen op een server
 STR_7086    :Zelf een server hosten
+STR_7087    :Starten vanaf scenario…
+STR_7088    :Starten vanaf opgeslagen spel…
+STR_7089    :Server bekendmaken op de publieke serverlijst van OpenRCT2
+STR_7090    :Spelers online: {BLACK}{COMMA32}

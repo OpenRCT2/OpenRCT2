@@ -2660,7 +2660,6 @@ STR_5561    :Erro ao cargar o idioma
 STR_5562    :AVISO!
 STR_5563    :Esta función é inestable actualmente, extrema precaución.
 STR_5566    :Contrasinal:
-STR_5567    :Anunciar
 STR_5568    :Contrasinal requirido
 STR_5569    :Este servidor require un contrasinal
 STR_5570    :Obter servidores
@@ -2773,7 +2772,7 @@ STR_5714    :Amosar xanela de opcións
 STR_5715    :Novo xogo
 STR_5716    :Non se permite no modo multixogador
 # For identifying client network version in server list window
-STR_5717    :Versión de rede: {STRING}
+STR_5717    :Versión de rede: {BLACK}{STRING}
 STR_5718    :Versión de rede: {STRING}
 STR_5719    :Solleiro
 STR_5720    :Parcialmente Nubrado
@@ -2837,7 +2836,6 @@ STR_5783    :{WINDOW_COLOUR_2}Escenario bloqueado
 STR_5784    :{BLACK}Completa os escenarios anteriores para desbloquear este escenario.
 STR_5785    :Non se pode trocar o nome do grupo…
 STR_5786    :Nome do grupo non válido
-STR_5787    :{COMMA32} xogadores en liña.
 STR_5788    :Intervalo predeterminado de inspección:
 STR_5789    :Desactivar o efecto de raios
 STR_5790    :Activa prezos ao estilo{NEWLINE}(Con este truco pódense editar tanto o prezo da entrada ao parque como o prezo dunha atracción).

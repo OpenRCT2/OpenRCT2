@@ -2665,7 +2665,6 @@ STR_5561    :L’idioma no s’ha pogut carregar.
 STR_5562    :Avís!
 STR_5563    :Aquesta funció actualment és inestable. Useu-la amb cautela.
 STR_5566    :Contrasenya:
-STR_5567    :Fes públic
 STR_5568    :Amb contrasenya
 STR_5569    :Aquest servidor requereix una contrasenya.
 STR_5570    :Busca servidors
@@ -2778,7 +2777,7 @@ STR_5714    :Mostra la finestra d’opcions
 STR_5715    :Nova partida
 STR_5716    :No està permès en mode multijugador
 # For identifying client network version in server list window
-STR_5717    :Versió en xarxa: {STRING}
+STR_5717    :Versió en xarxa: {BLACK}{STRING}
 STR_5718    :Versió en xarxa: {STRING}
 STR_5719    :Cel descobert
 STR_5720    :Mig ennuvolat
@@ -2842,7 +2841,6 @@ STR_5783    :{WINDOW_COLOUR_2}Escenari blocat
 STR_5784    :{BLACK}Completeu els escenaris anteriors per a desblocar-lo.
 STR_5785    :No es pot canviar el nom del grup…
 STR_5786    :Nom del grup no vàlid
-STR_5787    :{COMMA32} jugadors connectats
 STR_5788    :Interval de revisió per defecte:
 STR_5789    :Desactiva els efectes de llamps
 STR_5790    :Activa l’estil de pagaments del RCT1{NEWLINE}(es podran editar tant els preus d’entrada al parc com el de les entrades a les atraccions).

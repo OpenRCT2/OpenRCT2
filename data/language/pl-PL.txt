@@ -2660,7 +2660,6 @@ STR_5561    :Nie udało się załadować języka
 STR_5562    :UWAGA!
 STR_5563    :Ta funkcja jest obecnie niestabilna, zachowaj szczególną ostrożność.
 STR_5566    :Hasło:
-STR_5567    :Rozgłoś
 STR_5568    :Wymagane hasło
 STR_5569    :Ten serwer wymaga hasła
 STR_5570    :Aktualizuj listę
@@ -2773,7 +2772,7 @@ STR_5714    :Pokaż okno opcji
 STR_5715    :Nowa gra
 STR_5716    :Niedostępne w trybie wieloosobowym
 # Identyfikacja wersji klienta sieciowego w oknie listy serwerów
-STR_5717    :Wersja: {STRING}
+STR_5717    :Wersja: {BLACK}{STRING}
 STR_5718    :Wersja: {STRING}
 STR_5719    :Słonecznie
 STR_5720    :Częśc. pochmurnie
@@ -2837,7 +2836,6 @@ STR_5783    :{WINDOW_COLOUR_2}Scenariusz zablokowany
 STR_5784    :{BLACK}Aby odblokować ten scenariusz ukończ poprzedni.
 STR_5785    :Nie można zmienić nazwy grupy…
 STR_5786    :Nieprawidłowa nazwa grupy
-STR_5787    :{COMMA32} graczy online
 STR_5788    :Domyślny okres inspekcji:
 STR_5789    :Wyłącz efekt błyskawic
 STR_5790    :Mieszany styl płatności RCT1{NEWLINE}(np. jednoczesna odpłatność za wejście i atrakcję)

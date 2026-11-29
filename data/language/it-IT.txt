@@ -2664,7 +2664,6 @@ STR_5561    :Caricamento lingua fallito
 STR_5562    :ATTENZIONE!
 STR_5563    :Questa funzionalità è instabile, utilizzarla con attenzione.
 STR_5566    :Password:
-STR_5567    :Pubblicità
 STR_5568    :Password necessaria
 STR_5569    :Questo server richiede una password
 STR_5570    :Scarica i server
@@ -2777,7 +2776,7 @@ STR_5714    :Mostra finestra opzioni
 STR_5715    :Nuovo gioco
 STR_5716    :Non permesso in modalità multigiocatore
 # For identifying client network version in server list window
-STR_5717    :Versione della rete: {STRING}
+STR_5717    :Versione della rete: {BLACK}{STRING}
 STR_5718    :Versione della rete: {STRING}
 STR_5719    :Soleggiato
 STR_5720    :Parz. nuvoloso
@@ -2841,7 +2840,6 @@ STR_5783    :{WINDOW_COLOUR_2}Scenario bloccato
 STR_5784    :{BLACK}Completare gli scenari precedenti per sbloccare questo.
 STR_5785    :Impossibile rinominare il gruppo…
 STR_5786    :Nome di gruppo non valido
-STR_5787    :{COMMA32} giocatori connessi
 STR_5788    :Ispeziona attrazioni:
 STR_5789    :Disattiva effetto fulmine
 STR_5790    :Attiva/disattiva i prezzi di RCT1{NEWLINE}(es. sia prezzo di ingresso che prezzo sulle attrazioni)

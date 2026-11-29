@@ -2666,7 +2666,6 @@ STR_5561    :Le chargement de la langue a échoué
 STR_5562    :ATTENTION !
 STR_5563    :Cette fonctionnalité est actuellement instable, faites attention.
 STR_5566    :Mot de passe :
-STR_5567    :Afficher dans la liste des serveurs
 STR_5568    :Mot de passe requis
 STR_5569    :Ce serveur nécessite un mot de passe
 STR_5570    :Rafraichir
@@ -2779,7 +2778,7 @@ STR_5714    :Afficher fenêtre des options
 STR_5715    :Nouvelle partie
 STR_5716    :Pas autorisé en multijoueur
 # For identifying client network version in server list window
-STR_5717    :Version du serveur : {STRING}
+STR_5717    :Version du serveur : {BLACK}{STRING}
 STR_5718    :Version du serveur : {STRING}
 STR_5719    :Ensoleillé
 STR_5720    :Partiellement nuageux
@@ -2843,7 +2842,6 @@ STR_5783    :{WINDOW_COLOUR_2}Scénario verrouillé
 STR_5784    :{BLACK}Terminez les scénarios précédents pour déverrouiller ce scénario
 STR_5785    :Impossible de renommer le groupe…
 STR_5786    :Nom de groupe invalide
-STR_5787    :{COMMA32} joueurs en ligne
 STR_5788    :Délai d’inspection par défaut :
 STR_5789    :Désactiver les éclairs
 STR_5790    :Active les prix façon RCT1 (possibilité de définir à la fois un prix d’entrée et des prix d’attractions)
@@ -3872,3 +3870,8 @@ STR_7081    :Argent
 STR_7082    :Modèle de voie installé avec succès
 STR_7083    :Modèle de voie déjà installé
 STR_7084    :Pipette de style de paysage. Cliquez sur n’importe quelle case de la carte pour modifier le terrain en utilisant le même style.
+STR_7085    :Rejoindre le serveur multijoueur
+STR_7086    :Héberger un nouveau serveur
+STR_7087    :À partir d’un scénario…
+STR_7088    :À partir d’une sauvegarde…
+STR_7089    :Publier le serveur sur la liste des serveurs d’OpenRCT2

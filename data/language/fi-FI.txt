@@ -2664,7 +2664,6 @@ STR_5561    :Kielen lataus epäonnistui
 STR_5562    :VAROITUS!
 STR_5563    :Tämä ominaisuus on epävakaa, olethan varovainen
 STR_5566    :Salasana:
-STR_5567    :Mainosta
 STR_5568    :Salasana vaaditaan
 STR_5569    :Tämä palvelin vaatii salasanan
 STR_5570    :Hae palvelimet
@@ -2777,7 +2776,7 @@ STR_5714    :Näytä asetukset
 STR_5715    :Uusi peli
 STR_5716    :Ei sallittu moninpelissä
 # For identifying client network version in server list window
-STR_5717    :Verkon versio: {STRING}
+STR_5717    :Verkon versio: {BLACK}{STRING}
 STR_5718    :Verkon versio: {STRING}
 STR_5719    :Aurinkoista
 STR_5720    :Puolipilvistä
@@ -2841,7 +2840,6 @@ STR_5783    :{WINDOW_COLOUR_2}Skenaario lukittu
 STR_5784    :{BLACK}Läpäise aiemmat skenaariot avataksesi tämän skenaarion.
 STR_5785    :Ryhmää ei voi uudelleennimetä…
 STR_5786    :Epäkelpo nimi ryhmälle
-STR_5787    :{COMMA32} pelaajaa linjoilla
 STR_5788    :Tarkastusvälin oletusarvo:
 STR_5789    :Poista salamatehoste
 STR_5790    :RCT1-tyylinen hinnoittelu päälle/pois{NEWLINE}(sekä laitteiden että sisäänpääsyn hinnat)

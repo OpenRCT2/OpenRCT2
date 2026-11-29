@@ -2660,7 +2660,6 @@ STR_5561    :Kan ikke indlæse sprog
 STR_5562    :ADVARSEL!
 STR_5563    :Denne funktion er i øjeblikket ustabil, vær ekstra forsigtig.
 STR_5566    :Kode:
-STR_5567    :Offentliggør
 STR_5568    :Kode påkrævet
 STR_5569    :Denne server kræver en kode
 STR_5570    :Opdater Serverliste
@@ -2773,7 +2772,7 @@ STR_5714    :Vis indstillingsvindue
 STR_5715    :Nyt spil
 STR_5716    :Ikke tilladt i multiplayer tilstand
 # For identifying client network version in server list window
-STR_5717    :Netværks version: {STRING}
+STR_5717    :Netværks version: {BLACK}{STRING}
 STR_5718    :Netværks version: {STRING}
 STR_5719    :Solskin
 STR_5720    :Skyet
@@ -2837,7 +2836,6 @@ STR_5783    :{WINDOW_COLOUR_2}Scenarie låst
 STR_5784    :{BLACK}Fuldfør tidligere scenarier for at låse dette scenario op.
 STR_5785    :Kan ikke omdøbe gruppe…
 STR_5786    :Ugyldigt gruppe navn
-STR_5787    :{COMMA32} Spillere online
 STR_5788    :Standard inspektions interval:
 STR_5789    :Deaktiver lyseffekter
 STR_5790    :Skift imellem RCT1-stil prissætning{NEWLINE}(f.eks. både forlystelse pris og entrépris)

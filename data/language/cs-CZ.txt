@@ -2665,7 +2665,6 @@ STR_5561    :Nahrání souborů jazyka selhalo
 STR_5562    :POZOR!
 STR_5563    :Tato funkce není stabilní, postupujte opatrně.
 STR_5566    :Heslo:
-STR_5567    :Propagovat
 STR_5568    :Vyžadovat heslo
 STR_5569    :Tento server vyžaduje heslo
 STR_5570    :Hledat servery
@@ -2778,7 +2777,7 @@ STR_5714    :Zobrazit nastavení
 STR_5715    :Nová hra
 STR_5716    :Není povoleno ve hře více hráčů
 # For identifying client network version in server list window
-STR_5717    :Verze síťové hry: {STRING}
+STR_5717    :Verze síťové hry: {BLACK}{STRING}
 STR_5718    :Verze síťové hry: {STRING}
 STR_5719    :Slunečno
 STR_5720    :Polojasno
@@ -2841,7 +2840,6 @@ STR_5783    :{WINDOW_COLOUR_2}Neodemčený scénář
 STR_5784    :{BLACK}Pro odemčení tohoto scénáře dokončete předcházející scénáře
 STR_5785    :Nelze přejmenovat skupinu…
 STR_5786    :Neplatný název skupiny.
-STR_5787    :{COMMA32} hráčů online
 STR_5788    :Výchozí interval inspekcí:
 STR_5789    :Vypnout blesky během bouřky
 STR_5790    :Přepíná ceny ve stylu RCT1{NEWLINE}(např. cenu vstupu i atrakce)

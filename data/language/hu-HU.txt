@@ -2660,7 +2660,6 @@ STR_5561    :A nyelv betöltése sikertelen
 STR_5562    :FIGYELMEZTETÉS!
 STR_5563    :Ez a funkció jelenleg instabil, legyél rendkívül elővigyázatos.
 STR_5566    :Jelszó:
-STR_5567    :Kihirdetés
 STR_5568    :Jelszó szükséges
 STR_5569    :Ehhez a szerverhez jelszó szükséges
 STR_5570    :Szerver keresése
@@ -2773,7 +2772,7 @@ STR_5714    :Beállítások ablak
 STR_5715    :Új játék
 STR_5716    :Nem engedélyezett a többjátékos módban
 # For identifying client network version in server list window
-STR_5717    :Hálózati verzió: {STRING}
+STR_5717    :Hálózati verzió: {BLACK}{STRING}
 STR_5718    :Hálózati verzió: {STRING}
 STR_5719    :Napos
 STR_5720    :Részben felhős
@@ -2837,7 +2836,6 @@ STR_5783    :{WINDOW_COLOUR_2}Lezárt pálya
 STR_5784    :{BLACK}Teljesíts korábbi pályákat a feloldásához.
 STR_5785    :A csoport nem nevezhető át…
 STR_5786    :Érvénytelen csoportnév
-STR_5787    :{COMMA32} játékos van online
 STR_5788    :Alap ellenőrzési időköz:
 STR_5789    :Villámhatás kikapcsolása
 STR_5790    :Az RCT1-stílusú árazás ki- és bekapcsolása{NEWLINE}(például belépési díj egyszerre a parkba és a játékokra)

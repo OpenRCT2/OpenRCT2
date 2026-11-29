@@ -2661,7 +2661,6 @@ STR_5561    :Theip ar lódáil teanga
 STR_5562    :Rabhadh!
 STR_5563    :Tá an ghné seo éagobhsaí faoi láthair, bí an-chúramach.
 STR_5566    :Pasfhocal:
-STR_5567    :Fógair
 STR_5568    :Teastaíonn Pasfhocal
 STR_5569    :Teastaíonn pasfhocal ón bhfreastalaí seo
 STR_5570    :Faigh Freastalaí
@@ -2774,7 +2773,7 @@ STR_5714    :Taispeáin fuinneog na roghanna
 STR_5715    :Cluiche Nua
 STR_5716    :Ní cheadaítear i mód ilimreoirí
 # For identifying client network version in server list window
-STR_5717    :Leagan líonra: {STRING}
+STR_5717    :Leagan líonra: {BLACK}{STRING}
 STR_5718    :Leagan líonra: {STRING}
 STR_5719    :Grianmhar
 STR_5720    :Leathscamallach
@@ -2838,7 +2837,6 @@ STR_5783    :{WINDOW_COLOUR_2}Cnámhscéal Faoi Ghlas
 STR_5784    :{BLACK}Críochnaigh cnámhscéalta níos luaithe chun an cnámhscéal seo a dhíghlasáil.
 STR_5785    :Ní féidir ainm nua a chur ar ghrúpa…
 STR_5786    :Ainm grúpa neamhbhailí
-STR_5787    :{COMMA32} imreoirí ar líne
 STR_5788    :Gnátheatramh scrúdaithe:
 STR_5789    :Díchumasaigh éifeacht tintrí
 STR_5790    :Scoránaítear praghsáil ar stíl RCT1{NEWLINE}(m.sh. praghas marcaíochta agus praghas iontrála araon)

@@ -2648,7 +2648,6 @@ STR_5561    :Dil yüklenemedi
 STR_5562    :DIKKAT!
 STR_5563    :Bu seçenek henüz deneyim sürecinde. Dikkat ile kullanmanız tavsiye edilir.
 STR_5566    :Şifre:
-STR_5567    :Herkese açık
 STR_5568    :Şifre gerekli
 STR_5569    :Bu server için şifre gerekli
 STR_5570    :Yenile
@@ -2761,7 +2760,7 @@ STR_5714    :Seçenekler penceresi
 STR_5715    :Yeni oyun
 STR_5716    :Bu multiplayerde yapılamaz
 # For identifying client network version in server list window
-STR_5717    :Ağ sürümü: {STRING}
+STR_5717    :Ağ sürümü: {BLACK}{STRING}
 STR_5718    :Ağ sürümü: {STRING}
 STR_5719    :Güneşli
 STR_5720    :Parçalı bulutlu
@@ -2824,7 +2823,6 @@ STR_5783    :{WINDOW_COLOUR_2}Senaryo kilitli
 STR_5784    :{BLACK}İlk önce diğer senaryoları kazanınız.
 STR_5785    :Grup ismi değiştirilemiyor…
 STR_5786    :Grup ismi geçersiz
-STR_5787    :{COMMA32} oyuncu çevrimiçi
 STR_5788    :Varsayılan denetim aralığı:
 STR_5789    :Şimşek çakmasını devre dışı bırak
 STR_5790    :RCT1’deki gibi müşteriler hem park girişi hem de alet ücreti ödesin

@@ -2660,7 +2660,6 @@ STR_5561    :Malsukcesis ŝargi lingvon
 STR_5562    :AVERTO!
 STR_5563    :Ĉi tiu funkcio estas nune nestabila. Estu singarda.
 STR_5566    :Pasvorto:
-STR_5567    :Anonci
 STR_5568    :Pasvorto bezonata
 STR_5569    :Ĉi tiu servilo bezonas pasvorton
 STR_5570    :Venigi servilojn
@@ -2773,7 +2772,7 @@ STR_5714    :Montri fenestron de agordoj
 STR_5715    :Nova ludo
 STR_5716    :Ne permesita en plurludanta reĝimo
 # For identifying client network version in server list window
-STR_5717    :Reta versio: {STRING}
+STR_5717    :Reta versio: {BLACK}{STRING}
 STR_5718    :Reta versio: {STRING}
 STR_5719    :Suna
 STR_5720    :Parte nuba
@@ -2837,7 +2836,6 @@ STR_5783    :{WINDOW_COLOUR_2}Scenaro Ŝlosita
 STR_5784    :{BLACK}Finfaru antaŭajn scenarojn por malŝlosi ĉi tiun scenaron.
 STR_5785    :Ne eblas renomi grupon…
 STR_5786    :Nevalida nomo de grupo
-STR_5787    :{COMMA32} ludantoj enretaj
 STR_5788    :Defaŭlta intervalo de inspekto:
 STR_5789    :Malŝalti fulmo-efekton
 STR_5790    :Baskuligas RCT1-stilan prezon{NEWLINE}(ekz. kaj atrakcioprezo kaj eniroprezo)
