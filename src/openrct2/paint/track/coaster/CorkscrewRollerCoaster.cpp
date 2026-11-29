@@ -125,14 +125,14 @@ constexpr auto kLeftEighthBankToDiagUp25Args = TrackPaintElementArgs{
     .boundingBoxes = &kLeftEighthBankToDiagUp25BoundingBoxes[0][0][0],
     .imageIndex = SPR_TRACKS_CORKSCREW_TRACK_GENTLE_LARGE_CURVE_BANKED + 64,
     .mapSpriteCount = 1,
-    .supportHeights = { { { 5, 7, 9, 12 }, {}, {}, {}, { 7, 6, 7, 8 } } },
+    .supportHeights = { { { 5, 7, 9, 12 }, {}, {}, {}, { 0, 6, 7, 8 } } },
 };
 constexpr auto kRightEighthBankToDiagUp25Args = TrackPaintElementArgs{
     .spriteMap = kRightEighthToDiagUp25SpriteMap,
     .boundingBoxes = &kRightEighthBankToDiagUp25BoundingBoxes[0][0][0],
     .imageIndex = SPR_TRACKS_CORKSCREW_TRACK_GENTLE_LARGE_CURVE_BANKED + 80,
     .mapSpriteCount = 1,
-    .supportHeights = { { { 12, 9, 7, 5 }, {}, {}, {}, { 8, 7, 6, 7 } } },
+    .supportHeights = { { { 12, 9, 7, 5 }, {}, {}, {}, { 8, 7, 6, 0 } } },
 };
 constexpr auto kLeftEighthBankToOrthogonalUp25Args = TrackPaintElementArgs{
     .spriteMap = kLeftEighthToOrthogonalUp25SpriteMap,

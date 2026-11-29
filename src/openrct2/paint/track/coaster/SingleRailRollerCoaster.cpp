@@ -62,56 +62,56 @@ namespace OpenRCT2::SingleRailRC
         .boundingBoxes = &kLeftEighthToDiagUp25BoundingBoxes[0][0][0],
         .imageIndex = SPR_TRACKS_SINGLE_RAIL_TRACK_GENTLE_LARGE_CURVE,
         .mapSpriteCount = 1,
-        .supportHeights = { { { 8, 8, 8, 8 }, {}, {}, {}, { 8, 8, 8, 8 } } },
+        .supportHeights = { { { 10, 8, 8, 8 }, {}, {}, {}, { 12, 8, 8, 8 } } },
     };
     constexpr auto kRightEighthToDiagUp25Args = TrackPaintElementArgs{
         .spriteMap = kRightEighthToDiagUp25SpriteMap,
         .boundingBoxes = &kRightEighthToDiagUp25BoundingBoxes[0][0][0],
         .imageIndex = SPR_TRACKS_SINGLE_RAIL_TRACK_GENTLE_LARGE_CURVE + 16,
         .mapSpriteCount = 1,
-        .supportHeights = { { { 8, 8, 8, 8 }, {}, {}, {}, { 8, 8, 8, 8 } } },
+        .supportHeights = { { { 8, 8, 8, 8 }, {}, {}, {}, { 8, 8, 8, 12 } } },
     };
     constexpr auto kLeftEighthToOrthogonalUp25Args = TrackPaintElementArgs{
         .spriteMap = kLeftEighthToOrthogonalUp25SpriteMap,
         .boundingBoxes = &kLeftEighthToOrthogonalUp25BoundingBoxes[0][0][0],
         .imageIndex = SPR_TRACKS_SINGLE_RAIL_TRACK_GENTLE_LARGE_CURVE + 32,
         .mapSpriteCount = 1,
-        .supportHeights = { { { 8, 8, 8, 8 }, {}, {}, {}, { 8, 8, 8, 8 } } },
+        .supportHeights = { { { 10, 10, 8, 0 }, {}, {}, {}, { 8, 8, 8, 8 } } },
     };
     constexpr auto kRightEighthToOrthogonalUp25Args = TrackPaintElementArgs{
         .spriteMap = kRightEighthToOrthogonalUp25SpriteMap,
         .boundingBoxes = &kRightEighthToOrthogonalUp25BoundingBoxes[0][0][0],
         .imageIndex = SPR_TRACKS_SINGLE_RAIL_TRACK_GENTLE_LARGE_CURVE + 48,
         .mapSpriteCount = 1,
-        .supportHeights = { { { 8, 8, 8, 8 }, {}, {}, {}, { 8, 8, 8, 8 } } },
+        .supportHeights = { { { 8, 10, 10, 0 }, {}, {}, {}, { 8, 8, 8, 8 } } },
     };
     constexpr auto kLeftEighthBankToDiagUp25Args = TrackPaintElementArgs{
         .spriteMap = kLeftEighthToDiagUp25SpriteMap,
         .boundingBoxes = &kLeftEighthBankToDiagUp25BoundingBoxes[0][0][0],
         .imageIndex = SPR_TRACKS_SINGLE_RAIL_TRACK_GENTLE_LARGE_CURVE_BANKED + 64,
         .mapSpriteCount = 1,
-        .supportHeights = { { { 8, 8, 8, 8 }, {}, {}, {}, { 8, 8, 8, 8 } } },
+        .supportHeights = { { { 10, 8, 8, 10 }, {}, {}, {}, { 8, 8, 8, 8 } } },
     };
     constexpr auto kRightEighthBankToDiagUp25Args = TrackPaintElementArgs{
         .spriteMap = kRightEighthToDiagUp25SpriteMap,
         .boundingBoxes = &kRightEighthBankToDiagUp25BoundingBoxes[0][0][0],
         .imageIndex = SPR_TRACKS_SINGLE_RAIL_TRACK_GENTLE_LARGE_CURVE_BANKED + 80,
         .mapSpriteCount = 1,
-        .supportHeights = { { { 8, 8, 8, 8 }, {}, {}, {}, { 8, 8, 8, 8 } } },
+        .supportHeights = { { { 10, 8, 8, 10 }, {}, {}, {}, { 8, 8, 8, 8 } } },
     };
     constexpr auto kLeftEighthBankToOrthogonalUp25Args = TrackPaintElementArgs{
         .spriteMap = kLeftEighthToOrthogonalUp25SpriteMap,
         .boundingBoxes = &kLeftEighthBankToOrthogonalUp25BoundingBoxes[0][0][0],
         .imageIndex = SPR_TRACKS_SINGLE_RAIL_TRACK_GENTLE_LARGE_CURVE_BANKED + 96,
         .mapSpriteCount = 1,
-        .supportHeights = { { { 8, 8, 8, 8 }, {}, {}, {}, { 8, 8, 8, 8 } } },
+        .supportHeights = { { { 10, 10, 8, 8 }, {}, {}, {}, { 10, 8, 8, 8 } } },
     };
     constexpr auto kRightEighthBankToOrthogonalUp25Args = TrackPaintElementArgs{
         .spriteMap = kRightEighthToOrthogonalUp25SpriteMap,
         .boundingBoxes = &kRightEighthBankToOrthogonalUp25BoundingBoxes[0][0][0],
         .imageIndex = SPR_TRACKS_SINGLE_RAIL_TRACK_GENTLE_LARGE_CURVE_BANKED + 112,
         .mapSpriteCount = 1,
-        .supportHeights = { { { 8, 8, 8, 8 }, {}, {}, {}, { 8, 8, 8, 8 } } },
+        .supportHeights = { { { 8, 10, 10, 8 }, {}, {}, {}, { 8, 8, 10, 8 } } },
     };
 
     static void TrackFlat(

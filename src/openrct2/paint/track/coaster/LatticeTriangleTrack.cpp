@@ -125,56 +125,56 @@ constexpr auto kLeftEighthToDiagUp25Args = TrackPaintElementArgs{
     .boundingBoxes = &kLeftEighthToDiagUp25BoundingBoxes[0][0][0],
     .imageIndex = SPR_TRACKS_LATTICE_TRIANGLE_TRACK_GENTLE_LARGE_CURVE,
     .mapSpriteCount = 1,
-    .supportHeights = { { { 6, 6, 6, 6 }, {}, {}, {}, { 2, 3, 2, 1 } } },
+    .supportHeights = { { { 7, 6, 6, 6 }, {}, {}, {}, { 2, 3, 2, 1 } } },
 };
 constexpr auto kRightEighthToDiagUp25Args = TrackPaintElementArgs{
     .spriteMap = kRightEighthToDiagUp25SpriteMap,
     .boundingBoxes = &kRightEighthToDiagUp25BoundingBoxes[0][0][0],
     .imageIndex = SPR_TRACKS_LATTICE_TRIANGLE_TRACK_GENTLE_LARGE_CURVE + 16,
     .mapSpriteCount = 1,
-    .supportHeights = { { { 6, 6, 6, 6 }, {}, {}, {}, { 1, 2, 3, 2 } } },
+    .supportHeights = { { { 3, 6, 6, 8 }, {}, {}, {}, { 1, 2, 3, 2 } } },
 };
 constexpr auto kLeftEighthToOrthogonalUp25Args = TrackPaintElementArgs{
     .spriteMap = kLeftEighthToOrthogonalUp25SpriteMap,
     .boundingBoxes = &kLeftEighthToOrthogonalUp25BoundingBoxes[0][0][0],
     .imageIndex = SPR_TRACKS_LATTICE_TRIANGLE_TRACK_GENTLE_LARGE_CURVE + 32,
     .mapSpriteCount = 1,
-    .supportHeights = { { { 5, 5, 3, 4 }, {}, {}, {}, { 4, 4, 4, 4 } } },
+    .supportHeights = { { { 5, 5, 3, 3 }, {}, {}, {}, { 6, 4, 4, 4 } } },
 };
 constexpr auto kRightEighthToOrthogonalUp25Args = TrackPaintElementArgs{
     .spriteMap = kRightEighthToOrthogonalUp25SpriteMap,
     .boundingBoxes = &kRightEighthToOrthogonalUp25BoundingBoxes[0][0][0],
     .imageIndex = SPR_TRACKS_LATTICE_TRIANGLE_TRACK_GENTLE_LARGE_CURVE + 48,
     .mapSpriteCount = 1,
-    .supportHeights = { { { 3, 5, 5, 4 }, {}, {}, {}, { 4, 4, 4, 4 } } },
+    .supportHeights = { { { 3, 5, 5, 4 }, {}, {}, {}, { 4, 4, 5, 3 } } },
 };
 constexpr auto kLeftEighthBankToDiagUp25Args = TrackPaintElementArgs{
     .spriteMap = kLeftEighthToDiagUp25SpriteMap,
     .boundingBoxes = &kLeftEighthBankToDiagUp25BoundingBoxes[0][0][0],
     .imageIndex = SPR_TRACKS_LATTICE_TRIANGLE_TRACK_GENTLE_LARGE_CURVE_BANKED + 64,
     .mapSpriteCount = 1,
-    .supportHeights = { { { 0, 6, 9, 12 }, {}, {}, {}, { 7, 4, 7, 7 } } },
+    .supportHeights = { { { 0, 6, 9, 12 }, {}, {}, {}, { 0, 4, 7, 7 } } },
 };
 constexpr auto kRightEighthBankToDiagUp25Args = TrackPaintElementArgs{
     .spriteMap = kRightEighthToDiagUp25SpriteMap,
     .boundingBoxes = &kRightEighthBankToDiagUp25BoundingBoxes[0][0][0],
     .imageIndex = SPR_TRACKS_LATTICE_TRIANGLE_TRACK_GENTLE_LARGE_CURVE_BANKED + 80,
     .mapSpriteCount = 1,
-    .supportHeights = { { { 12, 9, 6, 0 }, {}, {}, {}, { 7, 7, 4, 7 } } },
+    .supportHeights = { { { 12, 9, 6, 0 }, {}, {}, {}, { 9, 7, 4, 7 } } },
 };
 constexpr auto kLeftEighthBankToOrthogonalUp25Args = TrackPaintElementArgs{
     .spriteMap = kLeftEighthToOrthogonalUp25SpriteMap,
     .boundingBoxes = &kLeftEighthBankToOrthogonalUp25BoundingBoxes[0][0][0],
     .imageIndex = SPR_TRACKS_LATTICE_TRIANGLE_TRACK_GENTLE_LARGE_CURVE_BANKED + 96,
     .mapSpriteCount = 1,
-    .supportHeights = { { { 5, 7, 9, 7 }, {}, {}, {}, { 0, 3, 8, 9 } } },
+    .supportHeights = { { { 5, 7, 9, 7 }, {}, {}, {}, { 0, 3, 8, 16 } } },
 };
 constexpr auto kRightEighthBankToOrthogonalUp25Args = TrackPaintElementArgs{
     .spriteMap = kRightEighthToOrthogonalUp25SpriteMap,
     .boundingBoxes = &kRightEighthBankToOrthogonalUp25BoundingBoxes[0][0][0],
     .imageIndex = SPR_TRACKS_LATTICE_TRIANGLE_TRACK_GENTLE_LARGE_CURVE_BANKED + 112,
     .mapSpriteCount = 1,
-    .supportHeights = { { { 9, 7, 5, 7 }, {}, {}, {}, { 8, 3, 0, 9 } } },
+    .supportHeights = { { { 9, 7, 5, 7 }, {}, {}, {}, { 8, 3, 0, 16 } } },
 };
 
 /** rct2: 0x008AD674 */
