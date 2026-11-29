@@ -2731,7 +2731,6 @@ STR_5637    :Can’t do this…
 STR_5638    :Permission denied
 STR_5639    :Show list of players
 STR_5640    :Manage groups
-STR_5641    :Default Group:
 STR_5642    :Group
 STR_5645    :Chat
 STR_5646    :Terraform
