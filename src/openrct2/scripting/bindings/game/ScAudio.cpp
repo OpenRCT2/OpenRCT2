@@ -255,9 +255,9 @@ namespace OpenRCT2::Scripting
             return nullptr;
 
         volumeMultiplier = std::clamp(volumeMultiplier, 0.0, 4.0);
-        if (volumeMultiplier == 0.0)
-            return nullptr;
         volume = std::clamp(static_cast<int32_t>(volume * volumeMultiplier), 0, Audio::kMixerVolumeMax);
+        if (volume == 0)
+            return nullptr;
 
         rate = std::clamp(rate, 0.05, 20.0);
         return Audio::CreateAudioChannel(source, group, false, volume, pan, rate, true);
