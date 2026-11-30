@@ -63,13 +63,13 @@ namespace OpenRCT2::CommandLine::Track
         Direction rotation = kTrackPreviewDefaultDirection;
         auto const pixels8 = reinterpret_cast<uint8_t*>(trackDesignPreviewPixels.data() + (rotation * kTrackPreviewImageSize));
 
-        Image image;
+        ImageView image;
         image.Width = kTrackPreviewWidth;
         image.Height = kTrackPreviewHeight;
         image.Depth = 8;
         image.Stride = kTrackPreviewWidth * 1;
-        image.Palette = Drawing::gPalette;
-        image.Pixels.assign(pixels8, pixels8 + kTrackPreviewImageSize);
+        image.Palette = &Drawing::gPalette;
+        image.Pixels = std::span(pixels8, kTrackPreviewImageSize);
         Imaging::WriteToFile(outputPath, image, ImageFormat::png);
 
         return ExitCode::ok;

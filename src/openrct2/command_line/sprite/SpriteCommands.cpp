@@ -140,13 +140,13 @@ namespace OpenRCT2::CommandLine::Sprite
         const size_t pixelsLen = static_cast<size_t>(rt.LineStride()) * rt.WorldHeight();
         try
         {
-            Image image;
+            ImageView image;
             image.Width = rt.width;
             image.Height = rt.height;
             image.Depth = 8;
             image.Stride = rt.LineStride();
-            image.Palette = StandardPalette;
-            image.Pixels.assign(pixels8, pixels8 + pixelsLen);
+            image.Palette = &StandardPalette;
+            image.Pixels = std::span(pixels8, pixelsLen);
             Imaging::WriteToFile(outPath, image, ImageFormat::png);
             return true;
         }

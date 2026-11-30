@@ -100,7 +100,7 @@ namespace OpenRCT2::CommandLine::Sprite
                 const auto image_iter = images.find(imagePath);
                 if (image_iter != images.end())
                 {
-                    auto importResult = importer.Import(image_iter->second, meta);
+                    auto importResult = importer.Import(ImageView(image_iter->second), meta);
                     spriteFile.AddImage(importResult);
                 }
                 else
@@ -113,7 +113,7 @@ namespace OpenRCT2::CommandLine::Sprite
                     }
                     images[imagePath] = image.value();
 
-                    auto importResult = importer.Import(image.value(), meta);
+                    auto importResult = importer.Import(ImageView(image.value()), meta);
 
                     spriteFile.AddImage(importResult);
                 }

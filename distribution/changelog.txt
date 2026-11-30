@@ -19,6 +19,7 @@
 - Improved: [#27467] The ‘Server list’ window now uses zebra stripes for the list, and icons for its buttons.
 - Improved: [#27479] Group management in the ‘Multiplayer’ window has been reworked to be more intuitive.
 - Improved: [#27481] The Research window has been reworked to be more intuitive, especially when money is disabled.
+- Improved: [#27487] Improved stability and performance, and halved the memory usage of Giant Screenshot rendering.
 - Change: [#27226] Crash Particles are now also visible when zoomed out.
 - Change: [#27272] Allow guests to spawn with any combination of normal colours for their shirts & trousers.
 - Change: [#27418] Bumped the minimum macOS version to 13.3 (Ventura) and AppImage to Ubuntu Noble (24.04).

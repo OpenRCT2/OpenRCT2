@@ -21,7 +21,7 @@ namespace OpenRCT2::Drawing
 {
     static constexpr int32_t kPaletteTransparent = -1;
 
-    ImageImportResult ImageImporter::Import(const Image& image, ImageImportMeta& meta) const
+    ImageImportResult ImageImporter::Import(const ImageView& image, ImageImportMeta& meta) const
     {
         if (meta.srcSize.width == 0)
             meta.srcSize.width = image.Width;
@@ -111,7 +111,7 @@ namespace OpenRCT2::Drawing
         return { b, g, r };
     }
 
-    std::vector<int32_t> ImageImporter::GetPixels(const Image& image, const ImageImportMeta& meta)
+    std::vector<int32_t> ImageImporter::GetPixels(const ImageView& image, const ImageImportMeta& meta)
     {
         const uint8_t* pixels = image.Pixels.data();
         std::vector<int32_t> buffer;
