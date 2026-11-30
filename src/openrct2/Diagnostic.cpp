@@ -69,6 +69,25 @@ void DiagnosticLogWithLocation(const std::source_location location, DiagnosticLe
     va_end(args);
 }
 
+void DiagnosticLogFmtArgs(DiagnosticLevel diagnosticLevel, std::string_view line, std::format_args args)
+{
+    if (!_log_levels[EnumValue(diagnosticLevel)])
+        return;
+
+    const std::string msg = std::vformat(line, args);
+    __android_log_write(_android_log_priority[EnumValue(diagnosticLevel)], "OpenRCT2", msg.c_str());
+}
+
+void DiagnosticLogWithLocationFmtArgs(
+    const std::source_location location, DiagnosticLevel diagnosticLevel, std::string_view line, std::format_args args)
+{
+    if (!_log_levels[EnumValue(diagnosticLevel)])
+        return;
+
+    const std::string msg = std::vformat(line, args);
+    __android_log_write(_android_log_priority[EnumValue(diagnosticLevel)], location.file_name(), msg.c_str());
+}
+
 #else
 
 static constexpr const char* kLevelStrings[] = {
