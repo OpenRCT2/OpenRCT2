@@ -137,7 +137,7 @@ namespace OpenRCT2::CommandLine::Sprite
         GfxSpriteToBuffer(rt, args);
 
         auto const pixels8 = reinterpret_cast<uint8_t*>(rt.bits);
-        auto const pixelsLen = rt.LineStride() * rt.WorldHeight();
+        const size_t pixelsLen = static_cast<size_t>(rt.LineStride()) * rt.WorldHeight();
         try
         {
             Image image;
@@ -146,7 +146,7 @@ namespace OpenRCT2::CommandLine::Sprite
             image.Depth = 8;
             image.Stride = rt.LineStride();
             image.Palette = StandardPalette;
-            image.Pixels = std::vector<uint8_t>(pixels8, pixels8 + pixelsLen);
+            image.Pixels.assign(pixels8, pixels8 + pixelsLen);
             Imaging::WriteToFile(outPath, image, ImageFormat::png);
             return true;
         }

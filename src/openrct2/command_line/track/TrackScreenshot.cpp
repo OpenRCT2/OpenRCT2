@@ -69,7 +69,7 @@ namespace OpenRCT2::CommandLine::Track
         image.Depth = 8;
         image.Stride = kTrackPreviewWidth * 1;
         image.Palette = Drawing::gPalette;
-        image.Pixels = std::vector<uint8_t>(pixels8, pixels8 + kTrackPreviewImageSize);
+        image.Pixels.assign(pixels8, pixels8 + kTrackPreviewImageSize);
         Imaging::WriteToFile(outputPath, image, ImageFormat::png);
 
         return ExitCode::ok;
