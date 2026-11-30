@@ -483,7 +483,7 @@ void SaveGameCmd(u8string_view name /* = {} */)
         }
 
         auto& env = GetContext()->GetPlatformEnvironment();
-        auto savesDir = fs::canonical(env.GetDirectoryPath(DirBase::user, DirId::saves));
+        auto savesDir = fs::weakly_canonical(env.GetDirectoryPath(DirBase::user, DirId::saves));
         auto savePath = savesDir / fs::u8path(u8string(name) + u8".park");
 
         if (!fs::weakly_canonical(savePath).u8string().starts_with(savesDir.u8string()))
