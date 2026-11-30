@@ -2735,10 +2735,7 @@ STR_5637    :Impossible…
 STR_5638    :Permission refusée
 STR_5639    :Affiche la liste des joueurs
 STR_5640    :Gérer les groupes
-STR_5641    :Groupe par défaut :
 STR_5642    :Groupe
-STR_5643    :Ajouter groupe
-STR_5644    :Suppr. groupe
 STR_5645    :Chat
 STR_5646    :Modifier terrain
 STR_5647    :Pause
@@ -2769,7 +2766,6 @@ STR_5705    :Impossible d’attribuer à ce groupe
 STR_5706    :Impossible de supprimer un groupe ayant des joueurs
 STR_5707    :Ce groupe ne peut pas être modifié
 STR_5708    :Impossible de changer le groupe auquel l’hébergeur appartient
-STR_5709    :Renom. groupe
 STR_5710    :Nom du groupe
 STR_5711    :Saisissez un nouveau nom pour ce groupe :
 STR_5712    :Impossible de modifier une permission que vous n’avez pas vous-même
@@ -3875,3 +3871,10 @@ STR_7086    :Héberger un nouveau serveur
 STR_7087    :À partir d’un scénario…
 STR_7088    :À partir d’une sauvegarde…
 STR_7089    :Publier le serveur sur la liste des serveurs d’OpenRCT2
+STR_7090    :Joueurs en ligne : {BLACK}{COMMA32}
+STR_7091    :Nouveau
+STR_7092    :Supprimer
+STR_7093    :Renommer
+STR_7094    :Éditer les permissions du groupe :
+STR_7095    :Gérer les groupes :
+STR_7096    :Groupe par défaut des nouveaux joueurs :

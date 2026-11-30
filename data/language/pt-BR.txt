@@ -2729,10 +2729,7 @@ STR_5637    :Não é possível fazer isto…
 STR_5638    :Permissão negada
 STR_5639    :Mostrar lista de jogadores
 STR_5640    :Gerenciar grupos
-STR_5641    :Grupo Padrão:
 STR_5642    :Grupo
-STR_5643    :Adicionar Grupo
-STR_5644    :Remover Grupo
 STR_5645    :Bate-Papo
 STR_5646    :Terraformar
 STR_5647    :Alternar Pausa
@@ -2763,7 +2760,6 @@ STR_5705    :Impossível definir para este grupo
 STR_5706    :Impossível remover grupo que os jogadores pertencem
 STR_5707    :Este grupo não pode ser modificado
 STR_5708    :Impossível remover grupo que o anfitrião pertence
-STR_5709    :Renomear Grupo
 STR_5710    :Nome do grupo
 STR_5711    :Insira um novo nome para este grupo:
 STR_5712    :Impossível modificar permissão que não é sua
@@ -3865,3 +3861,13 @@ STR_7083    :Projeto de pista já estava instalado
 STR_7084    :Seletor de base do terreno. Clique em qualquer azulejo do mapa para selecionar o mesmo estilo para terraformar.
 STR_7085    :Conectar a servidor multijogador
 STR_7086    :Iniciar novo servidor
+STR_7087    :Iniciar a partir de cenário…
+STR_7088    :Iniciar a partir de jogo salvo…
+STR_7089    :Anunciar servidor publicamente na lista de servidores do OpenRCT2
+STR_7090    :Jogadores online: {BLACK}{COMMA32}
+STR_7091    :Novo
+STR_7092    :Remover
+STR_7093    :Renomear
+STR_7094    :Editar permissões do grupo:
+STR_7095    :Administrar grupos:
+STR_7096    :Grupo padrão para novos jogadores:
