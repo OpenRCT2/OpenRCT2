@@ -498,14 +498,14 @@ void SaveGameCmd(u8string_view name /* = {} */)
 
 void SaveGameWithName(u8string_view name)
 {
-    LOG_VERBOSE("Saving to %s", u8string(name).c_str());
+    LOG_VERBOSE_FMT("Saving to {}", name);
 
     auto& gameState = getGameState();
     SaveFlags saveFlags{};
     saveFlags.set(SaveFlag::exportObjects, Config::Get().general.savePluginData);
     if (ScenarioSave(gameState, name, saveFlags))
     {
-        LOG_VERBOSE("Saved to %s", u8string(name).c_str());
+        LOG_VERBOSE_FMT("Saved to {}", name);
         gCurrentLoadedPath = name;
         gIsAutosaveLoaded = false;
         gScreenAge = 0;
@@ -588,7 +588,7 @@ static void LimitAutosaveCount(const size_t numberOfFilesToKeep, bool processLan
     {
         if (!File::Delete(autosaveFiles[i]))
         {
-            LOG_WARNING("Failed to delete autosave file: %s", autosaveFiles[i].data());
+            LOG_WARNING_FMT("Failed to delete autosave file: {}", autosaveFiles[i]);
         }
     }
 }
