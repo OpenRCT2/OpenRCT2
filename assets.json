@@ -16,7 +16,7 @@
     "sha256": "37ac28985baf183bae27af72710613595f683dc24892c05989fb6bfd016bdb5d"
   },
   "replays": {
-    "url": "https://github.com/OpenRCT2/replays/releases/download/v0.0.98/replays.zip",
-    "sha256": "8c64f3105e54969b6dda2d93835583975c76f684a806c6912e40b106d291b69a"
+    "url": "https://github.com/OpenRCT2/replays/releases/download/v0.0.99/replays.zip",
+    "sha256": "ba2cc5e0ef004994070a9cffca5a9f0763093ac993b7ba8d0777c1207778e177"
   }
 }
