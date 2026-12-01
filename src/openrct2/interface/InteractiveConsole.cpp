@@ -1352,7 +1352,7 @@ static void ConsoleCommandSavePark([[maybe_unused]] InteractiveConsole& console,
     }
     else
     {
-        SaveGameCmd(argv[0].c_str());
+        SaveGameCmd(argv[0]);
     }
 }
 
