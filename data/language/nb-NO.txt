@@ -2723,10 +2723,7 @@ STR_5637    :Kan ikke gjøre dette…
 STR_5638    :Ikke tillatt
 STR_5639    :Vis liste over spillere
 STR_5640    :Administrer grupper
-STR_5641    :Standard Gruppe:
 STR_5642    :Gruppe
-STR_5643    :Legg til Gruppe
-STR_5644    :Fjern Gruppe
 STR_5645    :Chat
 STR_5646    :Terraform
 STR_5647    :Skru av/på Pause
@@ -2757,7 +2754,6 @@ STR_5705    :Kan ikke angi til denne gruppen
 STR_5706    :Kan ikke fjerne gruppe som spillere tilhører
 STR_5707    :Denne gruppen kan ikke bli modifisert
 STR_5708    :Kan ikke endre gruppen verten hører til
-STR_5709    :Gi nytt gruppenavn
 STR_5710    :Gruppenavn
 STR_5711    :Skriv nytt navn for denne gruppen:
 STR_5712    :Kan ikke modifisere tillatelse som du selv ikke har

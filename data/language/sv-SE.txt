@@ -2735,10 +2735,7 @@ STR_5637    :Kan inte göra detta…
 STR_5638    :Åtkomst nekad
 STR_5639    :Visa lista över spelare på servern
 STR_5640    :Hantera grupper
-STR_5641    :Standardgrupp:
 STR_5642    :Grupp
-STR_5643    :Lägg till grupp
-STR_5644    :Ta bort grupp
 STR_5645    :Chatta
 STR_5646    :Terräng
 STR_5647    :Pausa
@@ -2769,7 +2766,6 @@ STR_5705    :Kan inte välja denna grupp
 STR_5706    :Kan inte ta bort grupper spelare finns i
 STR_5707    :Denna grupp kan inte modifieras
 STR_5708    :Kan inte ändra gruppen ägaren är i
-STR_5709    :Byt namn på grupp
 STR_5710    :Gruppnamn
 STR_5711    :Skriv in ett nytt namn för gruppen:
 STR_5712    :Kan inte modifiera tillstånd du inte själv har

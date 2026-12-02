@@ -2729,10 +2729,7 @@ STR_5637    :Nem lehet megtenni…
 STR_5638    :Engedély megtagadva
 STR_5639    :Játékosok listája
 STR_5640    :Csoportok kezelése
-STR_5641    :Alapértelmezett csoport:
 STR_5642    :Csoport
-STR_5643    :Új csoport
-STR_5644    :Csoport törlése
 STR_5645    :Chat
 STR_5646    :Terraformálás
 STR_5647    :Szünet be/ki
@@ -2763,7 +2760,6 @@ STR_5705    :Nem rakható ebbe a csoportba
 STR_5706    :Nem távolítható el olyan csoport, amelybe játékosok tartoznak
 STR_5707    :Ez a csoport nem módosítható
 STR_5708    :Nem változtatható meg az a csoport, amelybe a hoszt tartozik
-STR_5709    :Cs. átnevezése
 STR_5710    :Csoport neve
 STR_5711    :Írj be egy új nevet a csoport számára:
 STR_5712    :Nem módosíthatsz olyan engedélyt, amellyel te sem rendelkezel

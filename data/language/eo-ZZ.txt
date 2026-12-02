@@ -2729,10 +2729,7 @@ STR_5637    :Ne eblas fari ĉi tion…
 STR_5638    :Permeso negita
 STR_5639    :Montri liston da ludantoj
 STR_5640    :Administri grupojn
-STR_5641    :Defaŭlta grupo:
 STR_5642    :Grupo
-STR_5643    :Aldoni grupon
-STR_5644    :Forigi grupon
 STR_5645    :Babili
 STR_5646    :Terecigi
 STR_5647    :Baskuligi paŭzon
@@ -2763,7 +2760,6 @@ STR_5705    :Ne eblas agordi al ĉi tiu grupo
 STR_5706    :Ne eblas forigi grupon, al kiu ludantoj apartenas
 STR_5707    :Ne eblas modifi ĉi tiun grupon
 STR_5708    :Ne eblas ŝanĝi la grupon, al kiu la gastiganto apartenas
-STR_5709    :Renomi grupon
 STR_5710    :Nomo de grupo
 STR_5711    :Entajpu novan nomon de ĉi tiu grupo:
 STR_5712    :Ne eblas modifi permeson, kiun vi ne havas mem

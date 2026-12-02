@@ -2730,10 +2730,7 @@ STR_5637    :Nicht möglich …
 STR_5638    :Keine Berechtigung
 STR_5639    :Spielerliste anzeigen
 STR_5640    :Gruppen verwalten
-STR_5641    :Standardgruppe:
 STR_5642    :Gruppe
-STR_5643    :Gruppe hinzuf.
-STR_5644    :Gruppe entf.
 STR_5645    :Chat
 STR_5646    :Landschaft anpassen
 STR_5647    :Spiel pausieren/fortsetzen
@@ -2764,7 +2761,6 @@ STR_5705    :Diese Gruppe kann nicht{NEWLINE}eingestellt werden
 STR_5706    :Diese Gruppe kann nicht entfernt werden, solange ihr Spieler angehören
 STR_5707    :Diese Gruppe kann nicht{NEWLINE}angepasst werden
 STR_5708    :Die Gruppe des Hosts kann{NEWLINE}nicht geändert werden
-STR_5709    :Gruppe umbenen.
 STR_5710    :Gruppenname
 STR_5711    :Neuen Namen für diese Gruppe eingeben:
 STR_5712    :Berechtigung kann nicht bearbeitet werden, da Sie diese selbst nicht besitzen

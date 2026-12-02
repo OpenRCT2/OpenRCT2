@@ -2734,10 +2734,7 @@ STR_5637    :Toto nelze provést…
 STR_5638    :Přístup zamítnut
 STR_5639    :Zobrazit seznam hráčů
 STR_5640    :Spravovat skupiny
-STR_5641    :Výchozí skupina:
 STR_5642    :Skupina
-STR_5643    :Přidat skupinu
-STR_5644    :Odebrat skupinu
 STR_5645    :Chat
 STR_5646    :Terénní úpravy
 STR_5647    :Pozastavení hry
@@ -2768,7 +2765,6 @@ STR_5705    :Nelze nastavit tuto skupinu
 STR_5706    :Nelze odebrat skupinu, ke které hráč patří
 STR_5707    :Tato skupina nemůže být upravena
 STR_5708    :Nelze odebrat skupinu, ke které patří zakladatel hry
-STR_5709    :Přejmen. skup.
 STR_5710    :Název skupiny
 STR_5711    :Zadejte nový název skupiny:
 STR_5712    :Nelze upravit oprávnění, které nemáte

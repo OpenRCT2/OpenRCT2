@@ -2717,10 +2717,7 @@ STR_5637    :Bu yapılamıyor…
 STR_5638    :İzniniz yok
 STR_5639    :Oyuncu listesi
 STR_5640    :Oyuncu gruplarını yönetiniz
-STR_5641    :Varsayılan grup:
 STR_5642    :Grup
-STR_5643    :Grup ekle
-STR_5644    :Grubu sil
 STR_5645    :Sohbet
 STR_5646    :Arazi değiştirme
 STR_5647    :Oyunu durdurma
@@ -2751,7 +2748,6 @@ STR_5705    :Bu grup görüntülenemez
 STR_5706    :Bu grupta oyuncu olduğu sürece silinemez
 STR_5707    :Bu grup değiştirilemez
 STR_5708    :Hostun bağlı olduğu grup değiştirilemez
-STR_5709    :Yeni isim
 STR_5710    :Grup ismi
 STR_5711    :Bu grup için yeni isim giriniz:
 STR_5712    :Kendiniz sahip olmadığınız izni değiştiremezsiniz

@@ -2730,10 +2730,7 @@ STR_5637    :Kan dit niet uitvoeren…
 STR_5638    :Geen toestemming
 STR_5639    :Spelerslijst tonen
 STR_5640    :Groepen beheren
-STR_5641    :Standaardgroep:
 STR_5642    :Groep
-STR_5643    :Groep toevoegen
-STR_5644    :Groep verwijderen
 STR_5645    :Chatten
 STR_5646    :Landschap wijzigen
 STR_5647    :Spel (de)pauzeren
@@ -2764,7 +2761,6 @@ STR_5705    :Kan de speler niet aan deze groep toewijzen
 STR_5706    :Kan geen groepen verwijderen waarin spelers zijn toegewezen
 STR_5707    :Deze groep kan niet worden aangepast
 STR_5708    :Kan de groep waartoe de host behoort niet aanpassen
-STR_5709    :Groep hernoemen
 STR_5710    :Groepnaam
 STR_5711    :Voer een nieuwe naam voor deze groep in:
 STR_5712    :Kan geen rechten aanpassen die je zelf niet hebt
@@ -3868,3 +3864,9 @@ STR_7087    :Starten vanaf scenario…
 STR_7088    :Starten vanaf opgeslagen spel…
 STR_7089    :Server bekendmaken op de publieke serverlijst van OpenRCT2
 STR_7090    :Spelers online: {BLACK}{COMMA32}
+STR_7091    :Nieuw
+STR_7092    :Verwijderen
+STR_7093    :Hernoemen
+STR_7094    :Permissies van deze groep aanpassen:
+STR_7095    :Groepen beheren:
+STR_7096    :Standaardgroep voor nieuwe spelers:

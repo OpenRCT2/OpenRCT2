@@ -2733,10 +2733,7 @@ STR_5637    :Tätä ei voi tehdä…
 STR_5638    :Ei lupaa
 STR_5639    :Näytä pelaajalista
 STR_5640    :Hallitse ryhmiä
-STR_5641    :Oletusryhmä:
 STR_5642    :Ryhmä
-STR_5643    :Lisää ryhmä
-STR_5644    :Poista ryhmä
 STR_5645    :Keskustelu
 STR_5646    :Maansiirto
 STR_5647    :Pelin pysäytys
@@ -2767,7 +2764,6 @@ STR_5705    :Tätä ei voida asettaa ryhmään
 STR_5706    :Ryhmää johon kuuluu pelaajia ei voi poistaa
 STR_5707    :Tätä ryhmää ei voi muokata
 STR_5708    :Ryhmää johon isäntä kuuluu ei voi muokata
-STR_5709    :Nimeä ryhmä
 STR_5710    :Ryhmän nimi
 STR_5711    :Anna uusi nimi ryhmälle:
 STR_5712    :Et voi muokata lupaa jota sinulla ei ole

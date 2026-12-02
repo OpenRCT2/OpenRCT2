@@ -2729,10 +2729,7 @@ STR_5637    :Nie można tego zrobić…
 STR_5638    :Odmowa dostępu
 STR_5639    :Pokaż listę graczy
 STR_5640    :Zarządzaj grupami
-STR_5641    :Domyślna grupa:
 STR_5642    :Grupa:
-STR_5643    :Dodaj grupę
-STR_5644    :Usuń grupę
 STR_5645    :Czat
 STR_5646    :Terraformuj
 STR_5647    :Przełącz pauzę
@@ -2763,7 +2760,6 @@ STR_5705    :Nie można ustawić tej grupy
 STR_5706    :Nie można usunąć grupy, do której należą gracze
 STR_5707    :Ta grupa nie może być modyfikowana
 STR_5708    :Nie można zmienić grupy do której należy host
-STR_5709    :Zmień nazwę grupy
 STR_5710    :Nazwa grupy
 STR_5711    :Wprowadź nową nazwę dla tej grupy:
 STR_5712    :Nie można edytować uprawnień których nie posiadasz

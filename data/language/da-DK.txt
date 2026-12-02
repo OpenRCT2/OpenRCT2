@@ -2729,10 +2729,7 @@ STR_5637    :Kan ikke gøre dette…
 STR_5638    :Tilladelse nægtet
 STR_5639    :Vis liste over spillere
 STR_5640    :Administrer grupper
-STR_5641    :Standardgruppe:
 STR_5642    :Gruppe
-STR_5643    :Tilføj Gruppe
-STR_5644    :Fjern Gruppe
 STR_5645    :Chat
 STR_5646    :Terraform
 STR_5647    :Skift mellem pause
@@ -2763,7 +2760,6 @@ STR_5705    :Kan ikke sætte i denne gruppe
 STR_5706    :Kan ikke fjerne en gruppe med spillere i
 STR_5707    :Denne gruppe kan ikke ændres
 STR_5708    :Kan ikke ændre gruppen som værten er medlem af
-STR_5709    :Omdøb Gruppe
 STR_5710    :Gruppe navn
 STR_5711    :Angiv nyt navn for denne gruppe:
 STR_5712    :Kan ikke redigere tilladelser, som du ikke selv har

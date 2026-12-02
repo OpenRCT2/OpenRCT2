@@ -2675,10 +2675,7 @@ STR_5637    :Không thể làm điều này…
 STR_5638    :Bị từ chối quyền truy cập
 STR_5639    :Hiển thị danh sách người chơi
 STR_5640    :Quản lý nhóm
-STR_5641    :Nhóm mặc định:
 STR_5642    :Nhóm
-STR_5643    :Thêm nhóm
-STR_5644    :Xóa nhóm
 STR_5645    :Trò chuyện
 STR_5646    :Tạo địa hình
 STR_5647    :Bật/tắt tạm dừng
@@ -2709,7 +2706,6 @@ STR_5705    :Không thể đặt thành nhóm này
 STR_5706    :Không thể xóa nhóm mà người chơi thuộc về
 STR_5707    :Nhóm này không thể bị sửa đổi
 STR_5708    :Không thể thay đổi nhóm mà máy chủ thuộc về
-STR_5709    :Đổi tên nhóm
 STR_5710    :Tên nhóm
 STR_5711    :Nhập tên mới cho nhóm này:
 STR_5712    :Không thể sửa đổi quyền mà bạn không có

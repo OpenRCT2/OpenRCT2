@@ -2734,10 +2734,7 @@ STR_5637    :No puedes hacer esto…
 STR_5638    :Permiso denegado
 STR_5639    :Mostrar lista de jugadores
 STR_5640    :Administrar grupos
-STR_5641    :Grupo por defecto:
 STR_5642    :Grupo
-STR_5643    :Añadir Grupo
-STR_5644    :Eliminar Grupo
 STR_5645    :Chat
 STR_5646    :Ajustar terreno
 STR_5647    :Alternar pausa
@@ -2768,7 +2765,6 @@ STR_5705    :No se puede cambiar a este grupo.
 STR_5706    :No se puede eliminar el grupo, hay jugadores en él.
 STR_5707    :Este grupo no puede ser modificado.
 STR_5708    :No se puede cambiar el grupo del anfitrión
-STR_5709    :Renombrar grupo
 STR_5710    :Nombrar grupo
 STR_5711    :Escribe el nuevo nombre para este grupo:
 STR_5712    :No puedes modificar el permiso que no tienes

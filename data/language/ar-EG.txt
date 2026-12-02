@@ -2728,10 +2728,7 @@ STR_5637    :لا يُمكن فعل هذا…
 STR_5638    :رُفض الإذن
 STR_5639    :أظهر قائمة اللاعبين
 STR_5640    :إدارة المجموعات
-STR_5641    :المجموعة الإفتراضية:
 STR_5642    :مجموعة
-STR_5643    :أضف مجموعة
-STR_5644    :إمسح مجموعة
 STR_5645    :الشات
 STR_5646    :Terraform
 STR_5647    :Toggle Pause
@@ -2762,7 +2759,6 @@ STR_5705    :Can’t set to this group
 STR_5706    :Can’t remove group that players belong to
 STR_5707    :This group cannot be modified
 STR_5708    :Can’t change the group that the host belongs to
-STR_5709    :إعادة تسمية الجروب
 STR_5710    :أسم المجموعة
 STR_5711    :أدخل الأسم الجديد لهذه المجموعة:
 STR_5712    :لا يمكنك تعديل الأذونات التي لا تملكها أنت نفسك

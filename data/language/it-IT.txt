@@ -2733,10 +2733,7 @@ STR_5637    :Non è possibile effettuarlo…
 STR_5638    :Permesso negato
 STR_5639    :Mostra lista dei giocatori
 STR_5640    :Gestisci gruppo
-STR_5641    :Gruppo predefinito:
 STR_5642    :Gruppo
-STR_5643    :Aggiungi gruppo
-STR_5644    :Rimuovi gruppo
 STR_5645    :Chat
 STR_5646    :Creazione terreno
 STR_5647    :Attivare/disattivare la pausa
@@ -2767,7 +2764,6 @@ STR_5705    :Non è possibile impostarlo a questo gruppo
 STR_5706    :Non è possibile rimuovere un gruppo che contiene giocatori
 STR_5707    :Questo gruppo non può essere modificato
 STR_5708    :Non è possibile modificare il gruppo al quale appartiene l’host
-STR_5709    :Rinomina gruppo
 STR_5710    :Nome gruppo
 STR_5711    :Inserire un nuovo nome per questo gruppo:
 STR_5712    :Non è possibile modificare i permessi che non si possiedono

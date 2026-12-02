@@ -2734,10 +2734,7 @@ STR_5637    :Això no es pot fer…
 STR_5638    :S’ha denegat el permís.
 STR_5639    :Mostra la llista de jugadors
 STR_5640    :Administra grups
-STR_5641    :Grup per defecte:
 STR_5642    :Grup
-STR_5643    :Afegeix grup
-STR_5644    :Treu grup
 STR_5645    :Xat
 STR_5646    :Modifica el terreny
 STR_5647    :Posa en pausa/Reprèn la partida
@@ -2768,7 +2765,6 @@ STR_5705    :No es pot afegir a aquest grup.
 STR_5706    :No es pot esborrar el grup mentre tingui jugadors.
 STR_5707    :Aquest grup no es pot modificar.
 STR_5708    :No es pot canviar el grup de l’amfitrió.
-STR_5709    :Canvia el nom del grup
 STR_5710    :Nom del grup
 STR_5711    :Escriviu el nom del grup:
 STR_5712    :No teniu permís per a modificar els permisos mateixos.
