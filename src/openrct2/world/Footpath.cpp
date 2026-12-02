@@ -932,18 +932,17 @@ namespace OpenRCT2
                 if (station.entrance.isNull())
                     continue;
 
-                for (auto* tileElement : TileElementsView(station.entrance))
+                for (auto* entranceElement : TileElementsView<EntranceElement>(station.entrance))
                 {
-                    if (tileElement->getType() != TileElementType::entrance)
+                    if (entranceElement->getEntranceType() != EntranceType::rideEntrance)
                         continue;
-                    if (tileElement->asEntrance()->getEntranceType() != EntranceType::rideEntrance)
-                        continue;
-                    if (tileElement->asEntrance()->getRideIndex() != rideIndex)
+                    if (entranceElement->getRideIndex() != rideIndex)
                         continue;
 
-                    Direction direction = DirectionReverse(tileElement->getDirection());
+                    Direction direction = DirectionReverse(entranceElement->getDirection());
                     FootpathChainRideQueue(
-                        rideIndex, ride->getStationIndex(&station), station.entrance.toCoordsXY(), tileElement, direction);
+                        rideIndex, ride->getStationIndex(&station), station.entrance.toCoordsXY(),
+                        reinterpret_cast<TileElement*>(entranceElement), direction);
                 }
             }
         }
