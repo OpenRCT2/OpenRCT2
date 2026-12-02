@@ -1283,7 +1283,6 @@ STR_1950    :Financial Graph
 STR_1951    :Park Value Graph
 STR_1952    :Profit Graph
 STR_1953    :Marketing
-STR_1954    :Research Funding
 STR_1955    :{WINDOW_COLOUR_2}Number of circuits:
 STR_1956    :Number of circuits of track per ride
 STR_1958    :{COMMA16}
@@ -1577,9 +1576,7 @@ STR_2260    :No funding
 STR_2261    :Minimum funding
 STR_2262    :Normal funding
 STR_2263    :Maximum funding
-STR_2264    :Research funding
 STR_2265    :{WINDOW_COLOUR_2}Cost: {BLACK}{CURRENCY} per month
-STR_2266    :Research priorities
 STR_2267    :Currently in development
 STR_2268    :Last development
 STR_2269    :{WINDOW_COLOUR_2}Type: {BLACK}{STRINGID}
@@ -3882,3 +3879,6 @@ STR_7093    :Rename
 STR_7094    :Edit permissions for group:
 STR_7095    :Manage groups:
 STR_7096    :Default group for new players:
+STR_7097    :Open the research window to research more rides and scenery, set priorities and set funding.
+STR_7098    :Set priorities for research & development
+STR_7099    :Set funding for research & development
