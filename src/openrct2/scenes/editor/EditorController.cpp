@@ -264,6 +264,30 @@ namespace OpenRCT2::Editor
         return ObjectSelectionError(isMasterObject, LanguageGetString(message));
     }
 
+    static std::string GetRidesUsingMusicObject(const ObjectRepositoryItem* item)
+    {
+        if (item->LoadedObject == nullptr)
+            return {};
+
+        auto& objectMgr = GetContext()->GetObjectManager();
+        auto musicIndex = objectMgr.GetLoadedObjectEntryIndex(item->LoadedObject.get());
+        if (musicIndex == kObjectEntryIndexNull)
+            return {};
+
+        std::string rideNames;
+        auto& gameState = getGameState();
+        for (auto& ride : RideManager(gameState))
+        {
+            if (ride.music != musicIndex)
+                continue;
+
+            if (!rideNames.empty())
+                rideNames += ", ";
+            rideNames += ride.getName();
+        }
+        return rideNames;
+    }
+
     /**
      *
      *  rct2: 0x006ABCD1
@@ -766,6 +790,17 @@ namespace OpenRCT2::Editor
 
             if (selectionFlags->has(ObjectSelectionFlag::inUse))
             {
+                if (item->Type == ObjectType::music)
+                {
+                    const auto rideNames = GetRidesUsingMusicObject(item);
+                    if (!rideNames.empty())
+                    {
+                        const auto error = FormatStringID(
+                            STR_OBJECT_SELECTION_ERR_CURRENTLY_IN_USE_BY, rideNames.c_str());
+                        return ObjectSelectionError(isMasterObject, error);
+                    }
+                }
+
                 return ObjectSelectionError(isMasterObject, STR_OBJECT_SELECTION_ERR_CURRENTLY_IN_USE);
             }
 
