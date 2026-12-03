@@ -16,9 +16,27 @@
 #include <cstring>
 #include <stdexcept>
 #include <string>
+#include <unordered_map>
 
 namespace OpenRCT2::Drawing
 {
+    static std::unordered_map<uint32_t, int32_t> PopulateStandardPaletteIndices()
+    {
+        const GamePalette& palette = StandardPalette;
+
+        std::unordered_map<uint32_t, int32_t> result;
+        result.reserve(palette.size());
+
+        int32_t i = 0;
+        for (const auto& colour : palette)
+        {
+            const uint32_t rgb = colour.blue << 16 | colour.green << 8 | colour.red;
+            result.emplace(rgb, i++);
+        }
+
+        return result;
+    }
+
     static constexpr int32_t kPaletteTransparent = -1;
 
     ImageImportResult ImageImporter::Import(const ImageView& image, ImageImportMeta& meta) const
@@ -366,14 +384,18 @@ namespace OpenRCT2::Drawing
         }
         else
         {
-            const auto& palette = StandardPalette;
-            for (uint32_t i = 1; i < kGamePaletteSize; i++)
+            const int16_t red = colour[0];
+            const int16_t green = colour[1];
+            const int16_t blue = colour[2];
+            // Ensure the colors are in range, so dithered colors don't get false positives
+            if (red >= 0 && red <= 255 && green >= 0 && green <= 255 && blue >= 0 && blue <= 255)
             {
-                if (static_cast<int16_t>(palette[i].red) == colour[0] && static_cast<int16_t>(palette[i].green) == colour[1]
-                    && static_cast<int16_t>(palette[i].blue) == colour[2])
+                static const std::unordered_map<uint32_t, int32_t> indices(PopulateStandardPaletteIndices());
+                const uint32_t col = blue << 16 | green << 8 | red;
+                auto iter = indices.find(col);
+                if (iter != indices.end())
                 {
-                    result.emplace(i);
-                    break;
+                    result.emplace(iter->second);
                 }
             }
         }
