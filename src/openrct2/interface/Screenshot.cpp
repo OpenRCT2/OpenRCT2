@@ -40,6 +40,7 @@
 
 #include <cstdlib>
 #include <memory>
+#include <new>
 #include <optional>
 #include <string>
 
@@ -56,16 +57,16 @@ uint8_t gScreenshotCountdown = 0;
 static bool WriteRTToFile(std::string_view path, const RenderTarget& rt, const GamePalette& palette)
 {
     auto const pixels8 = reinterpret_cast<uint8_t*>(rt.bits);
-    auto const pixelsLen = rt.LineStride() * rt.height;
+    const size_t pixelsLen = static_cast<size_t>(rt.LineStride()) * rt.height;
     try
     {
-        Image image;
+        ImageView image;
         image.Width = rt.width;
         image.Height = rt.height;
         image.Depth = 8;
         image.Stride = rt.LineStride();
-        image.Palette = palette;
-        image.Pixels = std::vector<uint8_t>(pixels8, pixels8 + pixelsLen);
+        image.Palette = &palette;
+        image.Pixels = std::span(pixels8, pixelsLen);
         Imaging::WriteToFile(path, image, ImageFormat::png);
         return true;
     }
@@ -231,18 +232,17 @@ static RenderTarget CreateRT(const Viewport& viewport)
     RenderTarget rt;
     rt.width = viewport.width;
     rt.height = viewport.height;
-    try
-    {
-        rt.bits = new PaletteIndex[rt.width * rt.height];
-    }
-    catch (...)
+
+    const size_t rtSize = static_cast<size_t>(rt.width) * rt.height;
+    rt.bits = new (std::nothrow) PaletteIndex[rtSize];
+    if (rt.bits == nullptr)
     {
         throw std::runtime_error("Giant screenshot failed, unable to allocate memory for image.");
     }
 
     if (viewport.flags.has(ViewportFlag::transparentBackground))
     {
-        std::memset(rt.bits, EnumValue(PaletteIndex::transparent), static_cast<size_t>(rt.width) * rt.height);
+        std::memset(rt.bits, EnumValue(PaletteIndex::transparent), rtSize);
     }
 
     return rt;
@@ -250,8 +250,7 @@ static RenderTarget CreateRT(const Viewport& viewport)
 
 static void ReleaseRT(RenderTarget& rt)
 {
-    if (rt.bits != nullptr)
-        delete[] rt.bits;
+    delete[] rt.bits;
     rt.bits = nullptr;
     rt.width = 0;
     rt.height = 0;
@@ -371,7 +370,7 @@ void ScreenshotGiant()
     }
     catch (const std::exception& e)
     {
-        LOG_ERROR("%s", e.what());
+        LOG_ERROR(e.what());
         ContextShowError(STR_SCREENSHOT_FAILED, kStringIdNone, {}, true);
     }
 

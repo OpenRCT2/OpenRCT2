@@ -173,7 +173,7 @@ namespace OpenRCT2
                 auto meta = Drawing::ImageImportMeta{};
 
                 Drawing::ImageImporter importer;
-                auto importResult = importer.Import(image, meta);
+                auto importResult = importer.Import(ImageView(image), meta);
 
                 result.push_back(std::make_unique<RequiredImage>(importResult.Element));
             }
@@ -208,7 +208,7 @@ namespace OpenRCT2
             auto& image = itSource->second;
 
             Drawing::ImageImporter importer;
-            auto importResult = importer.Import(image, meta);
+            auto importResult = importer.Import(ImageView(image), meta);
             auto g1element = importResult.Element;
             result.push_back(std::make_unique<RequiredImage>(g1element));
         }

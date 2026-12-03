@@ -110,7 +110,7 @@ namespace OpenRCT2::Imaging
             // Read pixels as 32bpp RGBA data
             auto rowBytes = png_get_rowbytes(png_ptr, info_ptr);
             auto rowPointers = png_get_rows(png_ptr, info_ptr);
-            auto pngPixels = std::vector<uint8_t>(pngWidth * pngHeight * 4);
+            auto pngPixels = std::vector<uint8_t>(static_cast<size_t>(pngWidth) * pngHeight * 4);
             auto dst = pngPixels.data();
             if (colourType == PNG_COLOR_TYPE_RGB)
             {
@@ -177,7 +177,7 @@ namespace OpenRCT2::Imaging
         }
     }
 
-    static void WritePng(std::ostream& ostream, const Image& image)
+    static void WritePng(std::ostream& ostream, const ImageView& image)
     {
         png_structp png_ptr = nullptr;
         png_colorp png_palette = nullptr;
@@ -202,7 +202,7 @@ namespace OpenRCT2::Imaging
 
             if (image.Depth == 8)
             {
-                if (!image.Palette.has_value())
+                if (image.Palette == nullptr)
                 {
                     throw std::runtime_error("Expected a palette for 8-bit image.");
                 }
@@ -246,7 +246,7 @@ namespace OpenRCT2::Imaging
             png_write_info(png_ptr, info_ptr);
 
             // Write pixels
-            auto pixels = image.Pixels.data();
+            const uint8_t* pixels = image.Pixels.data();
             for (uint32_t y = 0; y < image.Height; y++)
             {
                 png_write_row(png_ptr, const_cast<png_byte*>(pixels));
@@ -338,7 +338,7 @@ namespace OpenRCT2::Imaging
         return ReadFromStream(istream, format);
     }
 
-    void WriteToFile(std::string_view path, const Image& image, ImageFormat format)
+    void WriteToFile(std::string_view path, const ImageView& image, ImageFormat format)
     {
         switch (format)
         {
