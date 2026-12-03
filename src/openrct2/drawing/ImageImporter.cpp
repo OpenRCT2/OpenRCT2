@@ -289,23 +289,24 @@ namespace OpenRCT2::Drawing
     int32_t ImageImporter::CalculatePaletteIndex(
         ImportMode mode, int16_t* rgbaSrc, int32_t x, int32_t y, int32_t width, int32_t height)
     {
-        auto& palette = StandardPalette;
-        auto paletteIndex = GetPaletteIndex(palette, rgbaSrc);
-        if ((mode == ImportMode::closest || mode == ImportMode::dithering) && !IsInPalette(palette, rgbaSrc))
+        auto paletteIndex = TryGetStandardPaletteIndex(rgbaSrc);
+        if ((mode == ImportMode::closest || mode == ImportMode::dithering) && !paletteIndex)
         {
+            const auto& palette = StandardPalette;
             paletteIndex = GetClosestPaletteIndex(palette, rgbaSrc);
             if (mode == ImportMode::dithering)
             {
-                auto dr = rgbaSrc[0] - static_cast<int16_t>(palette[paletteIndex].red);
-                auto dg = rgbaSrc[1] - static_cast<int16_t>(palette[paletteIndex].green);
-                auto db = rgbaSrc[2] - static_cast<int16_t>(palette[paletteIndex].blue);
+                const int32_t index = *paletteIndex;
+                const auto dr = rgbaSrc[0] - static_cast<int16_t>(palette[index].red);
+                const auto dg = rgbaSrc[1] - static_cast<int16_t>(palette[index].green);
+                const auto db = rgbaSrc[2] - static_cast<int16_t>(palette[index].blue);
 
                 // We don't want to dither remappable colours with nonremappable colours, etc
-                PaletteIndexType thisIndexType = GetPaletteIndexType(paletteIndex);
+                const PaletteIndexType thisIndexType = GetPaletteIndexType(index);
 
                 if (x + 1 < width)
                 {
-                    if (!IsInPalette(palette, rgbaSrc + 4)
+                    if (!TryGetStandardPaletteIndex(rgbaSrc + 4)
                         && thisIndexType == GetPaletteIndexType(GetClosestPaletteIndex(palette, rgbaSrc + 4)))
                     {
                         // Right
@@ -319,7 +320,7 @@ namespace OpenRCT2::Drawing
                 {
                     if (x > 0)
                     {
-                        if (!IsInPalette(palette, rgbaSrc + 4 * (width - 1))
+                        if (!TryGetStandardPaletteIndex(rgbaSrc + 4 * (width - 1))
                             && thisIndexType == GetPaletteIndexType(GetClosestPaletteIndex(palette, rgbaSrc + 4 * (width - 1))))
                         {
                             // Bottom left
@@ -330,7 +331,7 @@ namespace OpenRCT2::Drawing
                     }
 
                     // Bottom
-                    if (!IsInPalette(palette, rgbaSrc + 4 * width)
+                    if (!TryGetStandardPaletteIndex(rgbaSrc + 4 * width)
                         && thisIndexType == GetPaletteIndexType(GetClosestPaletteIndex(palette, rgbaSrc + 4 * width)))
                     {
                         rgbaSrc[4 * width] += dr * 5 / 16;
@@ -340,7 +341,7 @@ namespace OpenRCT2::Drawing
 
                     if (x + 1 < width)
                     {
-                        if (!IsInPalette(palette, rgbaSrc + 4 * (width + 1))
+                        if (!TryGetStandardPaletteIndex(rgbaSrc + 4 * (width + 1))
                             && thisIndexType == GetPaletteIndexType(GetClosestPaletteIndex(palette, rgbaSrc + 4 * (width + 1))))
                         {
                             // Bottom right
@@ -353,36 +354,35 @@ namespace OpenRCT2::Drawing
             }
         }
 
-        return paletteIndex;
+        return paletteIndex.value_or(kPaletteTransparent);
     }
 
-    int32_t ImageImporter::GetPaletteIndex(const GamePalette& palette, int16_t* colour)
+    std::optional<int32_t> ImageImporter::TryGetStandardPaletteIndex(const int16_t* colour)
     {
-        if (!IsTransparentPixel(colour))
+        std::optional<int32_t> result;
+        if (IsTransparentPixel(colour))
         {
-            for (uint32_t i = 0; i < kGamePaletteSize; i++)
+            result.emplace(kPaletteTransparent);
+        }
+        else
+        {
+            const auto& palette = StandardPalette;
+            for (uint32_t i = 1; i < kGamePaletteSize; i++)
             {
                 if (static_cast<int16_t>(palette[i].red) == colour[0] && static_cast<int16_t>(palette[i].green) == colour[1]
                     && static_cast<int16_t>(palette[i].blue) == colour[2])
                 {
-                    return i;
+                    result.emplace(i);
+                    break;
                 }
             }
         }
-        return kPaletteTransparent;
+        return result;
     }
 
     bool ImageImporter::IsTransparentPixel(const int16_t* colour)
     {
         return colour[3] < 128;
-    }
-
-    /**
-     * @returns true if this colour is in the standard palette.
-     */
-    bool ImageImporter::IsInPalette(const GamePalette& palette, int16_t* colour)
-    {
-        return !(GetPaletteIndex(palette, colour) == kPaletteTransparent && !IsTransparentPixel(colour));
     }
 
     /**
