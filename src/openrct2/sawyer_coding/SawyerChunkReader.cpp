@@ -47,7 +47,7 @@ namespace OpenRCT2::SawyerCoding
         }
     }
 
-    std::shared_ptr<SawyerChunk> SawyerChunkReader::ReadChunk()
+    std::unique_ptr<SawyerChunk> SawyerChunkReader::ReadChunk()
     {
         uint64_t originalPosition = _stream->GetPosition();
         try
@@ -75,7 +75,7 @@ namespace OpenRCT2::SawyerCoding
                         throw SawyerChunkException(kExceptionMessageZeroSizedChunk);
                     }
 
-                    return std::make_shared<SawyerChunk>(static_cast<ChunkEncoding>(header.encoding), std::move(buffer));
+                    return std::make_unique<SawyerChunk>(header.encoding, std::move(buffer));
                 }
                 default:
                     throw SawyerChunkException(kExceptionMessageInvalidChunkEncoding);
@@ -89,7 +89,7 @@ namespace OpenRCT2::SawyerCoding
         }
     }
 
-    std::shared_ptr<SawyerChunk> SawyerChunkReader::ReadChunkTrack()
+    std::unique_ptr<SawyerChunk> SawyerChunkReader::ReadChunkTrack()
     {
         uint64_t originalPosition = _stream->GetPosition();
         try
@@ -114,7 +114,7 @@ namespace OpenRCT2::SawyerCoding
             {
                 throw SawyerChunkException(kExceptionMessageZeroSizedChunk);
             }
-            return std::make_shared<SawyerChunk>(ChunkEncoding::rle, std::move(buffer));
+            return std::make_unique<SawyerChunk>(ChunkEncoding::rle, std::move(buffer));
         }
         catch (const std::exception&)
         {

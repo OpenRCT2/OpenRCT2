@@ -338,7 +338,7 @@ namespace OpenRCT2
             else
             {
                 // Read object and save to new file
-                std::shared_ptr<SawyerChunk> chunk = chunkReader.ReadChunk();
+                auto chunk = chunkReader.ReadChunk();
                 AddObject(&entry, chunk->GetData(), chunk->GetLength());
             }
         }
