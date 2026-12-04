@@ -3853,3 +3853,21 @@ STR_7078    :Kieferngrün
 STR_7079    :Rubin
 STR_7080    :Tiefblau
 STR_7081    :Silber
+STR_7082    :Streckendesign erfolgreich installiert
+STR_7083    :Streckendesign wurde bereits installiert
+STR_7084    :Landstilwähler. Auf beliebige Kachel auf der Karte klicken, um den selben Stil für die Landschaftsgestaltung auszuwählen
+STR_7085    :Mehrspielerserver beitreten
+STR_7086    :Neuen Server hosten
+STR_7087    :Aus Szenario starten …
+STR_7088    :Aus gespeichertem Spiel starten …
+STR_7089    :Server öffentlich auf der OpenRCT2-Serverliste ankündigen
+STR_7090    :Spieler online: {BLACK}{COMMA32}
+STR_7091    :Neu
+STR_7092    :Entfernen
+STR_7093    :Umbenennen
+STR_7094    :Genehmigungen für Gruppen bearbeiten:
+STR_7095    :Gruppen verwalten:
+STR_7096    :Standardgruppe für neue Spieler:
+STR_7097    :Das Forschungsfenster öffnen, um neue Fahrgeschäfte und Szenerie zu erforschen, Prioritäten und die Finanzierung festzulegen
+STR_7098    :Prioritäten für Forschung u. Entwicklung festlegen
+STR_7099    :Finanzierung für Forschung u. Entwicklung festlegen
