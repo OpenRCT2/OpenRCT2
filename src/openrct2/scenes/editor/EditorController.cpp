@@ -795,8 +795,7 @@ namespace OpenRCT2::Editor
                     const auto rideNames = GetRidesUsingMusicObject(item);
                     if (!rideNames.empty())
                     {
-                        const auto error = FormatStringID(
-                            STR_OBJECT_SELECTION_ERR_CURRENTLY_IN_USE_BY, rideNames.c_str());
+                        const auto error = FormatStringID(STR_OBJECT_SELECTION_ERR_CURRENTLY_IN_USE_BY, rideNames.c_str());
                         return ObjectSelectionError(isMasterObject, error);
                     }
                 }
