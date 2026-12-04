@@ -25,9 +25,8 @@ using namespace OpenRCT2;
 static constexpr ImageIndex kBaseImageID = SPR_IMAGE_LIST_BEGIN;
 static constexpr uint32_t kMaxImages = SPR_IMAGE_LIST_END - kBaseImageID;
 
-static bool _initialised = false;
-static std::vector<ImageList> _freeLists;
-static uint32_t _allocatedImageCount;
+static std::vector<ImageList> _freeLists{ { kBaseImageID, kMaxImages } };
+static uint32_t _allocatedImageCount = 0;
 
 #ifdef DEBUG_LEVEL_1
 static std::list<ImageList> _allocatedLists;
@@ -59,19 +58,6 @@ static bool AllocatedListRemove(uint32_t baseImageId, uint32_t count)
 static uint32_t GetNumFreeImagesRemaining()
 {
     return kMaxImages - _allocatedImageCount;
-}
-
-static void InitialiseImageList()
-{
-    Guard::Assert(!_initialised, GUARD_LINE);
-
-    _freeLists.clear();
-    _freeLists.emplace_back(kBaseImageID, kMaxImages);
-#ifdef DEBUG_LEVEL_1
-    _allocatedLists.clear();
-#endif
-    _allocatedImageCount = 0;
-    _initialised = true;
 }
 
 static ImageIndex TryAllocateImageList(uint32_t count)
@@ -107,11 +93,6 @@ static uint32_t AllocateImageList(uint32_t count)
 {
     Guard::Assert(count != 0, GUARD_LINE);
 
-    if (!_initialised)
-    {
-        InitialiseImageList();
-    }
-
     const uint32_t freeImagesRemaining = GetNumFreeImagesRemaining();
     if (freeImagesRemaining >= count)
     {
@@ -122,7 +103,6 @@ static uint32_t AllocateImageList(uint32_t count)
 
 static void FreeImageList(ImageIndex baseImageId, uint32_t count)
 {
-    Guard::Assert(_initialised, GUARD_LINE);
     Guard::Assert(baseImageId >= kBaseImageID, GUARD_LINE);
 
 #ifdef DEBUG_LEVEL_1
