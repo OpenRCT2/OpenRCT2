@@ -253,8 +253,8 @@ ResultWithMessage TrackRemoveStationElement(const CoordsXYZD& loc, RideId rideIn
 
     if (ride->getRideTypeDescriptor().flags.has(RtdFlag::hasSinglePieceStation))
     {
-        TileElement* tileElement = MapGetTrackElementAtWithDirectionFromRide(loc, rideIndex);
-        if (tileElement != nullptr)
+        auto* trackElement = MapGetTrackElementAtWithDirectionFromRide(loc, rideIndex);
+        if (trackElement != nullptr)
         {
             if (flags.has(CommandFlag::apply))
             {

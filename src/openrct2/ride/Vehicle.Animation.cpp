@@ -878,8 +878,8 @@ namespace OpenRCT2
         if (animation_frame == 0)
         {
             auto trackType = GetTrackType();
-            TileElement* trackElement = MapGetTrackElementAtOfTypeSeq(TrackLocation, trackType, 0);
-            if (trackElement != nullptr && trackElement->asTrack()->hasChain())
+            TrackElement* trackElement = MapGetTrackElementAtOfTypeSeq(TrackLocation, trackType, 0);
+            if (trackElement != nullptr && trackElement->hasChain())
             {
                 // start flapping, bird
                 animation_frame = 1;

@@ -1011,10 +1011,11 @@ namespace OpenRCT2
     // Therefore, it will return true if anything is amiss.
     bool Vehicle::CurrentTowerElementIsTop()
     {
-        TileElement* tileElement = MapGetTrackElementAtOfType(TrackLocation, GetTrackType());
-        if (tileElement == nullptr)
+        TrackElement* firstTrackElement = MapGetTrackElementAtOfType(TrackLocation, GetTrackType());
+        if (firstTrackElement == nullptr)
             return true;
 
+        auto* tileElement = firstTrackElement->as<TileElement>();
         while (!tileElement->isLastForTile())
         {
             tileElement++;
@@ -1341,8 +1342,8 @@ namespace OpenRCT2
         TrackBeginEnd output{};
         int32_t direction{};
 
-        CoordsXYE xyElement = { frontVehicle->TrackLocation,
-                                MapGetTrackElementAtOfTypeSeq(frontVehicle->TrackLocation, frontVehicle->GetTrackType(), 0) };
+        auto* trackElement = MapGetTrackElementAtOfTypeSeq(frontVehicle->TrackLocation, frontVehicle->GetTrackType(), 0);
+        CoordsXYE xyElement = { frontVehicle->TrackLocation, trackElement->as<TileElement>() };
         int32_t curZ = frontVehicle->TrackLocation.z;
 
         if (xyElement.element != nullptr && status != Status::arriving)
@@ -1413,8 +1414,8 @@ namespace OpenRCT2
             }
         }
 
-        xyElement = { backVehicle->TrackLocation,
-                      MapGetTrackElementAtOfTypeSeq(backVehicle->TrackLocation, backVehicle->GetTrackType(), 0) };
+        auto* trackElement2 = MapGetTrackElementAtOfTypeSeq(backVehicle->TrackLocation, backVehicle->GetTrackType(), 0);
+        xyElement = { backVehicle->TrackLocation, trackElement2->as<TileElement>() };
         if (xyElement.element == nullptr)
         {
             return;
