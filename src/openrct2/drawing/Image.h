@@ -13,7 +13,7 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <list>
+#include <span>
 
 namespace OpenRCT2
 {
@@ -23,10 +23,10 @@ namespace OpenRCT2
 struct ImageList
 {
     ImageIndex BaseId{};
-    ImageIndex Count{};
+    uint32_t Count{};
 
     ImageList() = default;
-    ImageList(ImageIndex baseId, ImageIndex count)
+    ImageList(ImageIndex baseId, uint32_t count)
         : BaseId(baseId)
         , Count(count)
     {
@@ -34,17 +34,7 @@ struct ImageList
 
     bool Contains(ImageIndex index) const
     {
-        return index >= BaseId && index < GetEnd();
-    }
-
-    ImageIndex GetEnd() const
-    {
-        return BaseId + Count;
-    }
-
-    static ImageList FromBeginEnd(ImageIndex begin, ImageIndex end)
-    {
-        return ImageList(begin, end - begin);
+        return index >= BaseId && index < BaseId + Count;
     }
 };
 
@@ -63,4 +53,4 @@ void GfxObjectFreeImages(uint32_t baseImageId, uint32_t count);
 void GfxObjectCheckAllImagesFreed();
 size_t ImageListGetUsedCount();
 size_t ImageListGetMaximum();
-const std::list<ImageList>& GetAvailableAllocationRanges();
+std::span<const ImageList> GetAvailableAllocationRanges();
