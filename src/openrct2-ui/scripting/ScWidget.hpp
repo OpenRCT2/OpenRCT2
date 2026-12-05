@@ -1095,7 +1095,9 @@ namespace OpenRCT2::Scripting
             static constexpr JSCFunctionListEntry kFuncs[] = {
                 JS_CGETSET_DEF("maxLength", ScTextBoxWidget::maxLength_get, ScTextBoxWidget::maxLength_set),
                 JS_CGETSET_DEF("caret", ScTextBoxWidget::caret_get, ScTextBoxWidget::caret_set),
-                JS_CGETSET_DEF("text", ScWidget::text_get, ScWidget::text_set), JS_CFUNC_DEF("focus", 0, ScTextBoxWidget::focus)
+                JS_CGETSET_DEF("text", ScWidget::text_get, ScWidget::text_set),
+                JS_CGETSET_DEF("isFocused", ScTextBoxWidget::isFocused_get, nullptr),
+                JS_CFUNC_DEF("focus", 0, ScTextBoxWidget::focus),
             };
             RegisterDerived(ctx, gScWidget, kFuncs);
         }
@@ -1149,6 +1151,17 @@ namespace OpenRCT2::Scripting
                 Invalidate(thisVal);
             }
             return JS_UNDEFINED;
+        }
+
+        static JSValue isFocused_get(JSContext* ctx, JSValue thisVal)
+        {
+            WidgetData data = GetWidgetData(thisVal);
+            auto w = GetWindow(data._class, data._number);
+            if (IsCustomWindow(w))
+            {
+                return JS_NewBool(ctx, IsActive(w, data._widgetIndex));
+            }
+            return JS_NewBool(ctx, false);
         }
 
         static JSValue focus(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
