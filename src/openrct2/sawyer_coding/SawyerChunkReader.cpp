@@ -47,7 +47,7 @@ namespace OpenRCT2::SawyerCoding
         }
     }
 
-    std::shared_ptr<SawyerChunk> SawyerChunkReader::ReadChunk()
+    std::unique_ptr<SawyerChunk> SawyerChunkReader::ReadChunk()
     {
         uint64_t originalPosition = _stream->GetPosition();
         try
@@ -63,7 +63,7 @@ namespace OpenRCT2::SawyerCoding
                 case ChunkEncoding::rleCompressed:
                 case ChunkEncoding::rotate:
                 {
-                    auto compressedData = std::make_unique<uint8_t[]>(header.length);
+                    auto compressedData = std::make_unique_for_overwrite<uint8_t[]>(header.length);
                     if (_stream->TryRead(compressedData.get(), header.length) != header.length)
                     {
                         throw SawyerChunkException(kExceptionMessageCorruptChunkSize);
@@ -75,7 +75,7 @@ namespace OpenRCT2::SawyerCoding
                         throw SawyerChunkException(kExceptionMessageZeroSizedChunk);
                     }
 
-                    return std::make_shared<SawyerChunk>(static_cast<ChunkEncoding>(header.encoding), std::move(buffer));
+                    return std::make_unique<SawyerChunk>(header.encoding, std::move(buffer));
                 }
                 default:
                     throw SawyerChunkException(kExceptionMessageInvalidChunkEncoding);
@@ -89,32 +89,31 @@ namespace OpenRCT2::SawyerCoding
         }
     }
 
-    std::shared_ptr<SawyerChunk> SawyerChunkReader::ReadChunkTrack()
+    std::unique_ptr<SawyerChunk> SawyerChunkReader::ReadChunkTrack()
     {
         uint64_t originalPosition = _stream->GetPosition();
         try
         {
             // Remove 4 as we don't want to touch the checksum at the end of the file
-            int64_t compressedDataLength64 = _stream->GetLength() - _stream->GetPosition() - 4;
-            if (compressedDataLength64 < 0 || compressedDataLength64 > std::numeric_limits<uint32_t>::max())
+            int64_t compressedDataLength = _stream->GetLength() - _stream->GetPosition() - 4;
+            if (compressedDataLength < 0 || compressedDataLength > std::numeric_limits<uint32_t>::max())
             {
                 throw SawyerChunkException(kExceptionMessageZeroSizedChunk);
             }
-            uint32_t compressedDataLength = compressedDataLength64;
-            auto compressedData = std::make_unique<uint8_t[]>(compressedDataLength);
+            auto compressedData = std::make_unique_for_overwrite<uint8_t[]>(compressedDataLength);
 
-            if (_stream->TryRead(compressedData.get(), compressedDataLength) != compressedDataLength)
+            if (_stream->TryRead(compressedData.get(), compressedDataLength) != static_cast<uint32_t>(compressedDataLength))
             {
                 throw SawyerChunkException(kExceptionMessageCorruptChunkSize);
             }
 
-            ChunkHeader header{ ChunkEncoding::rle, compressedDataLength };
+            ChunkHeader header{ ChunkEncoding::rle, static_cast<uint32_t>(compressedDataLength) };
             auto buffer = DecodeChunk(compressedData.get(), header);
             if (buffer.GetLength() == 0)
             {
                 throw SawyerChunkException(kExceptionMessageZeroSizedChunk);
             }
-            return std::make_shared<SawyerChunk>(ChunkEncoding::rle, std::move(buffer));
+            return std::make_unique<SawyerChunk>(ChunkEncoding::rle, std::move(buffer));
         }
         catch (const std::exception&)
         {
@@ -129,34 +128,29 @@ namespace OpenRCT2::SawyerCoding
         auto chunk = ReadChunk();
         auto chunkData = static_cast<const uint8_t*>(chunk->GetData());
         auto chunkLength = chunk->GetLength();
-        if (chunkLength > length)
+        if (chunkLength >= length)
         {
             std::memcpy(dst, chunkData, length);
         }
         else
         {
             std::memcpy(dst, chunkData, chunkLength);
-            auto remainingLength = length - chunkLength;
-            if (remainingLength > 0)
-            {
-                auto offset = static_cast<uint8_t*>(dst) + chunkLength;
-                std::fill_n(offset, remainingLength, 0x00);
-            }
+            std::memset(static_cast<uint8_t*>(dst) + chunkLength, 0, length - chunkLength);
         }
     }
 
     static MemoryStream DecodeChunkRLE(const void* src, size_t srcLength)
     {
-        MemoryStream buf;
+        MemoryStream buf(2 * srcLength); // Generous estimate
 
         auto src8 = static_cast<const uint8_t*>(src);
         for (size_t i = 0; i < srcLength; i++)
         {
-            uint8_t rleCodeByte = src8[i];
+            const uint8_t rleCodeByte = src8[i];
             if (rleCodeByte & 128)
             {
                 i++;
-                size_t count = 257 - rleCodeByte;
+                const size_t count = 257 - rleCodeByte;
 
                 if (i >= srcLength)
                 {
@@ -167,14 +161,13 @@ namespace OpenRCT2::SawyerCoding
                     throw SawyerChunkException(kExceptionMessageDestinationTooSmall);
                 }
 
-                for (size_t n = 0; n < count; n++)
-                {
-                    buf.WriteValue(src8[i]);
-                }
+                void* space = buf.WriteDirectStart(count);
+                std::memset(space, src8[i], count);
+                buf.WriteDirectCommit(count);
             }
             else
             {
-                const auto len = rleCodeByte + 1;
+                const size_t len = rleCodeByte + 1;
 
                 if (i + 1 >= srcLength)
                 {
@@ -201,7 +194,7 @@ namespace OpenRCT2::SawyerCoding
 
     static MemoryStream DecodeChunkRepeat(const void* src, size_t srcLength)
     {
-        MemoryStream buf;
+        MemoryStream buf(2 * srcLength); // Generous estimate
 
         auto src8 = static_cast<const uint8_t*>(src);
         for (size_t i = 0; i < srcLength; i++)
@@ -217,21 +210,20 @@ namespace OpenRCT2::SawyerCoding
             }
             else
             {
-                size_t count = (src8[i] & 7) + 1;
-                int32_t offset = static_cast<int32_t>(src8[i] >> 3) - 32;
-                const uint8_t* copySrc = static_cast<const uint8_t*>(buf.GetData()) + (buf.GetLength() + offset);
+                const size_t count = (src8[i] & 7) + 1;
+                const size_t offset = 32 - (src8[i] >> 3);
+                const size_t streamLength = buf.GetLength();
 
-                if (copySrc < static_cast<const uint8_t*>(buf.GetData())
-                    || copySrc + count > static_cast<const uint8_t*>(buf.GetData()) + buf.GetLength())
+                if (offset > streamLength || count > offset)
                 {
                     throw SawyerChunkException(kExceptionMessageCorruptRLE);
                 }
 
-                // We need a temporary buffer as the vector might invalidate the pointer.
-                uint8_t temp[16];
-                std::memcpy(temp, copySrc, count);
-
-                buf.Write(temp, count);
+                const size_t srcPos = streamLength - offset;
+                void* dst = buf.WriteDirectStart(count);
+                const void* copySrc = static_cast<const uint8_t*>(buf.GetData()) + srcPos;
+                std::memcpy(dst, copySrc, count);
+                buf.WriteDirectCommit(count);
             }
         }
 
@@ -246,7 +238,7 @@ namespace OpenRCT2::SawyerCoding
 
     static MemoryStream DecodeChunkRotate(const void* src, size_t srcLength)
     {
-        MemoryStream buf;
+        MemoryStream buf(srcLength); // Exact size
 
         auto src8 = static_cast<const uint8_t*>(src);
 
