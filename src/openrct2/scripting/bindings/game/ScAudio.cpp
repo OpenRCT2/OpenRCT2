@@ -162,14 +162,12 @@ namespace OpenRCT2::Scripting
         }
         catch (...)
         {
-            JS_ThrowPlainError(ctx, "Invalid base64 data");
-            return JS_EXCEPTION;
+            return JS_ThrowPlainError(ctx, "Invalid base64 data");
         }
 
         if (!isSupportedWav(bytes))
         {
-            JS_ThrowPlainError(ctx, "Unable to load sound. Only PCM WAV files (8 or 16 bit) are supported.");
-            return JS_EXCEPTION;
+            return JS_ThrowPlainError(ctx, "Unable to load sound. Only PCM WAV files (8 or 16 bit) are supported.");
         }
 
         auto& scriptEngine = GetContext()->GetScriptEngine();
@@ -179,8 +177,7 @@ namespace OpenRCT2::Scripting
         auto* source = audioContext.CreateStreamFromWAV(std::make_unique<MemoryStream>(bytes));
         if (source == nullptr)
         {
-            JS_ThrowPlainError(ctx, "Unable to load sound. Only PCM WAV files (8 or 16 bit) are supported.");
-            return JS_EXCEPTION;
+            return JS_ThrowPlainError(ctx, "Unable to load sound. Only PCM WAV files (8 or 16 bit) are supported.");
         }
 
         subscribeToCleanup();
@@ -199,8 +196,7 @@ namespace OpenRCT2::Scripting
         auto* sound = findCustomSound(handle);
         if (sound == nullptr || sound->owner != plugin)
         {
-            JS_ThrowPlainError(ctx, "This plugin did not load the specified sound.");
-            return JS_EXCEPTION;
+            return JS_ThrowPlainError(ctx, "This plugin did not load the specified sound.");
         }
 
         // The mixer drops channels whose source has been released, so any playing instances stop.
@@ -277,8 +273,7 @@ namespace OpenRCT2::Scripting
             auto* sound = findCustomSound(handle);
             if (sound == nullptr)
             {
-                JS_ThrowPlainError(ctx, "Invalid sound handle.");
-                return JS_EXCEPTION;
+                return JS_ThrowPlainError(ctx, "Invalid sound handle.");
             }
             playSource(sound->source, 0, Audio::MixerGroup::sound, position, rate, volume);
             return JS_UNDEFINED;
@@ -305,8 +300,7 @@ namespace OpenRCT2::Scripting
         auto* source = Audio::getMusicSource(songName);
         if (source == nullptr)
         {
-            JS_ThrowPlainError(ctx, "Unable to play music. The music object is not loaded.");
-            return JS_EXCEPTION;
+            return JS_ThrowPlainError(ctx, "Unable to play music. The music object is not loaded.");
         }
 
         auto channel = playSource(source, 0, Audio::MixerGroup::rideMusic, position, rate, volume);

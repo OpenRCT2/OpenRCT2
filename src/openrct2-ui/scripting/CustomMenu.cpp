@@ -243,8 +243,7 @@ namespace OpenRCT2::Scripting
             if (!JS_IsString(idVal))
             {
                 JS_FreeValue(ctx, idVal);
-                JS_ThrowTypeError(ctx, "Invalid id. Expected string");
-                return JS_EXCEPTION;
+                return JS_ThrowTypeError(ctx, "Invalid id. Expected string");
             }
 
             CustomTool customTool;

@@ -145,8 +145,7 @@ namespace OpenRCT2::Scripting
             auto newElement = TileElementInsert(pos, 0, TileElementType::surface);
             if (newElement == nullptr)
             {
-                JS_ThrowPlainError(ctx, "Unable to allocate element.");
-                return JS_EXCEPTION;
+                return JS_ThrowPlainError(ctx, "Unable to allocate element.");
             }
 
             // Inefficient, requires a dedicated method in tile element manager
@@ -173,8 +172,7 @@ namespace OpenRCT2::Scripting
         }
         else
         {
-            JS_ThrowPlainError(ctx, "Index must be between zero and the number of elements on the tile.");
-            return JS_EXCEPTION;
+            return JS_ThrowPlainError(ctx, "Index must be between zero and the number of elements on the tile.");
         }
     }
 
