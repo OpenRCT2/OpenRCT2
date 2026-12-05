@@ -488,7 +488,7 @@ namespace OpenRCT2
                 }
             }
 
-            LOG_VERBOSE("%u / %u objects unloaded", numObjectsUnloaded, totalObjectsLoaded);
+            LOG_VERBOSE("%zu / %zu objects unloaded", numObjectsUnloaded, totalObjectsLoaded);
         }
 
         template<typename T>
@@ -676,6 +676,16 @@ namespace OpenRCT2
                 objects.push_back(loadedObject);
             }
 
+            // Unload objects which are not in the required list.
+            if (objects.empty())
+            {
+                UnloadAllTransient();
+            }
+            else
+            {
+                UnloadObjectsExcept(objects);
+            }
+
             // Load objects
             for (auto* obj : newLoadedObjects)
             {
@@ -690,16 +700,6 @@ namespace OpenRCT2
                     UnloadObject(object);
                 }
                 throw ObjectLoadException(std::move(badObjects));
-            }
-
-            // Unload objects which are not in the required list.
-            if (objects.empty())
-            {
-                UnloadAllTransient();
-            }
-            else
-            {
-                UnloadObjectsExcept(objects);
             }
 
             // Set the new object lists
@@ -722,7 +722,7 @@ namespace OpenRCT2
                 list[otl.Index] = otl.LoadedObject;
             }
 
-            LOG_VERBOSE("%u / %u new objects loaded", newLoadedObjects.size(), requiredObjects.size());
+            LOG_VERBOSE("%zu / %zu new objects loaded", newLoadedObjects.size(), requiredObjects.size());
         }
 
         Object* GetOrLoadObject(const ObjectRepositoryItem* ori)
