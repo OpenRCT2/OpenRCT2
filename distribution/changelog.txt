@@ -31,6 +31,7 @@
 - Fix: [#21418] Cannot place scenery in top 30 or so units, unless the terrain is raised.
 - Fix: [#23866] The `object_count` console command stops counting at the first empty object slot.
 - Fix: [#24082] [Plugin] `objectManager.getInstalledObject()` returns null for DAT objects.
+- Fix: [#24940] Hybrid Coaster large gentle banked turns draw over adjacent land edges when underground.
 - Fix: [#25395] `openrct2 <command> -h` fails instead of showing help for the command, and `openrct2 -ha` leaves out the command name.
 - Fix: [#26929] Connecting to a server or plugin socket that refuses the connection is reported as connected.
 - Fix: [#26957] The frame 0 image is skipped when changing the state from `swim` to `flyAway`.
@@ -44,6 +45,7 @@
 - Fix: [#27392] Crash in `BannerSetStyleAction` when called on something that is not a banner.
 - Fix: [#27409] The ‘not enough cash’ message and track design costs show the wrong amount on big-endian systems.
 - Fix: [#27447] Make ‘Remove ducks’ cheat skip frozen ducks.
+- Fix: [#27478] Hybrid Coaster large gentle banked turns are not visible in tunnels at certain angles.
 
 0.5.7 (2026-11-01)
 ------------------------------------------------------------------------
