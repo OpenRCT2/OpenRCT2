@@ -15,6 +15,9 @@
 #include "../interface/ScreenCoords.hpp"
 #include "G1Element.h"
 
+#include <optional>
+#include <vector>
+
 namespace OpenRCT2::Drawing
 {
     enum class ImportMode : uint8_t
@@ -84,9 +87,8 @@ namespace OpenRCT2::Drawing
 
         static int32_t CalculatePaletteIndex(
             ImportMode mode, int16_t* rgbaSrc, int32_t x, int32_t y, int32_t width, int32_t height);
-        static int32_t GetPaletteIndex(const GamePalette& palette, int16_t* colour);
+        static std::optional<int32_t> TryGetStandardPaletteIndex(const int16_t* colour);
         static bool IsTransparentPixel(const int16_t* colour);
-        static bool IsInPalette(const GamePalette& palette, int16_t* colour);
         static bool IsChangablePixel(int32_t paletteIndex);
         static PaletteIndexType GetPaletteIndexType(int32_t paletteIndex);
         static int32_t GetClosestPaletteIndex(const GamePalette& palette, const int16_t* colour);
