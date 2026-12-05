@@ -11,6 +11,7 @@
 
 #include <cstdint>
 #include <string>
+#include <string_view>
 
 using utf8 = char;
 using utf8string = utf8*;
