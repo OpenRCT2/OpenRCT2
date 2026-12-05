@@ -32,10 +32,8 @@ namespace OpenRCT2
     private:
         FILE* _file = nullptr;
         void* _asset = nullptr;
-        bool _ownsFilePtr = false;
         bool _canRead = false;
         bool _canWrite = false;
-        bool _disposed = false;
         uint64_t _fileSize = 0;
 
     public:
