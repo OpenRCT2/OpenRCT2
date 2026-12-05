@@ -3870,3 +3870,6 @@ STR_7093    :Hernoemen
 STR_7094    :Permissies van deze groep aanpassen:
 STR_7095    :Groepen beheren:
 STR_7096    :Standaardgroep voor nieuwe spelers:
+STR_7097    :Opent het venster voor Onderzoek & Ontwikkeling, waarmee je meer attracties en decor kunt uitvinden, prioriteiten kunt aanpassen en het onderzoeksbudget kunt veranderen.
+STR_7098    :Onderzoeksprioriteiten instellen
+STR_7099    :Onderzoeksbudget instellen
