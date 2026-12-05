@@ -2484,6 +2484,11 @@ declare global {
         totalCustomers: number;
 
         /**
+         * Customer count in the last 10 * 960 game ticks (sliding window)
+         */
+        customerHistory: number[];
+
+        /**
          * The date in months when the ride was built.
          * Subtract this from `date.monthsElapsed` to get the age.
          */
