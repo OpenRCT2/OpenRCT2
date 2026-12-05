@@ -5403,6 +5403,10 @@ declare global {
          */
         caret: number;
         maxLength: number;
+        /**
+         * Whether the textbox currently has focus (i.e. is being typed into).
+         */
+        readonly isFocused: boolean;
         focus(): void;
     }
 
