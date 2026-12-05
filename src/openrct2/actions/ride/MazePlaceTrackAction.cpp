@@ -15,6 +15,7 @@
 #include "../../management/Finance.h"
 #include "../../ride/MazeCost.h"
 #include "../../ride/RideData.h"
+#include "../../ui/WindowManager.h"
 #include "../../world/ConstructionClearance.h"
 #include "../../world/Footpath.h"
 #include "../../world/Map.h"
@@ -204,6 +205,11 @@ namespace OpenRCT2::GameActions
         if (ride->mazeTiles == 1)
         {
             ride->overallView = startLoc;
+            if (!flags.has(CommandFlag::ghost))
+            {
+                auto* windowMgr = Ui::GetWindowManager();
+                windowMgr->BroadcastIntent(Intent(INTENT_ACTION_REFRESH_RIDE_LIST));
+            }
         }
 
         return res;
