@@ -1458,7 +1458,7 @@ namespace OpenRCT2::Network
             new_playerid = connection.player->id;
         }
         Packet packet(Command::auth);
-        packet << static_cast<uint32_t>(connection.authStatus) << new_playerid;
+        packet << connection.authStatus << new_playerid;
         if (connection.authStatus == Auth::badVersion)
         {
             packet.writeString(GetVersion());
@@ -2398,9 +2398,7 @@ namespace OpenRCT2::Network
 
     void NetworkBase::Client_Handle_AUTH(Connection& connection, Packet& packet)
     {
-        uint32_t auth_status;
-        packet >> auth_status >> const_cast<uint8_t&>(player_id);
-        connection.authStatus = static_cast<Auth>(auth_status);
+        packet >> connection.authStatus >> player_id;
         switch (connection.authStatus)
         {
             case Auth::ok:
