@@ -28,6 +28,7 @@
 #include "Map.h"
 #include "MapAnimation.h"
 #include "MapOwnership.h"
+#include "TileElementsView.h"
 #include "Wall.h"
 #include "tile_element/BannerElement.h"
 #include "tile_element/EntranceElement.h"
@@ -113,15 +114,11 @@ namespace OpenRCT2
 
     PathElement* MapGetFootpathElement(const CoordsXYZ& coords)
     {
-        TileElement* tileElement = MapGetFirstElementAt(coords);
-        do
+        for (auto* pathElement : TileElementsView<PathElement>(coords))
         {
-            if (tileElement == nullptr)
-                break;
-            auto* pathElement = tileElement->asPath();
-            if (pathElement != nullptr && pathElement->getBaseZ() == coords.z)
+            if (pathElement->getBaseZ() == coords.z)
                 return pathElement;
-        } while (!(tileElement++)->isLastForTile());
+        }
 
         return nullptr;
     }
@@ -178,23 +175,17 @@ namespace OpenRCT2
             return nullptr;
         }
 
-        TileElement* tileElement = MapGetFirstElementAt(footpathPos);
-        if (tileElement == nullptr)
-            return nullptr;
-        do
+        for (auto* pathElement : TileElementsView<PathElement>(footpathPos))
         {
-            if (tileElement->getType() != TileElementType::path)
-                continue;
-            auto pathElement = tileElement->asPath();
             if (pathElement->isQueue())
                 continue;
-            if (tileElement->getBaseZ() != footpathPos.z)
+            if (pathElement->getBaseZ() != footpathPos.z)
                 continue;
             if (!(pathElement->getEdgesAndCorners() & requireEdges))
                 continue;
 
             return pathElement;
-        } while (!(tileElement++)->isLastForTile());
+        }
 
         return nullptr;
     }
@@ -352,38 +343,33 @@ namespace OpenRCT2
         qsort(neighbourList->items, neighbourList->count, sizeof(FootpathNeighbour), FootpathNeighbourCompare);
     }
 
-    static TileElement* FootpathGetElement(const CoordsXYRangedZ& footpathPos, int32_t direction)
+    static PathElement* FootpathGetElement(const CoordsXYRangedZ& footpathPos, int32_t direction)
     {
-        TileElement* tileElement = MapGetFirstElementAt(footpathPos);
-        if (tileElement == nullptr)
-            return nullptr;
-        do
+        for (auto* pathElement : TileElementsView<PathElement>(footpathPos))
         {
-            if (tileElement->getType() != TileElementType::path)
-                continue;
-
-            if (footpathPos.clearanceZ == tileElement->getBaseZ())
+            if (footpathPos.clearanceZ == pathElement->getBaseZ())
             {
-                if (tileElement->asPath()->isSloped())
+                if (pathElement->isSloped())
                 {
-                    auto slope = tileElement->asPath()->getSlopeDirection();
+                    auto slope = pathElement->getSlopeDirection();
                     if (slope != direction)
                         break;
                 }
-                return tileElement;
+                return pathElement;
             }
-            if (footpathPos.baseZ == tileElement->getBaseZ())
+            if (footpathPos.baseZ == pathElement->getBaseZ())
             {
-                if (!tileElement->asPath()->isSloped())
+                if (!pathElement->isSloped())
                     break;
 
-                auto slope = DirectionReverse(tileElement->asPath()->getSlopeDirection());
+                auto slope = DirectionReverse(pathElement->getSlopeDirection());
                 if (slope != direction)
                     break;
 
-                return tileElement;
+                return pathElement;
             }
-        } while (!(tileElement++)->isLastForTile());
+        }
+
         return nullptr;
     }
 
@@ -409,7 +395,7 @@ namespace OpenRCT2
         }
 
         int32_t z = tileElement->getBaseZ();
-        TileElement* targetFootpathElement = FootpathGetElement({ targetQueuePos, z - kLandHeightStep, z }, direction);
+        PathElement* targetFootpathElement = FootpathGetElement({ targetQueuePos, z - kLandHeightStep, z }, direction);
         if (targetFootpathElement != nullptr && !targetFootpathElement->asPath()->isQueue())
         {
             auto targetQueueElement = targetFootpathElement->asPath();
@@ -550,10 +536,7 @@ namespace OpenRCT2
         }
         else
         {
-            TileElement* tileElement = MapGetFirstElementAt(targetPos);
-            if (tileElement == nullptr)
-                return;
-            do
+            for (auto* tileElement : TileElementsView(targetPos))
             {
                 switch (tileElement->getType())
                 {
@@ -645,8 +628,7 @@ namespace OpenRCT2
                     default:
                         break;
                 }
-
-            } while (!(tileElement++)->isLastForTile());
+            }
         }
     }
 
@@ -950,22 +932,17 @@ namespace OpenRCT2
                 if (station.entrance.isNull())
                     continue;
 
-                TileElement* tileElement = MapGetFirstElementAt(station.entrance);
-                if (tileElement != nullptr)
+                for (auto* entranceElement : TileElementsView<EntranceElement>(station.entrance))
                 {
-                    do
-                    {
-                        if (tileElement->getType() != TileElementType::entrance)
-                            continue;
-                        if (tileElement->asEntrance()->getEntranceType() != EntranceType::rideEntrance)
-                            continue;
-                        if (tileElement->asEntrance()->getRideIndex() != rideIndex)
-                            continue;
+                    if (entranceElement->getEntranceType() != EntranceType::rideEntrance)
+                        continue;
+                    if (entranceElement->getRideIndex() != rideIndex)
+                        continue;
 
-                        Direction direction = DirectionReverse(tileElement->getDirection());
-                        FootpathChainRideQueue(
-                            rideIndex, ride->getStationIndex(&station), station.entrance.toCoordsXY(), tileElement, direction);
-                    } while (!(tileElement++)->isLastForTile());
+                    Direction direction = DirectionReverse(entranceElement->getDirection());
+                    FootpathChainRideQueue(
+                        rideIndex, ride->getStationIndex(&station), station.entrance.toCoordsXY(),
+                        reinterpret_cast<TileElement*>(entranceElement), direction);
                 }
             }
         }
@@ -981,7 +958,7 @@ namespace OpenRCT2
             {
                 const CoordsXY adjacentPathPosition = position + CoordsDirectionDelta[direction];
                 const int32_t z = pathElement.getBaseZ();
-                const TileElement* tileElement = FootpathGetElement(
+                const PathElement* tileElement = FootpathGetElement(
                     { adjacentPathPosition, z, z + kLandHeightStep }, direction);
 
                 if (tileElement == nullptr)
@@ -1288,15 +1265,10 @@ namespace OpenRCT2
      */
     static void FootpathClearWide(const CoordsXY& footpathPos)
     {
-        TileElement* tileElement = MapGetFirstElementAt(footpathPos);
-        if (tileElement == nullptr)
-            return;
-        do
+        for (auto* pathElement : TileElementsView<PathElement>(footpathPos))
         {
-            if (tileElement->getType() != TileElementType::path)
-                continue;
-            tileElement->asPath()->setWide(false);
-        } while (!(tileElement++)->isLastForTile());
+            pathElement->setWide(false);
+        }
     }
 
     /**
@@ -1305,23 +1277,18 @@ namespace OpenRCT2
      *  returns footpath element if it can be made wide
      *  returns NULL if it can not be made wide
      */
-    static TileElement* FootpathCanBeWide(const CoordsXYZ& footpathPos)
+    static PathElement* FootpathCanBeWide(const CoordsXYZ& footpathPos)
     {
-        TileElement* tileElement = MapGetFirstElementAt(footpathPos);
-        if (tileElement == nullptr)
-            return nullptr;
-        do
+        for (auto* pathElement : TileElementsView<PathElement>(footpathPos))
         {
-            if (tileElement->getType() != TileElementType::path)
+            if (footpathPos.z != pathElement->getBaseZ())
                 continue;
-            if (footpathPos.z != tileElement->getBaseZ())
+            if (pathElement->isQueue())
                 continue;
-            if (tileElement->asPath()->isQueue())
+            if (pathElement->isSloped())
                 continue;
-            if (tileElement->asPath()->isSloped())
-                continue;
-            return tileElement;
-        } while (!(tileElement++)->isLastForTile());
+            return pathElement;
+        }
 
         return nullptr;
     }
@@ -1359,28 +1326,22 @@ namespace OpenRCT2
         if (!(footpathPos.x & 0xE0) || (!(footpathPos.y & 0xE0)))
             return;
 
-        TileElement* tileElement = MapGetFirstElementAt(footpathPos);
-        if (tileElement == nullptr)
-            return;
-        do
+        for (auto* pathElement : TileElementsView<PathElement>(footpathPos))
         {
-            if (tileElement->getType() != TileElementType::path)
+            if (pathElement->isQueue())
                 continue;
 
-            if (tileElement->asPath()->isQueue())
+            if (pathElement->isSloped())
                 continue;
 
-            if (tileElement->asPath()->isSloped())
+            if (pathElement->getEdges() == 0)
                 continue;
 
-            if (tileElement->asPath()->getEdges() == 0)
-                continue;
-
-            auto height = tileElement->getBaseZ();
+            auto height = pathElement->getBaseZ();
 
             // pathList is a list of elements, set by Sub6A8ACF adjacent to x,y
             // Spanned from 0x00F3EFA8 to 0x00F3EFC7 (8 elements) in the original
-            std::array<TileElement*, 8> pathList;
+            std::array<PathElement*, 8> pathList;
             for (std::size_t direction = 0; direction < pathList.size(); ++direction)
             {
                 auto footpathLoc = CoordsXYZ(footpathPos + CoordsDirectionDelta[direction], height);
@@ -1388,27 +1349,27 @@ namespace OpenRCT2
             }
 
             uint8_t pathConnections = 0;
-            if (tileElement->asPath()->getEdges() & EDGE_NW)
+            if (pathElement->getEdges() & EDGE_NW)
             {
                 pathConnections |= FOOTPATH_CONNECTION_NW;
-                const auto* pathElement = std::get<3>(pathList);
-                if (pathElement != nullptr && pathElement->asPath()->isWide())
+                const auto* pathElement3 = std::get<3>(pathList);
+                if (pathElement3 != nullptr && pathElement3->isWide())
                 {
                     pathConnections &= ~FOOTPATH_CONNECTION_NW;
                 }
             }
 
-            if (tileElement->asPath()->getEdges() & EDGE_NE)
+            if (pathElement->getEdges() & EDGE_NE)
             {
                 pathConnections |= FOOTPATH_CONNECTION_NE;
-                const auto* pathElement = std::get<0>(pathList);
-                if (pathElement != nullptr && pathElement->asPath()->isWide())
+                const auto* pathElement0 = std::get<0>(pathList);
+                if (pathElement0 != nullptr && pathElement0->isWide())
                 {
                     pathConnections &= ~FOOTPATH_CONNECTION_NE;
                 }
             }
 
-            if (tileElement->asPath()->getEdges() & EDGE_SE)
+            if (pathElement->getEdges() & EDGE_SE)
             {
                 pathConnections |= FOOTPATH_CONNECTION_SE;
                 /* In the following:
@@ -1423,7 +1384,7 @@ namespace OpenRCT2
                 //}
             }
 
-            if (tileElement->asPath()->getEdges() & EDGE_SW)
+            if (pathElement->getEdges() & EDGE_SW)
             {
                 pathConnections |= FOOTPATH_CONNECTION_SW;
                 /* In the following:
@@ -1439,14 +1400,14 @@ namespace OpenRCT2
             }
 
             if ((pathConnections & FOOTPATH_CONNECTION_NW) && std::get<3>(pathList) != nullptr
-                && !std::get<3>(pathList)->asPath()->isWide())
+                && !std::get<3>(pathList)->isWide())
             {
                 constexpr uint8_t edgeMask1 = EDGE_SE | EDGE_SW;
                 const auto* pathElement0 = std::get<0>(pathList);
                 const auto* pathElement7 = std::get<7>(pathList);
-                if ((pathConnections & FOOTPATH_CONNECTION_NE) && pathElement7 != nullptr && !pathElement7->asPath()->isWide()
-                    && (pathElement7->asPath()->getEdges() & edgeMask1) == edgeMask1 && pathElement0 != nullptr
-                    && !pathElement0->asPath()->isWide())
+                if ((pathConnections & FOOTPATH_CONNECTION_NE) && pathElement7 != nullptr && !pathElement7->isWide()
+                    && (pathElement7->getEdges() & edgeMask1) == edgeMask1 && pathElement0 != nullptr
+                    && !pathElement0->isWide())
                 {
                     pathConnections |= FOOTPATH_CONNECTION_S;
                 }
@@ -1459,8 +1420,8 @@ namespace OpenRCT2
                 constexpr uint8_t edgeMask2 = EDGE_NE | EDGE_SE;
                 const auto* pathElement2 = std::get<2>(pathList);
                 const auto* pathElement6 = std::get<6>(pathList);
-                if ((pathConnections & FOOTPATH_CONNECTION_SW) && pathElement6 != nullptr && !(pathElement6)->asPath()->isWide()
-                    && (pathElement6->asPath()->getEdges() & edgeMask2) == edgeMask2 && pathElement2 != nullptr)
+                if ((pathConnections & FOOTPATH_CONNECTION_SW) && pathElement6 != nullptr && !(pathElement6)->isWide()
+                    && (pathElement6->getEdges() & edgeMask2) == edgeMask2 && pathElement2 != nullptr)
                 {
                     pathConnections |= FOOTPATH_CONNECTION_E;
                 }
@@ -1478,8 +1439,8 @@ namespace OpenRCT2
                 const auto* pathElement0 = std::get<0>(pathList);
                 const auto* pathElement4 = std::get<4>(pathList);
                 if ((pathConnections & FOOTPATH_CONNECTION_NE) && (pathElement4 != nullptr)
-                    && (pathElement4->asPath()->getEdges() & edgeMask1) == edgeMask1 && pathElement0 != nullptr
-                    && !pathElement0->asPath()->isWide())
+                    && (pathElement4->getEdges() & edgeMask1) == edgeMask1 && pathElement0 != nullptr
+                    && !pathElement0->isWide())
                 {
                     pathConnections |= FOOTPATH_CONNECTION_W;
                 }
@@ -1494,7 +1455,7 @@ namespace OpenRCT2
                 const auto* pathElement2 = std::get<2>(pathList);
                 const auto* pathElement5 = std::get<5>(pathList);
                 if ((pathConnections & FOOTPATH_CONNECTION_SW) && pathElement5 != nullptr
-                    && (pathElement5->asPath()->getEdges() & edgeMask2) == edgeMask2 && pathElement2 != nullptr)
+                    && (pathElement5->getEdges() & edgeMask2) == edgeMask2 && pathElement2 != nullptr)
                 {
                     pathConnections |= FOOTPATH_CONNECTION_N;
                 }
@@ -1527,11 +1488,11 @@ namespace OpenRCT2
             if (!(pathConnections
                   & (FOOTPATH_CONNECTION_NE | FOOTPATH_CONNECTION_SE | FOOTPATH_CONNECTION_SW | FOOTPATH_CONNECTION_NW)))
             {
-                uint8_t e = tileElement->asPath()->getEdgesAndCorners();
+                uint8_t e = pathElement->getEdgesAndCorners();
                 if ((e != 0b10101111) && (e != 0b01011111) && (e != 0b11101111))
-                    tileElement->asPath()->setWide(true);
+                    pathElement->setWide(true);
             }
-        } while (!(tileElement++)->isLastForTile());
+        }
     }
 
     bool FootpathIsBlockedByVehicle(const TileCoordsXYZ& position)
