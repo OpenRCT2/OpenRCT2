@@ -3880,3 +3880,6 @@ STR_7093    :Athainmnigh
 STR_7094    :Cuir ceadanna an ghrúpa in eagar:
 STR_7095    :Bainistigh grúpaí:
 STR_7096    :Grúpa réamhshocraithe d’imreoirí nua:
+STR_7097    :Oscail an fhuinneog thaighde chun tuilleadh marcaíochtaí agus radharcra a thaighde, tosaíochtaí a shocrú agus ciste a shocrú.
+STR_7098    :Socraigh tosaíochtaí le haghaidh taighde ⁊ forbartha
+STR_7099    :Socraigh ciste le haghaidh taighde ⁊ forbartha

@@ -3871,3 +3871,6 @@ STR_7093    :Renomear
 STR_7094    :Editar permissões do grupo:
 STR_7095    :Administrar grupos:
 STR_7096    :Grupo padrão para novos jogadores:
+STR_7097    :Abra a janela de pesquisas para pesquisar mais atrações e cenários, configure prioridades a financiamento.
+STR_7098    :Estabeleça prioridades para pesquisa e desenvolvimento
+STR_7099    :Estabeleça financiamento para pesquisa e desenvolvimento
