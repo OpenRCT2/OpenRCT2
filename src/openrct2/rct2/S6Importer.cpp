@@ -222,14 +222,14 @@ namespace OpenRCT2::RCT2
 
         void ReadChunk6(SawyerChunkReader& chunkReader, uint32_t sizeWithoutEntities)
         {
-            uint32_t entitiesSize = GetMaxEntities() * sizeof(Entity);
+            size_t entitiesSize = GetMaxEntities() * sizeof(Entity);
             size_t bufferSize = sizeWithoutEntities + entitiesSize;
-            std::vector<uint8_t> buffer(bufferSize);
-            chunkReader.ReadChunk(buffer.data(), buffer.size());
-            auto stream = MemoryStream(buffer.data(), buffer.size());
+            auto buffer = std::make_unique_for_overwrite<uint8_t[]>(bufferSize);
+            chunkReader.ReadChunk(buffer.get(), bufferSize);
+            auto stream = MemoryStream(buffer.get(), bufferSize);
 
-            uint32_t preEntitiesSize = sizeof(_s6.NextFreeTileElementPointerIndex);
-            uint32_t postEntitiesSize = sizeWithoutEntities - preEntitiesSize;
+            size_t preEntitiesSize = sizeof(_s6.NextFreeTileElementPointerIndex);
+            size_t postEntitiesSize = sizeWithoutEntities - preEntitiesSize;
 
             stream.Read(&_s6.NextFreeTileElementPointerIndex, preEntitiesSize);
             stream.Read(&_s6.Entities, entitiesSize);
