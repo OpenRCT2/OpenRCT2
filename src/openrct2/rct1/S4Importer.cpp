@@ -1357,7 +1357,7 @@ namespace OpenRCT2::RCT1
             dst->state = static_cast<PeepState>(src->State);
             dst->subState = src->SubState;
             dst->nextLoc = { src->NextX, src->NextY, src->NextZ * Limits::kCoordsZStep };
-            dst->nextFlags = src->NextFlags;
+            dst->nextFlags.holder = src->NextFlags;
             dst->var37 = src->Var37;
             dst->stepProgress = src->StepProgress;
             dst->tShirtColour = getColour(src->TshirtColour, _gameVersion);
@@ -1369,7 +1369,7 @@ namespace OpenRCT2::RCT1
             dst->energy = src->Energy;
             dst->energyTarget = src->EnergyTarget;
             dst->mass = src->Mass;
-            dst->windowInvalidateFlags = 0;
+            dst->windowInvalidateFlags = {};
             dst->currentRide = RCT12RideIdToOpenRCT2RideId(src->CurrentRide);
             dst->currentRideStation = StationIndex::FromUnderlying(src->CurrentRideStation);
             dst->currentTrain = src->CurrentTrain;
@@ -2082,28 +2082,28 @@ namespace OpenRCT2::RCT1
             }
 
             // Research funding / priority
-            uint8_t activeResearchTypes = 0;
+            ResearchPriorities activeResearchTypes = {};
             if (_s4.ResearchPriority & RCT1_RESEARCH_CATEGORY_ROLLERCOASTERS)
             {
-                activeResearchTypes |= EnumToFlag(ResearchCategory::rollercoaster);
+                activeResearchTypes.set(ResearchCategory::rollercoaster);
             }
             if (_s4.ResearchPriority & RCT1_RESEARCH_CATEGORY_THRILL_RIDES)
             {
-                activeResearchTypes |= EnumToFlag(ResearchCategory::thrill);
-                activeResearchTypes |= EnumToFlag(ResearchCategory::water);
+                activeResearchTypes.set(ResearchCategory::thrill);
+                activeResearchTypes.set(ResearchCategory::water);
             }
             if (_s4.ResearchPriority & RCT1_RESEARCH_CATEGORY_GENTLE_TRANSPORT_RIDES)
             {
-                activeResearchTypes |= EnumToFlag(ResearchCategory::gentle);
-                activeResearchTypes |= EnumToFlag(ResearchCategory::transport);
+                activeResearchTypes.set(ResearchCategory::gentle);
+                activeResearchTypes.set(ResearchCategory::transport);
             }
             if (_s4.ResearchPriority & RCT1_RESEARCH_CATEGORY_SHOPS)
             {
-                activeResearchTypes |= EnumToFlag(ResearchCategory::shop);
+                activeResearchTypes.set(ResearchCategory::shop);
             }
             if (_s4.ResearchPriority & RCT1_RESEARCH_CATEGORY_SCENERY_THEMING)
             {
-                activeResearchTypes |= EnumToFlag(ResearchCategory::sceneryGroup);
+                activeResearchTypes.set(ResearchCategory::sceneryGroup);
             }
             gameState.researchPriorities = activeResearchTypes;
             gameState.researchFundingLevel = _s4.ResearchLevel;
@@ -3167,7 +3167,7 @@ namespace OpenRCT2::RCT1
         dst->frame = src->Frame;
         dst->targetX = src->TargetX;
         dst->targetY = src->TargetY;
-        dst->state = static_cast<Duck::DuckState>(src->State);
+        dst->setState(static_cast<Duck::DuckState>(src->State));
     }
 
     void S4Importer::ImportEntity(GameState_t& gameState, const RCT12EntityBase& src)

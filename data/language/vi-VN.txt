@@ -2606,7 +2606,6 @@ STR_5561    :Không thể tải ngôn ngữ
 STR_5562    :CẢNH BÁO!
 STR_5563    :Tính năng này hiện không ổn định, hãy cực kỳ cẩn trọng.
 STR_5566    :Mật khẩu:
-STR_5567    :Quảng cáo
 STR_5568    :Yêu cầu mật khẩu
 STR_5569    :Máy chủ này yêu cầu mật khẩu
 STR_5570    :Tìm máy chủ
@@ -2676,10 +2675,7 @@ STR_5637    :Không thể làm điều này…
 STR_5638    :Bị từ chối quyền truy cập
 STR_5639    :Hiển thị danh sách người chơi
 STR_5640    :Quản lý nhóm
-STR_5641    :Nhóm mặc định:
 STR_5642    :Nhóm
-STR_5643    :Thêm nhóm
-STR_5644    :Xóa nhóm
 STR_5645    :Trò chuyện
 STR_5646    :Tạo địa hình
 STR_5647    :Bật/tắt tạm dừng
@@ -2710,7 +2706,6 @@ STR_5705    :Không thể đặt thành nhóm này
 STR_5706    :Không thể xóa nhóm mà người chơi thuộc về
 STR_5707    :Nhóm này không thể bị sửa đổi
 STR_5708    :Không thể thay đổi nhóm mà máy chủ thuộc về
-STR_5709    :Đổi tên nhóm
 STR_5710    :Tên nhóm
 STR_5711    :Nhập tên mới cho nhóm này:
 STR_5712    :Không thể sửa đổi quyền mà bạn không có
@@ -2718,7 +2713,7 @@ STR_5713    :Đuổi người chơi
 STR_5714    :Hiển thị cửa sổ tùy chọn
 STR_5715    :Trò chơi mới
 STR_5716    :Không được phép trong chế độ nhiều người chơi
-STR_5717    :Phiên bản mạng: {STRING}
+STR_5717    :Phiên bản mạng: {BLACK}{STRING}
 STR_5718    :Phiên bản mạng: {STRING}
 STR_5719    :Trời nắng
 STR_5720    :Trời có mây một phần
@@ -2781,7 +2776,6 @@ STR_5783    :{WINDOW_COLOUR_2}Kịch bản bị khóa
 STR_5784    :{BLACK}Hoàn thành các kịch bản trước đó để mở khóa kịch bản này.
 STR_5785    :Không thể đổi tên nhóm…
 STR_5786    :Tên nhóm không hợp lệ
-STR_5787    :{COMMA32} người chơi trực tuyến
 STR_5788    :Khoảng thời gian kiểm tra mặc định:
 STR_5789    :Tắt hiệu ứng sét
 STR_5790    :Bật/tắt giá kiểu RCT1 (ví dụ: cả giá trò chơi và giá vào cửa)
@@ -3706,3 +3700,101 @@ STR_6774    :Thời gian kể từ lần kiểm tra cuối cùng
 STR_6775    :{COMMA16} phút
 STR_6776    :{COMMA16} phút
 STR_6777    :hơn 4 giờ
+STR_6778    :Xem trước kịch bản bằng:
+STR_6779    :Chọn kiểu ảnh xem trước trong màn hình chọn kịch bản.
+STR_6780    :Bản đồ thu nhỏ
+STR_6781    :Ảnh chụp màn hình
+STR_6782    :Thông báo công viên
+STR_6783    :Thông báo trò chơi
+STR_6784    :Thông báo khách
+STR_6785    :Tay cầm
+STR_6786    :Vùng chết:
+STR_6787    :Vùng chết cần analog (mức di chuyển tối thiểu)
+STR_6788    :Độ nhạy:
+STR_6789    :Hệ số độ nhạy cần analog
+STR_6790    :Vùng chết: {COMMA32}%
+STR_6791    :Độ nhạy: {COMMA32}%
+STR_6792    :Cổng vào công viên
+STR_6793    :Khách và nhân viên
+STR_6794    :Cảnh quan và chủ đề
+STR_6797    :Không có ảnh xem trước
+STR_6798    :Ảnh chụp màn hình
+STR_6799    :Bản đồ thu nhỏ
+STR_7000    :hoặc
+STR_7001    :Tên trò chơi
+STR_7003    :Tệp âm thanh ‘{STRING}’ bị cắt cụt. Cần mẫu {INT32}, nhưng chỉ có {INT32}. Hãy thử cài lại RCT2.
+STR_7004    :Buộc vẽ lại
+STR_7005    :Kéo để xây một vùng đường đi bộ
+STR_7006    :Vẽ viền quanh nút hình ảnh
+STR_7007    :Loại trò chơi
+STR_7008    :Loại trò chơi không xác định ({INT32})
+STR_7009    :Đang nhận script…
+STR_7010    :Không thể phát lại, tệp ‘{STRING}’ không tồn tại hoặc không hợp lệ
+STR_7011    :Không thể phát lại
+STR_7012    :Złoty Ba Lan (PLN)
+STR_7013    :Kéo để xây vùng đường đi
+STR_7014    :Tôi đã sở hữu game trên Steam nhưng chưa cài đặt.
+STR_7015    :Hãy đóng Steam nếu đang chạy, rồi nhấn ‘OK’.
+STR_7016    :OpenRCT2 đã thử bắt đầu tải game trên Steam. Hãy mở Steam và để nó tải game. Khi Steam tải xong, nhấn ‘OK’.
+STR_7017	:Thoát
+STR_7023    :Ẩn
+STR_7024    :Ẩn toàn bộ trò chơi
+STR_7025    :Hiện
+STR_7026    :Hiện toàn bộ trò chơi
+STR_7028    :Xoắn ốc một phần tư lên
+STR_7029    :Xoắn ốc một phần tư xuống
+STR_7030    :{WINDOW_COLOUR_2}Khách được giải trí: {BLACK}{COMMA32}
+STR_7031    :Tắt cỏ mọc
+STR_7032    :Tắt quá trình cỏ mọc để cỏ không dài ra.
+STR_7033    :Kiểu đường ray
+STR_7034    :Kiểu mê cung
+STR_7035    :Kiểu cửa hàng
+STR_7036    :Kiểu phương tiện
+STR_7037    :Chế độ vận hành
+STR_7038    :Chờ và lên khách
+STR_7039    :Loại trò chơi
+STR_7040    :Phụ kiện đường đi
+STR_7041    :Bảng thông tin công viên
+STR_7042    :Bảng ngày tháng
+STR_7043    :Không thể thay đổi độ cao đất ở đây…
+STR_7044    :Dòng tin chạy
+STR_7045    :Thanh trạng thái kiểu RCT1
+STR_7046    :Thanh trạng thái (kiểu RCT1)
+STR_7047    :Điều khiển bước (Thiết kế đường ray)
+STR_7048    :Điều khiển bước (Trình chỉnh sửa kịch bản)
+STR_7049    :OpenRCT2
+STR_7050    :Khách đang đi bộ
+STR_7051    :Khách đang đến {STRINGID}
+STR_7052    :Khách đang xếp hàng chờ {STRINGID}
+STR_7053    :Khách đang chết đuối
+STR_7054    :Khách đang trên {STRINGID}
+STR_7055    :Khách đang trong {STRINGID}
+STR_7056    :Khách đang ở {STRINGID}
+STR_7057    :Khách đang ngồi
+STR_7058    :Khách bị nhấc lên
+STR_7059    :Khách đang xem {STRINGID}
+STR_7060    :Khách đang xem xây dựng {STRINGID}
+STR_7061    :Khách đang ngắm cảnh quan
+STR_7062    :Khách đang rời công viên
+STR_7063    :Khách đang xem trò chơi mới được xây dựng
+STR_7064    :Vàng kim
+STR_7065    :Hổ phách
+STR_7066    :Thạch anh tím
+STR_7067    :Xanh măng tây
+STR_7068    :Nâu
+STR_7069    :Hồng cháy
+STR_7070    :Xanh xương rồng
+STR_7071    :Nâu caramel
+STR_7072    :Đồng
+STR_7073    :Đỏ thẫm
+STR_7074    :Nước đậm hơn
+STR_7075    :Xanh ngọc lục bảo
+STR_7076    :Chàm
+STR_7077    :Xanh pesto
+STR_7078    :Xanh thông
+STR_7079    :Hồng ngọc
+STR_7080    :Xanh thẫm
+STR_7081    :Bạc
+STR_7082    :Đã cài đặt thiết kế đường ray thành công
+STR_7083    :Thiết kế đường ray đã được cài đặt trước đó
+STR_7084    :Bộ chọn kiểu đất. Nhấp vào ô bất kỳ trên bản đồ để chọn cùng kiểu đất khi tạo địa hình.

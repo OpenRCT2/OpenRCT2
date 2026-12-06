@@ -2660,7 +2660,6 @@ STR_5561    :Falhou ao carregar idioma
 STR_5562    :AVISO!
 STR_5563    :Esta característica está atualmente instável, tome um cuidado maior.
 STR_5566    :Senha:
-STR_5567    :Promover
 STR_5568    :Senha Requerida
 STR_5569    :Este servidor requer uma senha
 STR_5570    :Buscar Servidores
@@ -2730,10 +2729,7 @@ STR_5637    :Não é possível fazer isto…
 STR_5638    :Permissão negada
 STR_5639    :Mostrar lista de jogadores
 STR_5640    :Gerenciar grupos
-STR_5641    :Grupo Padrão:
 STR_5642    :Grupo
-STR_5643    :Adicionar Grupo
-STR_5644    :Remover Grupo
 STR_5645    :Bate-Papo
 STR_5646    :Terraformar
 STR_5647    :Alternar Pausa
@@ -2764,7 +2760,6 @@ STR_5705    :Impossível definir para este grupo
 STR_5706    :Impossível remover grupo que os jogadores pertencem
 STR_5707    :Este grupo não pode ser modificado
 STR_5708    :Impossível remover grupo que o anfitrião pertence
-STR_5709    :Renomear Grupo
 STR_5710    :Nome do grupo
 STR_5711    :Insira um novo nome para este grupo:
 STR_5712    :Impossível modificar permissão que não é sua
@@ -2773,7 +2768,7 @@ STR_5714    :Mostrar janela de opções
 STR_5715    :Novo Jogo
 STR_5716    :Não é permitido no modo multijogador
 # For identifying client network version in server list window
-STR_5717    :Versão da rede: {STRING}
+STR_5717    :Versão da rede: {BLACK}{STRING}
 STR_5718    :Versão da rede: {STRING}
 STR_5719    :Ensolarado
 STR_5720    :Parcialmente Nublado
@@ -2837,7 +2832,6 @@ STR_5783    :{WINDOW_COLOUR_2}Cenário Trancado
 STR_5784    :{BLACK}Complete os cenários anteriores para destravar este cenário.
 STR_5785    :Impossível renomear grupo…
 STR_5786    :Nome de grupo inválido
-STR_5787    :{COMMA32} jogadores online
 STR_5788    :Intervalo de inspeção:
 STR_5789    :Desabilitar efeitos de relâmpago
 STR_5790    :Ativa preço estilo RCT1{NEWLINE}(atrações e entradas ambos pagos)
@@ -3862,3 +3856,21 @@ STR_7078    :Verde-pinho
 STR_7079    :Rubi
 STR_7080    :Azul escuro
 STR_7081    :Prateado
+STR_7082    :Projeto de pista instalado com êxito
+STR_7083    :Projeto de pista já estava instalado
+STR_7084    :Seletor de base do terreno. Clique em qualquer azulejo do mapa para selecionar o mesmo estilo para terraformar.
+STR_7085    :Conectar a servidor multijogador
+STR_7086    :Iniciar novo servidor
+STR_7087    :Iniciar a partir de cenário…
+STR_7088    :Iniciar a partir de jogo salvo…
+STR_7089    :Anunciar servidor publicamente na lista de servidores do OpenRCT2
+STR_7090    :Jogadores online: {BLACK}{COMMA32}
+STR_7091    :Novo
+STR_7092    :Remover
+STR_7093    :Renomear
+STR_7094    :Editar permissões do grupo:
+STR_7095    :Administrar grupos:
+STR_7096    :Grupo padrão para novos jogadores:
+STR_7097    :Abra a janela de pesquisas para pesquisar mais atrações e cenários, configure prioridades a financiamento.
+STR_7098    :Estabeleça prioridades para pesquisa e desenvolvimento
+STR_7099    :Estabeleça financiamento para pesquisa e desenvolvimento

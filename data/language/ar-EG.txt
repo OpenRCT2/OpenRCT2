@@ -2659,7 +2659,6 @@ STR_5561    :فشل في تحميل اللغه
 STR_5562    :تحذير!
 STR_5563    :هذه الخاصية حالياً غير ثابتة، خذ إحتياطك.
 STR_5566    :كلمة السر:
-STR_5567    :إعلان
 STR_5568    :كلمة السر مطلوبة
 STR_5569    :هذا السرفر يتطلب كلمة السر
 STR_5570    :تحديث السرفرات
@@ -2729,10 +2728,7 @@ STR_5637    :لا يُمكن فعل هذا…
 STR_5638    :رُفض الإذن
 STR_5639    :أظهر قائمة اللاعبين
 STR_5640    :إدارة المجموعات
-STR_5641    :المجموعة الإفتراضية:
 STR_5642    :مجموعة
-STR_5643    :أضف مجموعة
-STR_5644    :إمسح مجموعة
 STR_5645    :الشات
 STR_5646    :Terraform
 STR_5647    :Toggle Pause
@@ -2763,7 +2759,6 @@ STR_5705    :Can’t set to this group
 STR_5706    :Can’t remove group that players belong to
 STR_5707    :This group cannot be modified
 STR_5708    :Can’t change the group that the host belongs to
-STR_5709    :إعادة تسمية الجروب
 STR_5710    :أسم المجموعة
 STR_5711    :أدخل الأسم الجديد لهذه المجموعة:
 STR_5712    :لا يمكنك تعديل الأذونات التي لا تملكها أنت نفسك
@@ -2772,7 +2767,7 @@ STR_5714    :أظهر نافذة الإعدادات
 STR_5715    :لعبة جديدة
 STR_5716    :غير مسموح به في وضع اللعب الجماعي
 # For identifying client network version in server list window
-STR_5717    :نسخة الشبكة: {STRING}
+STR_5717    :نسخة الشبكة: {BLACK}{STRING}
 STR_5718    :نسخة الشبكة: {STRING}
 STR_5719    :مشمس
 STR_5720    :غائم جزئيًا
@@ -2836,7 +2831,6 @@ STR_5783    :{WINDOW_COLOUR_2}Scenario Locked
 STR_5784    :{BLACK}Complete earlier scenarios to unlock this scenario.
 STR_5785    :لا يمكن تسمية المجموعة…
 STR_5786    :أسم مجموعة خاطئ
-STR_5787    :{COMMA32} اللاعبين المتصلين
 STR_5788    :Default inspection interval:
 STR_5789    :تعطيل مؤثرات الضوء
 STR_5790    :Toggles RCT1-style pricing{NEWLINE}(e.g. both ride price and entrance price)

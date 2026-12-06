@@ -2665,7 +2665,6 @@ STR_5561    :Nahrání souborů jazyka selhalo
 STR_5562    :POZOR!
 STR_5563    :Tato funkce není stabilní, postupujte opatrně.
 STR_5566    :Heslo:
-STR_5567    :Propagovat
 STR_5568    :Vyžadovat heslo
 STR_5569    :Tento server vyžaduje heslo
 STR_5570    :Hledat servery
@@ -2735,10 +2734,7 @@ STR_5637    :Toto nelze provést…
 STR_5638    :Přístup zamítnut
 STR_5639    :Zobrazit seznam hráčů
 STR_5640    :Spravovat skupiny
-STR_5641    :Výchozí skupina:
 STR_5642    :Skupina
-STR_5643    :Přidat skupinu
-STR_5644    :Odebrat skupinu
 STR_5645    :Chat
 STR_5646    :Terénní úpravy
 STR_5647    :Pozastavení hry
@@ -2769,7 +2765,6 @@ STR_5705    :Nelze nastavit tuto skupinu
 STR_5706    :Nelze odebrat skupinu, ke které hráč patří
 STR_5707    :Tato skupina nemůže být upravena
 STR_5708    :Nelze odebrat skupinu, ke které patří zakladatel hry
-STR_5709    :Přejmen. skup.
 STR_5710    :Název skupiny
 STR_5711    :Zadejte nový název skupiny:
 STR_5712    :Nelze upravit oprávnění, které nemáte
@@ -2778,7 +2773,7 @@ STR_5714    :Zobrazit nastavení
 STR_5715    :Nová hra
 STR_5716    :Není povoleno ve hře více hráčů
 # For identifying client network version in server list window
-STR_5717    :Verze síťové hry: {STRING}
+STR_5717    :Verze síťové hry: {BLACK}{STRING}
 STR_5718    :Verze síťové hry: {STRING}
 STR_5719    :Slunečno
 STR_5720    :Polojasno
@@ -2841,7 +2836,6 @@ STR_5783    :{WINDOW_COLOUR_2}Neodemčený scénář
 STR_5784    :{BLACK}Pro odemčení tohoto scénáře dokončete předcházející scénáře
 STR_5785    :Nelze přejmenovat skupinu…
 STR_5786    :Neplatný název skupiny.
-STR_5787    :{COMMA32} hráčů online
 STR_5788    :Výchozí interval inspekcí:
 STR_5789    :Vypnout blesky během bouřky
 STR_5790    :Přepíná ceny ve stylu RCT1{NEWLINE}(např. cenu vstupu i atrakce)

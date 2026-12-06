@@ -65,7 +65,7 @@ namespace OpenRCT2::Drawing
     class ImageImporter
     {
     public:
-        ImageImportResult Import(const Image& image, ImageImportMeta& meta) const;
+        ImageImportResult Import(const ImageView& image, ImageImportMeta& meta) const;
         PaletteImportResult importJSONPalette(json_t& jPalette) const;
 
     private:
@@ -78,7 +78,7 @@ namespace OpenRCT2::Drawing
             special,
         };
 
-        static std::vector<int32_t> GetPixels(const Image& image, const ImageImportMeta& meta);
+        static std::vector<int32_t> GetPixels(const ImageView& image, const ImageImportMeta& meta);
         static std::vector<uint8_t> EncodeRaw(const int32_t* pixels, ScreenSize size);
         static std::vector<uint8_t> EncodeRLE(const int32_t* pixels, ScreenSize size);
 

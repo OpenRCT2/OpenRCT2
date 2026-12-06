@@ -746,10 +746,6 @@ static std::optional<PaletteMap> FASTCALL GfxDrawSpriteGetPalette(ImageId imageI
     if (!imageId.HasSecondary())
     {
         uint8_t paletteId = imageId.GetRemap();
-        if (!imageId.IsBlended())
-        {
-            paletteId &= 0x7F;
-        }
         return GetPaletteMapForColour(static_cast<FilterPaletteID>(paletteId));
     }
 
@@ -860,7 +856,7 @@ void FASTCALL GfxDrawSpritePaletteSetSoftware(
         const int32_t offsetY = rt.y - spriteTopLeft.y;
         const int32_t srcX = std::max(0, offsetX);
         const int32_t srcY = std::max(0, offsetY);
-        PaletteIndex* dst = rt.bits + std::max(0, -offsetX) + std::max(0, -offsetY) * rt.LineStride();
+        PaletteIndex* dst = rt.bits + std::max(0, -offsetX) + std::max(0, -offsetY) * static_cast<size_t>(rt.LineStride());
 
         DrawSpriteArgs args(imageId, paletteMap, *g1, srcX, srcY, width, height, dst);
         GfxSpriteToBuffer(rt, args);
@@ -979,7 +975,7 @@ void FASTCALL GfxDrawSpritePaletteSetSoftware(
 
     PaletteIndex* dest_pointer = rt.bits;
     // Move the pointer to the start point of the destination
-    dest_pointer += (zoomLevel.ApplyInversedTo(rt.WorldWidth()) + rt.pitch) * dest_start_y + dest_start_x;
+    dest_pointer += static_cast<size_t>(zoomLevel.ApplyInversedTo(rt.WorldWidth()) + rt.pitch) * dest_start_y + dest_start_x;
 
     DrawSpriteArgs args(imageId, paletteMap, *g1, source_start_x, source_start_y, width, height, dest_pointer);
     GfxSpriteToBuffer(rt, args);
@@ -1044,7 +1040,7 @@ void FASTCALL GfxDrawSpriteRawMaskedSoftware(
     if (width < 0 || height < 0)
         return;
 
-    PaletteIndex* dst = rt.bits + (left - rt.x) + ((top - rt.y) * rt.LineStride());
+    PaletteIndex* dst = rt.bits + (left - rt.x) + ((top - rt.y) * static_cast<size_t>(rt.LineStride()));
     int32_t skipX = left - offsetCoords.x;
     int32_t skipY = top - offsetCoords.y;
     if (zoom < ZoomLevel{ 0 })

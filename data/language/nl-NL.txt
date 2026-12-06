@@ -2661,7 +2661,6 @@ STR_5561    :Kon taal niet laden
 STR_5562    :WAARSCHUWING:
 STR_5563    :Deze functie is momenteel niet helemaal stabiel, wees voorzichtig.
 STR_5566    :Wachtwoord:
-STR_5567    :Bekendmaken
 STR_5568    :Wachtwoord vereist
 STR_5569    :Deze server vereist een wachtwoord.
 STR_5570    :Lijst verversen
@@ -2731,10 +2730,7 @@ STR_5637    :Kan dit niet uitvoeren…
 STR_5638    :Geen toestemming
 STR_5639    :Spelerslijst tonen
 STR_5640    :Groepen beheren
-STR_5641    :Standaardgroep:
 STR_5642    :Groep
-STR_5643    :Groep toevoegen
-STR_5644    :Groep verwijderen
 STR_5645    :Chatten
 STR_5646    :Landschap wijzigen
 STR_5647    :Spel (de)pauzeren
@@ -2765,7 +2761,6 @@ STR_5705    :Kan de speler niet aan deze groep toewijzen
 STR_5706    :Kan geen groepen verwijderen waarin spelers zijn toegewezen
 STR_5707    :Deze groep kan niet worden aangepast
 STR_5708    :Kan de groep waartoe de host behoort niet aanpassen
-STR_5709    :Groep hernoemen
 STR_5710    :Groepnaam
 STR_5711    :Voer een nieuwe naam voor deze groep in:
 STR_5712    :Kan geen rechten aanpassen die je zelf niet hebt
@@ -2774,7 +2769,7 @@ STR_5714    :Optiesvenster tonen
 STR_5715    :Nieuw spel
 STR_5716    :Niet toegestaan in multiplayer
 # For identifying client network version in server list window
-STR_5717    :Netwerkversie: {STRING}
+STR_5717    :Netwerkversie: {BLACK}{STRING}
 STR_5718    :Netwerkversie: {STRING}
 STR_5719    :Zon
 STR_5720    :Lichte bewolking
@@ -2838,7 +2833,6 @@ STR_5783    :{WINDOW_COLOUR_2}Scenario is vergrendeld
 STR_5784    :{BLACK}Dit scenario is pas beschikbaar als je eerdere scenario’s hebt voltooid.
 STR_5785    :Kan de groep niet hernoemen…
 STR_5786    :Ongeldige groepsnaam
-STR_5787    :{COMMA32} spelers online
 STR_5788    :Standaard inspectie-interval:
 STR_5789    :Bliksemeffect uitschakelen
 STR_5790    :Maakt geld vragen voor zowel het park als de attracties mogelijk,{NEWLINE}zoals in RCT1.
@@ -3861,3 +3855,21 @@ STR_7078    :Dennengroen
 STR_7079    :Robijn
 STR_7080    :Diepblauw
 STR_7081    :Zilver
+STR_7082    :Baanontwerp geïnstalleerd.
+STR_7083    :Baanontwerp was al geïnstalleerd.
+STR_7084    :Stijlpipet. Hiermee kun je op een vakje in het landschap klikken om het type land te kopiëren.
+STR_7085    :Meedoen op een server
+STR_7086    :Zelf een server hosten
+STR_7087    :Starten vanaf scenario…
+STR_7088    :Starten vanaf opgeslagen spel…
+STR_7089    :Server bekendmaken op de publieke serverlijst van OpenRCT2
+STR_7090    :Spelers online: {BLACK}{COMMA32}
+STR_7091    :Nieuw
+STR_7092    :Verwijderen
+STR_7093    :Hernoemen
+STR_7094    :Permissies van deze groep aanpassen:
+STR_7095    :Groepen beheren:
+STR_7096    :Standaardgroep voor nieuwe spelers:
+STR_7097    :Opent het venster voor Onderzoek & Ontwikkeling, waarmee je meer attracties en decor kunt uitvinden, prioriteiten kunt aanpassen en het onderzoeksbudget kunt veranderen.
+STR_7098    :Onderzoeksprioriteiten instellen
+STR_7099    :Onderzoeksbudget instellen

@@ -666,5 +666,20 @@
         "path": "icons/walls.png",
         "x": 1,
         "y": 1
+    },
+    {
+        "path": "icons/server_add.png",
+        "x": 1,
+        "y": 1
+    },
+    {
+        "path": "icons/server_refresh.png",
+        "x": 1,
+        "y": 1
+    },
+    {
+        "path": "icons/research_button.png",
+        "x": 4,
+        "y": 1
     }
 ]

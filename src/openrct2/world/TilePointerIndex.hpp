@@ -18,24 +18,24 @@
 template<typename T>
 class TilePointerIndex
 {
-    std::vector<T*> TilePointers;
-    uint16_t MapSize{};
+    std::vector<T*> _tilePointers;
+    uint16_t _mapSize{};
 
 public:
     TilePointerIndex() = default;
 
     explicit TilePointerIndex(const uint16_t mapSize, T* tileElements, size_t count)
     {
-        MapSize = mapSize;
-        TilePointers.reserve(MapSize * MapSize);
+        _mapSize = mapSize;
+        _tilePointers.reserve(_mapSize * _mapSize);
 
         size_t index = 0;
-        for (size_t y = 0; y < MapSize; y++)
+        for (size_t y = 0; y < _mapSize; y++)
         {
-            for (size_t x = 0; x < MapSize; x++)
+            for (size_t x = 0; x < _mapSize; x++)
             {
                 assert(index < count);
-                TilePointers.emplace_back(&tileElements[index]);
+                _tilePointers.emplace_back(&tileElements[index]);
                 do
                 {
                     index++;
@@ -46,11 +46,11 @@ public:
 
     T* GetFirstElementAt(TileCoordsXY coords)
     {
-        return TilePointers[coords.x + (coords.y * MapSize)];
+        return _tilePointers[coords.x + (coords.y * _mapSize)];
     }
 
     void SetTile(TileCoordsXY coords, T* tileElement)
     {
-        TilePointers[coords.x + (coords.y * MapSize)] = tileElement;
+        _tilePointers[coords.x + (coords.y * _mapSize)] = tileElement;
     }
 };

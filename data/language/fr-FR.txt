@@ -2666,7 +2666,6 @@ STR_5561    :Le chargement de la langue a échoué
 STR_5562    :ATTENTION !
 STR_5563    :Cette fonctionnalité est actuellement instable, faites attention.
 STR_5566    :Mot de passe :
-STR_5567    :Afficher dans la liste des serveurs
 STR_5568    :Mot de passe requis
 STR_5569    :Ce serveur nécessite un mot de passe
 STR_5570    :Rafraichir
@@ -2736,10 +2735,7 @@ STR_5637    :Impossible…
 STR_5638    :Permission refusée
 STR_5639    :Affiche la liste des joueurs
 STR_5640    :Gérer les groupes
-STR_5641    :Groupe par défaut :
 STR_5642    :Groupe
-STR_5643    :Ajouter groupe
-STR_5644    :Suppr. groupe
 STR_5645    :Chat
 STR_5646    :Modifier terrain
 STR_5647    :Pause
@@ -2770,7 +2766,6 @@ STR_5705    :Impossible d’attribuer à ce groupe
 STR_5706    :Impossible de supprimer un groupe ayant des joueurs
 STR_5707    :Ce groupe ne peut pas être modifié
 STR_5708    :Impossible de changer le groupe auquel l’hébergeur appartient
-STR_5709    :Renom. groupe
 STR_5710    :Nom du groupe
 STR_5711    :Saisissez un nouveau nom pour ce groupe :
 STR_5712    :Impossible de modifier une permission que vous n’avez pas vous-même
@@ -2779,7 +2774,7 @@ STR_5714    :Afficher fenêtre des options
 STR_5715    :Nouvelle partie
 STR_5716    :Pas autorisé en multijoueur
 # For identifying client network version in server list window
-STR_5717    :Version du serveur : {STRING}
+STR_5717    :Version du serveur : {BLACK}{STRING}
 STR_5718    :Version du serveur : {STRING}
 STR_5719    :Ensoleillé
 STR_5720    :Partiellement nuageux
@@ -2843,7 +2838,6 @@ STR_5783    :{WINDOW_COLOUR_2}Scénario verrouillé
 STR_5784    :{BLACK}Terminez les scénarios précédents pour déverrouiller ce scénario
 STR_5785    :Impossible de renommer le groupe…
 STR_5786    :Nom de groupe invalide
-STR_5787    :{COMMA32} joueurs en ligne
 STR_5788    :Délai d’inspection par défaut :
 STR_5789    :Désactiver les éclairs
 STR_5790    :Active les prix façon RCT1 (possibilité de définir à la fois un prix d’entrée et des prix d’attractions)
@@ -3869,3 +3863,21 @@ STR_7078    :Vert sapin
 STR_7079    :Rubis
 STR_7080    :Bleu profond
 STR_7081    :Argent
+STR_7082    :Modèle de voie installé avec succès
+STR_7083    :Modèle de voie déjà installé
+STR_7084    :Pipette de style de paysage. Cliquez sur n’importe quelle case de la carte pour modifier le terrain en utilisant le même style.
+STR_7085    :Rejoindre le serveur multijoueur
+STR_7086    :Héberger un nouveau serveur
+STR_7087    :À partir d’un scénario…
+STR_7088    :À partir d’une sauvegarde…
+STR_7089    :Publier le serveur sur la liste des serveurs d’OpenRCT2
+STR_7090    :Joueurs en ligne : {BLACK}{COMMA32}
+STR_7091    :Nouveau
+STR_7092    :Supprimer
+STR_7093    :Renommer
+STR_7094    :Éditer les permissions du groupe :
+STR_7095    :Gérer les groupes :
+STR_7096    :Groupe par défaut des nouveaux joueurs :
+STR_7097    :Ouvrir la fenêtre de recherche pour rechercher plus d’attractions et de décors et définir les priorités et le financement
+STR_7098    :Définir les priorités de recherche & développement
+STR_7099    :Définir le financement pour la recherche & développement

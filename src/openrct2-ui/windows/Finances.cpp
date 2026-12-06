@@ -10,6 +10,8 @@
 #include <openrct2-ui/interface/Graph.h>
 #include <openrct2-ui/interface/Widget.h>
 #include <openrct2-ui/interface/Window.h>
+#include <openrct2-ui/widget/CheckboxWidget.h>
+#include <openrct2-ui/widget/TabWidget.h>
 #include <openrct2-ui/windows/Windows.h>
 #include <openrct2/GameState.h>
 #include <openrct2/SpriteIds.h>
@@ -39,7 +41,6 @@ namespace OpenRCT2::Ui::Windows
         WINDOW_FINANCES_PAGE_VALUE_GRAPH,
         WINDOW_FINANCES_PAGE_PROFIT_GRAPH,
         WINDOW_FINANCES_PAGE_MARKETING,
-        WINDOW_FINANCES_PAGE_RESEARCH,
         WINDOW_FINANCES_PAGE_COUNT
     };
 
@@ -54,7 +55,6 @@ namespace OpenRCT2::Ui::Windows
         WIDX_TAB_3,
         WIDX_TAB_4,
         WIDX_TAB_5,
-        WIDX_TAB_6,
 
         WIDX_TAB_CONTENT,
 
@@ -71,24 +71,9 @@ namespace OpenRCT2::Ui::Windows
         WIDX_CAMPAIGN_4,
         WIDX_CAMPAIGN_5,
         WIDX_CAMPAIGN_6,
-
-        WIDX_RESEARCH_FUNDING_GROUP = WIDX_TAB_CONTENT,
-        WIDX_RESEARCH_FUNDING,
-        WIDX_RESEARCH_FUNDING_DROPDOWN_BUTTON,
-        WIDX_RESEARCH_PRIORITIES_GROUP,
-        WIDX_TRANSPORT_RIDES,
-        WIDX_GENTLE_RIDES,
-        WIDX_ROLLER_COASTERS,
-        WIDX_THRILL_RIDES,
-        WIDX_WATER_RIDES,
-        WIDX_SHOPS_AND_STALLS,
-        WIDX_SCENERY_AND_THEMING,
     };
 
 #pragma region Measurements
-
-    static constexpr ScreenSize kWindowSizeResearch = { 320, 207 };
-    static constexpr ScreenSize kTabContentSizeResearch = kWindowSizeResearch - ScreenSize(0, kTabBarHeight);
 
     static constexpr ScreenSize kWindowSizeSummary = { 530, 309 };
     static constexpr ScreenSize kTabContentSizeSummary = kWindowSizeSummary - ScreenSize(0, kTabBarHeight);
@@ -107,12 +92,11 @@ namespace OpenRCT2::Ui::Windows
         return makeWidgets(
             makeWindowShim(title, frameSize),
             makeWidget({   0, 43 }, resizeSize, WidgetType::resize, WindowColour::secondary),
-            makeTab   ({   3, 17 }, STR_FINANCES_SHOW_SUMMARY_TAB_TIP),
-            makeTab   ({  34, 17 }, STR_FINANCES_SHOW_CASH_TAB_TIP),
-            makeTab   ({  65, 17 }, STR_FINANCES_SHOW_PARK_VALUE_TAB_TIP),
-            makeTab   ({  96, 17 }, STR_FINANCES_SHOW_WEEKLY_PROFIT_TAB_TIP),
-            makeTab   ({ 127, 17 }, STR_FINANCES_SHOW_MARKETING_TAB_TIP),
-            makeTab   ({ 158, 17 }, STR_FINANCES_RESEARCH_TIP)
+            Widgets::Tab({   3, 17 }, STR_FINANCES_SHOW_SUMMARY_TAB_TIP),
+            Widgets::Tab({  34, 17 }, STR_FINANCES_SHOW_CASH_TAB_TIP),
+            Widgets::Tab({  65, 17 }, STR_FINANCES_SHOW_PARK_VALUE_TAB_TIP),
+            Widgets::Tab({  96, 17 }, STR_FINANCES_SHOW_WEEKLY_PROFIT_TAB_TIP),
+            Widgets::Tab({ 127, 17 }, STR_FINANCES_SHOW_MARKETING_TAB_TIP)
         );
     };
 
@@ -145,21 +129,6 @@ namespace OpenRCT2::Ui::Windows
         makeWidget({8,  0}, {kWindowSizeGraphsMarketing.width - 16,  14}, WidgetType::imgBtn,   WindowColour::secondary, 0xFFFFFFFF,                           STR_START_THIS_MARKETING_CAMPAIGN),
         makeWidget({8,  0}, {kWindowSizeGraphsMarketing.width - 16,  14}, WidgetType::imgBtn,   WindowColour::secondary, 0xFFFFFFFF,                           STR_START_THIS_MARKETING_CAMPAIGN)
     );
-
-    static constexpr auto _windowFinancesResearchWidgets = makeWidgets(
-        makeFinancesWidgets(STR_RESEARCH_FUNDING, kTabContentSizeResearch, kWindowSizeResearch),
-        makeWidget({  3,  47}, { kWindowSizeResearch.width - 6,  45}, WidgetType::groupbox,     WindowColour::tertiary, STR_RESEARCH_FUNDING_                                                             ),
-        makeWidget({  8,  59}, {                           160,  14}, WidgetType::dropdownMenu, WindowColour::tertiary, 0xFFFFFFFF,                           STR_SELECT_LEVEL_OF_RESEARCH_AND_DEVELOPMENT),
-        makeWidget({156,  60}, {                            11,  12}, WidgetType::button,       WindowColour::tertiary, STR_DROPDOWN_GLYPH,                   STR_SELECT_LEVEL_OF_RESEARCH_AND_DEVELOPMENT),
-        makeWidget({  3,  96}, {kWindowSizeResearch.width -  6, 107}, WidgetType::groupbox,     WindowColour::tertiary, STR_RESEARCH_PRIORITIES                                                           ),
-        makeWidget({  8, 108}, {kWindowSizeResearch.width - 14,  12}, WidgetType::checkbox,     WindowColour::tertiary, STR_RESEARCH_NEW_TRANSPORT_RIDES,     STR_RESEARCH_NEW_TRANSPORT_RIDES_TIP        ),
-        makeWidget({  8, 121}, {kWindowSizeResearch.width - 14,  12}, WidgetType::checkbox,     WindowColour::tertiary, STR_RESEARCH_NEW_GENTLE_RIDES,        STR_RESEARCH_NEW_GENTLE_RIDES_TIP           ),
-        makeWidget({  8, 134}, {kWindowSizeResearch.width - 14,  12}, WidgetType::checkbox,     WindowColour::tertiary, STR_RESEARCH_NEW_ROLLER_COASTERS,     STR_RESEARCH_NEW_ROLLER_COASTERS_TIP        ),
-        makeWidget({  8, 147}, {kWindowSizeResearch.width - 14,  12}, WidgetType::checkbox,     WindowColour::tertiary, STR_RESEARCH_NEW_THRILL_RIDES,        STR_RESEARCH_NEW_THRILL_RIDES_TIP           ),
-        makeWidget({  8, 160}, {kWindowSizeResearch.width - 14,  12}, WidgetType::checkbox,     WindowColour::tertiary, STR_RESEARCH_NEW_WATER_RIDES,         STR_RESEARCH_NEW_WATER_RIDES_TIP            ),
-        makeWidget({  8, 173}, {kWindowSizeResearch.width - 14,  12}, WidgetType::checkbox,     WindowColour::tertiary, STR_RESEARCH_NEW_SHOPS_AND_STALLS,    STR_RESEARCH_NEW_SHOPS_AND_STALLS_TIP       ),
-        makeWidget({  8, 186}, {kWindowSizeResearch.width - 14,  12}, WidgetType::checkbox,     WindowColour::tertiary, STR_RESEARCH_NEW_SCENERY_AND_THEMING, STR_RESEARCH_NEW_SCENERY_AND_THEMING_TIP    )
-    );
     // clang-format on
 
     static constexpr std::span<const Widget> _windowFinancesPageWidgets[] = {
@@ -168,7 +137,6 @@ namespace OpenRCT2::Ui::Windows
         _windowFinancesParkValueWidgets, // WINDOW_FINANCES_PAGE_VALUE_GRAPH
         _windowFinancesProfitWidgets,    // WINDOW_FINANCES_PAGE_PROFIT_GRAPH
         _windowFinancesMarketingWidgets, // WINDOW_FINANCES_PAGE_MARKETING
-        _windowFinancesResearchWidgets,  // WINDOW_FINANCES_PAGE_RESEARCH
     };
     static_assert(std::size(_windowFinancesPageWidgets) == WINDOW_FINANCES_PAGE_COUNT);
 
@@ -199,7 +167,6 @@ namespace OpenRCT2::Ui::Windows
         16, // WINDOW_FINANCES_PAGE_VALUE_GRAPH
         16, // WINDOW_FINANCES_PAGE_PROFIT_GRAPH
         19, // WINDOW_FINANCES_PAGE_MARKETING
-        8,  // WINDOW_FINANCES_PAGE_RESEARCH
     };
     static_assert(std::size(_windowFinancesTabAnimationFrames) == WINDOW_FINANCES_PAGE_COUNT);
 
@@ -260,9 +227,6 @@ namespace OpenRCT2::Ui::Windows
                 case WINDOW_FINANCES_PAGE_SUMMARY:
                     onMouseDownSummary(widgetIndex);
                     break;
-                case WINDOW_FINANCES_PAGE_RESEARCH:
-                    WindowResearchFundingMouseDown(this, widgetIndex, WIDX_RESEARCH_FUNDING);
-                    break;
             }
         }
 
@@ -278,7 +242,6 @@ namespace OpenRCT2::Ui::Windows
                 case WIDX_TAB_3:
                 case WIDX_TAB_4:
                 case WIDX_TAB_5:
-                case WIDX_TAB_6:
                     setPage(widgetIndex - WIDX_TAB_1);
                     break;
                 default:
@@ -287,24 +250,14 @@ namespace OpenRCT2::Ui::Windows
                         case WINDOW_FINANCES_PAGE_MARKETING:
                             onMouseUpMarketing(widgetIndex);
                             break;
-                        case WINDOW_FINANCES_PAGE_RESEARCH:
-                            WindowResearchFundingMouseUp(widgetIndex, WIDX_RESEARCH_FUNDING);
                     }
                     break;
             }
         }
 
-        void onDropdown(WidgetIndex widgetIndex, int32_t selectedIndex) override
-        {
-            if (page == WINDOW_FINANCES_PAGE_RESEARCH)
-            {
-                WindowResearchFundingDropdown(widgetIndex, selectedIndex, WIDX_RESEARCH_FUNDING);
-            }
-        }
-
         void onPrepareDraw() override
         {
-            WindowAlignTabs(this, WIDX_TAB_1, WIDX_TAB_6);
+            WindowAlignTabs(this, WIDX_TAB_1, WIDX_TAB_5);
 
             for (auto i = 0; i < WINDOW_FINANCES_PAGE_COUNT; i++)
                 setWidgetPressed(WIDX_TAB_1 + i, false);
@@ -319,9 +272,6 @@ namespace OpenRCT2::Ui::Windows
                     return;
                 case WINDOW_FINANCES_PAGE_MARKETING:
                     onPrepareDrawMarketing();
-                    return;
-                case WINDOW_FINANCES_PAGE_RESEARCH:
-                    WindowResearchFundingPrepareDraw(this, WIDX_RESEARCH_FUNDING);
                     return;
                 case WINDOW_FINANCES_PAGE_VALUE_GRAPH:
                     graphPageWidget = &widgets[WIDX_PAGE_BACKGROUND];
@@ -374,9 +324,6 @@ namespace OpenRCT2::Ui::Windows
                 }
                 case WINDOW_FINANCES_PAGE_MARKETING:
                     onDrawMarketing(rt);
-                    break;
-                case WINDOW_FINANCES_PAGE_RESEARCH:
-                    WindowResearchFundingDraw(this, rt);
                     break;
             }
         }
@@ -480,13 +427,7 @@ namespace OpenRCT2::Ui::Windows
             currentFrame = 0;
 
             invalidate();
-            if (p == WINDOW_FINANCES_PAGE_RESEARCH)
-            {
-                width = kWindowSizeResearch.width;
-                height = kWindowSizeResearch.height;
-                flags.unset(WindowFlag::resizable);
-            }
-            else if (p == WINDOW_FINANCES_PAGE_SUMMARY)
+            if (p == WINDOW_FINANCES_PAGE_SUMMARY)
             {
                 width = kWindowSizeSummary.width;
                 height = kWindowSizeSummary.height;
@@ -514,8 +455,7 @@ namespace OpenRCT2::Ui::Windows
             setWidgets(_windowFinancesPageWidgets[p]);
             SetDisabledTabs();
 
-            widgetSetPressedExclusive(
-                *this, { WIDX_TAB_1, WIDX_TAB_2, WIDX_TAB_3, WIDX_TAB_4, WIDX_TAB_5, WIDX_TAB_6 }, WIDX_TAB_1 + p);
+            widgetSetPressedExclusive(*this, { WIDX_TAB_1, WIDX_TAB_2, WIDX_TAB_3, WIDX_TAB_4, WIDX_TAB_5 }, WIDX_TAB_1 + p);
 
             resizeFrame();
             onPrepareDraw();
@@ -865,7 +805,6 @@ namespace OpenRCT2::Ui::Windows
             DrawTabImage(rt, WINDOW_FINANCES_PAGE_VALUE_GRAPH, SPR_TAB_FINANCES_VALUE_GRAPH_0);
             DrawTabImage(rt, WINDOW_FINANCES_PAGE_PROFIT_GRAPH, SPR_TAB_FINANCES_PROFIT_GRAPH_0);
             DrawTabImage(rt, WINDOW_FINANCES_PAGE_MARKETING, SPR_TAB_FINANCES_MARKETING_0);
-            DrawTabImage(rt, WINDOW_FINANCES_PAGE_RESEARCH, SPR_TAB_FINANCES_RESEARCH_0);
         }
     };
 
@@ -891,11 +830,6 @@ namespace OpenRCT2::Ui::Windows
     WindowBase* FinancesOpen()
     {
         return FinancesWindowOpen(WINDOW_FINANCES_PAGE_SUMMARY);
-    }
-
-    WindowBase* FinancesResearchOpen()
-    {
-        return FinancesWindowOpen(WINDOW_FINANCES_PAGE_RESEARCH);
     }
 
     WindowBase* FinancesMarketingOpen()

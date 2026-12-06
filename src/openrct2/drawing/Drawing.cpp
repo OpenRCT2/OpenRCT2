@@ -485,7 +485,7 @@ bool ClipRenderTarget(RenderTarget& dst, RenderTarget& src, const ScreenCoordsXY
         uint16_t clippedFromTop = coords.y - dst.y;
         dst.height -= clippedFromTop;
         dst.y = coords.y;
-        uint32_t bitsPlus = dst.LineStride() * clippedFromTop;
+        const size_t bitsPlus = static_cast<size_t>(dst.LineStride()) * clippedFromTop;
         dst.bits += bitsPlus;
     }
 

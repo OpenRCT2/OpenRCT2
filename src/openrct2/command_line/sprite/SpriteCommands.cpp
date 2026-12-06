@@ -18,7 +18,6 @@
 
 #include <cstring>
 #include <optional>
-#include <sstream>
 
 // FIXME: replace with a constexpr that will also work for string interpolation.
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
@@ -138,16 +137,16 @@ namespace OpenRCT2::CommandLine::Sprite
         GfxSpriteToBuffer(rt, args);
 
         auto const pixels8 = reinterpret_cast<uint8_t*>(rt.bits);
-        auto const pixelsLen = rt.LineStride() * rt.WorldHeight();
+        const size_t pixelsLen = static_cast<size_t>(rt.LineStride()) * rt.WorldHeight();
         try
         {
-            Image image;
+            ImageView image;
             image.Width = rt.width;
             image.Height = rt.height;
             image.Depth = 8;
             image.Stride = rt.LineStride();
-            image.Palette = StandardPalette;
-            image.Pixels = std::vector<uint8_t>(pixels8, pixels8 + pixelsLen);
+            image.Palette = &StandardPalette;
+            image.Pixels = std::span(pixels8, pixelsLen);
             Imaging::WriteToFile(outPath, image, ImageFormat::png);
             return true;
         }
@@ -174,14 +173,5 @@ namespace OpenRCT2::CommandLine::Sprite
             fprintf(stderr, "%s\n", e.what());
             return std::nullopt;
         }
-    }
-
-    // TODO: Remove when C++20 is enabled and std::format can be used
-    std::string PopStr(std::ostringstream& oss)
-    {
-        auto str = oss.str();
-        oss.str("");
-        oss.clear();
-        return str;
     }
 } // namespace OpenRCT2::CommandLine::Sprite

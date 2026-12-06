@@ -53,6 +53,7 @@
 #include "world/Map.h"
 #include "world/tile_element/SurfaceElement.h"
 
+#include <format>
 #include <memory>
 
 using namespace OpenRCT2;
@@ -482,7 +483,7 @@ void SaveGameCmd(u8string_view name /* = {} */)
         }
 
         auto& env = GetContext()->GetPlatformEnvironment();
-        auto savesDir = fs::canonical(env.GetDirectoryPath(DirBase::user, DirId::saves));
+        auto savesDir = fs::weakly_canonical(env.GetDirectoryPath(DirBase::user, DirId::saves));
         auto savePath = savesDir / fs::u8path(u8string(name) + u8".park");
 
         if (!fs::weakly_canonical(savePath).u8string().starts_with(savesDir.u8string()))
@@ -497,14 +498,14 @@ void SaveGameCmd(u8string_view name /* = {} */)
 
 void SaveGameWithName(u8string_view name)
 {
-    LOG_VERBOSE("Saving to %s", u8string(name).c_str());
+    LOG_VERBOSE_FMT("Saving to {}", name);
 
     auto& gameState = getGameState();
     SaveFlags saveFlags{};
     saveFlags.set(SaveFlag::exportObjects, Config::Get().general.savePluginData);
     if (ScenarioSave(gameState, name, saveFlags))
     {
-        LOG_VERBOSE("Saved to %s", u8string(name).c_str());
+        LOG_VERBOSE_FMT("Saved to {}", name);
         gCurrentLoadedPath = name;
         gIsAutosaveLoaded = false;
         gScreenAge = 0;
@@ -587,7 +588,7 @@ static void LimitAutosaveCount(const size_t numberOfFilesToKeep, bool processLan
     {
         if (!File::Delete(autosaveFiles[i]))
         {
-            LOG_WARNING("Failed to delete autosave file: %s", autosaveFiles[i].data());
+            LOG_WARNING_FMT("Failed to delete autosave file: {}", autosaveFiles[i]);
         }
     }
 }
@@ -608,10 +609,9 @@ void GameAutosave()
     auto currentDate = Platform::GetDateLocal();
     auto currentTime = Platform::GetTimeLocal();
 
-    utf8 timeName[44];
-    snprintf(
-        timeName, sizeof(timeName), "autosave_%04u-%02u-%02u_%02u-%02u-%02u%s", currentDate.year, currentDate.month,
-        currentDate.day, currentTime.hour, currentTime.minute, currentTime.second, fileExtension);
+    auto fileName = std::format(
+        "autosave_{0:04}-{1:02}-{2:02}_{3:02}-{4:02}-{5:02}{6}", currentDate.year, currentDate.month, currentDate.day,
+        currentTime.hour, currentTime.minute, currentTime.second, fileExtension);
 
     int32_t autosavesToKeep = Config::Get().general.autosaveAmount;
     LimitAutosaveCount(autosavesToKeep - 1, isInEditorMode());
@@ -620,7 +620,7 @@ void GameAutosave()
     auto autosaveDir = Path::Combine(env.GetDirectoryPath(DirBase::user, subDirectory), u8"autosave");
     Path::CreateDirectory(autosaveDir);
 
-    auto path = Path::Combine(autosaveDir, timeName);
+    auto path = Path::Combine(autosaveDir, fileName);
     auto backupFileName = u8string(u8"autosave") + fileExtension + u8".bak";
     auto backupPath = Path::Combine(autosaveDir, backupFileName);
 

@@ -25,8 +25,8 @@ static void FASTCALL DrawBMPSpriteMagnify(RenderTarget& rt, const DrawSpriteArgs
     auto width = args.Width;
     auto height = args.Height;
     auto zoom = rt.zoom_level;
-    auto dstLineWidth = rt.LineStride();
-    auto srcLineWidth = args.SourceImage.width;
+    const size_t dstLineWidth = rt.LineStride();
+    const size_t srcLineWidth = args.SourceImage.width;
 
     for (int32_t y = 0; y < height; y++)
     {

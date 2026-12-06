@@ -18,6 +18,8 @@
 #include <openrct2/core/String.hpp>
 #include <openrct2/rct12/ScenarioPatcher.h>
 
+using namespace OpenRCT2;
+
 /* Test that all JSONs are with the expected formatting, otherwise the fetcher will abort
     NOTE: This will *not* test that it actually applies the patch, due to the scenarios
           not being available on the CI environment.

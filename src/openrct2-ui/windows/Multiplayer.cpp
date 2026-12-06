@@ -11,6 +11,8 @@
 #include <openrct2-ui/interface/Dropdown.h>
 #include <openrct2-ui/interface/Widget.h>
 #include <openrct2-ui/interface/Window.h>
+#include <openrct2-ui/widget/CheckboxWidget.h>
+#include <openrct2-ui/widget/TabWidget.h>
 #include <openrct2-ui/windows/Windows.h>
 #include <openrct2/GameState.h>
 #include <openrct2/SpriteIds.h>
@@ -31,7 +33,7 @@ using namespace OpenRCT2::Drawing;
 
 namespace OpenRCT2::Ui::Windows
 {
-    enum
+    enum : uint8_t
     {
         WINDOW_MULTIPLAYER_PAGE_INFORMATION,
         WINDOW_MULTIPLAYER_PAGE_PLAYERS,
@@ -56,13 +58,16 @@ namespace OpenRCT2::Ui::Windows
         WIDX_HEADER_PING,
         WIDX_LIST,
 
-        WIDX_DEFAULT_GROUP = 8,
+        WIDX_DEFAULT_GROUP_LABEL = 8,
+        WIDX_DEFAULT_GROUP,
         WIDX_DEFAULT_GROUP_DROPDOWN,
-        WIDX_ADD_GROUP,
-        WIDX_REMOVE_GROUP,
-        WIDX_RENAME_GROUP,
+        WIDX_EDIT_PERMISSIONS_LABEL,
         WIDX_SELECTED_GROUP,
         WIDX_SELECTED_GROUP_DROPDOWN,
+        WIDX_MANAGE_GROUPS_LABEL,
+        WIDX_NEW_GROUP,
+        WIDX_REMOVE_GROUP,
+        WIDX_RENAME_GROUP,
         WIDX_PERMISSIONS_LIST,
 
         WIDX_LOG_CHAT_CHECKBOX = 8,
@@ -70,78 +75,77 @@ namespace OpenRCT2::Ui::Windows
         WIDX_KNOWN_KEYS_ONLY_CHECKBOX,
     };
 
-    static constexpr ScreenSize kWindowSize = { 340, 240 };
-    // clang-format off
+    static constexpr int32_t kBaseWidth = 420;
+    static constexpr ScreenSize kWindowSize = { kBaseWidth, 240 };
 
+    // clang-format off
     static constexpr auto kMainMultiplayerWidgets = makeWidgets(
         makeWindowShim(kStringIdNone, kWindowSize),
-        makeWidget({  0, 43}, {340, 197}, WidgetType::resize, WindowColour::secondary                          ),
-        makeTab   ({  3, 17},                                                          STR_SHOW_SERVER_INFO_TIP),
-        makeTab   ({ 34, 17},                                                          STR_PLAYERS_TIP         ),
-        makeTab   ({ 65, 17},                                                          STR_GROUPS_TIP          ),
-        makeTab   ({ 96, 17},                                                          STR_OPTIONS_TIP         )
+        makeWidget({  0, 43}, {340, 197}, WidgetType::resize, WindowColour::secondary),
+        Widgets::Tab({  3, 17}, STR_SHOW_SERVER_INFO_TIP),
+        Widgets::Tab({ 34, 17}, STR_PLAYERS_TIP         ),
+        Widgets::Tab({ 65, 17}, STR_GROUPS_TIP          ),
+        Widgets::Tab({ 96, 17}, STR_OPTIONS_TIP         )
     );
 
-    static constexpr auto window_multiplayer_information_widgets = makeWidgets(
+    static constexpr auto kInformationWidgets = makeWidgets(
         kMainMultiplayerWidgets
     );
 
-    static constexpr auto window_multiplayer_players_widgets = makeWidgets(
+    static constexpr auto kPlayersWidgets = makeWidgets(
         kMainMultiplayerWidgets,
-        makeWidget({  3, 46}, {173,  15}, WidgetType::tableHeader, WindowColour::primary  , STR_PLAYER     ), // Player name
-        makeWidget({176, 46}, { 83,  15}, WidgetType::tableHeader, WindowColour::primary  , STR_GROUP      ), // Player name
-        makeWidget({259, 46}, {100,  15}, WidgetType::tableHeader, WindowColour::primary  , STR_LAST_ACTION), // Player name
-        makeWidget({359, 46}, { 42,  15}, WidgetType::tableHeader, WindowColour::primary  , STR_PING       ), // Player name
-        makeWidget({  3, 60}, {334, 177}, WidgetType::scroll,      WindowColour::secondary, SCROLL_VERTICAL) // list
+        makeWidget({  3, 46}, {173,  15}, WidgetType::tableHeader, WindowColour::secondary, STR_PLAYER     ), // Player name
+        makeWidget({176, 46}, { 83,  15}, WidgetType::tableHeader, WindowColour::secondary, STR_GROUP      ), // Group
+        makeWidget({259, 46}, {100,  15}, WidgetType::tableHeader, WindowColour::secondary, STR_LAST_ACTION), // Last action
+        makeWidget({359, 46}, { 42,  15}, WidgetType::tableHeader, WindowColour::secondary, STR_PING       ), // Ping
+        makeWidget({  3, 60}, {334, 177}, WidgetType::scroll,      WindowColour::secondary, SCROLL_VERTICAL)  // List
     );
 
-    static constexpr auto window_multiplayer_groups_widgets = makeWidgets(
+    static constexpr auto kGroupsWidgets = makeWidgets(
         kMainMultiplayerWidgets,
-        makeWidget({141, 46}, {175,  12}, WidgetType::dropdownMenu, WindowColour::secondary                    ), // default group
-        makeWidget({305, 47}, { 11,  10}, WidgetType::button,       WindowColour::secondary, STR_DROPDOWN_GLYPH),
-        makeWidget({ 11, 65}, { 92,  12}, WidgetType::button,       WindowColour::secondary, STR_ADD_GROUP     ), // add group button
-        makeWidget({113, 65}, { 92,  12}, WidgetType::button,       WindowColour::secondary, STR_REMOVE_GROUP  ), // remove group button
-        makeWidget({215, 65}, { 92,  12}, WidgetType::button,       WindowColour::secondary, STR_RENAME_GROUP  ), // rename group button
-        makeWidget({ 72, 80}, {175,  12}, WidgetType::dropdownMenu, WindowColour::secondary                    ), // selected group
-        makeWidget({236, 81}, { 11,  10}, WidgetType::button,       WindowColour::secondary, STR_DROPDOWN_GLYPH),
-        makeWidget({  3, 94}, {314, 207}, WidgetType::scroll,       WindowColour::secondary, SCROLL_VERTICAL   ) // permissions list
+        makeWidget({  4, 47}, {170,  12}, WidgetType::label,        WindowColour::secondary, STR_DEFAULT_GROUP ), // default group label
+        makeWidget({181, 46}, {175,  14}, WidgetType::dropdownMenu, WindowColour::secondary                    ), // default group
+        makeWidget({345, 47}, { 11,  12}, WidgetType::button,       WindowColour::secondary, STR_DROPDOWN_GLYPH),
+
+        makeWidget({  4, 65}, {170,  12}, WidgetType::label,        WindowColour::secondary, STR_EDIT_RERMISSIONS_FOR_GROUP), // selected group label
+        makeWidget({181, 64}, {175,  14}, WidgetType::dropdownMenu, WindowColour::secondary                    ), // selected group
+        makeWidget({345, 65}, { 11,  12}, WidgetType::button,       WindowColour::secondary, STR_DROPDOWN_GLYPH),
+
+        makeWidget({  4, 81}, {170,  12}, WidgetType::label,        WindowColour::secondary, STR_MANAGE_GROUPS ), // selected group label
+        makeWidget({181, 80}, { 55,  14}, WidgetType::button,       WindowColour::secondary, STR_NEW_GROUP     ), // add group button
+        makeWidget({236, 80}, { 60,  14}, WidgetType::button,       WindowColour::secondary, STR_REMOVE_GROUP  ), // remove group button
+        makeWidget({296, 80}, { 60,  14}, WidgetType::button,       WindowColour::secondary, STR_RENAME_GROUP  ), // rename group button
+
+        makeWidget({  3, 96}, {312, 207}, WidgetType::scroll,       WindowColour::secondary, SCROLL_VERTICAL   ) // permissions list
     );
 
-    static constexpr auto window_multiplayer_options_widgets = makeWidgets(
+    static constexpr auto kOptionsWidgets = makeWidgets(
         kMainMultiplayerWidgets,
-        makeWidget({3, 50}, {295, 12}, WidgetType::checkbox, WindowColour::secondary, STR_LOG_CHAT,              STR_LOG_CHAT_TIP             ),
-        makeWidget({3, 64}, {295, 12}, WidgetType::checkbox, WindowColour::secondary, STR_LOG_SERVER_ACTIONS,    STR_LOG_SERVER_ACTIONS_TIP   ),
-        makeWidget({3, 78}, {295, 12}, WidgetType::checkbox, WindowColour::secondary, STR_ALLOW_KNOWN_KEYS_ONLY, STR_ALLOW_KNOWN_KEYS_ONLY_TIP)
+        Widgets::Checkbox({3, 50}, {295, 12}, WindowColour::secondary, STR_LOG_CHAT,              STR_LOG_CHAT_TIP             ),
+        Widgets::Checkbox({3, 64}, {295, 12}, WindowColour::secondary, STR_LOG_SERVER_ACTIONS,    STR_LOG_SERVER_ACTIONS_TIP   ),
+        Widgets::Checkbox({3, 78}, {295, 12}, WindowColour::secondary, STR_ALLOW_KNOWN_KEYS_ONLY, STR_ALLOW_KNOWN_KEYS_ONLY_TIP)
     );
-
-    static std::span<const Widget> window_multiplayer_page_widgets[] = {
-        window_multiplayer_information_widgets,
-        window_multiplayer_players_widgets,
-        window_multiplayer_groups_widgets,
-        window_multiplayer_options_widgets,
-    };
-
-    static constexpr StringId WindowMultiplayerPageTitles[] = {
-        STR_MULTIPLAYER_INFORMATION_TITLE,
-        STR_MULTIPLAYER_PLAYERS_TITLE,
-        STR_MULTIPLAYER_GROUPS_TITLE,
-        STR_MULTIPLAYER_OPTIONS_TITLE,
-    };
-
     // clang-format on
 
-    static constexpr int32_t window_multiplayer_animation_divisor[] = {
-        4,
-        4,
-        2,
-        2,
+    struct MultiplayerTabInfo
+    {
+        WidgetIndex tabWidgetIndex;
+        std::span<const Widget> widgets;
+        uint8_t tabId;
+        StringId tabTitle;
+        int32_t baseImageId;
+        int32_t numAnimationFrames;
+        int32_t animationDivisor;
     };
-    static constexpr int32_t window_multiplayer_animation_frames[] = {
-        8,
-        8,
-        7,
-        4,
-    };
+
+    // clang-format off
+    static constexpr std::array kTabInfo = std::to_array<MultiplayerTabInfo>({
+        { WIDX_TAB1, kInformationWidgets, WINDOW_MULTIPLAYER_PAGE_INFORMATION, STR_MULTIPLAYER_INFORMATION_TITLE, SPR_TAB_KIOSKS_AND_FACILITIES_0, 8, 4 },
+        { WIDX_TAB2, kPlayersWidgets,     WINDOW_MULTIPLAYER_PAGE_PLAYERS,     STR_MULTIPLAYER_PLAYERS_TITLE,     SPR_TAB_GUESTS_0,                8, 4 },
+        { WIDX_TAB3, kGroupsWidgets,      WINDOW_MULTIPLAYER_PAGE_GROUPS,      STR_MULTIPLAYER_GROUPS_TITLE,      SPR_TAB_STAFF_OPTIONS_0,         7, 2 },
+        { WIDX_TAB4, kOptionsWidgets,     WINDOW_MULTIPLAYER_PAGE_OPTIONS,     STR_MULTIPLAYER_OPTIONS_TITLE,     SPR_TAB_GEARS_0,                 4, 2 },
+    });
+    // clang-format on
 
     static bool IsServerPlayerInvisible()
     {
@@ -163,7 +167,7 @@ namespace OpenRCT2::Ui::Windows
 
             WindowDropdownShowTextCustomWidth(
                 windowPos + ScreenCoordsXY{ dropdownWidget->left, dropdownWidget->top }, dropdownWidget->height(), colours[1],
-                0, { Dropdown::Flag::autoClose }, numItems, widget->right - dropdownWidget->left);
+                0, {}, numItems, widget->right - dropdownWidget->left);
 
             for (auto i = 0; i < Network::GetNumGroups(); i++)
             {
@@ -347,23 +351,15 @@ namespace OpenRCT2::Ui::Windows
                 _buffer.assign("{WINDOW_COLOUR_2}");
                 _buffer += Network::GetGroupName(group);
 
-                auto ft = Formatter();
-                ft.Add<const char*>(_buffer.c_str());
                 drawTextEllipsised(
-                    rt, windowPos + ScreenCoordsXY{ widget->midX() - 5, widget->top }, widget->width() - 9, STR_STRING, ft,
-                    { TextAlignment::centre });
+                    rt, windowPos + ScreenCoordsXY{ widget->left + 1, widget->textTop() }, widget->width() - 9, _buffer);
             }
 
             auto screenPos = windowPos
-                + ScreenCoordsXY{ widgets[WIDX_CONTENT_PANEL].left + 4, widgets[WIDX_CONTENT_PANEL].top + 4 };
-
-            drawText(rt, screenPos, STR_DEFAULT_GROUP, { colours[2] });
-
-            screenPos.y += 20;
+                + ScreenCoordsXY{ widgets[WIDX_CONTENT_PANEL].left + 4, widgets[WIDX_CONTENT_PANEL].top + 18 };
 
             Rectangle::fillInset(
-                rt, { screenPos - ScreenCoordsXY{ 0, 6 }, screenPos + ScreenCoordsXY{ 310, -5 } }, colours[1],
-                Rectangle::BorderStyle::inset);
+                rt, { screenPos, screenPos + ScreenCoordsXY{ width - 10, 1 } }, colours[1], Rectangle::BorderStyle::inset);
 
             widget = &widgets[WIDX_SELECTED_GROUP];
             group = Network::GetGroupIndex(_selectedGroup);
@@ -372,8 +368,7 @@ namespace OpenRCT2::Ui::Windows
                 _buffer.assign("{WINDOW_COLOUR_2}");
                 _buffer += Network::GetGroupName(group);
                 drawTextEllipsised(
-                    rt, windowPos + ScreenCoordsXY{ widget->midX() - 5, widget->top }, widget->width() - 9, _buffer,
-                    { TextAlignment::centre });
+                    rt, windowPos + ScreenCoordsXY{ widget->left + 1, widget->textTop() }, widget->width() - 9, _buffer);
             }
         }
 
@@ -388,15 +383,21 @@ namespace OpenRCT2::Ui::Windows
 
             for (int32_t i = 0; i < Network::GetNumActions(); i++)
             {
-                if (i == selectedListItem)
-                {
-                    Rectangle::filter(
-                        rt, { 0, screenCoords.y, 800, screenCoords.y + kScrollableRowHeight - 1 },
-                        FilterPaletteID::paletteDarken1);
-                }
                 if (screenCoords.y > rt.y + rt.height)
                 {
                     break;
+                }
+
+                const auto screenRect = ScreenRect{ { 0, screenCoords.y }, { 350, screenCoords.y + kScrollableRowHeight - 1 } };
+
+                // If hovering over item, change the colour and fill the backdrop.
+                if (i == selectedListItem)
+                {
+                    Rectangle::fill(rt, screenRect, getColourMap(colours[1].colour).midDark);
+                }
+                else if ((i & 1) != 0)
+                {
+                    Rectangle::fill(rt, screenRect, getColourMap(colours[1].colour).light);
                 }
 
                 if (screenCoords.y + kScrollableRowHeight + 1 >= rt.y)
@@ -420,19 +421,19 @@ namespace OpenRCT2::Ui::Windows
             }
         }
 
-        void drawTabImage(RenderTarget& rt, int32_t page_number, int32_t spriteIndex)
+        void drawTabImage(RenderTarget& rt, const MultiplayerTabInfo& tabInfo)
         {
-            WidgetIndex widgetIndex = WIDX_TAB1 + page_number;
+            WidgetIndex widgetIndex = tabInfo.tabWidgetIndex;
 
             if (!isWidgetDisabled(widgetIndex))
             {
-                if (page == page_number)
+                auto spriteIndex = ImageId(tabInfo.baseImageId);
+                if (page == tabInfo.tabId)
                 {
-                    int32_t numFrames = window_multiplayer_animation_frames[page];
-                    if (numFrames > 1)
+                    if (tabInfo.numAnimationFrames > 1)
                     {
-                        int32_t frame = currentFrame / window_multiplayer_animation_divisor[page];
-                        spriteIndex += (frame % numFrames);
+                        int32_t frame = currentFrame / tabInfo.animationDivisor;
+                        spriteIndex = spriteIndex.WithIndexOffset(frame % tabInfo.numAnimationFrames);
                     }
                 }
 
@@ -444,10 +445,10 @@ namespace OpenRCT2::Ui::Windows
 
         void drawTabImages(RenderTarget& rt)
         {
-            drawTabImage(rt, WINDOW_MULTIPLAYER_PAGE_INFORMATION, SPR_TAB_KIOSKS_AND_FACILITIES_0);
-            drawTabImage(rt, WINDOW_MULTIPLAYER_PAGE_PLAYERS, SPR_TAB_GUESTS_0);
-            drawTabImage(rt, WINDOW_MULTIPLAYER_PAGE_GROUPS, SPR_TAB_STAFF_OPTIONS_0);
-            drawTabImage(rt, WINDOW_MULTIPLAYER_PAGE_OPTIONS, SPR_TAB_GEARS_0);
+            for (const auto& tab : kTabInfo)
+            {
+                drawTabImage(rt, tab);
+            }
         }
 
         ScreenSize informationGetSize()
@@ -455,15 +456,12 @@ namespace OpenRCT2::Ui::Windows
             assert(!_windowInformationSize.has_value());
 
             int32_t lineHeight = FontGetLineHeight(FontStyle::medium);
-
-            // Base dimensions.
-            const int32_t baseWidth = 450;
             int32_t baseHeight = 55;
 
             // Server name is displayed word-wrapped, so figure out how high it will be.
             {
                 int32_t numLines;
-                wrapString(Network::GetServerName(), baseWidth, FontStyle::medium, nullptr, &numLines);
+                wrapString(Network::GetServerName(), kBaseWidth, FontStyle::medium, nullptr, &numLines);
                 baseHeight += (numLines + 1) * lineHeight + (kListRowHeight / 2);
             }
 
@@ -472,7 +470,7 @@ namespace OpenRCT2::Ui::Windows
             if (!descString.empty())
             {
                 int32_t numLines;
-                wrapString(descString, baseWidth, FontStyle::medium, nullptr, &numLines);
+                wrapString(descString, kBaseWidth, FontStyle::medium, nullptr, &numLines);
                 baseHeight += (numLines + 1) * lineHeight + (kListRowHeight / 2);
             }
 
@@ -491,9 +489,8 @@ namespace OpenRCT2::Ui::Windows
                     baseHeight += kListRowHeight;
             }
 
-            // TODO: Are these casts still neccessary?
-            _windowInformationSize = { static_cast<int16_t>(baseWidth), static_cast<int16_t>(baseHeight) };
-            return _windowInformationSize.value();
+            _windowInformationSize = { kBaseWidth, baseHeight };
+            return *_windowInformationSize;
         }
 
     public:
@@ -515,8 +512,8 @@ namespace OpenRCT2::Ui::Windows
             numListItems = 0;
             selectedListItem = -1;
 
-            setWidgets(window_multiplayer_page_widgets[page]);
-            widgets[WIDX_TITLE].text = WindowMultiplayerPageTitles[page];
+            setWidgets(kTabInfo[page].widgets);
+            widgets[WIDX_TITLE].text = kTabInfo[page].tabTitle;
             setWidgetPressed(WIDX_TAB1 + page, true);
 
             refreshList();
@@ -551,7 +548,7 @@ namespace OpenRCT2::Ui::Windows
                 {
                     switch (widgetIndex)
                     {
-                        case WIDX_ADD_GROUP:
+                        case WIDX_NEW_GROUP:
                         {
                             auto networkModifyGroup = GameActions::NetworkModifyGroupAction(
                                 GameActions::ModifyGroupType::addGroup);
@@ -610,7 +607,7 @@ namespace OpenRCT2::Ui::Windows
                 }
                 case WINDOW_MULTIPLAYER_PAGE_PLAYERS:
                 {
-                    WindowSetResize(*this, { 420, 124 }, { 500, 450 });
+                    WindowSetResize(*this, { kBaseWidth, 124 }, { 500, 450 });
 
                     widgets[WIDX_HEADER_PING].right = width - 5;
 
@@ -620,7 +617,7 @@ namespace OpenRCT2::Ui::Windows
                 }
                 case WINDOW_MULTIPLAYER_PAGE_GROUPS:
                 {
-                    WindowSetResize(*this, { 320, 200 }, { 320, 500 });
+                    WindowSetResize(*this, { 360, 244 }, { 360, 400 });
 
                     numListItems = Network::GetNumActions();
 

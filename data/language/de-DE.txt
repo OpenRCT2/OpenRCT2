@@ -2661,7 +2661,6 @@ STR_5561    :Sprache konnte nicht geladen werden
 STR_5562    :WARNUNG!
 STR_5563    :Diese Funktion ist derzeit instabil und mit erhöhter Vorsicht zu verwenden.
 STR_5566    :Passwort:
-STR_5567    :Veröffentlichen
 STR_5568    :Passwort benötigt
 STR_5569    :Dieser Server benötigt ein Passwort
 STR_5570    :Server abrufen
@@ -2680,8 +2679,8 @@ STR_5582    :Mauszeiger im Fenster fangen
 STR_5583    :{COMMA1DP16}m/s
 STR_5584    :SI
 STR_5585    :Hebt Beschränkungen von Attraktionen auf, um Dinge wie {VELOCITY} schnelle Lifthügel zu erlauben
-STR_5586    :Läden und Stände automatisch öffnen
-STR_5587    :Läden und Stände werden nach dem{NEWLINE}Bauen automatisch geöffnet
+STR_5586    :Läden und Stände automatisch öffnen und schließen
+STR_5587    :Läden und Stände werden nach dem Bau automatisch geöffnet und vor dem Bau automatisch geschlossen
 STR_5588    :Mit anderen Spielern spielen
 STR_5589    :Benachrichtigungseinstellungen
 STR_5590    :Parkauszeichnungen
@@ -2731,10 +2730,7 @@ STR_5637    :Nicht möglich …
 STR_5638    :Keine Berechtigung
 STR_5639    :Spielerliste anzeigen
 STR_5640    :Gruppen verwalten
-STR_5641    :Standardgruppe:
 STR_5642    :Gruppe
-STR_5643    :Gruppe hinzuf.
-STR_5644    :Gruppe entf.
 STR_5645    :Chat
 STR_5646    :Landschaft anpassen
 STR_5647    :Spiel pausieren/fortsetzen
@@ -2765,7 +2761,6 @@ STR_5705    :Diese Gruppe kann nicht{NEWLINE}eingestellt werden
 STR_5706    :Diese Gruppe kann nicht entfernt werden, solange ihr Spieler angehören
 STR_5707    :Diese Gruppe kann nicht{NEWLINE}angepasst werden
 STR_5708    :Die Gruppe des Hosts kann{NEWLINE}nicht geändert werden
-STR_5709    :Gruppe umbenen.
 STR_5710    :Gruppenname
 STR_5711    :Neuen Namen für diese Gruppe eingeben:
 STR_5712    :Berechtigung kann nicht bearbeitet werden, da Sie diese selbst nicht besitzen
@@ -2773,7 +2768,7 @@ STR_5713    :Spieler entfernen
 STR_5714    :Optionen anzeigen
 STR_5715    :Neues Spiel
 STR_5716    :Im Mehrspielermodus nicht erlaubt
-STR_5717    :Netzwerkversion: {STRING}
+STR_5717    :Netzwerkversion: {BLACK}{STRING}
 STR_5718    :Netzwerkversion: {STRING}
 STR_5719    :Sonnig
 STR_5720    :Teilweise bewölkt
@@ -2836,7 +2831,6 @@ STR_5783    :{WINDOW_COLOUR_2}Szenario gesperrt
 STR_5784    :{BLACK}Vorhergehende Szenarios abschließen, um dieses Szenario freizuschalten.
 STR_5785    :Gruppe kann nicht umbenannt werden …
 STR_5786    :Ungültiger Gruppenname
-STR_5787    :{COMMA32} Spieler online
 STR_5788    :Standardinspektionszeit:
 STR_5789    :Blitzeffekt deaktivieren
 STR_5790    :(De-)Aktiviert die RCT1-Preisgestaltung{NEWLINE}(z.B. Fahrtpreis und Parkeintrittspreis festlegen)
@@ -3841,3 +3835,39 @@ STR_7060    :Besucher, die beim Bau von {STRINGID} zuschauen
 STR_7061    :Besucher, die die Landschaft betrachten
 STR_7062    :Besucher, die den Park verlassen
 STR_7063    :Besucher, die beim Bau eines neuen Fahrgeschäfts zuschauen
+STR_7064    :Gold
+STR_7065    :Bernstein
+STR_7066    :Amethyst
+STR_7067    :Spargel
+STR_7068    :Braun
+STR_7069    :Verbranntes Rosa
+STR_7070    :Kaktus
+STR_7071    :Karamell
+STR_7072    :Kupfer
+STR_7073    :Karmesinrot
+STR_7074    :Dunkleres Wasser
+STR_7075    :Smaragd
+STR_7076    :Indigo
+STR_7077    :Pesto
+STR_7078    :Kieferngrün
+STR_7079    :Rubin
+STR_7080    :Tiefblau
+STR_7081    :Silber
+STR_7082    :Streckendesign erfolgreich installiert
+STR_7083    :Streckendesign wurde bereits installiert
+STR_7084    :Landstilwähler. Auf beliebige Kachel auf der Karte klicken, um den selben Stil für die Landschaftsgestaltung auszuwählen
+STR_7085    :Mehrspielerserver beitreten
+STR_7086    :Neuen Server hosten
+STR_7087    :Aus Szenario starten …
+STR_7088    :Aus gespeichertem Spiel starten …
+STR_7089    :Server öffentlich auf der OpenRCT2-Serverliste ankündigen
+STR_7090    :Spieler online: {BLACK}{COMMA32}
+STR_7091    :Neu
+STR_7092    :Entfernen
+STR_7093    :Umbenennen
+STR_7094    :Genehmigungen für Gruppen bearbeiten:
+STR_7095    :Gruppen verwalten:
+STR_7096    :Standardgruppe für neue Spieler:
+STR_7097    :Das Forschungsfenster öffnen, um neue Fahrgeschäfte und Szenerie zu erforschen, Prioritäten und die Finanzierung festzulegen
+STR_7098    :Prioritäten für Forschung u. Entwicklung festlegen
+STR_7099    :Finanzierung für Forschung u. Entwicklung festlegen

@@ -2660,7 +2660,6 @@ STR_5561    :Malsukcesis ŝargi lingvon
 STR_5562    :AVERTO!
 STR_5563    :Ĉi tiu funkcio estas nune nestabila. Estu singarda.
 STR_5566    :Pasvorto:
-STR_5567    :Anonci
 STR_5568    :Pasvorto bezonata
 STR_5569    :Ĉi tiu servilo bezonas pasvorton
 STR_5570    :Venigi servilojn
@@ -2730,10 +2729,7 @@ STR_5637    :Ne eblas fari ĉi tion…
 STR_5638    :Permeso negita
 STR_5639    :Montri liston da ludantoj
 STR_5640    :Administri grupojn
-STR_5641    :Defaŭlta grupo:
 STR_5642    :Grupo
-STR_5643    :Aldoni grupon
-STR_5644    :Forigi grupon
 STR_5645    :Babili
 STR_5646    :Terecigi
 STR_5647    :Baskuligi paŭzon
@@ -2764,7 +2760,6 @@ STR_5705    :Ne eblas agordi al ĉi tiu grupo
 STR_5706    :Ne eblas forigi grupon, al kiu ludantoj apartenas
 STR_5707    :Ne eblas modifi ĉi tiun grupon
 STR_5708    :Ne eblas ŝanĝi la grupon, al kiu la gastiganto apartenas
-STR_5709    :Renomi grupon
 STR_5710    :Nomo de grupo
 STR_5711    :Entajpu novan nomon de ĉi tiu grupo:
 STR_5712    :Ne eblas modifi permeson, kiun vi ne havas mem
@@ -2773,7 +2768,7 @@ STR_5714    :Montri fenestron de agordoj
 STR_5715    :Nova ludo
 STR_5716    :Ne permesita en plurludanta reĝimo
 # For identifying client network version in server list window
-STR_5717    :Reta versio: {STRING}
+STR_5717    :Reta versio: {BLACK}{STRING}
 STR_5718    :Reta versio: {STRING}
 STR_5719    :Suna
 STR_5720    :Parte nuba
@@ -2837,7 +2832,6 @@ STR_5783    :{WINDOW_COLOUR_2}Scenaro Ŝlosita
 STR_5784    :{BLACK}Finfaru antaŭajn scenarojn por malŝlosi ĉi tiun scenaron.
 STR_5785    :Ne eblas renomi grupon…
 STR_5786    :Nevalida nomo de grupo
-STR_5787    :{COMMA32} ludantoj enretaj
 STR_5788    :Defaŭlta intervalo de inspekto:
 STR_5789    :Malŝalti fulmo-efekton
 STR_5790    :Baskuligas RCT1-stilan prezon{NEWLINE}(ekz. kaj atrakcioprezo kaj eniroprezo)
@@ -3862,3 +3856,6 @@ STR_7078    :Pina verdo
 STR_7079    :Rubeno
 STR_7080    :Profunda bluo
 STR_7081    :Arĝento
+STR_7082    :Instalado de trakdesegnaĵo sukcesis
+STR_7083    :Trakdesegnaĵo jam estis instalita
+STR_7084    :Terostilo-elektilo. Alklaku iun ajn blokon sur la mapo por elekti la saman stilon por terecigi.

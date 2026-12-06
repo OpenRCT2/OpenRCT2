@@ -757,7 +757,7 @@ namespace OpenRCT2
                         giveItem(discardContainer);
                     }
 
-                    windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_INVENTORY;
+                    windowInvalidateFlags.set(PeepInvalidateFlag::inventory);
                     updateAnimationGroup();
                 }
             }
@@ -784,7 +784,7 @@ namespace OpenRCT2
         if (newEnergy != energy)
         {
             energy = newEnergy;
-            windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_2;
+            windowInvalidateFlags.set(PeepInvalidateFlag::flag2);
         }
 
         uint8_t newHappiness = happiness;
@@ -805,7 +805,7 @@ namespace OpenRCT2
         if (newHappiness != happiness)
         {
             happiness = newHappiness;
-            windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_2;
+            windowInvalidateFlags.set(PeepInvalidateFlag::flag2);
         }
 
         uint8_t newNausea = nausea;
@@ -826,7 +826,7 @@ namespace OpenRCT2
         if (newNausea != nausea)
         {
             nausea = newNausea;
-            windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_2;
+            windowInvalidateFlags.set(PeepInvalidateFlag::flag2);
         }
     }
 
@@ -1332,7 +1332,7 @@ namespace OpenRCT2
     {
         if (!peepFlags.has(PeepFlag::lost))
         {
-            if (RideGetCount() < 2)
+            if (rideCountIsBelow(2))
                 return;
             peepFlags.flip(PeepFlag::unknown21);
 
@@ -1610,7 +1610,7 @@ namespace OpenRCT2
                 break;
         }
 
-        guest.windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_INVENTORY;
+        guest.windowInvalidateFlags.set(PeepInvalidateFlag::inventory);
         guest.updateAnimationGroup();
         if (guest.peepFlags.has(PeepFlag::tracking))
         {
@@ -1629,19 +1629,19 @@ namespace OpenRCT2
 
         if (shopItemDescriptor.IsFood())
         {
-            guest.amountOfFood++;
+            guest.amountOfFood = AddClamp<uint8_t>(guest.amountOfFood, 1);
             expend_type = &guest.paidOnFood;
             expenditure = ExpenditureType::foodDrinkStock;
         }
         else if (shopItemDescriptor.IsDrink())
         {
-            guest.amountOfDrinks++;
+            guest.amountOfDrinks = AddClamp<uint8_t>(guest.amountOfDrinks, 1);
             expend_type = &guest.paidOnDrink;
             expenditure = ExpenditureType::foodDrinkStock;
         }
         else if (shopItemDescriptor.IsSouvenir())
         {
-            guest.amountOfSouvenirs++;
+            guest.amountOfSouvenirs = AddClamp<uint8_t>(guest.amountOfSouvenirs, 1);
         }
 
         if (!gameState.park.flags.has(ParkFlag::noMoney))
@@ -1652,7 +1652,7 @@ namespace OpenRCT2
         if (hasVoucher)
         {
             guest.removeItem(ShopItem::voucher);
-            guest.windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_INVENTORY;
+            guest.windowInvalidateFlags.set(PeepInvalidateFlag::inventory);
         }
         else if (!gameState.park.flags.has(ParkFlag::noMoney))
         {
@@ -1708,12 +1708,11 @@ namespace OpenRCT2
         {
             peepFlags.unset(PeepFlag::rideShouldBeMarkedAsFavourite);
             favouriteRide = ride.id;
-            // TODO fix this flag name or add another one
-            windowInvalidateFlags |= PEEP_INVALIDATE_STAFF_STATS;
+            windowInvalidateFlags.set(PeepInvalidateFlag::favouriteRide);
         }
         happiness = happinessTarget;
         nausea = nauseaTarget;
-        windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_STATS;
+        windowInvalidateFlags.set(PeepInvalidateFlag::stats);
 
         if (peepFlags.has(PeepFlag::leavingPark))
             peepFlags.unset(PeepFlag::parkEntranceChosen);
@@ -1723,7 +1722,7 @@ namespace OpenRCT2
             guestHeadingToRideId = ride.id;
             guestIsLostCountdown = 200;
             resetPathfindGoal();
-            windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_ACTION;
+            windowInvalidateFlags.set(PeepInvalidateFlag::action);
         }
 
         if (GuestShouldPreferredIntensityIncrease(*this))
@@ -1778,7 +1777,7 @@ namespace OpenRCT2
             guest.guestHeadingToRideId = ride->id;
             guest.guestIsLostCountdown = 200;
             guest.resetPathfindGoal();
-            guest.windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_ACTION;
+            guest.windowInvalidateFlags.set(PeepInvalidateFlag::action);
 
             // Make peep look at their map if they have one
             if (guest.hasItem(ShopItem::map))
@@ -2376,7 +2375,7 @@ namespace OpenRCT2
     static void GuestResetRideHeading(Guest& guest)
     {
         guest.guestHeadingToRideId = RideId::GetNull();
-        guest.windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_ACTION;
+        guest.windowInvalidateFlags.set(PeepInvalidateFlag::action);
     }
 
     static void GuestRideIsTooIntense(Guest& guest, Ride& ride, bool peepAtRide)
@@ -3189,7 +3188,7 @@ namespace OpenRCT2
             guest.guestHeadingToRideId = closestRide->id;
             guest.guestIsLostCountdown = 200;
             guest.resetPathfindGoal();
-            guest.windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_ACTION;
+            guest.windowInvalidateFlags.set(PeepInvalidateFlag::action);
             guest.timeLost = 0;
         }
     }
@@ -3259,7 +3258,7 @@ namespace OpenRCT2
 
             guest.thoughts[kPeepMaxThoughts - 1].type = PeepThoughtType::none;
 
-            guest.windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_THOUGHTS;
+            guest.windowInvalidateFlags.set(PeepInvalidateFlag::thoughts);
             i--;
         }
     }
@@ -3820,7 +3819,7 @@ namespace OpenRCT2
             if ((hasItem(ShopItem::voucher)) && (voucherType == VOUCHER_TYPE_RIDE_FREE) && (voucherRideId == currentRide))
             {
                 removeItem(ShopItem::voucher);
-                windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_INVENTORY;
+                windowInvalidateFlags.set(PeepInvalidateFlag::inventory);
             }
             else
             {
@@ -5175,7 +5174,7 @@ namespace OpenRCT2
                     // When thought is older than ~6900 ticks remove it
                     if (++guest.thoughts[i].freshness >= 28)
                     {
-                        guest.windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_THOUGHTS;
+                        guest.windowInvalidateFlags.set(PeepInvalidateFlag::thoughts);
 
                         // Clear top thought, push others up
                         if (i < kPeepMaxThoughts - 2)
@@ -5198,7 +5197,7 @@ namespace OpenRCT2
         if (add_fresh && fresh_thought != -1)
         {
             guest.thoughts[fresh_thought].freshness = 1;
-            guest.windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_THOUGHTS;
+            guest.windowInvalidateFlags.set(PeepInvalidateFlag::thoughts);
         }
     }
 
@@ -5311,7 +5310,7 @@ namespace OpenRCT2
      * Used by entering_ride and queueing_front */
     void Guest::updateRide()
     {
-        nextFlags &= ~PEEP_NEXT_FLAG_IS_SLOPED;
+        nextFlags.unset(PeepNextFlag::isSloped);
 
         switch (rideSubState)
         {
@@ -5450,7 +5449,7 @@ namespace OpenRCT2
                     litterType = Litter::Type(GetShopItemDescriptor(item).Type);
                 }
 
-                windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_INVENTORY;
+                windowInvalidateFlags.set(PeepInvalidateFlag::inventory);
                 updateAnimationGroup();
 
                 const auto loc = getLocation();
@@ -5981,7 +5980,7 @@ namespace OpenRCT2
                         if ((ScenarioRand() & 7) == 0)
                             spaceLeftInBin--;
                         removeItem(item);
-                        windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_INVENTORY;
+                        windowInvalidateFlags.set(PeepInvalidateFlag::inventory);
                         updateAnimationGroup();
                         continue;
                     }
@@ -5993,7 +5992,7 @@ namespace OpenRCT2
 
                     Litter::create({ litterX, litterY, z, static_cast<Direction>(ScenarioRand() & 3) }, litterType);
                     removeItem(item);
-                    windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_INVENTORY;
+                    windowInvalidateFlags.set(PeepInvalidateFlag::inventory);
 
                     updateAnimationGroup();
                 }
@@ -6293,7 +6292,7 @@ namespace OpenRCT2
             if (std::max(xDist, yDist) < 224)
             {
                 innerPeep->staffVandalsStopped = AddClamp(innerPeep->staffVandalsStopped, 1u);
-                innerPeep->windowInvalidateFlags |= PEEP_INVALIDATE_STAFF_STATS;
+                innerPeep->windowInvalidateFlags.set(PeepInvalidateFlag::staffStats);
                 return;
             }
         }
@@ -6865,7 +6864,7 @@ namespace OpenRCT2
                 Balloon::create({ x, y, z + 9 }, balloonColour, isBalloonPopped);
             }
             removeItem(ShopItem::balloon);
-            windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_INVENTORY;
+            windowInvalidateFlags.set(PeepInvalidateFlag::inventory);
         }
 
         if (Weather::isPrecipitating() && (hasItem(ShopItem::umbrella)) && x != kLocationNull)
@@ -6873,20 +6872,18 @@ namespace OpenRCT2
             CoordsXY loc = { x, y };
             if (MapIsLocationValid(loc.toTileStart()))
             {
-                TileElement* tileElement = MapGetFirstElementAt(loc);
-                while (true)
+                for (const auto* tileElement : TileElementsView(loc))
                 {
-                    if (tileElement == nullptr)
-                        break;
                     if (z < tileElement->getBaseZ())
+                    {
                         break;
+                    }
 
                     if (tileElement->isLastForTile())
                     {
                         setAnimationGroup(PeepAnimationGroup::umbrella);
                         return;
                     }
-                    tileElement++;
                 }
             }
         }
@@ -7038,7 +7035,7 @@ namespace OpenRCT2
         thought.freshness = 0;
         thought.fresh_timeout = 0;
 
-        windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_THOUGHTS;
+        windowInvalidateFlags.set(PeepInvalidateFlag::thoughts);
     }
 
     // clang-format off
@@ -7054,70 +7051,36 @@ namespace OpenRCT2
     static constexpr Drawing::Colour kTrouserColours[] = {
         Drawing::Colour::black,
         Drawing::Colour::grey,
-        Drawing::Colour::lightBrown,
-        Drawing::Colour::saturatedBrown,
-        Drawing::Colour::darkBrown,
-        Drawing::Colour::salmonPink,
-        Drawing::Colour::black,
-        Drawing::Colour::grey,
-        Drawing::Colour::lightBrown,
-        Drawing::Colour::saturatedBrown,
-        Drawing::Colour::darkBrown,
-        Drawing::Colour::salmonPink,
-        Drawing::Colour::black,
-        Drawing::Colour::grey,
-        Drawing::Colour::lightBrown,
-        Drawing::Colour::saturatedBrown,
-        Drawing::Colour::darkBrown,
-        Drawing::Colour::salmonPink,
-        Drawing::Colour::darkPurple,
-        Drawing::Colour::lightPurple,
-        Drawing::Colour::darkBlue,
-        Drawing::Colour::saturatedGreen,
-        Drawing::Colour::saturatedRed,
-        Drawing::Colour::darkOrange,
-        Drawing::Colour::bordeauxRed,
-        Drawing::Colour::armyGreen,
-        Drawing::Colour::hunterGreen,
-        Drawing::Colour::deepWater,
-        Drawing::Colour::umber,
-    };
-
-    /** rct2: 0x009823D5 */
-    static constexpr Drawing::Colour kTshirtColours[] = {
-        Drawing::Colour::black,
-        Drawing::Colour::grey,
-        Drawing::Colour::lightBrown,
-        Drawing::Colour::saturatedBrown,
-        Drawing::Colour::darkBrown,
-        Drawing::Colour::salmonPink,
-        Drawing::Colour::black,
-        Drawing::Colour::grey,
-        Drawing::Colour::lightBrown,
-        Drawing::Colour::saturatedBrown,
-        Drawing::Colour::darkBrown,
-        Drawing::Colour::salmonPink,
-        Drawing::Colour::darkPurple,
-        Drawing::Colour::lightPurple,
-        Drawing::Colour::darkBlue,
-        Drawing::Colour::saturatedGreen,
-        Drawing::Colour::saturatedRed,
-        Drawing::Colour::darkOrange,
-        Drawing::Colour::bordeauxRed,
         Drawing::Colour::white,
+        Drawing::Colour::darkPurple,
+        Drawing::Colour::lightPurple,
         Drawing::Colour::brightPurple,
+        Drawing::Colour::darkBlue,
         Drawing::Colour::lightBlue,
+        Drawing::Colour::icyBlue,
         Drawing::Colour::darkWater,
+        Drawing::Colour::lightWater,
+        Drawing::Colour::saturatedGreen,
         Drawing::Colour::darkGreen,
         Drawing::Colour::mossGreen,
         Drawing::Colour::brightGreen,
         Drawing::Colour::oliveGreen,
         Drawing::Colour::darkOliveGreen,
+        Drawing::Colour::brightYellow,
         Drawing::Colour::yellow,
+        Drawing::Colour::darkYellow,
         Drawing::Colour::lightOrange,
+        Drawing::Colour::darkOrange,
+        Drawing::Colour::lightBrown,
+        Drawing::Colour::saturatedBrown,
+        Drawing::Colour::darkBrown,
+        Drawing::Colour::salmonPink,
+        Drawing::Colour::bordeauxRed,
+        Drawing::Colour::saturatedRed,
         Drawing::Colour::brightRed,
         Drawing::Colour::darkPink,
         Drawing::Colour::brightPink,
+        Drawing::Colour::lightPink,
         Drawing::Colour::armyGreen,
         Drawing::Colour::honeyDew,
         Drawing::Colour::tan,
@@ -7140,6 +7103,100 @@ namespace OpenRCT2
         Drawing::Colour::pastelPink,
         Drawing::Colour::umber,
         Drawing::Colour::beige,
+        Drawing::Colour::gold,
+        Drawing::Colour::amber,
+        Drawing::Colour::amethyst,
+        Drawing::Colour::asparagus,
+        Drawing::Colour::brown,
+        Drawing::Colour::burntPink,
+        Drawing::Colour::cactus,
+        Drawing::Colour::caramel,
+        Drawing::Colour::copper,
+        Drawing::Colour::crimson,
+        Drawing::Colour::darkerWater,
+        Drawing::Colour::emerald,
+        Drawing::Colour::indigo,
+        Drawing::Colour::pesto,
+        Drawing::Colour::pineGreen,
+        Drawing::Colour::ruby,
+        Drawing::Colour::deepBlue,
+        Drawing::Colour::silver,
+    };
+
+    /** rct2: 0x009823D5 */
+    static constexpr Drawing::Colour kTshirtColours[] = {
+        Drawing::Colour::black,
+        Drawing::Colour::grey,
+        Drawing::Colour::white,
+        Drawing::Colour::darkPurple,
+        Drawing::Colour::lightPurple,
+        Drawing::Colour::brightPurple,
+        Drawing::Colour::darkBlue,
+        Drawing::Colour::lightBlue,
+        Drawing::Colour::icyBlue,
+        Drawing::Colour::darkWater,
+        Drawing::Colour::lightWater,
+        Drawing::Colour::saturatedGreen,
+        Drawing::Colour::darkGreen,
+        Drawing::Colour::mossGreen,
+        Drawing::Colour::brightGreen,
+        Drawing::Colour::oliveGreen,
+        Drawing::Colour::darkOliveGreen,
+        Drawing::Colour::brightYellow,
+        Drawing::Colour::yellow,
+        Drawing::Colour::darkYellow,
+        Drawing::Colour::lightOrange,
+        Drawing::Colour::darkOrange,
+        Drawing::Colour::lightBrown,
+        Drawing::Colour::saturatedBrown,
+        Drawing::Colour::darkBrown,
+        Drawing::Colour::salmonPink,
+        Drawing::Colour::bordeauxRed,
+        Drawing::Colour::saturatedRed,
+        Drawing::Colour::brightRed,
+        Drawing::Colour::darkPink,
+        Drawing::Colour::brightPink,
+        Drawing::Colour::lightPink,
+        Drawing::Colour::armyGreen,
+        Drawing::Colour::honeyDew,
+        Drawing::Colour::tan,
+        Drawing::Colour::maroon,
+        Drawing::Colour::coralPink,
+        Drawing::Colour::forestGreen,
+        Drawing::Colour::chartreuse,
+        Drawing::Colour::hunterGreen,
+        Drawing::Colour::celadon,
+        Drawing::Colour::limeGreen,
+        Drawing::Colour::sepia,
+        Drawing::Colour::peach,
+        Drawing::Colour::periwinkle,
+        Drawing::Colour::viridian,
+        Drawing::Colour::seafoamGreen,
+        Drawing::Colour::violet,
+        Drawing::Colour::lavender,
+        Drawing::Colour::pastelOrange,
+        Drawing::Colour::deepWater,
+        Drawing::Colour::pastelPink,
+        Drawing::Colour::umber,
+        Drawing::Colour::beige,
+        Drawing::Colour::gold,
+        Drawing::Colour::amber,
+        Drawing::Colour::amethyst,
+        Drawing::Colour::asparagus,
+        Drawing::Colour::brown,
+        Drawing::Colour::burntPink,
+        Drawing::Colour::cactus,
+        Drawing::Colour::caramel,
+        Drawing::Colour::copper,
+        Drawing::Colour::crimson,
+        Drawing::Colour::darkerWater,
+        Drawing::Colour::emerald,
+        Drawing::Colour::indigo,
+        Drawing::Colour::pesto,
+        Drawing::Colour::pineGreen,
+        Drawing::Colour::ruby,
+        Drawing::Colour::deepBlue,
+        Drawing::Colour::silver,
     };
     // clang-format on
 
@@ -7183,7 +7240,7 @@ namespace OpenRCT2
         peep->interactionRideIndex = RideId::GetNull();
         peep->previousRide = RideId::GetNull();
         std::get<0>(peep->thoughts).type = PeepThoughtType::none;
-        peep->windowInvalidateFlags = 0;
+        peep->windowInvalidateFlags = {};
 
         uint8_t intensityHighest = (ScenarioRand() & 0x7) + 3;
         uint8_t intensityLowest = std::min(intensityHighest, static_cast<uint8_t>(7)) - 3;
@@ -7697,7 +7754,7 @@ namespace OpenRCT2
         else
             nausea -= 30;
 
-        windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_2;
+        windowInvalidateFlags.set(PeepInvalidateFlag::flag2);
 
         const auto curLoc = getLocation();
         Litter::create({ curLoc, orientation }, (id.ToUnderlying() & 1) ? Litter::Type::vomitAlt : Litter::Type::vomit);

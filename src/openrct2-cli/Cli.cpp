@@ -15,7 +15,7 @@ using namespace OpenRCT2;
 using namespace OpenRCT2::CommandLine;
 
 /**
- * Main entry point for non-Windows systems. Windows instead uses its own DLL proxy.
+ * Main entry point for non-Windows systems.
  */
 int main(int argc, const char** argv)
 {
@@ -28,7 +28,7 @@ int main(int argc, const char** argv)
 
         // Run OpenRCT2 with a plain context
         auto context = CreateContext();
-        rc = context->RunOpenRCT2(argc, argv);
+        rc = context->RunOpenRCT2();
     }
     else if (runGame == ExitCode::fail)
     {
