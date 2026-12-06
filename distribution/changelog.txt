@@ -1,5 +1,7 @@
 0.5.9 (in development)
 ------------------------------------------------------------------------
+- Fix: [#24940] Hybrid Coaster large gentle banked turns draw over adjacent land edges when underground.
+- Fix: [#27478] Hybrid Coaster large gentle banked turns are not visible in tunnels at certain angles.
 
 0.5.8 (2026-12-06)
 ------------------------------------------------------------------------
