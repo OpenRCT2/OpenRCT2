@@ -2487,7 +2487,7 @@ declare global {
          * Customer count in the last 10 periods of 960 game ticks (roughly 1.8 days)
          * in a sliding window with the most recent period at index 0.
          */
-        customerHistory: number[];
+        readonly customerHistory: number[];
 
         /**
          * The date in months when the ride was built.
