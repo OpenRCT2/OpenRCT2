@@ -60,7 +60,7 @@ static const wchar_t* _wszArchitecture = WSZ(OPENRCT2_ARCHITECTURE);
 static std::map<std::wstring, std::wstring> _uploadFiles;
 static std::mutex _uploadFilesMutex;
 
-    #define BACKTRACE_TOKEN "25e2ab471a2fc23d2ab786112eaf5d316e84721badd080c7347e405812e204db"
+    #define BACKTRACE_TOKEN "eeff7725a7e262e1d5c6ba808983a5aaec52fb29be56ae837d80f57cd381bee3"
 
 using namespace OpenRCT2;
 
