@@ -225,8 +225,7 @@ namespace OpenRCT2::Scripting
         else
         {
             JS_FreeValue(ctx, result);
-            JS_ThrowPlainError(ctx, "Invalid entity type.");
-            return JS_EXCEPTION;
+            return JS_ThrowPlainError(ctx, "Invalid entity type.");
         }
 
         return result;
@@ -329,8 +328,7 @@ namespace OpenRCT2::Scripting
         {
             // If the given type isn't valid, throw an error
             JS_FreeValue(ctx, result);
-            JS_ThrowPlainError(ctx, "Invalid entity type: %s", type.c_str());
-            return JS_EXCEPTION;
+            return JS_ThrowPlainError(ctx, "Invalid entity type: %s", type.c_str());
         }
 
         return result;
@@ -437,8 +435,7 @@ namespace OpenRCT2::Scripting
         }
         else
         {
-            JS_ThrowPlainError(ctx, "Invalid entity type.");
-            res = JS_EXCEPTION;
+            res = JS_ThrowPlainError(ctx, "Invalid entity type.");
         }
 
         return res;

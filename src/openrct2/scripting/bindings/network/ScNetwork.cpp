@@ -287,8 +287,7 @@ namespace OpenRCT2::Scripting
             }
             else
             {
-                JS_ThrowPlainError(ctx, "Only servers can send private messages.");
-                return JS_EXCEPTION;
+                return JS_ThrowPlainError(ctx, "Only servers can send private messages.");
             }
         }
         else

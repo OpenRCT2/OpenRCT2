@@ -648,8 +648,7 @@ namespace OpenRCT2::Scripting
                             break;
                         default:
                             // This should not be possible
-                            JS_ThrowPlainError(ctx, "Item is photo without a ride ref.");
-                            return JS_EXCEPTION;
+                            return JS_ThrowPlainError(ctx, "Item is photo without a ride ref.");
                     }
 
                     JS_SetPropertyStr(ctx, obj, "rideId", JS_NewUint32(ctx, rideId.ToUnderlying()));
@@ -784,15 +783,13 @@ namespace OpenRCT2::Scripting
         auto type = JSToOptionalStdString(ctx, item, "type");
         if (!type.has_value())
         {
-            JS_ThrowPlainError(ctx, "Invalid 'type'.");
-            return JS_EXCEPTION;
+            return JS_ThrowPlainError(ctx, "Invalid 'type'.");
         }
 
         auto shopItem = ShopItemMap.TryGet(type.value());
         if (!shopItem)
         {
-            JS_ThrowPlainError(ctx, "Invalid 'type'.");
-            return JS_EXCEPTION;
+            return JS_ThrowPlainError(ctx, "Invalid 'type'.");
         }
 
         if (*shopItem == ShopItem::voucher)
@@ -801,15 +798,13 @@ namespace OpenRCT2::Scripting
             auto voucherTypeName = JSToOptionalStdString(ctx, item, "voucherType");
             if (!voucherTypeName.has_value())
             {
-                JS_ThrowPlainError(ctx, "Invalid 'voucherType'.");
-                return JS_EXCEPTION;
+                return JS_ThrowPlainError(ctx, "Invalid 'voucherType'.");
             }
 
             auto voucherType = VoucherTypeMap.TryGet(voucherTypeName.value());
             if (!voucherType)
             {
-                JS_ThrowPlainError(ctx, "Invalid 'voucherType'.");
-                return JS_EXCEPTION;
+                return JS_ThrowPlainError(ctx, "Invalid 'voucherType'.");
             }
 
             if (*voucherType == VOUCHER_TYPE_RIDE_FREE)
@@ -818,8 +813,7 @@ namespace OpenRCT2::Scripting
                 auto rideId = JSToOptionalUint(ctx, item, "rideId");
                 if (!rideId.has_value())
                 {
-                    JS_ThrowPlainError(ctx, "Invalid 'rideId'.");
-                    return JS_EXCEPTION;
+                    return JS_ThrowPlainError(ctx, "Invalid 'rideId'.");
                 }
 
                 peep->voucherRideId = RideId::FromUnderlying(rideId.value());
@@ -830,15 +824,13 @@ namespace OpenRCT2::Scripting
                 auto itemName = JSToOptionalStdString(ctx, item, "item");
                 if (!itemName.has_value())
                 {
-                    JS_ThrowPlainError(ctx, "Invalid 'item' (for food/drink voucher).");
-                    return JS_EXCEPTION;
+                    return JS_ThrowPlainError(ctx, "Invalid 'item' (for food/drink voucher).");
                 }
 
                 auto voucherItem = ShopItemMap.TryGet(itemName.value());
                 if (!voucherItem)
                 {
-                    JS_ThrowPlainError(ctx, "Invalid 'item' (for food/drink voucher).");
-                    return JS_EXCEPTION;
+                    return JS_ThrowPlainError(ctx, "Invalid 'item' (for food/drink voucher).");
                 }
 
                 peep->voucherShopItem = *voucherItem;
@@ -852,8 +844,7 @@ namespace OpenRCT2::Scripting
             auto rideId = JSToOptionalUint(ctx, item, "rideId");
             if (!rideId.has_value())
             {
-                JS_ThrowPlainError(ctx, "Invalid 'rideId'.");
-                return JS_EXCEPTION;
+                return JS_ThrowPlainError(ctx, "Invalid 'rideId'.");
             }
 
             switch (*shopItem)
@@ -982,8 +973,7 @@ namespace OpenRCT2::Scripting
         auto newType = availableGuestAnimations.TryGet(groupKey);
         if (newType == std::nullopt)
         {
-            JS_ThrowPlainError(ctx, "Invalid animation for this guest (%s)", groupKey.data());
-            return JS_EXCEPTION;
+            return JS_ThrowPlainError(ctx, "Invalid animation for this guest (%s)", groupKey.data());
         }
 
         auto* peep = GetGuest(thisVal);

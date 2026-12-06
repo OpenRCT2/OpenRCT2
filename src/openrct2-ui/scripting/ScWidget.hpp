@@ -779,8 +779,7 @@ namespace OpenRCT2::Scripting
         {
             if (!JS_IsArray(value))
             {
-                JS_ThrowTypeError(ctx, "Expected array");
-                return JS_EXCEPTION;
+                return JS_ThrowTypeError(ctx, "Expected array");
             }
 
             WidgetData data = GetWidgetData(thisVal);
