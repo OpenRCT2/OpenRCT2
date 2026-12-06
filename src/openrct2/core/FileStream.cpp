@@ -14,8 +14,8 @@
 #include "String.hpp"
 
 #include <cinttypes>
+#include <cstring>
 #include <format>
-#include <string_view>
 
 #ifndef _WIN32
     #include <sys/stat.h>
@@ -46,11 +46,11 @@ namespace OpenRCT2
                 _fileSize = assetOpen.size;
                 _canRead = true;
                 _canWrite = false;
-                _ownsFilePtr = true;
                 return;
             }
         }
 
+        bool fileHasContents = false;
         const char* mode;
         switch (fileMode)
         {
@@ -58,6 +58,7 @@ namespace OpenRCT2
                 mode = "rb";
                 _canRead = true;
                 _canWrite = false;
+                fileHasContents = true;
                 break;
             case FileMode::write:
                 mode = "w+b";
@@ -68,6 +69,7 @@ namespace OpenRCT2
                 mode = "a";
                 _canRead = false;
                 _canWrite = true;
+                fileHasContents = true;
                 break;
             default:
                 throw;
@@ -105,37 +107,31 @@ namespace OpenRCT2
 #endif
         if (_file == nullptr)
         {
-            throw IOException(std::format("Unable to open '{}'", path));
+            throw IOException(std::format("Unable to open '{}': {}", path, std::strerror(errno)));
         }
 
+        if (fileHasContents)
+        {
 #ifdef _WIN32
-        _fileSize = _filelengthi64(_fileno(_file));
+            _fileSize = _filelengthi64(_fileno(_file));
 #else
-        std::error_code ec;
-        _fileSize = fs::file_size(pathFs, ec);
+            std::error_code ec;
+            _fileSize = fs::file_size(pathFs, ec);
 #endif
-
-        _ownsFilePtr = true;
+        }
     }
 
     FileStream::~FileStream()
     {
-        if (!_disposed)
+        if (_asset != nullptr)
         {
-            _disposed = true;
-            if (_ownsFilePtr)
+            Platform::CloseAssetFile(_asset);
+        }
+        else
+        {
+            if (_file != nullptr)
             {
-                if (_asset != nullptr)
-                {
-                    Platform::CloseAssetFile(_asset);
-                }
-                else
-                {
-                    if (_file != nullptr)
-                    {
-                        fclose(_file);
-                    }
-                }
+                fclose(_file);
             }
         }
     }
