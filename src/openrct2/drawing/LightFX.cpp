@@ -621,6 +621,11 @@ namespace OpenRCT2::Drawing::LightFx
         return _light_rendered_buffer_front;
     }
 
+    const uint8_t* GetRenderedLights()
+    {
+        return static_cast<const uint8_t*>(GetFrontBuffer());
+    }
+
     const GamePalette& GetPalette()
     {
         return gPalette_light;

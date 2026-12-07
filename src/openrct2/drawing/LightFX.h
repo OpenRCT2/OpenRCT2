@@ -72,6 +72,8 @@ namespace OpenRCT2::Drawing::LightFx
     void AddShopLights(const CoordsXY& mapPosition, uint8_t direction, int32_t height, uint8_t zOffset);
 
     void ApplyPaletteFilter(uint8_t i, uint8_t* r, uint8_t* g, uint8_t* b);
+    // The light RenderToTexture last rendered: one intensity a pixel of its frame (width * height, no padding)
+    const uint8_t* GetRenderedLights();
     void RenderToTexture(
         const Viewport& vp, void* dstPixels, uint32_t dstPitch, Drawing::PaletteIndex* bits, uint32_t width, uint32_t height,
         const uint32_t* palette, const uint32_t* lightPalette);

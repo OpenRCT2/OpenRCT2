@@ -51,6 +51,34 @@ endif ()
 add_executable(openrct2 ${OPENRCT2_UI_SOURCES} ${OPENRCT2_UI_MM_SOURCES})
 add_executable(OpenRCT2::openrct2 ALIAS openrct2)
 
+# Apple Vision Pro: a RemoteImmersiveSpace (Swift) and its renderer (VisionPro.macOS.mm). Needs the macOS 26 SDK and
+# a generator that builds Swift; the app still runs on older macOS, where the menu item does not appear.
+if (APPLE AND NOT DISABLE_VISIONPRO)
+    execute_process(COMMAND xcrun --sdk macosx --show-sdk-path OUTPUT_VARIABLE VISIONPRO_SDK OUTPUT_STRIP_TRAILING_WHITESPACE)
+    list(LENGTH CMAKE_OSX_ARCHITECTURES VISIONPRO_ARCH_COUNT)
+    if (NOT CMAKE_GENERATOR MATCHES "Ninja|Xcode")
+        message(STATUS "Apple Vision Pro support disabled: the ${CMAKE_GENERATOR} generator does not build Swift")
+    elseif (NOT VISIONPRO_ARCH_COUNT EQUAL 1)
+        message(STATUS "Apple Vision Pro support disabled: Swift is built for exactly one CMAKE_OSX_ARCHITECTURES")
+    elseif (NOT EXISTS "${VISIONPRO_SDK}/System/Library/Frameworks/CompositorServices.framework")
+        message(STATUS "Apple Vision Pro support disabled: the macOS SDK has no CompositorServices (macOS 26 SDK needed)")
+    else ()
+        set(CMAKE_Swift_COMPILER_TARGET "${CMAKE_OSX_ARCHITECTURES}-apple-macos${CMAKE_OSX_DEPLOYMENT_TARGET}")
+        enable_language(Swift)
+        set(VISIONPRO_DIR "${CMAKE_CURRENT_LIST_DIR}/visionpro")
+        add_library(openrct2-visionpro STATIC "${VISIONPRO_DIR}/VisionPro.swift")
+        set_target_properties(openrct2-visionpro PROPERTIES Swift_LANGUAGE_VERSION 5 Swift_MODULE_NAME OpenRCT2VisionPro)
+        target_compile_options(openrct2-visionpro PRIVATE "SHELL:-import-objc-header \"${VISIONPRO_DIR}/VisionProBridge.h\"")
+        set_property(SOURCE "${VISIONPRO_DIR}/VisionPro.macOS.mm" APPEND_STRING PROPERTY COMPILE_FLAGS " -fobjc-arc")
+        target_compile_definitions(openrct2 PRIVATE ENABLE_VISIONPRO)
+        # Linked by swiftc, which brings the Swift runtime; frameworks newer than the deployment target are weak
+        target_link_libraries(openrct2 openrct2-visionpro "-framework Metal")
+        target_link_options(openrct2 PRIVATE
+            "LINKER:-weak_framework,CompositorServices" "LINKER:-weak_framework,ARKit"
+            "LINKER:-weak_framework,_CompositorServices_SwiftUI" "LINKER:-weak_framework,_ARKit_SwiftUI")
+    endif ()
+endif ()
+
 SET_CHECK_CXX_FLAGS(openrct2)
 ipo_set_target_properties(openrct2)
 

@@ -9,6 +9,7 @@
 
 #ifndef DISABLE_OPENGL
 
+    #include "../../../visionpro/VisionPro.h"
     #include "../DrawingEngineFactory.hpp"
     #include "ApplyPaletteShader.h"
     #include "ApplyTransparencyShader.h"
@@ -35,6 +36,7 @@
     #include <openrct2/drawing/IDrawingEngine.h>
     #include <openrct2/drawing/InvalidationGrid.h>
     #include <openrct2/drawing/LightFX.h>
+    #include <openrct2/drawing/Palette.h>
     #include <openrct2/drawing/RenderTarget.h>
     #include <openrct2/drawing/TTF.h>
     #include <openrct2/drawing/WeatherDrawer.h>
@@ -364,6 +366,12 @@ public:
         }
 
         CheckGLError();
+
+        if (VisionPro::IsDrawing())
+        {
+            _drawingContext->GetFinalFramebuffer().GetPixels(_mainRT);
+            VisionPro::SubmitFrame(_bits.get(), _width, _height, _pitch, gPalette);
+        }
 
         _drawingContext->FinishDraw();
 

@@ -106,6 +106,8 @@ option(DISABLE_VERSION_CHECKER "Disable the check for newer versions.")
 option(DISABLE_FLAC     "Disable FLAC support.")
 option(DISABLE_VORBIS   "Disable OGG/VORBIS support.")
 option(DISABLE_OPENGL   "Disable OpenGL support.")
+CMAKE_DEPENDENT_OPTION(DISABLE_VISIONPRO "Disable showing the game on Apple Vision Pro (macOS 26 SDK, Ninja or Xcode)." OFF
+    "APPLE" ON)
 option(ENABLE_SCRIPTING "Enable script / plugin support." ON)
 option(ENABLE_ASAN "Enable the AddressSanitizer.")
 option(ENABLE_UBSAN "Enable the UndefinedBehaviourSanitizer.")
