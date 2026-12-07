@@ -47,6 +47,7 @@ namespace OpenRCT2::Scripting
             JS_CGETSET_DEF("intensity", ScRide::intensity_get, ScRide::intensity_set),
             JS_CGETSET_DEF("nausea", ScRide::nausea_get, ScRide::nausea_set),
             JS_CGETSET_DEF("totalCustomers", ScRide::totalCustomers_get, ScRide::totalCustomers_set),
+            JS_CGETSET_DEF("customerHistory", ScRide::customerHistory_get, nullptr),
             JS_CGETSET_DEF("buildDate", ScRide::buildDate_get, ScRide::buildDate_set),
             JS_CGETSET_DEF("age", ScRide::age_get, nullptr),
             JS_CGETSET_DEF("runningCost", ScRide::runningCost_get, ScRide::runningCost_set),
@@ -545,6 +546,20 @@ namespace OpenRCT2::Scripting
             ride->totalCustomers = valueInt;
         }
         return JS_UNDEFINED;
+    }
+
+    JSValue ScRide::customerHistory_get(JSContext* ctx, JSValue thisVal)
+    {
+        JSValue result = JS_NewArray(ctx);
+        auto ride = GetRide(thisVal);
+        if (ride != nullptr)
+        {
+            for (int32_t i = 0; i < Limits::kCustomerHistorySize; i++)
+            {
+                JS_SetPropertyUint32(ctx, result, i, JS_NewUint32(ctx, ride->numCustomers[i]));
+            }
+        }
+        return result;
     }
 
     JSValue ScRide::buildDate_get(JSContext* ctx, JSValue thisVal)
