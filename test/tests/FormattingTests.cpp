@@ -298,6 +298,24 @@ TEST_F(FormattingTests, two_level_format)
     ASSERT_EQ("Queuing for Boat Hire 2", actual);
 }
 
+TEST_F(FormattingTests, multiple_two_level_formats)
+{
+    constexpr StringId strDefault = STR_RIDE_NAME_DEFAULT;
+    constexpr StringId strBoatHire = STR_RIDE_NAME_BOAT_HIRE;
+    constexpr StringId strWoodenWildMouse = STR_RIDE_NAME_WOODEN_WILD_MOUSE;
+    auto actual = FormatString("{STRINGID} beats {STRINGID]", strDefault, strBoatHire, 1, strDefault, strWoodenWildMouse, 2);
+    ASSERT_EQ("Boat Hire 1 beats Wooden Wild Mouse 2", actual);
+}
+
+TEST_F(FormattingTests, three_level_format)
+{
+    constexpr StringId strCantOpen = STR_CANT_OPEN;
+    constexpr StringId strDefault = STR_RIDE_NAME_DEFAULT;
+    constexpr StringId strBoatHire = STR_RIDE_NAME_BOAT_HIRE;
+    auto actual = FormatString("Error: {STRINGID}", strCantOpen, strDefault, strBoatHire, 2);
+    ASSERT_EQ(u8"Error: Can’t open Boat Hire 2…", actual);
+}
+
 TEST_F(FormattingTests, any_string_int_string)
 {
     auto actual = FormatStringAny(
@@ -311,6 +329,25 @@ TEST_F(FormattingTests, any_two_level_format)
     constexpr StringId strBoatHire = STR_RIDE_NAME_BOAT_HIRE;
     auto actual = FormatStringAny("Queuing for {STRINGID}", { strDefault, strBoatHire, 2 });
     ASSERT_EQ("Queuing for Boat Hire 2", actual);
+}
+
+TEST_F(FormattingTests, any_multiple_two_level_formats)
+{
+    constexpr StringId strDefault = STR_RIDE_NAME_DEFAULT;
+    constexpr StringId strBoatHire = STR_RIDE_NAME_BOAT_HIRE;
+    constexpr StringId strWoodenWildMouse = STR_RIDE_NAME_WOODEN_WILD_MOUSE;
+    auto actual = FormatStringAny(
+        "{STRINGID} beats {STRINGID]", { strDefault, strBoatHire, 1, strDefault, strWoodenWildMouse, 2 });
+    ASSERT_EQ("Boat Hire 1 beats Wooden Wild Mouse 2", actual);
+}
+
+TEST_F(FormattingTests, any_three_level_format)
+{
+    constexpr StringId strCantOpen = STR_CANT_OPEN;
+    constexpr StringId strDefault = STR_RIDE_NAME_DEFAULT;
+    constexpr StringId strBoatHire = STR_RIDE_NAME_BOAT_HIRE;
+    auto actual = FormatStringAny("Error: {STRINGID}", { strCantOpen, strDefault, strBoatHire, 2 });
+    ASSERT_EQ(u8"Error: Can’t open Boat Hire 2…", actual);
 }
 
 TEST_F(FormattingTests, to_fixed_buffer)
@@ -339,6 +376,34 @@ TEST_F(FormattingTests, using_legacy_buffer_args)
     auto len = FormatStringLegacy(buffer, sizeof(buffer), STR_QUEUING_FOR, ft.Data());
     ASSERT_EQ(len, 23u);
     ASSERT_STREQ("Queuing for Boat Hire 2", buffer);
+}
+
+TEST_F(FormattingTests, legacy_pop16)
+{
+    auto ft = Formatter();
+    ft.Add<StringId>(STR_RIDE_NAME_DEFAULT);
+    ft.Add<StringId>(STR_RIDE_NAME_BOAT_HIRE);
+    ft.Add<uint16_t>(2);
+    ft.Add<uint16_t>(std::numeric_limits<uint16_t>::max()); // Anything - this should be skipped
+    ft.Add<uint16_t>(5);
+
+    char buffer[48]{};
+    auto len = FormatStringLegacy(buffer, sizeof(buffer), STR_RIDE_STATION_X_ENTRANCE, ft.Data());
+    ASSERT_EQ(len, 32u);
+    ASSERT_STREQ("Boat Hire 2 - Station 5 Entrance", buffer);
+}
+
+TEST_F(FormattingTests, legacy_pop16_push16)
+{
+    auto ft = Formatter();
+    ft.Add<StringId>(STR_DATE_DAY_1);
+    ft.Add<StringId>(0);
+    ft.Add<uint16_t>(3);
+
+    char buffer[48]{};
+    auto len = FormatStringLegacy(buffer, sizeof(buffer), STR_DATE_FORMAT_MDY, ft.Data());
+    ASSERT_EQ(len, 17u);
+    ASSERT_STREQ("March 1st, Year 3", buffer);
 }
 
 TEST_F(FormattingTests, format_number_basic)
@@ -605,6 +670,22 @@ TEST_F(FormattingTests, format_number_comma2dp32_large_value_negative)
     // declared. As such the following line won't be able to find
     // the necessary symbol to link with.
     // FormatArgument<double>(ss, FormatToken::comma1dp16, 12.372);
+}
+
+TEST_F(FormattingTests, format_string_char_array)
+{
+    FormatBuffer ss;
+    const char* input = "Hello World";
+    FormatArgument(ss, FormatToken::string, input);
+    ASSERT_STREQ("Hello World", ss.data());
+}
+
+TEST_F(FormattingTests, format_string_view)
+{
+    FormatBuffer ss;
+    std::string_view input = "Hello World";
+    FormatArgument(ss, FormatToken::string, input);
+    ASSERT_STREQ("Hello World", ss.data());
 }
 
 TEST_F(FormattingTests, buffer_storage_swap)
