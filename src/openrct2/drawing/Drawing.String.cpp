@@ -27,6 +27,8 @@
 #include "RenderTarget.h"
 #include "TTF.h"
 
+#include <cstring>
+
 namespace OpenRCT2::Drawing
 {
     static TextColours _savedTextPalette{};

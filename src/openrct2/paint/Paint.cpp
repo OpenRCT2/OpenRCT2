@@ -30,6 +30,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstring>
 
 using namespace OpenRCT2;
 using namespace OpenRCT2::Drawing;
