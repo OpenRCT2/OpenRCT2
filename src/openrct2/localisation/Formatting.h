@@ -13,8 +13,9 @@
 #include "FormatCodes.h"
 #include "StringIdType.h"
 
+#include <concepts>
 #include <cstring>
-#include <stack>
+#include <format>
 #include <string>
 #include <string_view>
 #include <variant>
@@ -148,20 +149,20 @@ namespace OpenRCT2
 
     using FormatBuffer = FormatBufferBase<char>;
 
-    using FormatArg_t = std::variant<uint16_t, int32_t, int64_t, const char*, std::string>;
+    using FormatArg_t = std::variant<int64_t, const char*, std::string>;
 
     class FmtString
     {
     private:
+        std::string _strOwned; // _str may point at _strOwned, so order matters
         std::string_view _str;
-        std::string _strOwned;
 
     public:
         struct Token
         {
-            FormatToken kind{};
             std::string_view text;
             uint32_t parameter{};
+            FormatToken kind{};
 
             Token() = default;
             Token(FormatToken k, std::string_view s, uint32_t p = 0);
@@ -181,17 +182,15 @@ namespace OpenRCT2
 
         public:
             iterator(std::string_view s, size_t i);
-            bool operator==(iterator& rhs);
-            bool operator!=(iterator& rhs);
-            Token CreateToken(size_t len);
+            bool operator==(const iterator& rhs) const;
+            bool operator!=(const iterator& rhs) const;
+            Token CreateToken(size_t len) const;
             const Token* operator->() const;
-            const Token& operator*();
+            const Token& operator*() const;
             iterator& operator++();
             iterator operator++(int);
-            bool eol() const;
         };
 
-        FmtString() = default;
         FmtString(std::string&& s);
         FmtString(std::string_view s);
         FmtString(const char* s);
@@ -201,8 +200,23 @@ namespace OpenRCT2
         std::string WithoutFormatTokens() const;
     };
 
-    template<typename T>
-    void FormatArgument(FormatBuffer& ss, FormatToken token, T arg);
+    void FormatInteger(FormatBuffer& ss, FormatToken token, int64_t arg);
+    void FormatInteger(FormatBuffer& ss, FormatToken token, uint64_t arg);
+    void FormatArgument(FormatBuffer& ss, FormatToken token, std::string_view arg);
+
+    template<std::integral T>
+    inline void FormatArgument(FormatBuffer& ss, FormatToken token, T arg)
+    {
+        static_assert(!std::same_as<T, bool>, "Unsupported format argument type");
+        if constexpr (std::is_signed_v<T>)
+        {
+            FormatInteger(ss, token, static_cast<int64_t>(arg));
+        }
+        else
+        {
+            FormatInteger(ss, token, static_cast<uint64_t>(arg));
+        }
+    }
 
     bool IsRealNameStringId(StringId id);
     void FormatRealName(FormatBuffer& ss, StringId id);
@@ -210,105 +224,66 @@ namespace OpenRCT2
     FormatBuffer& GetThreadFormatStream();
     size_t CopyStringStreamToBuffer(char* buffer, size_t bufferLen, FormatBuffer& ss);
 
-    inline void FormatString(FormatBuffer& ss, std::stack<FmtString::iterator>& stack)
-    {
-        while (!stack.empty())
-        {
-            auto& it = stack.top();
-            while (!it.eol())
-            {
-                const auto& token = *it;
-                if (!FormatTokenTakesArgument(token.kind))
-                {
-                    ss << token.text;
-                }
-                it++;
-            }
-            stack.pop();
-        }
-    }
-
-    template<typename TArg0, typename... TArgs>
-    static void FormatString(FormatBuffer& ss, std::stack<FmtString::iterator>& stack, TArg0 arg0, TArgs&&... argN)
-    {
-        while (!stack.empty())
-        {
-            auto& it = stack.top();
-            while (!it.eol())
-            {
-                auto token = *it++;
-                if (token.kind == FormatToken::stringById)
-                {
-                    if constexpr (std::is_integral<TArg0>())
-                    {
-                        auto stringId = static_cast<StringId>(arg0);
-                        if (IsRealNameStringId(stringId))
-                        {
-                            FormatRealName(ss, stringId);
-                            return FormatString(ss, stack, argN...);
-                        }
-
-                        auto subfmt = GetFmtStringById(stringId);
-                        auto subit = subfmt.begin();
-                        stack.push(subit);
-                        return FormatString(ss, stack, argN...);
-                    }
-                }
-                else if (FormatTokenTakesArgument(token.kind))
-                {
-                    FormatArgument(ss, token.kind, arg0);
-                    return FormatString(ss, stack, argN...);
-                }
-
-                ss << token.text;
-            }
-            stack.pop();
-        }
-    }
-
-    template<typename... TArgs>
-    static void FormatString(FormatBuffer& ss, const FmtString& fmt, TArgs&&... argN)
-    {
-        std::stack<FmtString::iterator> stack;
-        stack.push(fmt.begin());
-        FormatString(ss, stack, argN...);
-    }
-
-    template<typename... TArgs>
-    std::string FormatString(const FmtString& fmt, TArgs&&... argN)
+    void VFormatString(FormatBuffer& ss, const FmtString& fmt, std::format_args args);
+    inline std::string VFormatString(const FmtString& fmt, std::format_args args)
     {
         auto& ss = GetThreadFormatStream();
-        FormatString(ss, fmt, argN...);
+        VFormatString(ss, fmt, std::move(args));
+        return ss.data();
+    }
+
+    template<typename T>
+    concept FormatArgumentTypeImpl = (std::integral<T> && !std::same_as<T, bool>) || std::convertible_to<T, std::string_view>;
+
+    template<typename T>
+    concept FormatArgumentType = FormatArgumentTypeImpl<std::remove_cvref_t<T>>;
+
+    template<typename... TArgs>
+    inline void FormatString(FormatBuffer& ss, const FmtString& fmt, TArgs&&... argN)
+    {
+        static_assert((FormatArgumentType<TArgs> && ...), "Unsupported format argument type");
+        VFormatString(ss, fmt, std::make_format_args(argN...));
+    }
+
+    template<typename... TArgs>
+    inline std::string FormatString(const FmtString& fmt, TArgs&&... argN)
+    {
+        static_assert((FormatArgumentType<TArgs> && ...), "Unsupported format argument type");
+        auto& ss = GetThreadFormatStream();
+        VFormatString(ss, fmt, std::make_format_args(argN...));
         return ss.data();
     }
 
     template<typename... TArgs>
-    size_t FormatStringToBuffer(char* buffer, size_t bufferLen, const FmtString& fmt, TArgs&&... argN)
+    inline size_t FormatStringToBuffer(char* buffer, size_t bufferLen, const FmtString& fmt, TArgs&&... argN)
     {
+        static_assert((FormatArgumentType<TArgs> && ...), "Unsupported format argument type");
         auto& ss = GetThreadFormatStream();
-        FormatString(ss, fmt, argN...);
+        VFormatString(ss, fmt, std::make_format_args(argN...));
         return CopyStringStreamToBuffer(buffer, bufferLen, ss);
     }
 
     template<typename... TArgs>
-    static void FormatStringID(FormatBuffer& ss, StringId id, TArgs&&... argN)
+    inline void FormatStringID(FormatBuffer& ss, StringId id, TArgs&&... argN)
     {
+        static_assert((FormatArgumentType<TArgs> && ...), "Unsupported format argument type");
         auto fmt = GetFmtStringById(id);
-        FormatString(ss, fmt, argN...);
+        VFormatString(ss, fmt, std::make_format_args(argN...));
     }
 
     template<typename... TArgs>
-    std::string FormatStringID(StringId id, TArgs&&... argN)
+    inline std::string FormatStringID(StringId id, TArgs&&... argN)
     {
-        auto fmt = GetFmtStringById(id);
-        return FormatString(fmt, argN...);
+        static_assert((FormatArgumentType<TArgs> && ...), "Unsupported format argument type");
+        return VFormatString(GetFmtStringById(id), std::make_format_args(argN...));
     }
 
     template<typename... TArgs>
-    size_t FormatStringID(char* buffer, size_t bufferLen, StringId id, TArgs&&... argN)
+    inline size_t FormatStringID(char* buffer, size_t bufferLen, StringId id, TArgs&&... argN)
     {
+        static_assert((FormatArgumentType<TArgs> && ...), "Unsupported format argument type");
         auto& ss = GetThreadFormatStream();
-        FormatStringID(ss, id, argN...);
+        VFormatString(ss, GetFmtStringById(id), std::make_format_args(argN...));
         return CopyStringStreamToBuffer(buffer, bufferLen, ss);
     }
 
@@ -318,5 +293,4 @@ namespace OpenRCT2
     // TODO: the following three functions should not be used in new code.
     size_t FormatStringLegacy(char* buffer, size_t bufferLen, StringId id, const void* args);
     std::string FormatStringIDLegacy(StringId format, const void* args);
-    void FormatStringToUpper(char* dest, size_t size, StringId format, const void* args);
 } // namespace OpenRCT2
