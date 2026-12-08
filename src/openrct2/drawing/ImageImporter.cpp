@@ -19,6 +19,23 @@
 
 namespace OpenRCT2::Drawing
 {
+    static consteval auto populateStandardPaletteIndices()
+    {
+        const GamePalette& palette = kStandardPalette;
+
+        std::array<std::pair<uint32_t, uint8_t>, kStandardPalette.size()> result;
+
+        for (size_t i = 0; i < palette.size(); ++i)
+        {
+            const auto& colour = palette[i];
+            result[i] = { colour.blue << 16 | colour.green << 8 | colour.red, static_cast<uint8_t>(i) };
+        }
+
+        std::sort(result.begin(), result.end());
+
+        return result;
+    }
+
     static constexpr int32_t kPaletteTransparent = -1;
 
     ImageImportResult ImageImporter::Import(const ImageView& image, ImageImportMeta& meta) const
@@ -359,25 +376,30 @@ namespace OpenRCT2::Drawing
 
     std::optional<int32_t> ImageImporter::TryGetStandardPaletteIndex(const int16_t* colour)
     {
-        std::optional<int32_t> result;
         if (IsTransparentPixel(colour))
         {
-            result.emplace(kPaletteTransparent);
+            return kPaletteTransparent;
         }
         else
         {
-            const auto& palette = kStandardPalette;
-            for (uint32_t i = 1; i < kGamePaletteSize; i++)
+            const int16_t red = colour[0];
+            const int16_t green = colour[1];
+            const int16_t blue = colour[2];
+            // Ensure the colors are in range, so dithered colors don't get false positives
+            if (red >= 0 && red <= 255 && green >= 0 && green <= 255 && blue >= 0 && blue <= 255)
             {
-                if (static_cast<int16_t>(palette[i].red) == colour[0] && static_cast<int16_t>(palette[i].green) == colour[1]
-                    && static_cast<int16_t>(palette[i].blue) == colour[2])
+                static constexpr auto kIndices = populateStandardPaletteIndices();
+                const uint32_t col = blue << 16 | green << 8 | red;
+
+                auto iter = std::lower_bound(
+                    kIndices.begin(), kIndices.end(), col, [](const auto& left, uint32_t right) { return left.first < right; });
+                if (iter != kIndices.end() && iter->first == col)
                 {
-                    result.emplace(i);
-                    break;
+                    return iter->second;
                 }
             }
         }
-        return result;
+        return std::nullopt;
     }
 
     bool ImageImporter::IsTransparentPixel(const int16_t* colour)
