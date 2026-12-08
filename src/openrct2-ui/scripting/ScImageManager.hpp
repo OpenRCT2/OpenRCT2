@@ -81,10 +81,9 @@ namespace OpenRCT2::Scripting
 
         static JSValue getAvailableAllocationRanges(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
         {
-            auto ranges = GetAvailableAllocationRanges();
             JSValue arr = JS_NewArray(ctx);
             int64_t index = 0;
-            for (const auto& range : ranges)
+            for (const auto& range : GetAvailableAllocationRanges())
             {
                 JS_SetPropertyInt64(ctx, arr, index, CreateImageIndexRange(ctx, range.BaseId, range.Count));
                 index++;
