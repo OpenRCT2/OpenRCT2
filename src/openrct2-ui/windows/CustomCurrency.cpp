@@ -74,16 +74,16 @@ namespace OpenRCT2::Ui::Windows
                     close();
                     break;
                 case WIDX_RATE_UP:
-                    CurrencyDescriptors[EnumValue(CurrencyType::custom)].rate += 1;
-                    Config::Get().general.customCurrencyRate = CurrencyDescriptors[EnumValue(CurrencyType::custom)].rate;
+                    gCurrencyDescriptors[EnumValue(CurrencyType::custom)].rate += 1;
+                    Config::Get().general.customCurrencyRate = gCurrencyDescriptors[EnumValue(CurrencyType::custom)].rate;
                     Config::Save();
                     windowMgr->InvalidateAll();
                     break;
                 case WIDX_RATE_DOWN:
-                    if (CurrencyDescriptors[EnumValue(CurrencyType::custom)].rate > 1)
+                    if (gCurrencyDescriptors[EnumValue(CurrencyType::custom)].rate > 1)
                     {
-                        CurrencyDescriptors[EnumValue(CurrencyType::custom)].rate -= 1;
-                        Config::Get().general.customCurrencyRate = CurrencyDescriptors[EnumValue(CurrencyType::custom)].rate;
+                        gCurrencyDescriptors[EnumValue(CurrencyType::custom)].rate -= 1;
+                        Config::Get().general.customCurrencyRate = gCurrencyDescriptors[EnumValue(CurrencyType::custom)].rate;
                         Config::Save();
                         windowMgr->InvalidateAll();
                     }
@@ -96,7 +96,7 @@ namespace OpenRCT2::Ui::Windows
                         { windowPos.x + widget->left, windowPos.y + widget->top }, widget->height(), colours[1], 0, {}, 2,
                         widget->width() - 4);
 
-                    if (CurrencyDescriptors[EnumValue(CurrencyType::custom)].affix_unicode == CurrencyAffix::prefix)
+                    if (gCurrencyDescriptors[EnumValue(CurrencyType::custom)].affix_unicode == CurrencyAffix::prefix)
                     {
                         gDropdown.items[0].setChecked(true);
                     }
@@ -109,7 +109,7 @@ namespace OpenRCT2::Ui::Windows
                 case WIDX_SYMBOL_TEXT:
                     WindowTextInputRawOpen(
                         this, WIDX_SYMBOL_TEXT, STR_CUSTOM_CURRENCY_SYMBOL_INPUT_TITLE, STR_CUSTOM_CURRENCY_SYMBOL_INPUT_DESC,
-                        {}, CurrencyDescriptors[EnumValue(CurrencyType::custom)].symbol_unicode, kCurrencySymbolMaxSize);
+                        {}, gCurrencyDescriptors[EnumValue(CurrencyType::custom)].symbol_unicode, kCurrencySymbolMaxSize);
                     break;
             }
         }
@@ -121,7 +121,7 @@ namespace OpenRCT2::Ui::Windows
                 case WIDX_RATE:
                     WindowTextInputOpen(
                         this, WIDX_RATE, STR_RATE_INPUT_TITLE, STR_RATE_INPUT_DESC, {}, STR_FORMAT_INTEGER,
-                        static_cast<uint32_t>(CurrencyDescriptors[EnumValue(CurrencyType::custom)].rate),
+                        static_cast<uint32_t>(gCurrencyDescriptors[EnumValue(CurrencyType::custom)].rate),
                         kCurrencyRateMaxNumDigits);
                     break;
             }
@@ -136,16 +136,16 @@ namespace OpenRCT2::Ui::Windows
             {
                 if (dropdownIndex == 0)
                 {
-                    CurrencyDescriptors[EnumValue(CurrencyType::custom)].affix_ascii = CurrencyAffix::prefix;
-                    CurrencyDescriptors[EnumValue(CurrencyType::custom)].affix_unicode = CurrencyAffix::prefix;
+                    gCurrencyDescriptors[EnumValue(CurrencyType::custom)].affix_ascii = CurrencyAffix::prefix;
+                    gCurrencyDescriptors[EnumValue(CurrencyType::custom)].affix_unicode = CurrencyAffix::prefix;
                 }
                 else if (dropdownIndex == 1)
                 {
-                    CurrencyDescriptors[EnumValue(CurrencyType::custom)].affix_ascii = CurrencyAffix::suffix;
-                    CurrencyDescriptors[EnumValue(CurrencyType::custom)].affix_unicode = CurrencyAffix::suffix;
+                    gCurrencyDescriptors[EnumValue(CurrencyType::custom)].affix_ascii = CurrencyAffix::suffix;
+                    gCurrencyDescriptors[EnumValue(CurrencyType::custom)].affix_unicode = CurrencyAffix::suffix;
                 }
 
-                Config::Get().general.customCurrencyAffix = CurrencyDescriptors[EnumValue(CurrencyType::custom)].affix_unicode;
+                Config::Get().general.customCurrencyAffix = gCurrencyDescriptors[EnumValue(CurrencyType::custom)].affix_unicode;
                 Config::Save();
 
                 auto* windowMgr = GetWindowManager();
@@ -164,10 +164,10 @@ namespace OpenRCT2::Ui::Windows
             {
                 case WIDX_SYMBOL_TEXT:
                     String::safeUtf8Copy(
-                        CurrencyDescriptors[EnumValue(CurrencyType::custom)].symbol_unicode, std::string(text).c_str(),
+                        gCurrencyDescriptors[EnumValue(CurrencyType::custom)].symbol_unicode, std::string(text).c_str(),
                         kCurrencySymbolMaxSize);
 
-                    Config::Get().general.customCurrencySymbol = CurrencyDescriptors[EnumValue(CurrencyType::custom)]
+                    Config::Get().general.customCurrencySymbol = gCurrencyDescriptors[EnumValue(CurrencyType::custom)]
                                                                      .symbol_unicode;
 
                     Config::Save();
@@ -180,8 +180,8 @@ namespace OpenRCT2::Ui::Windows
                     if (res.has_value())
                     {
                         int32_t rate = res.value();
-                        CurrencyDescriptors[EnumValue(CurrencyType::custom)].rate = rate;
-                        Config::Get().general.customCurrencyRate = CurrencyDescriptors[EnumValue(CurrencyType::custom)].rate;
+                        gCurrencyDescriptors[EnumValue(CurrencyType::custom)].rate = rate;
+                        Config::Get().general.customCurrencyRate = gCurrencyDescriptors[EnumValue(CurrencyType::custom)].rate;
                         Config::Save();
                         windowMgr->InvalidateAll();
                     }
@@ -199,7 +199,7 @@ namespace OpenRCT2::Ui::Windows
 
             drawText(rt, screenCoords, STR_RATE, { colours[1] });
 
-            int32_t baseExchange = CurrencyDescriptors[EnumValue(CurrencyType::pounds)].rate;
+            int32_t baseExchange = gCurrencyDescriptors[EnumValue(CurrencyType::pounds)].rate;
             auto ft = Formatter();
             ft.Add<int32_t>(baseExchange);
             drawText(rt, screenCoords + ScreenCoordsXY{ 200, 0 }, STR_CUSTOM_CURRENCY_EQUIVALENCY, ft, { colours[1] });
@@ -211,11 +211,11 @@ namespace OpenRCT2::Ui::Windows
             screenCoords = windowPos
                 + ScreenCoordsXY{ widgets[WIDX_SYMBOL_TEXT].left + 1, widgets[WIDX_SYMBOL_TEXT].textTop() };
 
-            drawText(rt, screenCoords, CurrencyDescriptors[EnumValue(CurrencyType::custom)].symbol_unicode, { colours[1] });
+            drawText(rt, screenCoords, gCurrencyDescriptors[EnumValue(CurrencyType::custom)].symbol_unicode, { colours[1] });
 
             auto drawPos = windowPos
                 + ScreenCoordsXY{ widgets[WIDX_AFFIX_DROPDOWN].left + 1, widgets[WIDX_AFFIX_DROPDOWN].textTop() };
-            StringId stringId = (CurrencyDescriptors[EnumValue(CurrencyType::custom)].affix_unicode == CurrencyAffix::prefix)
+            StringId stringId = (gCurrencyDescriptors[EnumValue(CurrencyType::custom)].affix_unicode == CurrencyAffix::prefix)
                 ? STR_PREFIX
                 : STR_SUFFIX;
             drawText(rt, drawPos, stringId, { colours[1] });

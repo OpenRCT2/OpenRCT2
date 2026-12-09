@@ -63,7 +63,7 @@ namespace OpenRCT2::Platform
 
         for (int32_t currency = 0; currency < EnumValue(CurrencyType::count); ++currency)
         {
-            if (strncmp(currCode, CurrencyDescriptors[currency].isoCode, 3) == 0)
+            if (strncmp(currCode, gCurrencyDescriptors[currency].isoCode, 3) == 0)
             {
                 return static_cast<CurrencyType>(currency);
             }
