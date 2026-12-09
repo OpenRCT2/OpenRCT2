@@ -160,6 +160,12 @@ namespace OpenRCT2
             bottom = top + newHeight - 1;
         }
 
+        void setSize(ScreenSize newSize)
+        {
+            setWidth(newSize.width);
+            setHeight(newSize.height);
+        }
+
         int16_t midX() const
         {
             return left + (width() / 2);
@@ -204,6 +210,42 @@ namespace OpenRCT2
         void moveToY(int16_t y)
         {
             moveDown(y - top);
+        }
+
+        /**
+         * Align the widgets on top of each other, e.g. the buttons over a preview field.
+         */
+        void alignLeftOn(const Widget& parentWidget, uint16_t margin)
+        {
+            auto newLeft = parentWidget.left + margin;
+            moveRight(newLeft - left);
+        }
+
+        /**
+         * Align the widgets on top of each other, e.g. the buttons over a preview field.
+         */
+        void alignRightOn(const Widget& parentWidget, uint16_t margin)
+        {
+            auto newRight = parentWidget.right - margin;
+            moveRight(newRight - right);
+        }
+
+        /**
+         * Align the widgets on top of each other, e.g. the buttons over a preview field.
+         */
+        void alignTopOn(const Widget& parentWidget, uint16_t margin)
+        {
+            auto newTop = parentWidget.top + margin;
+            moveDown(newTop - top);
+        }
+
+        /**
+         * Align the widgets on top of each other, e.g. the buttons over a preview field.
+         */
+        void alignBottomOn(const Widget& parentWidget, uint16_t margin)
+        {
+            auto newBottom = parentWidget.bottom - margin;
+            moveDown(newBottom - bottom);
         }
 
         bool isHidden() const
