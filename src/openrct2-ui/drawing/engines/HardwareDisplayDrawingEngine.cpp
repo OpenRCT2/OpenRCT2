@@ -22,6 +22,8 @@
 #include <openrct2/drawing/LightFX.h>
 #include <openrct2/drawing/X8DrawingEngine.h>
 #include <openrct2/interface/Window.h>
+#include <openrct2/interface/WindowBase.h>
+#include <openrct2/interface/WindowFlags.h>
 #include <openrct2/paint/Paint.h>
 #include <openrct2/ui/UiContext.h>
 #include <vector>
@@ -243,8 +245,25 @@ private:
             int32_t pitch;
             if (SDL_LockTexture(_screenTexture, nullptr, &pixels, &pitch) == 0)
             {
+                // What is drawn over the main view: whole windows, or just the widgets of see-through ones (toolbars)
+                std::vector<LightFx::UnlitRect> unlit;
+                bool overMain = false;
+                WindowVisitEach([&](WindowBase* w) {
+                    if (w == WindowGetMain())
+                        overMain = true;
+                    else if (!overMain)
+                        return;
+                    else if (!w->flags.has(WindowFlag::noBackground))
+                        unlit.push_back({ w->windowPos.x, w->windowPos.y, w->windowPos.x + w->width, w->windowPos.y + w->height });
+                    else
+                        for (const auto& widget : w->widgets)
+                            if (widget.isVisible())
+                                unlit.push_back(
+                                    { w->windowPos.x + widget.left, w->windowPos.y + widget.top,
+                                      w->windowPos.x + widget.right + 1, w->windowPos.y + widget.bottom + 1 });
+                });
                 LightFx::RenderToTexture(
-                    *viewport, pixels, pitch, _bits, _width, _height, _paletteHWMapped, _lightPaletteHWMapped);
+                    *viewport, pixels, pitch, _bits, _width, _height, _paletteHWMapped, _lightPaletteHWMapped, unlit);
                 SDL_UnlockTexture(_screenTexture);
             }
         }

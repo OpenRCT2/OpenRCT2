@@ -21,6 +21,7 @@
 #include "../util/Util.h"
 #include "../world/tile_element/TileElement.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 
@@ -82,6 +83,16 @@ namespace OpenRCT2::Drawing::LightFx
 
     static GamePalette gPalette_light;
 
+    // The baked lights' falloff by squared distance from their centre, in pixels of the largest (256 across)
+    static constexpr int32_t kFalloffSize = 128 * 128;
+    static uint8_t _lanternFalloff[kFalloffSize];
+    static uint8_t _spotFalloff[kFalloffSize];
+
+    // This frame's depth per pixel of the main viewport (SetDepth), until the lights are drawn
+    static const float* _depth = nullptr;
+    static int32_t _depthWidth = 0;
+    static int32_t _depthHeight = 0;
+
     constexpr uint8_t GetLightTypeSize(LightType type)
     {
         return static_cast<uint8_t>(type) & 0x3;
@@ -92,9 +103,10 @@ namespace OpenRCT2::Drawing::LightFx
         return static_cast<LightType>((static_cast<uint8_t>(type) & ~0x3) | size);
     }
 
-    static uint8_t CalcLightIntensityLantern(int32_t x, int32_t y)
+    // distance: squared, in pixels
+    static uint8_t CalcLightIntensityLantern(int32_t distanceSquared)
     {
-        double distance = static_cast<double>(x * x + y * y);
+        double distance = static_cast<double>(distanceSquared);
 
         double light = 0.03 + std::pow(10.0 / (1.0 + distance / 100.0), 0.55);
         light *= std::min(1.0, std::max(0.0, 2.0 - std::sqrt(distance) / 64));
@@ -103,9 +115,9 @@ namespace OpenRCT2::Drawing::LightFx
         return static_cast<uint8_t>(std::min(255.0, light * 255.0));
     }
 
-    static uint8_t CalcLightIntensitySpot(int32_t x, int32_t y)
+    static uint8_t CalcLightIntensitySpot(int32_t distanceSquared)
     {
-        double distance = static_cast<double>(x * x + y * y);
+        double distance = static_cast<double>(distanceSquared);
 
         double light = 0.3 + std::pow(10.0 / (1.0 + distance / 100.0), 0.75);
         light *= std::min(1.0, std::max(0.0, 2.0 - std::sqrt(distance) / 64));
@@ -162,7 +174,7 @@ namespace OpenRCT2::Drawing::LightFx
         {
             for (int32_t x = 0; x < 256; x++)
             {
-                *parcer = CalcLightIntensityLantern(x - 128, y - 128);
+                *parcer = CalcLightIntensityLantern((x - 128) * (x - 128) + (y - 128) * (y - 128));
                 parcer++;
             }
         }
@@ -173,7 +185,7 @@ namespace OpenRCT2::Drawing::LightFx
         {
             for (int32_t x = 0; x < 256; x++)
             {
-                *parcer = CalcLightIntensitySpot(x - 128, y - 128);
+                *parcer = CalcLightIntensitySpot((x - 128) * (x - 128) + (y - 128) * (y - 128));
                 parcer++;
             }
         }
@@ -185,6 +197,79 @@ namespace OpenRCT2::Drawing::LightFx
         CalcRescaleLightHalf(_bakedLightTexture_spot_2, _bakedLightTexture_spot_3, 128, 128);
         CalcRescaleLightHalf(_bakedLightTexture_spot_1, _bakedLightTexture_spot_2, 64, 64);
         CalcRescaleLightHalf(_bakedLightTexture_spot_0, _bakedLightTexture_spot_1, 32, 32);
+
+        for (int32_t distance = 0; distance < kFalloffSize; distance++)
+        {
+            _lanternFalloff[distance] = CalcLightIntensityLantern(distance);
+            _spotFalloff[distance] = CalcLightIntensitySpot(distance);
+        }
+    }
+
+    bool UsesDepth()
+    {
+        return IsAvailable();
+    }
+
+    void SetDepth(const float* depth, int32_t width, int32_t height)
+    {
+        _depth = depth;
+        _depthWidth = width;
+        _depthHeight = height;
+    }
+
+    // How far a point is towards the game's camera, in game units across (as SetDepth's): the camera looks down 30°,
+    // and a unit of height is sqrt(2/3) of one across
+    static float DepthOf(const CoordsXYZ& position, const ScreenCoordsXY& viewCoords)
+    {
+        constexpr float kPerViewY = 1.22474487f; // sqrt(3/2)
+        constexpr float kPerHeight = 0.40824829f; // sqrt(1/6)
+        return kPerViewY * static_cast<float>(viewCoords.y + position.z) + kPerHeight * static_cast<float>(position.z);
+    }
+
+    // Adds a light's glow where it is near in 3D: its falloff by the distance across the screen and in depth between
+    // it and what each pixel shows. size: the glow's width in pixels.
+    static void RenderLightWithDepth(const LightListEntry& entry, int32_t centreX, int32_t centreY, int32_t size)
+    {
+        const bool spot = entry.type >= LightType::spot0;
+        const uint8_t* falloff = spot ? _spotFalloff : _lanternFalloff;
+        // The falloff's pixels a pixel of this glow spans, and the pixels a unit of depth spans (a unit across is
+        // sqrt(2) view units, and the view is zoomed)
+        const float scale = 256.0f / static_cast<float>(size);
+        const float pixelsPerView = std::ldexp(1.0f, -static_cast<int8_t>(_current_view_zoom_front));
+        // True 3D distance makes a lamp light less than the flat lights did (the ground is below it), so the glow is stronger
+        constexpr float kGain = 3.2f;
+        const float depthScale = 2.0f * scale * scale * pixelsPerView * pixelsPerView;
+        const float lightDepth = DepthOf(entry.position, entry.viewCoords);
+
+        const int32_t width = std::min<int32_t>(_pixelInfo.width, _depthWidth);
+        const int32_t height = std::min<int32_t>(_pixelInfo.height, _depthHeight);
+        const int32_t left = std::max(centreX - size / 2, 0), right = std::min(centreX + size / 2, width);
+        const int32_t top = std::max(centreY - size / 2, 0), bottom = std::min(centreY + size / 2, height);
+        if (left >= right || top >= bottom)
+            return;
+        _lightPolution_back += ((right - left) * (bottom - top)) / 256;
+
+        uint8_t* light = static_cast<uint8_t*>(_light_rendered_buffer_front);
+        for (int32_t y = top; y < bottom; y++)
+        {
+            const float dy = static_cast<float>(y - centreY);
+            const float* depth = _depth + static_cast<size_t>(y) * _depthWidth;
+            uint8_t* row = light + static_cast<size_t>(y) * _pixelInfo.width;
+            for (int32_t x = left; x < right; x++)
+            {
+                const float dx = static_cast<float>(x - centreX);
+                const float dz = depth[x] - lightDepth;
+                const float distance = scale * scale * (dx * dx + dy * dy) + depthScale * dz * dz;
+                if (!(distance < kFalloffSize))
+                    continue;
+                const uint32_t glow = falloff[static_cast<int32_t>(distance)];
+                const uint32_t shown = entry.lightIntensity == 0xFF ? glow : (glow * (1 + entry.lightIntensity)) >> 8;
+                const uint32_t lit = static_cast<uint32_t>(static_cast<float>(shown) * kGain);
+                // Overlapping lights add only an eighth of the dimmer, so four lamps on one tile are not four times as bright
+                const uint32_t blended = std::max<uint32_t>(row[x], lit) + std::min<uint32_t>(row[x], lit) / 8;
+                row[x] = static_cast<uint8_t>(std::min<uint32_t>(0xFF, blended));
+            }
+        }
     }
 
     void UpdateBuffers(RenderTarget& info)
@@ -477,6 +562,12 @@ namespace OpenRCT2::Drawing::LightFx
                 inRectCentreY -= _current_view_y_front;
                 inRectCentreX = _current_view_zoom_front.ApplyInversedTo(inRectCentreX);
                 inRectCentreY = _current_view_zoom_front.ApplyInversedTo(inRectCentreY);
+            }
+
+            if (_depth != nullptr && entry.position.z != 0x7FFF && entry.type != LightType::none)
+            {
+                RenderLightWithDepth(entry, inRectCentreX, inRectCentreY, 32 << GetLightTypeSize(entry.type));
+                continue;
             }
 
             switch (entry.type)
@@ -1022,17 +1113,27 @@ namespace OpenRCT2::Drawing::LightFx
 
     void RenderToTexture(
         const Viewport& vp, void* dstPixels, uint32_t dstPitch, PaletteIndex* bits, uint32_t width, uint32_t height,
-        const uint32_t* palette, const uint32_t* lightPalette)
+        const uint32_t* palette, const uint32_t* lightPalette, std::span<const UnlitRect> unlit)
     {
         UpdateViewportSettings(vp);
         SwapBuffers();
         PrepareLightList(vp);
         RenderLightsToFrontBuffer();
+        // The depth was this frame's
+        SetDepth(nullptr, 0, 0);
 
         uint8_t* lightBits = static_cast<uint8_t*>(GetFrontBuffer());
         if (lightBits == nullptr)
         {
             return;
+        }
+
+        // Windows and the interface over the view are not lit
+        for (const auto& rect : unlit)
+        {
+            const int32_t left = std::clamp<int32_t>(rect.left, 0, width), right = std::clamp<int32_t>(rect.right, 0, width);
+            for (int32_t y = std::clamp<int32_t>(rect.top, 0, height); y < std::clamp<int32_t>(rect.bottom, 0, height); y++)
+                std::memset(lightBits + static_cast<size_t>(y) * width + left, 0, right - left);
         }
 
         for (uint32_t y = 0; y < height; y++)

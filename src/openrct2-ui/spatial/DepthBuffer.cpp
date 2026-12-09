@@ -12,6 +12,8 @@
 #include "SpatialScene.h"
 
 #include <algorithm>
+#include <cmath>
+#include <cstddef>
 #include <limits>
 #include <openrct2/config/Config.h>
 #include <openrct2/core/JobPool.h>
@@ -75,16 +77,56 @@ namespace OpenRCT2::Ui::Spatial
             _jobs.reset();
         const int32_t bands = _jobs != nullptr ? std::clamp<int32_t>(std::thread::hardware_concurrency() * 2, 1, _height) : 1;
         const int32_t rowsPerBand = (_height + bands - 1) / bands;
-        for (int32_t top = 0; top < _height; top += rowsPerBand)
-        {
-            const int32_t bottom = std::min(top + rowsPerBand, _height);
+        // Each pass reads all of the last's output, so it is joined first
+        const auto inBands = [&](auto&& pass) {
+            for (int32_t top = 0; top < _height; top += rowsPerBand)
+            {
+                const int32_t bottom = std::min(top + rowsPerBand, _height);
+                if (_jobs != nullptr)
+                    _jobs->AddTask([&pass, top, bottom]() { pass(top, bottom); });
+                else
+                    pass(top, bottom);
+            }
             if (_jobs != nullptr)
-                _jobs->AddTask([this, &scene, top, bottom]() { DrawRows(scene, top, bottom); });
-            else
-                DrawRows(scene, top, bottom);
+                _jobs->Join();
+        };
+        inBands([&](int32_t top, int32_t bottom) { DrawRows(scene, top, bottom); });
+        _scratch.resize(_depth.size());
+        inBands([&](int32_t top, int32_t bottom) { Smooth(false, top, bottom); });
+        inBands([&](int32_t top, int32_t bottom) { Smooth(true, top, bottom); });
+    }
+
+    void DepthBuffer::Smooth(bool vertical, int32_t top, int32_t bottom)
+    {
+        // The pixels either side that count, in steps, and the depth step that still counts as one surface
+        constexpr int32_t kReach = 12, kStride = 2;
+        constexpr float kSameSurface = 24.0f;
+        const float* in = vertical ? _scratch.data() : _depth.data();
+        float* out = vertical ? _depth.data() : _scratch.data();
+        const int32_t length = vertical ? _height : _width;
+        const ptrdiff_t step = vertical ? _width : 1;
+        for (int32_t y = top; y < bottom; y++)
+        {
+            for (int32_t x = 0; x < _width; x++)
+            {
+                const size_t at = static_cast<size_t>(y) * _width + x;
+                const int32_t along = vertical ? y : x;
+                float sum = 0.0f;
+                int32_t count = 0;
+                for (int32_t offset = -kReach; offset <= kReach && std::isfinite(in[at]); offset += kStride)
+                {
+                    if (along + offset < 0 || along + offset >= length)
+                        continue;
+                    const float other = in[at + offset * step];
+                    if (std::abs(other - in[at]) < kSameSurface)
+                    {
+                        sum += other;
+                        count++;
+                    }
+                }
+                out[at] = count > 0 ? sum / static_cast<float>(count) : in[at];
+            }
         }
-        if (_jobs != nullptr)
-            _jobs->Join();
     }
 
     void DepthBuffer::DrawRows(const Scene& scene, int32_t top, int32_t bottom)

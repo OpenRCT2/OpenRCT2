@@ -19,6 +19,7 @@
 #include "interface/InGameConsole.h"
 #include "interface/Theme.h"
 #include "scripting/UiExtensions.h"
+#include "spatial/Spatial.h"
 #include "title/TitleSequencePlayer.h"
 
 #include <SDL.h>
@@ -832,6 +833,7 @@ private:
         SDL_SetWindowMinimumSize(_window, 720, 480);
         SetCursorTrap(Config::Get().general.trapCursor);
         _platformUiContext->SetWindowIcon(_window);
+        Spatial::Install();
 
         // Initialise the surface, palette and draw buffer
         DrawingEngineInit();

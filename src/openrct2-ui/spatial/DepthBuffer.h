@@ -22,7 +22,9 @@ namespace OpenRCT2
 
 // The main view's scene (SpatialScene.h) as a depth per pixel, seen from the game's own camera: each pixel takes the
 // depth of the last opaque card the game drew there, so it is the depth of exactly what the frame shows. Blended cards
-// (glass, water, ghosts) show what is behind them, so they leave its depth.
+// (glass, water, ghosts) show what is behind them, so they leave its depth. A card is one plane, so the depths of the
+// cards of one surface (the pieces of a track) step where they meet; small steps are smoothed away, so a light does not
+// cut at a joint, and big ones (a track over the ground below it) are kept.
 namespace OpenRCT2::Ui::Spatial
 {
     struct Scene;
@@ -62,7 +64,10 @@ namespace OpenRCT2::Ui::Spatial
         };
         std::vector<Span> _spans;
         std::unique_ptr<JobPool> _jobs;
+        std::vector<float> _scratch;
 
         void DrawRows(const Scene& scene, int32_t top, int32_t bottom);
+        // Smooths the depth of the output's rows [top, bottom) along rows (_depth into _scratch) or columns (back)
+        void Smooth(bool vertical, int32_t top, int32_t bottom);
     };
 } // namespace OpenRCT2::Ui::Spatial
