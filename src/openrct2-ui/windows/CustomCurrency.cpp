@@ -42,10 +42,10 @@ namespace OpenRCT2::Ui::Windows
     // clang-format off
     static constexpr auto window_custom_currency_widgets = makeWidgets(
         makeWindowShim(kWindowTitle, kWindowSize),
-        makeHoldableSpinnerWidgets({100, 30}, {101, 11}, WidgetType::spinner,      WindowColour::secondary, kStringIdEmpty     ), // NB: 3 widgets
-        makeWidget                ({120, 50}, { 81, 11}, WidgetType::button,       WindowColour::secondary, kStringIdEmpty     ),
-        makeWidget                ({220, 50}, {131, 11}, WidgetType::dropdownMenu, WindowColour::secondary                     ),
-        makeWidget                ({339, 51}, { 11,  9}, WidgetType::button,       WindowColour::secondary, STR_DROPDOWN_GLYPH )
+        makeHoldableSpinnerWidgets({100, 30}, {101, 14}, WidgetType::spinner,      WindowColour::secondary, kStringIdEmpty     ), // NB: 3 widgets
+        makeWidget                ({120, 50}, { 81, 14}, WidgetType::textBox,      WindowColour::secondary, kStringIdEmpty     ),
+        makeWidget                ({220, 50}, {131, 14}, WidgetType::dropdownMenu, WindowColour::secondary                     ),
+        makeWidget                ({339, 51}, { 11, 12}, WidgetType::button,       WindowColour::secondary, STR_DROPDOWN_GLYPH )
     );
     // clang-format on
 
@@ -208,12 +208,13 @@ namespace OpenRCT2::Ui::Windows
 
             drawText(rt, screenCoords, STR_CURRENCY_SYMBOL_TEXT, { colours[1] });
 
-            screenCoords = windowPos + ScreenCoordsXY{ widgets[WIDX_SYMBOL_TEXT].left + 1, widgets[WIDX_SYMBOL_TEXT].top };
+            screenCoords = windowPos
+                + ScreenCoordsXY{ widgets[WIDX_SYMBOL_TEXT].left + 1, widgets[WIDX_SYMBOL_TEXT].textTop() };
 
             drawText(rt, screenCoords, CurrencyDescriptors[EnumValue(CurrencyType::custom)].symbol_unicode, { colours[1] });
 
             auto drawPos = windowPos
-                + ScreenCoordsXY{ widgets[WIDX_AFFIX_DROPDOWN].left + 1, widgets[WIDX_AFFIX_DROPDOWN].top };
+                + ScreenCoordsXY{ widgets[WIDX_AFFIX_DROPDOWN].left + 1, widgets[WIDX_AFFIX_DROPDOWN].textTop() };
             StringId stringId = (CurrencyDescriptors[EnumValue(CurrencyType::custom)].affix_unicode == CurrencyAffix::prefix)
                 ? STR_PREFIX
                 : STR_SUFFIX;
