@@ -9,6 +9,7 @@
 
 #include <openrct2-ui/UiStringIds.h>
 #include <openrct2-ui/interface/Dropdown.h>
+#include <openrct2-ui/interface/Theme.h>
 #include <openrct2-ui/interface/Widget.h>
 #include <openrct2-ui/interface/Window.h>
 #include <openrct2-ui/windows/Windows.h>
@@ -62,9 +63,6 @@ namespace OpenRCT2::Ui::Windows
         {
             setWidgets(window_custom_currency_widgets);
             WindowInitScrollWidgets(*this);
-            colours[0] = Drawing::Colour::lightBrown;
-            colours[1] = Drawing::Colour::lightBrown;
-            colours[2] = Drawing::Colour::lightBrown;
         }
 
         void onMouseDown(WidgetIndex widgetIndex) override
