@@ -24,7 +24,7 @@
 namespace OpenRCT2::Ui::Windows
 {
     static constexpr StringId kWindowTitle = STR_CUSTOM_CURRENCY_WINDOW_TITLE;
-    static constexpr ScreenSize kWindowSize = { 400, 100 };
+    static constexpr ScreenSize kWindowSize = { 375, 85 };
 
     enum WindowCustomCurrencyWidgetIdx : WidgetIndex
     {
