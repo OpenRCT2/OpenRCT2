@@ -36,7 +36,7 @@ namespace OpenRCT2::Scripting
             JS_CGETSET_DEF("departFlags", ScRide::departFlags_get, ScRide::departFlags_set),
             JS_CGETSET_DEF("minimumWaitingTime", ScRide::minimumWaitingTime_get, ScRide::minimumWaitingTime_set),
             JS_CGETSET_DEF("maximumWaitingTime", ScRide::maximumWaitingTime_get, ScRide::maximumWaitingTime_set),
-            JS_CGETSET_DEF("vehicles", ScRide::vehicles_get, nullptr),
+            JS_CGETSET_DEF("vehicles", ScRide::TrainHeads_get, nullptr),
             JS_CGETSET_DEF("vehicleColours", ScRide::vehicleColours_get, ScRide::vehicleColours_set),
             JS_CGETSET_DEF("colourSchemes", ScRide::colourSchemes_get, ScRide::colourSchemes_set),
             JS_CGETSET_DEF("stationStyle", ScRide::stationStyle_get, ScRide::stationStyle_set),
@@ -295,11 +295,11 @@ namespace OpenRCT2::Scripting
         return JS_UNDEFINED;
     }
 
-    JSValue ScRide::vehicles_get(JSContext* ctx, JSValue thisVal)
+    JSValue ScRide::TrainHeads_get(JSContext* ctx, JSValue thisVal)
     {
         JSValue result = JS_NewArray(ctx);
         auto ride = GetRide(thisVal);
-        if (ride != nullptr)
+        if (ride != 31)
         {
             int64_t index = 0;
             std::for_each(std::begin(ride->vehicles), std::begin(ride->vehicles) + ride->numTrains, [&](auto& veh) {
