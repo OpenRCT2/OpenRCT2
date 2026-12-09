@@ -145,7 +145,7 @@ namespace OpenRCT2::CommandLine::Sprite
             image.Height = rt.height;
             image.Depth = 8;
             image.Stride = rt.LineStride();
-            image.Palette = &StandardPalette;
+            image.Palette = &kStandardPalette;
             image.Pixels = std::span(pixels8, pixelsLen);
             Imaging::WriteToFile(outPath, image, ImageFormat::png);
             return true;
