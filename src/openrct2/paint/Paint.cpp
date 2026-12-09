@@ -676,14 +676,28 @@ void PaintSessionArrange(PaintSessionCore& session)
     return _paintArrangeFuncsLegacy[session.CurrentRotation](session);
 }
 
-static inline void PaintAttachedPS(RenderTarget& rt, PaintStruct* ps, ViewportFlags viewFlags)
+// Whether the session records its images instead of drawing them, recording this one
+static inline bool PaintRecordImage(
+    PaintSession& session, const PaintStruct* ps, ImageId imageId, ImageId colourImageId, ScreenCoordsXY screenPos, bool masked)
 {
+    if (session.Recording == nullptr)
+        return false;
+    if (imageId.HasValue())
+        session.Recording->push_back({ ps, imageId, colourImageId, screenPos, masked });
+    return true;
+}
+
+static inline void PaintAttachedPS(PaintSession& session, PaintStruct* ps)
+{
+    RenderTarget& rt = session.rt;
     AttachedPaintStruct* attached_ps = ps->Attached;
     for (; attached_ps != nullptr; attached_ps = attached_ps->NextEntry)
     {
         const auto screenCoords = ps->ScreenPos + attached_ps->RelativePos;
 
-        auto imageId = PaintPSColourifyImage(ps, attached_ps->image_id, viewFlags);
+        auto imageId = PaintPSColourifyImage(ps, attached_ps->image_id, session.ViewFlags);
+        if (PaintRecordImage(session, ps, imageId, attached_ps->ColourImageId, screenCoords, attached_ps->IsMasked))
+            continue;
         if (attached_ps->IsMasked)
         {
             GfxDrawSpriteRawMasked(rt, screenCoords, imageId, attached_ps->ColourImageId);
@@ -712,7 +726,11 @@ static inline void PaintDrawStruct(PaintSession& session, PaintStruct* ps)
         }
     }
     auto imageId = PaintPSColourifyImage(ps, ps->image_id, session.ViewFlags);
-    if (gPaintBoundingBoxes)
+    if (PaintRecordImage(session, ps, imageId, {}, screenPos, false))
+    {
+        // Recorded instead of drawn
+    }
+    else if (gPaintBoundingBoxes)
     {
         PaintPSImageWithBoundingBoxes(session, ps, imageId, screenPos.x, screenPos.y);
     }
@@ -727,7 +745,7 @@ static inline void PaintDrawStruct(PaintSession& session, PaintStruct* ps)
     }
     else
     {
-        PaintAttachedPS(session.rt, ps, session.ViewFlags);
+        PaintAttachedPS(session, ps);
     }
 }
 

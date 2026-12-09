@@ -69,6 +69,27 @@ namespace OpenRCT2
 
     static std::unique_ptr<JobPool> _paintJobs;
     static std::vector<PaintSession*> _paintColumns;
+    static IViewportPaintRecorder* _paintRecorder;
+    static std::vector<PaintRecordedColumn> _paintRecordings; // one a column
+
+    void ViewportSetPaintRecorder(IViewportPaintRecorder* recorder)
+    {
+        _paintRecorder = recorder;
+    }
+
+    bool ViewportIsRecorded(const Viewport* viewport)
+    {
+        if (_paintRecorder == nullptr)
+            return false;
+        const Viewport* recorded = _paintRecorder->GetRecordedViewport();
+        return recorded != nullptr && (viewport == nullptr || viewport == recorded);
+    }
+
+    void ViewportInvalidateRecordedImage(ImageIndex image)
+    {
+        if (_paintRecorder != nullptr)
+            _paintRecorder->InvalidateImage(image);
+    }
 
     InteractionInfo::InteractionInfo(const PaintStruct* ps)
         : Loc(ps->MapPos)
@@ -843,9 +864,30 @@ namespace OpenRCT2
         PaintSessionArrange(session);
     }
 
+    // What a column draws over its images: the weather's gloom, then floating text
+    static void ViewportPaintColumnOverlay(PaintSession& session)
+    {
+        if (Config::Get().general.renderWeatherGloom && !gTrackDesignSaveMode
+            && !session.ViewFlags.hasAny(ViewportFlag::hideEntities, ViewportFlag::highlightPathIssues))
+        {
+            ViewportPaintWeatherGloom(session.rt);
+        }
+
+        if (session.PSStringHead != nullptr)
+        {
+            PaintDrawMoneyStructs(session.rt, session.PSStringHead);
+        }
+    }
+
     static void ViewportPaintColumn(PaintSession& session)
     {
         PROFILED_FUNCTION();
+
+        if (session.Recording != nullptr)
+        {
+            PaintDrawStructs(session);
+            return;
+        }
 
         if (session.ViewFlags.hasAny(
                 ViewportFlag::hideVertical, ViewportFlag::hideBase, ViewportFlag::undergroundInside, ViewportFlag::clipView)
@@ -860,17 +902,7 @@ namespace OpenRCT2
         }
 
         PaintDrawStructs(session);
-
-        if (Config::Get().general.renderWeatherGloom && !gTrackDesignSaveMode
-            && !session.ViewFlags.hasAny(ViewportFlag::hideEntities, ViewportFlag::highlightPathIssues))
-        {
-            ViewportPaintWeatherGloom(session.rt);
-        }
-
-        if (session.PSStringHead != nullptr)
-        {
-            PaintDrawMoneyStructs(session.rt, session.PSStringHead);
-        }
+        ViewportPaintColumnOverlay(session);
     }
 
     /**
@@ -975,21 +1007,54 @@ namespace OpenRCT2
             _paintJobs->Join();
         }
 
-        // Paint columns.
-        for (auto* session : _paintColumns)
+        // A recorded viewport is painted whole, once a frame: its images are recorded instead of drawn, and the
+        // recorder draws it
+        const bool record = ViewportIsRecorded(viewport) && width == viewport->width && height == viewport->height;
+        if (record)
         {
-            if (useParallelDrawing)
+            if (_paintRecordings.size() < _paintColumns.size())
+                _paintRecordings.resize(_paintColumns.size());
+            for (size_t i = 0; i < _paintColumns.size(); i++)
             {
-                _paintJobs->AddTask([session]() -> void { ViewportPaintColumn(*session); });
+                const RenderTarget& columnRT = _paintColumns[i]->rt;
+                auto& column = _paintRecordings[i];
+                column.Left = viewport->zoom.ApplyTo(columnRT.x);
+                column.Right = viewport->zoom.ApplyTo(columnRT.x + columnRT.width);
+                column.Top = viewport->zoom.ApplyTo(columnRT.y);
+                column.Bottom = viewport->zoom.ApplyTo(columnRT.y + columnRT.height);
+                column.Images.clear();
+                _paintColumns[i]->Recording = &column.Images;
+            }
+        }
+
+        const auto paintColumns = [&](void (*paint)(PaintSession&)) {
+            for (auto* session : _paintColumns)
+            {
+                if (useParallelDrawing)
+                    _paintJobs->AddTask([session, paint]() -> void { paint(*session); });
+                else
+                    paint(*session);
+            }
+            if (useParallelDrawing)
+                _paintJobs->Join();
+        };
+
+        // Paint columns.
+        paintColumns(ViewportPaintColumn);
+
+        if (record)
+        {
+            if (_paintRecorder->DrawViewport(*viewport, _paintRecordings.data(), _paintColumns.size(), worldRT))
+            {
+                // What the columns draw over their images
+                paintColumns(ViewportPaintColumnOverlay);
             }
             else
             {
-                ViewportPaintColumn(*session);
+                for (auto* session : _paintColumns)
+                    session->Recording = nullptr;
+                paintColumns(ViewportPaintColumn);
             }
-        }
-        if (useParallelDrawing)
-        {
-            _paintJobs->Join();
         }
 
         // Release resources.

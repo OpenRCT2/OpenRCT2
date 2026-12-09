@@ -492,6 +492,13 @@ static constexpr float kWindowScrollLocations[][2] = {
         if (!w.isVisible)
             return;
 
+        // A recorded viewport is painted whole, hidden parts included (the windows over it draw after it)
+        if (w.viewport != nullptr && ViewportIsRecorded(w.viewport))
+        {
+            WindowDrawCore(rt, w, left, top, right, bottom);
+            return;
+        }
+
         // Divide the draws up for only the visible regions of the window recursively
         auto itPos = WindowGetIterator(&w);
         for (auto it = std::next(itPos); it != gWindowList.end(); it++)
