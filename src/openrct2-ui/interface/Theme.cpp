@@ -226,6 +226,7 @@ namespace OpenRCT2::Ui
         { WindowClass::console,                     "WC_CONSOLE",                        STR_CONSOLE,                                      { translucent(Drawing::Colour::lightBlue),          opaque(Drawing::Colour::white)                                                                                        } },
         { WindowClass::progressWindow,              "WC_PROGRESS_WINDOW",                STR_THEME_LOADING_WINDOW,                         { opaque(Drawing::Colour::black)                                                                                                                                 } },
         { WindowClass::editorParkEntrance,          "WC_EDITOR_PARK_ENTRANCE",           STR_OBJECT_SELECTION_PARK_ENTRANCE,               { opaque(Drawing::Colour::darkGreen),               opaque(Drawing::Colour::darkBrown)                                                                                   } },
+        { WindowClass::customCurrencyConfig,        "WC_CUSTOM_CURRENCY_CONFIG",         STR_CUSTOM_CURRENCY,                              { opaque(Drawing::Colour::lightBlue),               opaque(Drawing::Colour::lightBlue)                                          } },
     };
 
 #pragma endregion
@@ -259,6 +260,7 @@ namespace OpenRCT2::Ui
         { WindowClass::map,                    { opaque(Drawing::Colour::darkBrown),       opaque(Drawing::Colour::grey),             opaque(Drawing::Colour::grey),                opaque(Drawing::Colour::black),    opaque(Drawing::Colour::black),    opaque(Drawing::Colour::black) } },
         { WindowClass::about,                  { opaque(Drawing::Colour::grey),             opaque(Drawing::Colour::darkBrown),       opaque(Drawing::Colour::white),               opaque(Drawing::Colour::black),    opaque(Drawing::Colour::black),    opaque(Drawing::Colour::black) } },
         { WindowClass::changelog,              { opaque(Drawing::Colour::darkBrown),       opaque(Drawing::Colour::darkBrown),       opaque(Drawing::Colour::white),               opaque(Drawing::Colour::black),    opaque(Drawing::Colour::black),    opaque(Drawing::Colour::black) } },
+        { WindowClass::customCurrencyConfig,   { opaque(Drawing::Colour::darkBrown),       opaque(Drawing::Colour::darkBrown),          opaque(Drawing::Colour::black),    opaque(Drawing::Colour::black),    opaque(Drawing::Colour::black) } },
     });
     // clang-format on
 

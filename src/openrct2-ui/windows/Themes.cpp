@@ -188,6 +188,7 @@ namespace OpenRCT2::Ui::Windows
         WindowClass::keyboardShortcutList,
         WindowClass::changeKeyboardShortcut,
         WindowClass::assetPacks,
+        WindowClass::customCurrencyConfig,
         WindowClass::loadsave,
         WindowClass::about,
         WindowClass::changelog,
