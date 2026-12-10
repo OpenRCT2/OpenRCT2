@@ -66,7 +66,8 @@ namespace OpenRCT2::Ui::Spatial
         std::unique_ptr<JobPool> _jobs;
         std::vector<float> _scratch;
 
-        void DrawRows(const Scene& scene, int32_t top, int32_t bottom);
+        // level: the viewport's zoom level
+        void DrawRows(const Scene& scene, int32_t level, int32_t top, int32_t bottom);
         // Smooths the depth of the output's rows [top, bottom) along rows (_depth into _scratch) or columns (back)
         void Smooth(bool vertical, int32_t top, int32_t bottom);
     };

@@ -25,12 +25,20 @@ namespace OpenRCT2::Ui::Spatial
 {
     namespace
     {
-        // The pixels whose view positions (ascending) fall in [from, to)
-        std::pair<int32_t, int32_t> Covering(const std::vector<int32_t>& view, int32_t from, int32_t to)
+        // The first pixel, of count, whose view position (ZoomLevel::ApplyTo of the pixel) is at least view
+        int32_t FirstAt(int32_t view, ZoomLevel zoom, int32_t count)
         {
-            const auto first = std::lower_bound(view.begin(), view.end(), from);
-            const auto last = std::lower_bound(first, view.end(), to);
-            return { static_cast<int32_t>(first - view.begin()), static_cast<int32_t>(last - view.begin()) };
+            const int32_t level = static_cast<int8_t>(zoom);
+            // A zoomed out pixel spans 2^level view units; a zoomed in view unit spans 2^-level pixels
+            const int64_t first = level >= 0 ? (static_cast<int64_t>(view) + (int64_t{ 1 } << level) - 1) >> level
+                                             : static_cast<int64_t>(view) * (int64_t{ 1 } << -level);
+            return static_cast<int32_t>(std::clamp<int64_t>(first, 0, count));
+        }
+
+        // The pixels, of count, whose view positions fall in [from, to)
+        std::pair<int32_t, int32_t> Covering(ZoomLevel zoom, int32_t count, int32_t from, int32_t to)
+        {
+            return { FirstAt(from, zoom, count), FirstAt(to, zoom, count) };
         }
     } // namespace
 
@@ -65,8 +73,8 @@ namespace OpenRCT2::Ui::Spatial
                 continue;
             }
             const int32_t cardX = static_cast<int32_t>(card.view[0]), cardY = static_cast<int32_t>(card.view[1]);
-            std::tie(span.left, span.right) = Covering(_viewX, cardX, cardX + card.size[0]);
-            std::tie(span.top, span.bottom) = Covering(_viewY, cardY, cardY + card.size[1]);
+            std::tie(span.left, span.right) = Covering(viewport.zoom, _width, cardX, cardX + card.size[0]);
+            std::tie(span.top, span.bottom) = Covering(viewport.zoom, _height, cardY, cardY + card.size[1]);
         }
 
         // In bands of rows, which share nothing
@@ -90,9 +98,14 @@ namespace OpenRCT2::Ui::Spatial
             if (_jobs != nullptr)
                 _jobs->Join();
         };
-        inBands([&](int32_t top, int32_t bottom) { DrawRows(scene, top, bottom); });
+        const int32_t level = static_cast<int8_t>(viewport.zoom);
+        // Smoothing along rows needs only the band's own rows, so it follows on; along columns it needs the rows
+        // around too
         _scratch.resize(_depth.size());
-        inBands([&](int32_t top, int32_t bottom) { Smooth(false, top, bottom); });
+        inBands([&](int32_t top, int32_t bottom) {
+            DrawRows(scene, level, top, bottom);
+            Smooth(false, top, bottom);
+        });
         inBands([&](int32_t top, int32_t bottom) { Smooth(true, top, bottom); });
     }
 
@@ -104,32 +117,47 @@ namespace OpenRCT2::Ui::Spatial
         const float* in = vertical ? _scratch.data() : _depth.data();
         float* out = vertical ? _depth.data() : _scratch.data();
         const int32_t length = vertical ? _height : _width;
-        const ptrdiff_t step = vertical ? _width : 1;
+
+        // Per pixel of a row: the depths that count, summed, and how many. Each tap is taken across the whole row
+        // in turn, in the same order for every pixel.
+        std::vector<float> sum(_width), count(_width);
         for (int32_t y = top; y < bottom; y++)
         {
-            for (int32_t x = 0; x < _width; x++)
+            const float* centre = in + static_cast<size_t>(y) * _width;
+            std::fill(sum.begin(), sum.end(), 0.0f);
+            std::fill(count.begin(), count.end(), 0.0f);
+            for (int32_t offset = -kReach; offset <= kReach; offset += kStride)
             {
-                const size_t at = static_cast<size_t>(y) * _width + x;
-                const int32_t along = vertical ? y : x;
-                float sum = 0.0f;
-                int32_t count = 0;
-                for (int32_t offset = -kReach; offset <= kReach && std::isfinite(in[at]); offset += kStride)
+                // A tap past the edge doesn't count. Along rows it shifts within the row, along columns it is another.
+                const float* other;
+                int32_t first = 0, last = _width;
+                if (vertical)
                 {
-                    if (along + offset < 0 || along + offset >= length)
+                    if (y + offset < 0 || y + offset >= length)
                         continue;
-                    const float other = in[at + offset * step];
-                    if (std::abs(other - in[at]) < kSameSurface)
-                    {
-                        sum += other;
-                        count++;
-                    }
+                    other = centre + static_cast<ptrdiff_t>(offset) * _width;
                 }
-                out[at] = count > 0 ? sum / static_cast<float>(count) : in[at];
+                else
+                {
+                    first = std::max(0, -offset);
+                    last = std::min(_width, _width - offset);
+                    other = centre + offset;
+                }
+                // An infinitely far pixel takes nothing (its differences are never small), so it keeps its depth
+                for (int32_t x = first; x < last; x++)
+                {
+                    const bool same = std::abs(other[x] - centre[x]) < kSameSurface;
+                    sum[x] += same ? other[x] : 0.0f;
+                    count[x] += same ? 1.0f : 0.0f;
+                }
             }
+            float* row = out + static_cast<size_t>(y) * _width;
+            for (int32_t x = 0; x < _width; x++)
+                row[x] = count[x] > 0.0f ? sum[x] / count[x] : centre[x];
         }
     }
 
-    void DepthBuffer::DrawRows(const Scene& scene, int32_t top, int32_t bottom)
+    void DepthBuffer::DrawRows(const Scene& scene, int32_t level, int32_t top, int32_t bottom)
     {
         const size_t first = static_cast<size_t>(top) * _width, last = static_cast<size_t>(bottom) * _width;
         std::fill(_depth.begin() + first, _depth.begin() + last, std::numeric_limits<float>::infinity());
@@ -149,6 +177,30 @@ namespace OpenRCT2::Ui::Spatial
                 const uint8_t* row = card.pixels + static_cast<size_t>(viewY - cardY) * card.pitch;
                 const float rowDepth = origin + card.depthStep[1] * static_cast<float>(viewY);
                 float* depth = _depth.data() + static_cast<size_t>(y) * _width;
+                if (level == 0)
+                {
+                    // Each pixel samples its own view position: chosen rather than branched on, so it vectorises
+                    const uint8_t* pixels = row + (span.left - cardX);
+                    float* to = depth + span.left;
+                    const float step = card.depthStep[0];
+                    for (int32_t at = 0; at < span.right - span.left; at++)
+                    {
+                        const float shown = rowDepth + step * static_cast<float>(span.left + at);
+                        to[at] = pixels[at] != 0 ? shown : to[at];
+                    }
+                    continue;
+                }
+                if (level > 0)
+                {
+                    // Each pixel samples every 2^level-th view position
+                    for (int32_t x = span.left; x < span.right; x++)
+                    {
+                        const int32_t viewX = x << level;
+                        if (row[viewX - cardX] != 0)
+                            depth[x] = rowDepth + card.depthStep[0] * static_cast<float>(viewX);
+                    }
+                    continue;
+                }
                 for (int32_t x = span.left; x < span.right; x++)
                 {
                     const int32_t viewX = _viewX[x];
