@@ -879,16 +879,9 @@ namespace OpenRCT2
         }
     }
 
-    static void ViewportPaintColumn(PaintSession& session)
+    // What a column draws under its images: a plain background where parts of the park are hidden
+    static void ViewportPaintColumnBackground(PaintSession& session)
     {
-        PROFILED_FUNCTION();
-
-        if (session.Recording != nullptr)
-        {
-            PaintDrawStructs(session);
-            return;
-        }
-
         if (session.ViewFlags.hasAny(
                 ViewportFlag::hideVertical, ViewportFlag::hideBase, ViewportFlag::undergroundInside, ViewportFlag::clipView)
             && !session.ViewFlags.has(ViewportFlag::transparentBackground))
@@ -900,8 +893,38 @@ namespace OpenRCT2
             }
             GfxClear(session.rt, colour);
         }
+    }
 
+    static void ViewportPaintColumn(PaintSession& session)
+    {
+        PROFILED_FUNCTION();
+
+        if (session.Recording != nullptr)
+        {
+            PaintDrawStructs(session);
+            return;
+        }
+
+        ViewportPaintColumnBackground(session);
         PaintDrawStructs(session);
+        ViewportPaintColumnOverlay(session);
+    }
+
+    // Draws a recorded column as its paint would have, from the images it recorded instead of painting it again
+    static void ViewportDrawRecordedColumn(PaintSession& session)
+    {
+        PROFILED_FUNCTION();
+
+        const auto& images = *session.Recording;
+        session.Recording = nullptr;
+        ViewportPaintColumnBackground(session);
+        for (const auto& image : images)
+        {
+            if (image.IsMasked)
+                GfxDrawSpriteRawMasked(session.rt, image.ScreenPos, image.Image, image.ColourImage);
+            else
+                GfxDrawSprite(session.rt, image.Image, image.ScreenPos);
+        }
         ViewportPaintColumnOverlay(session);
     }
 
@@ -1007,8 +1030,8 @@ namespace OpenRCT2
             _paintJobs->Join();
         }
 
-        // A recorded viewport is painted whole, once a frame: its images are recorded instead of drawn, and the
-        // recorder draws it
+        // A recorded viewport is painted whole, once a frame: its images are recorded instead of drawn, then the
+        // recorder draws it, or the game draws them
         const bool record = ViewportIsRecorded(viewport) && width == viewport->width && height == viewport->height;
         if (record)
         {
@@ -1049,11 +1072,16 @@ namespace OpenRCT2
                 // What the columns draw over their images
                 paintColumns(ViewportPaintColumnOverlay);
             }
-            else
+            else if (gPaintBoundingBoxes)
             {
+                // The bounding boxes are drawn with the images, so the columns paint again
                 for (auto* session : _paintColumns)
                     session->Recording = nullptr;
                 paintColumns(ViewportPaintColumn);
+            }
+            else
+            {
+                paintColumns(ViewportDrawRecordedColumn);
             }
         }
 

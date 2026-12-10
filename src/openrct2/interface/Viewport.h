@@ -179,9 +179,9 @@ namespace OpenRCT2
         virtual const Viewport* GetRecordedViewport() = 0;
 
         // The viewport was painted (main thread): draws it into rt, which holds the viewport's pixels, or returns
-        // false to have it drawn as usual. It paints in columns, which each sort on their own, so an image across
-        // several is in each, and only a column's own order holds within it. The structs the images point to last
-        // until this returns. The weather's gloom and floating text are drawn over it afterwards.
+        // false to have the game draw the recorded images. It paints in columns, which each sort on their own, so an
+        // image across several is in each, and only a column's own order holds within it. The structs the images
+        // point to last until this returns. The weather's gloom and floating text are drawn over it afterwards.
         virtual bool DrawViewport(
             const Viewport& viewport, const PaintRecordedColumn* columns, size_t columnCount, Drawing::RenderTarget& rt)
             = 0;
