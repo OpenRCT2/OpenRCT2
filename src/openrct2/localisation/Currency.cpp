@@ -46,14 +46,15 @@ namespace OpenRCT2
 
     void CurrencyLoadCustomCurrencyConfig()
     {
-        gCurrencyDescriptors[EnumValue(CurrencyType::custom)].rate = Config::Get().general.customCurrencyRate;
-        gCurrencyDescriptors[EnumValue(CurrencyType::custom)].affix_unicode = Config::Get().general.customCurrencyAffix;
-        if (!Config::Get().general.customCurrencySymbol.empty())
-        {
-            String::safeUtf8Copy(
-                gCurrencyDescriptors[EnumValue(CurrencyType::custom)].symbol_unicode,
-                Config::Get().general.customCurrencySymbol.c_str(), kCurrencySymbolMaxSize);
-        }
+        auto& config = Config::Get().general;
+        auto& currency = gCurrencyDescriptors[EnumValue(CurrencyType::custom)];
+        currency.affix_unicode = config.customCurrencyAffix;
+
+        if (config.customCurrencyRate > 0)
+            currency.rate = config.customCurrencyRate;
+
+        if (!config.customCurrencySymbol.empty())
+            String::safeUtf8Copy(currency.symbol_unicode, config.customCurrencySymbol.c_str(), kCurrencySymbolMaxSize);
     }
 
     money64 StringToMoney(const char* string_to_monetise)
