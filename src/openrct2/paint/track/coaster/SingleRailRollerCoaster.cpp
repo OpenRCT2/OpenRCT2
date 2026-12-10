@@ -10742,14 +10742,14 @@ namespace OpenRCT2::SingleRailRC
                             session, direction, session.TrackColours.WithIndex((SPR_TRACKS_SINGLE_RAIL_TRACK_HALF_LOOP + 5)),
                             { 0, 14, height }, { { 28, 6, height }, { 3, 20, 63 } });
                         MetalASupportsPaintSetup(
-                            session, supportType.metal, MetalSupportPlace::centre, 15, height, session.SupportColours);
+                            session, supportType.metal, MetalSupportPlace::centre, 18, height, session.SupportColours);
                         break;
                     case 2:
                         PaintAddImageAsParentRotated(
                             session, direction, session.TrackColours.WithIndex((SPR_TRACKS_SINGLE_RAIL_TRACK_HALF_LOOP + 9)),
                             { 0, 6, height }, { { 28, 6, height }, { 3, 20, 63 } });
                         MetalASupportsPaintSetup(
-                            session, supportType.metal, MetalSupportPlace::centre, 16, height, session.SupportColours);
+                            session, supportType.metal, MetalSupportPlace::centre, 18, height, session.SupportColours);
                         break;
                     case 3:
                         PaintAddImageAsParentRotated(
