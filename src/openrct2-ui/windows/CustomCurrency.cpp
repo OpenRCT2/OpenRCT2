@@ -172,11 +172,10 @@ namespace OpenRCT2::Ui::Windows
                     break;
 
                 case WIDX_RATE:
-                    const auto res = String::tryParse<int32_t>(text);
-                    if (res.has_value())
+                    const auto rate = String::tryParse<int32_t>(text);
+                    if (rate.has_value() && *rate > 0)
                     {
-                        int32_t rate = res.value();
-                        currency.rate = rate;
+                        currency.rate = *rate;
                         Config::Get().general.customCurrencyRate = currency.rate;
                         Config::Save();
                         windowMgr->InvalidateAll();
