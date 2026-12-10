@@ -13710,7 +13710,7 @@ namespace OpenRCT2::SingleRailRC
                         break;
                 }
                 MetalASupportsPaintSetup(
-                    session, supportType.metal, MetalSupportPlace::centre, 8, height, session.SupportColours);
+                    session, supportType.metal, MetalSupportPlace::centre, 9, height, session.SupportColours);
                 if (direction == 0 || direction == 3)
                 {
                     PaintUtilPushTunnelRotated(session, direction, height - 8, kTunnelGroup, TunnelSubType::slopeStart);
@@ -13736,7 +13736,7 @@ namespace OpenRCT2::SingleRailRC
                             session.TrackColours.WithIndex((SPR_TRACKS_SINGLE_RAIL_TRACK_LARGE_HALF_LOOP + 8)),
                             { 0, 0, height }, { { 0, 6, height }, { 32, 20, 9 } });
                         MetalASupportsPaintSetup(
-                            session, supportType.metal, MetalSupportPlace::centre, 9, height, session.SupportColours);
+                            session, supportType.metal, MetalSupportPlace::centre, 11, height, session.SupportColours);
                         break;
                     case 2:
                         PaintAddImageAsParentRotated(
@@ -13805,7 +13805,7 @@ namespace OpenRCT2::SingleRailRC
                             session.TrackColours.WithIndex((SPR_TRACKS_SINGLE_RAIL_TRACK_LARGE_HALF_LOOP + 3)),
                             { 0, 0, height }, { { 0, 0, height }, { 32, 16, 3 } });
                         MetalASupportsPaintSetup(
-                            session, supportType.metal, MetalSupportPlace::topLeftSide, 28, height, session.SupportColours);
+                            session, supportType.metal, MetalSupportPlace::topLeftSide, 32, height, session.SupportColours);
                         break;
                     case 1:
                         PaintAddImageAsParentRotated(
@@ -13813,7 +13813,7 @@ namespace OpenRCT2::SingleRailRC
                             session.TrackColours.WithIndex((SPR_TRACKS_SINGLE_RAIL_TRACK_LARGE_HALF_LOOP + 10)),
                             { 0, 0, height }, { { 0, 0, height + 200 }, { 32, 16, 0 } });
                         MetalASupportsPaintSetup(
-                            session, supportType.metal, MetalSupportPlace::topRightSide, 28, height, session.SupportColours);
+                            session, supportType.metal, MetalSupportPlace::topRightSide, 32, height, session.SupportColours);
                         break;
                     case 2:
                         PaintAddImageAsParentRotated(
@@ -13821,8 +13821,7 @@ namespace OpenRCT2::SingleRailRC
                             session.TrackColours.WithIndex((SPR_TRACKS_SINGLE_RAIL_TRACK_LARGE_HALF_LOOP + 17)),
                             { 0, 0, height }, { { 0, 16, height + 200 }, { 32, 16, 0 } });
                         MetalASupportsPaintSetup(
-                            session, supportType.metal, MetalSupportPlace::bottomRightSide, 0, height + 28,
-                            session.SupportColours);
+                            session, supportType.metal, MetalSupportPlace::bottomRightSide, 32, height, session.SupportColours);
                         break;
                     case 3:
                         PaintAddImageAsParentRotated(
@@ -13830,7 +13829,7 @@ namespace OpenRCT2::SingleRailRC
                             session.TrackColours.WithIndex((SPR_TRACKS_SINGLE_RAIL_TRACK_LARGE_HALF_LOOP + 24)),
                             { 0, 0, height }, { { 0, 16, height }, { 32, 16, 3 } });
                         MetalASupportsPaintSetup(
-                            session, supportType.metal, MetalSupportPlace::bottomLeftSide, 28, height, session.SupportColours);
+                            session, supportType.metal, MetalSupportPlace::bottomLeftSide, 32, height, session.SupportColours);
                         break;
                 }
                 PaintUtilSetSegmentSupportHeight(
@@ -13994,7 +13993,7 @@ namespace OpenRCT2::SingleRailRC
                         break;
                 }
                 MetalASupportsPaintSetup(
-                    session, supportType.metal, MetalSupportPlace::centre, 8, height, session.SupportColours);
+                    session, supportType.metal, MetalSupportPlace::centre, 9, height, session.SupportColours);
                 if (direction == 0 || direction == 3)
                 {
                     PaintUtilPushTunnelRotated(session, direction, height - 8, kTunnelGroup, TunnelSubType::slopeStart);
@@ -14028,7 +14027,7 @@ namespace OpenRCT2::SingleRailRC
                             session.TrackColours.WithIndex((SPR_TRACKS_SINGLE_RAIL_TRACK_LARGE_HALF_LOOP + 43)),
                             { 0, 0, height }, { { 0, 6, height }, { 32, 20, 9 } });
                         MetalASupportsPaintSetup(
-                            session, supportType.metal, MetalSupportPlace::centre, 9, height, session.SupportColours);
+                            session, supportType.metal, MetalSupportPlace::centre, 11, height, session.SupportColours);
                         break;
                     case 3:
                         PaintAddImageAsParentRotated(
@@ -14089,7 +14088,7 @@ namespace OpenRCT2::SingleRailRC
                             session.TrackColours.WithIndex((SPR_TRACKS_SINGLE_RAIL_TRACK_LARGE_HALF_LOOP + 31)),
                             { 0, 0, height }, { { 0, 16, height }, { 32, 16, 3 } });
                         MetalASupportsPaintSetup(
-                            session, supportType.metal, MetalSupportPlace::bottomRightSide, 28, height, session.SupportColours);
+                            session, supportType.metal, MetalSupportPlace::bottomRightSide, 32, height, session.SupportColours);
                         break;
                     case 1:
                         PaintAddImageAsParentRotated(
@@ -14097,8 +14096,7 @@ namespace OpenRCT2::SingleRailRC
                             session.TrackColours.WithIndex((SPR_TRACKS_SINGLE_RAIL_TRACK_LARGE_HALF_LOOP + 38)),
                             { 0, 0, height }, { { 0, 16, height + 200 }, { 32, 16, 0 } });
                         MetalASupportsPaintSetup(
-                            session, supportType.metal, MetalSupportPlace::bottomLeftSide, 0, height + 28,
-                            session.SupportColours);
+                            session, supportType.metal, MetalSupportPlace::bottomLeftSide, 32, height, session.SupportColours);
                         break;
                     case 2:
                         PaintAddImageAsParentRotated(
@@ -14106,7 +14104,7 @@ namespace OpenRCT2::SingleRailRC
                             session.TrackColours.WithIndex((SPR_TRACKS_SINGLE_RAIL_TRACK_LARGE_HALF_LOOP + 45)),
                             { 0, 0, height }, { { 0, 0, height + 200 }, { 32, 16, 0 } });
                         MetalASupportsPaintSetup(
-                            session, supportType.metal, MetalSupportPlace::topLeftSide, 28, height, session.SupportColours);
+                            session, supportType.metal, MetalSupportPlace::topLeftSide, 32, height, session.SupportColours);
                         break;
                     case 3:
                         PaintAddImageAsParentRotated(
@@ -14114,7 +14112,7 @@ namespace OpenRCT2::SingleRailRC
                             session.TrackColours.WithIndex((SPR_TRACKS_SINGLE_RAIL_TRACK_LARGE_HALF_LOOP + 52)),
                             { 0, 0, height }, { { 0, 0, height }, { 32, 16, 3 } });
                         MetalASupportsPaintSetup(
-                            session, supportType.metal, MetalSupportPlace::topRightSide, 28, height, session.SupportColours);
+                            session, supportType.metal, MetalSupportPlace::topRightSide, 32, height, session.SupportColours);
                         break;
                 }
                 PaintUtilSetSegmentSupportHeight(
