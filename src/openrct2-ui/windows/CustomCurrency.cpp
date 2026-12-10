@@ -45,12 +45,11 @@ namespace OpenRCT2::Ui::Windows
     // clang-format off
     static constexpr auto window_custom_currency_widgets = makeWidgets(
         makeWindowShim(kWindowTitle, kWindowSize),
-        makeWidget                ({ 10, 31}, { 85, 14}, WidgetType::label,        WindowColour::secondary, STR_RATE           ),
-        makeHoldableSpinnerWidgets({100, 30}, {101, 14}, WidgetType::spinner,      WindowColour::secondary, kStringIdEmpty     ), // NB: 3 widgets
-        makeWidget                ({ 10, 51}, {105, 14}, WidgetType::label,        WindowColour::secondary, STR_CURRENCY_SYMBOL_TEXT           ),
-        makeWidget                ({120, 50}, { 81, 14}, WidgetType::textBox,      WindowColour::secondary, kStringIdEmpty     ),
-        makeWidget                ({220, 50}, {131, 14}, WidgetType::dropdownMenu, WindowColour::secondary                     ),
-        makeWidget                ({339, 51}, { 11, 12}, WidgetType::button,       WindowColour::secondary, STR_DROPDOWN_GLYPH )
+        makeWidget                ({ 10, 31}, { 85, kLabelHeight     }, WidgetType::label,        WindowColour::secondary, STR_RATE           ),
+        makeHoldableSpinnerWidgets({100, 30}, {101, kSpinnerHeight   }, WidgetType::spinner,      WindowColour::secondary, kStringIdEmpty     ), // NB: 3 widgets
+        makeWidget                ({ 10, 51}, {105, kLabelHeight     }, WidgetType::label,        WindowColour::secondary, STR_CURRENCY_SYMBOL_TEXT           ),
+        makeWidget                ({120, 50}, { 81, kButtonFaceHeight}, WidgetType::textBox,      WindowColour::secondary, kStringIdEmpty     ),
+        makeDropdownWidgets       ({220, 50}, {131, kDropdownHeight  }, WidgetType::dropdownMenu, WindowColour::secondary, STR_PREFIX         )  // NB: 2 widgets
     );
     // clang-format on
 
