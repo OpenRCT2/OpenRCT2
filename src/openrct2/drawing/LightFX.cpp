@@ -12,6 +12,7 @@
 #include "../Game.h"
 #include "../GameState.h"
 #include "../config/Config.h"
+#include "../core/JobPool.h"
 #include "../entity/EntityRegistry.h"
 #include "../interface/Viewport.h"
 #include "../paint/Paint.h"
@@ -24,6 +25,8 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <memory>
+#include <vector>
 
 namespace OpenRCT2::Drawing::LightFx
 {
@@ -226,50 +229,120 @@ namespace OpenRCT2::Drawing::LightFx
         return kPerViewY * static_cast<float>(viewCoords.y + position.z) + kPerHeight * static_cast<float>(position.z);
     }
 
-    // Adds a light's glow where it is near in 3D: its falloff by the distance across the screen and in depth between
-    // it and what each pixel shows. size: the glow's width in pixels.
-    static void RenderLightWithDepth(const LightListEntry& entry, int32_t centreX, int32_t centreY, int32_t size)
+    // A light lit by depth, placed on the screen for this frame (RenderLightsToFrontBuffer)
+    struct DepthLight
     {
-        const bool spot = entry.type >= LightType::spot0;
-        const uint8_t* falloff = spot ? _spotFalloff : _lanternFalloff;
+        int32_t centreX, centreY;
+        int32_t left, top, right, bottom; // the screen it may light, right and bottom exclusive
+        float depth;                      // DepthOf the light
+        float scale;                      // squared: the falloff's pixels a pixel of its glow spans
+        float depthScale;                 // the falloff's squared pixels a squared unit of depth spans
+        const uint8_t* falloff;
+        uint8_t lit[256]; // how much a pixel is lit by its falloff
+    };
+
+    static std::vector<DepthLight> _depthLights;
+    static std::unique_ptr<JobPool> _lightJobs;
+
+    // Places a light's glow where it is near in 3D: its falloff by the distance across the screen and in depth between
+    // it and what each pixel shows. size: the glow's width in pixels. Returns whether any of it is on the screen.
+    static bool PlaceLightWithDepth(
+        const LightListEntry& entry, int32_t centreX, int32_t centreY, int32_t size, DepthLight& light)
+    {
+        const int32_t width = std::min<int32_t>(_pixelInfo.width, _depthWidth);
+        const int32_t height = std::min<int32_t>(_pixelInfo.height, _depthHeight);
+        light.left = std::max(centreX - size / 2, 0);
+        light.right = std::min(centreX + size / 2, width);
+        light.top = std::max(centreY - size / 2, 0);
+        light.bottom = std::min(centreY + size / 2, height);
+        if (light.left >= light.right || light.top >= light.bottom)
+            return false;
+        _lightPolution_back += ((light.right - light.left) * (light.bottom - light.top)) / 256;
+
         // The falloff's pixels a pixel of this glow spans, and the pixels a unit of depth spans (a unit across is
         // sqrt(2) view units, and the view is zoomed)
         const float scale = 256.0f / static_cast<float>(size);
         const float pixelsPerView = std::ldexp(1.0f, -static_cast<int8_t>(_current_view_zoom_front));
-        // True 3D distance makes a lamp light less than the flat lights did (the ground is below it), so the glow is stronger
+        light.centreX = centreX;
+        light.centreY = centreY;
+        light.depth = DepthOf(entry.position, entry.viewCoords);
+        light.scale = scale * scale;
+        light.depthScale = 2.0f * scale * scale * pixelsPerView * pixelsPerView;
+        light.falloff = entry.type >= LightType::spot0 ? _spotFalloff : _lanternFalloff;
+
+        // True 3D distance makes a lamp light less than the flat lights did (the ground is below it), so the glow is
+        // stronger
         constexpr float kGain = 3.2f;
-        const float depthScale = 2.0f * scale * scale * pixelsPerView * pixelsPerView;
-        const float lightDepth = DepthOf(entry.position, entry.viewCoords);
-
-        const int32_t width = std::min<int32_t>(_pixelInfo.width, _depthWidth);
-        const int32_t height = std::min<int32_t>(_pixelInfo.height, _depthHeight);
-        const int32_t left = std::max(centreX - size / 2, 0), right = std::min(centreX + size / 2, width);
-        const int32_t top = std::max(centreY - size / 2, 0), bottom = std::min(centreY + size / 2, height);
-        if (left >= right || top >= bottom)
-            return;
-        _lightPolution_back += ((right - left) * (bottom - top)) / 256;
-
-        uint8_t* light = static_cast<uint8_t*>(_light_rendered_buffer_front);
-        for (int32_t y = top; y < bottom; y++)
+        for (uint32_t glow = 0; glow < 256; glow++)
         {
-            const float dy = static_cast<float>(y - centreY);
-            const float* depth = _depth + static_cast<size_t>(y) * _depthWidth;
-            uint8_t* row = light + static_cast<size_t>(y) * _pixelInfo.width;
-            for (int32_t x = left; x < right; x++)
+            const uint32_t shown = entry.lightIntensity == 0xFF ? glow : (glow * (1 + entry.lightIntensity)) >> 8;
+            const auto lit = static_cast<uint32_t>(static_cast<float>(shown) * kGain);
+            light.lit[glow] = static_cast<uint8_t>(std::min<uint32_t>(0xFF, lit));
+        }
+        return true;
+    }
+
+    // Adds the glow of the lights placed this frame to the rows from top to bottom (exclusive), in their order
+    static void RenderDepthLightRows(int32_t top, int32_t bottom)
+    {
+        uint8_t* buffer = static_cast<uint8_t*>(_light_rendered_buffer_front);
+        for (const DepthLight& light : _depthLights)
+        {
+            const int32_t rowTop = std::max(light.top, top), rowBottom = std::min(light.bottom, bottom);
+            for (int32_t y = rowTop; y < rowBottom; y++)
             {
-                const float dx = static_cast<float>(x - centreX);
-                const float dz = depth[x] - lightDepth;
-                const float distance = scale * scale * (dx * dx + dy * dy) + depthScale * dz * dz;
-                if (!(distance < kFalloffSize))
+                // The falloff ends kFalloffSize away, so each row only spans the glow's circle
+                const float dy = static_cast<float>(y - light.centreY);
+                const float across = light.scale * dy * dy;
+                if (!(across < kFalloffSize))
                     continue;
-                const uint32_t glow = falloff[static_cast<int32_t>(distance)];
-                const uint32_t shown = entry.lightIntensity == 0xFF ? glow : (glow * (1 + entry.lightIntensity)) >> 8;
-                const uint32_t lit = static_cast<uint32_t>(static_cast<float>(shown) * kGain);
-                // Overlapping lights add only an eighth of the dimmer, so four lamps on one tile are not four times as bright
-                const uint32_t blended = std::max<uint32_t>(row[x], lit) + std::min<uint32_t>(row[x], lit) / 8;
-                row[x] = static_cast<uint8_t>(std::min<uint32_t>(0xFF, blended));
+                const auto halfWidth = static_cast<int32_t>(std::sqrt((kFalloffSize - across) / light.scale)) + 1;
+                const int32_t left = std::max(light.left, light.centreX - halfWidth);
+                const int32_t right = std::min(light.right, light.centreX + halfWidth + 1);
+
+                const float* depth = _depth + static_cast<size_t>(y) * _depthWidth;
+                uint8_t* row = buffer + static_cast<size_t>(y) * _pixelInfo.width;
+                for (int32_t x = left; x < right; x++)
+                {
+                    const float dx = static_cast<float>(x - light.centreX);
+                    const float dz = depth[x] - light.depth;
+                    const float distance = across + light.scale * dx * dx + light.depthScale * dz * dz;
+                    if (!(distance < kFalloffSize))
+                        continue;
+                    const uint32_t lit = light.lit[light.falloff[static_cast<int32_t>(distance)]];
+                    if (lit == 0)
+                        continue;
+                    // Overlapping lights add only an eighth of the dimmer, so four lamps on one tile are not four times
+                    // as bright
+                    const uint32_t blended = std::max<uint32_t>(row[x], lit) + std::min<uint32_t>(row[x], lit) / 8;
+                    row[x] = static_cast<uint8_t>(std::min<uint32_t>(0xFF, blended));
+                }
             }
         }
+    }
+
+    // Adds the glow of the lights placed this frame, in bands of rows across threads: each pixel still takes them in
+    // order, so the result is the same
+    static void RenderDepthLights()
+    {
+        if (_depthLights.empty())
+            return;
+        const int32_t height = std::min<int32_t>(_pixelInfo.height, _depthHeight);
+        if (!Config::Get().general.multiThreading)
+        {
+            _lightJobs.reset();
+            RenderDepthLightRows(0, height);
+            return;
+        }
+        if (_lightJobs == nullptr)
+            _lightJobs = std::make_unique<JobPool>();
+        constexpr int32_t kBandHeight = 32;
+        for (int32_t top = 0; top < height; top += kBandHeight)
+        {
+            const int32_t bottom = std::min(top + kBandHeight, height);
+            _lightJobs->AddTask([top, bottom]() { RenderDepthLightRows(top, bottom); });
+        }
+        _lightJobs->Join();
     }
 
     void UpdateBuffers(RenderTarget& info)
@@ -539,6 +612,7 @@ namespace OpenRCT2::Drawing::LightFx
         std::memset(_light_rendered_buffer_front, 0, _pixelInfo.width * _pixelInfo.height);
 
         _lightPolution_back = 0;
+        _depthLights.clear();
 
         //  LOG_WARNING("%i lights", LightListCurrentCountFront);
 
@@ -566,7 +640,10 @@ namespace OpenRCT2::Drawing::LightFx
 
             if (_depth != nullptr && entry.position.z != 0x7FFF && entry.type != LightType::none)
             {
-                RenderLightWithDepth(entry, inRectCentreX, inRectCentreY, 32 << GetLightTypeSize(entry.type));
+                // Drawn after the others, all at once (RenderDepthLights)
+                DepthLight& placed = _depthLights.emplace_back();
+                if (!PlaceLightWithDepth(entry, inRectCentreX, inRectCentreY, 32 << GetLightTypeSize(entry.type), placed))
+                    _depthLights.pop_back();
                 continue;
             }
 
@@ -705,6 +782,8 @@ namespace OpenRCT2::Drawing::LightFx
                 }
             }
         }
+
+        RenderDepthLights();
     }
 
     static void* GetFrontBuffer()
