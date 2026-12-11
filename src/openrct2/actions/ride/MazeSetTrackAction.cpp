@@ -140,7 +140,7 @@ namespace OpenRCT2::GameActions
             }
         }
 
-        TileElement* tileElement = MapGetTrackElementAtOfTypeFromRide(_loc, TrackElemType::maze, _rideIndex);
+        TrackElement* tileElement = MapGetTrackElementAtOfTypeFromRide(_loc, TrackElemType::maze, _rideIndex);
         if (tileElement == nullptr)
         {
             if (_mode != MazeBuildMode::build)
@@ -213,7 +213,7 @@ namespace OpenRCT2::GameActions
             WallRemoveAt({ _loc.toTileStart(), _loc.z, _loc.z + 32 });
         }
 
-        auto tileElement = MapGetTrackElementAtOfTypeFromRide(_loc, TrackElemType::maze, _rideIndex);
+        auto* tileElement = MapGetTrackElementAtOfTypeFromRide(_loc, TrackElemType::maze, _rideIndex);
         if (tileElement == nullptr)
         {
             auto baseHeight = _loc.z;
@@ -242,12 +242,10 @@ namespace OpenRCT2::GameActions
             trackElement->setMazeEntry(0xFFFF);
             trackElement->setGhost(flags.has(CommandFlag::ghost));
 
-            tileElement = trackElement->as<TileElement>();
-
             MapInvalidateTileFull(startLoc);
 
             ride->mazeTiles++;
-            ride->getStation().setBaseZ(tileElement->getBaseZ());
+            ride->getStation().setBaseZ(trackElement->getBaseZ());
             ride->getStation().start = { 0, 0 };
 
             if (_initialPlacement && !flags.has(CommandFlag::ghost))
@@ -274,16 +272,16 @@ namespace OpenRCT2::GameActions
                     {
                         auto previousElementLoc = CoordsXY{ _loc }.toTileStart() - CoordsDirectionDelta[_loc.direction];
 
-                        TileElement* previousTileElement = MapGetTrackElementAtOfTypeFromRide(
+                        TrackElement* previousTileElement = MapGetTrackElementAtOfTypeFromRide(
                             { previousElementLoc, _loc.z }, TrackElemType::maze, _rideIndex);
 
                         if (previousTileElement != nullptr)
                         {
-                            previousTileElement->asTrack()->mazeEntrySubtract(1 << temp_edx);
+                            previousTileElement->mazeEntrySubtract(1 << temp_edx);
                         }
                         else
                         {
-                            tileElement->asTrack()->mazeEntryAdd(1 << segmentOffset);
+                            tileElement->mazeEntryAdd(1 << segmentOffset);
                         }
                     }
                 }
@@ -328,7 +326,7 @@ namespace OpenRCT2::GameActions
                         uint32_t direction1 = kByte993D0C[segmentBit];
                         auto nextElementLoc = previousSegment.toTileStart() + CoordsDirectionDelta[direction1];
 
-                        TileElement* tmp_tileElement = MapGetTrackElementAtOfTypeFromRide(
+                        TrackElement* tmp_tileElement = MapGetTrackElementAtOfTypeFromRide(
                             { nextElementLoc, _loc.z }, TrackElemType::maze, _rideIndex);
 
                         if (tmp_tileElement != nullptr)
@@ -347,7 +345,7 @@ namespace OpenRCT2::GameActions
 
         if ((tileElement->asTrack()->getMazeEntry() & 0x8888) == 0x8888)
         {
-            TileElementRemove(tileElement);
+            TileElementRemove(tileElement->as<TileElement>());
             ride->validateStations();
             ride->mazeTiles--;
         }

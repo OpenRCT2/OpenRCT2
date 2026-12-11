@@ -253,13 +253,13 @@ bool Vehicle::CableLiftUpdateTrackMotionForwards()
         uint16_t trackTotalProgress = GetTrackProgress();
         if (trackProgress >= trackTotalProgress)
         {
-            TileElement* trackElement = MapGetTrackElementAtOfTypeSeq(TrackLocation, trackType, 0);
+            TrackElement* trackElement = MapGetTrackElementAtOfTypeSeq(TrackLocation, trackType, 0);
 
             CoordsXYE output;
             int32_t outputZ;
             int32_t outputDirection;
 
-            auto input = CoordsXYE{ TrackLocation, trackElement };
+            auto input = CoordsXYE{ TrackLocation, trackElement->as<TileElement>() };
 
             if (!trackBlockGetNext(&input, &output, &outputZ, &outputDirection))
                 return false;
@@ -307,9 +307,9 @@ bool Vehicle::CableLiftUpdateTrackMotionBackwards()
         if (static_cast<int16_t>(trackProgress) == -1)
         {
             auto trackType = GetTrackType();
-            TileElement* trackElement = MapGetTrackElementAtOfTypeSeq(TrackLocation, trackType, 0);
+            TrackElement* trackElement = MapGetTrackElementAtOfTypeSeq(TrackLocation, trackType, 0);
 
-            auto input = CoordsXYE{ TrackLocation, trackElement };
+            auto input = CoordsXYE{ TrackLocation, trackElement->as<TileElement>() };
             TrackBeginEnd output;
 
             if (!trackBlockGetPrevious(input, &output))

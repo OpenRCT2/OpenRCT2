@@ -1829,7 +1829,7 @@ namespace OpenRCT2
      * @param y y units, not tiles.
      * @param z Base height.
      */
-    TileElement* MapGetTrackElementAtOfType(const CoordsXYZ& trackPos, TrackElemType trackType)
+    TrackElement* MapGetTrackElementAtOfType(const CoordsXYZ& trackPos, TrackElemType trackType)
     {
         auto trackTilePos = TileCoordsXYZ{ trackPos };
         for (auto* trackElement : TileElementsView<TrackElement>(trackPos))
@@ -1851,7 +1851,7 @@ namespace OpenRCT2
      * @param y y units, not tiles.
      * @param z Base height.
      */
-    TileElement* MapGetTrackElementAtOfTypeSeq(const CoordsXYZ& trackPos, TrackElemType trackType, int32_t sequence)
+    TrackElement* MapGetTrackElementAtOfTypeSeq(const CoordsXYZ& trackPos, TrackElemType trackType, int32_t sequence)
     {
         auto trackTilePos = TileCoordsXYZ{ trackPos };
         for (auto* trackElement : TileElementsView<TrackElement>(trackPos))
@@ -1911,7 +1911,7 @@ namespace OpenRCT2
      * @param y y units, not tiles.
      * @param z Base height.
      */
-    TileElement* MapGetTrackElementAtOfTypeFromRide(const CoordsXYZ& trackPos, TrackElemType trackType, RideId rideIndex)
+    TrackElement* MapGetTrackElementAtOfTypeFromRide(const CoordsXYZ& trackPos, TrackElemType trackType, RideId rideIndex)
     {
         auto trackTilePos = TileCoordsXYZ{ trackPos };
         for (auto* trackElement : TileElementsView<TrackElement>(trackPos))
@@ -1935,7 +1935,7 @@ namespace OpenRCT2
      * @param y y units, not tiles.
      * @param z Base height.
      */
-    TileElement* MapGetTrackElementAtFromRide(const CoordsXYZ& trackPos, RideId rideIndex)
+    TrackElement* MapGetTrackElementAtFromRide(const CoordsXYZ& trackPos, RideId rideIndex)
     {
         auto trackTilePos = TileCoordsXYZ{ trackPos };
         for (auto* trackElement : TileElementsView<TrackElement>(trackPos))
@@ -1951,7 +1951,7 @@ namespace OpenRCT2
         return nullptr;
     }
 
-    TileElement* MapGetTrackElementAtBeforeSurfaceFromRide(const CoordsXYZ& trackPos, const RideId rideIndex)
+    TrackElement* MapGetTrackElementAtBeforeSurfaceFromRide(const CoordsXYZ& trackPos, const RideId rideIndex)
     {
         for (auto* tileElement : TileElementsView(trackPos))
         {
@@ -1960,10 +1960,10 @@ namespace OpenRCT2
                 return nullptr;
             }
 
-            if (tileElement->getType() == TileElementType::track && tileElement->getBaseZ() == trackPos.z
-                && tileElement->asTrack()->getRideIndex() == rideIndex)
+            auto* trackElement = tileElement->asTrack();
+            if (trackElement != nullptr && tileElement->getBaseZ() == trackPos.z && trackElement->getRideIndex() == rideIndex)
             {
-                return tileElement;
+                return trackElement;
             }
         } 
         
@@ -1977,7 +1977,7 @@ namespace OpenRCT2
      * @param z Base height.
      * @param direction The direction (0 - 3).
      */
-    TileElement* MapGetTrackElementAtWithDirectionFromRide(const CoordsXYZD& trackPos, RideId rideIndex)
+    TrackElement* MapGetTrackElementAtWithDirectionFromRide(const CoordsXYZD& trackPos, RideId rideIndex)
     {
         auto trackTilePos = TileCoordsXYZ{ trackPos };
         for (auto* trackElement : TileElementsView<TrackElement>(trackPos))

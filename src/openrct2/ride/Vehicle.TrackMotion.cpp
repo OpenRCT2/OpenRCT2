@@ -221,8 +221,7 @@ namespace OpenRCT2
 
         auto trackType = GetTrackType();
 
-        TileElement* trackElement = MapGetTrackElementAtOfType(TrackLocation, trackType);
-
+        TrackElement* trackElement = MapGetTrackElementAtOfType(TrackLocation, trackType);
         if (trackElement == nullptr)
         {
             return;
@@ -437,7 +436,7 @@ namespace OpenRCT2
 
         _vehicleMotionTrackFlags |= VEHICLE_UPDATE_MOTION_TRACK_FLAG_3;
 
-        TileElement* tileElement = nullptr;
+        TrackElement* tileElement = nullptr;
         if (MapIsLocationValid(TrackLocation))
         {
             tileElement = MapGetTrackElementAtOfTypeSeq(TrackLocation, trackType, 0);
@@ -460,7 +459,7 @@ namespace OpenRCT2
                 CoordsXYE output;
                 int32_t outputZ, outputDirection;
 
-                CoordsXYE input = { TrackLocation, tileElement };
+                CoordsXYE input = { TrackLocation, tileElement->as<TileElement>() };
                 if (!trackBlockGetNext(&input, &output, &outputZ, &outputDirection))
                 {
                     _vehicleMotionTrackFlags |= VEHICLE_UPDATE_MOTION_TRACK_FLAG_12;
@@ -571,9 +570,9 @@ namespace OpenRCT2
         CoordsXYZD location = {};
 
         auto pitchAndRollEnd = TrackPitchAndRollEnd(trackType);
-        TileElement* tileElement = MapGetTrackElementAtOfTypeSeq(TrackLocation, trackType, 0);
+        TrackElement* trackElement = MapGetTrackElementAtOfTypeSeq(TrackLocation, trackType, 0);
 
-        if (tileElement == nullptr)
+        if (trackElement == nullptr)
         {
             return false;
         }
@@ -583,11 +582,11 @@ namespace OpenRCT2
             _vehicleMotionTrackFlags |= VEHICLE_UPDATE_MOTION_TRACK_FLAG_11;
         }
 
-        if (tileElement->asTrack()->isBlockStart())
+        if (trackElement->isBlockStart())
         {
             if (next_vehicle_on_train.IsNull())
             {
-                SetBrakeClosedMultiTile(*tileElement->asTrack(), TrackLocation, true);
+                SetBrakeClosedMultiTile(*trackElement, TrackLocation, true);
                 if (trackTypeIsBlockBrakes(trackType) || trackType == TrackElemType::endStation)
                 {
                     if (!rideEntry.Cars[0].flags.has(CarEntryFlag::isPowered))
@@ -595,11 +594,11 @@ namespace OpenRCT2
                         Play3D(SoundId::blockBrakeRelease, TrackLocation);
                     }
                 }
-                MapInvalidateElement(TrackLocation, tileElement);
-                blockBrakesOpenPreviousSection(curRide, TrackLocation, tileElement);
+                MapInvalidateElement(TrackLocation, trackElement->as<TileElement>());
+                blockBrakesOpenPreviousSection(curRide, TrackLocation, trackElement->as<TileElement>());
                 if (trackTypeIsBlockBrakes(trackType))
                 {
-                    BlockBrakeSetLinkedBrakesClosed(TrackLocation, *tileElement->asTrack(), true);
+                    BlockBrakeSetLinkedBrakesClosed(TrackLocation, *trackElement, true);
                 }
             }
         }
@@ -628,6 +627,7 @@ namespace OpenRCT2
                 break;
         }
 
+        auto* tileElement = trackElement->as<TileElement>();
         if (isGoingBack)
         {
             TrackBeginEnd trackBeginEnd;
@@ -997,9 +997,9 @@ namespace OpenRCT2
     bool Vehicle::trackMotionBackwardsGetNewTrack(TrackElemType trackType, const Ride& curRide, uint16_t* progress)
     {
         auto pitchAndRollStart = TrackPitchAndRollStart(trackType);
-        TileElement* tileElement = MapGetTrackElementAtOfTypeSeq(TrackLocation, trackType, 0);
+        TrackElement* trackElement = MapGetTrackElementAtOfTypeSeq(TrackLocation, trackType, 0);
 
-        if (tileElement == nullptr)
+        if (trackElement == nullptr)
             return false;
 
         bool nextTileBackwards = true;
@@ -1026,6 +1026,8 @@ namespace OpenRCT2
             default:
                 break;
         }
+
+        auto* tileElement = trackElement->as<TileElement>();
 
         if (nextTileBackwards)
         {
