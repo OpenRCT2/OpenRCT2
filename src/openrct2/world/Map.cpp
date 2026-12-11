@@ -1832,7 +1832,7 @@ namespace OpenRCT2
     TileElement* MapGetTrackElementAtOfType(const CoordsXYZ& trackPos, TrackElemType trackType)
     {
         auto trackTilePos = TileCoordsXYZ{ trackPos };
-        for (auto* trackElement : TileElementsView(trackPos))
+        for (auto* trackElement : TileElementsView<TrackElement>(trackPos))
         {
             if (trackElement->baseHeight != trackTilePos.z)
                 continue;
@@ -1854,7 +1854,7 @@ namespace OpenRCT2
     TileElement* MapGetTrackElementAtOfTypeSeq(const CoordsXYZ& trackPos, TrackElemType trackType, int32_t sequence)
     {
         auto trackTilePos = TileCoordsXYZ{ trackPos };
-        for (auto* trackElement : TileElementsView(trackPos))
+        for (auto* trackElement : TileElementsView<TrackElement>(trackPos))
         {
             if (trackElement == nullptr)
                 break;
@@ -1914,7 +1914,7 @@ namespace OpenRCT2
     TileElement* MapGetTrackElementAtOfTypeFromRide(const CoordsXYZ& trackPos, TrackElemType trackType, RideId rideIndex)
     {
         auto trackTilePos = TileCoordsXYZ{ trackPos };
-        for (auto* trackElement : TileElementsView(trackPos))
+        for (auto* trackElement : TileElementsView<TrackElement>(trackPos))
         {
             if (trackElement->baseHeight != trackTilePos.z)
                 continue;
@@ -1938,7 +1938,7 @@ namespace OpenRCT2
     TileElement* MapGetTrackElementAtFromRide(const CoordsXYZ& trackPos, RideId rideIndex)
     {
         auto trackTilePos = TileCoordsXYZ{ trackPos };
-        for (auto* trackElement : TileElementsView(trackPos))
+        for (auto* trackElement : TileElementsView<TrackElement>(trackPos))
         {
             if (trackElement->baseHeight != trackTilePos.z)
                 continue;
@@ -1980,7 +1980,7 @@ namespace OpenRCT2
     TileElement* MapGetTrackElementAtWithDirectionFromRide(const CoordsXYZD& trackPos, RideId rideIndex)
     {
         auto trackTilePos = TileCoordsXYZ{ trackPos };
-        for (auto* trackElement : TileElementsView(trackPos))
+        for (auto* trackElement : TileElementsView<TrackElement>(trackPos))
         {
             if (trackElement->baseHeight != trackTilePos.z)
                 continue;
