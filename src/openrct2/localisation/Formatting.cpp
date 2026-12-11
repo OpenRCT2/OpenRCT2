@@ -12,6 +12,7 @@
 #include "../Context.h"
 #include "../Diagnostic.h"
 #include "../config/Config.h"
+#include "../core/BigInt.hpp"
 #include "../core/String.hpp"
 #include "../core/UnitConversion.h"
 #include "../drawing/Font.h"
@@ -312,20 +313,43 @@ namespace OpenRCT2
         i += sep.size();
     }
 
+    template<uint8_t TBase, typename T>
+    auto NextDigit(T& num)
+    {
+        if constexpr (requires { num.DivMod(TBase); })
+        {
+            return num.DivMod(TBase);
+        }
+        else
+        {
+            auto rem = num % TBase;
+            num /= TBase;
+            return rem;
+        }
+    }
+
     template<size_t TDecimalPlace, bool TDigitSep, typename T>
     void FormatNumber(FormatBuffer& ss, T value)
     {
-        char buffer[32];
+        char buffer[96];
         size_t i = 0;
 
-        uint64_t num;
+        std::conditional_t<std::is_integral_v<T>, uint64_t, BigInt128> num;
         if constexpr (std::is_signed<T>::value)
         {
             if (value < 0)
             {
                 ss << '-';
-                // Cast negative number to uint64_t and let it underflow
-                num = 0 - static_cast<uint64_t>(value);
+
+                if constexpr (std::is_integral_v<decltype(num)>)
+                {
+                    // Cast negative number to uint64_t and let it underflow
+                    num = 0 - static_cast<uint64_t>(value);
+                }
+                else
+                {
+                    num = -value;
+                }
             }
             else
             {
@@ -342,13 +366,15 @@ namespace OpenRCT2
         {
             while (num != 0 && i < sizeof(buffer) && i < TDecimalPlace)
             {
-                buffer[i++] = static_cast<char>('0' + (num % 10));
-                num /= 10;
+                buffer[i++] = static_cast<char>('0' + NextDigit<10>(num));
             }
             // handle case where value has fewer sig figs than required decimal places
-            while (num == 0 && i < TDecimalPlace && i < sizeof(buffer))
+            if (num == 0)
             {
-                buffer[i++] = '0';
+                while (i < TDecimalPlace && i < sizeof(buffer))
+                {
+                    buffer[i++] = '0';
+                }
             }
 
             auto decSep = GetDecimalSeparator();
@@ -368,8 +394,7 @@ namespace OpenRCT2
                     AppendSeparatorReversed(buffer, i, digitSep);
                 }
             }
-            buffer[i++] = static_cast<char>('0' + (num % 10));
-            num /= 10;
+            buffer[i++] = static_cast<char>('0' + NextDigit<10>(num));
             if constexpr (TDigitSep)
             {
                 groupLen++;
@@ -383,11 +408,32 @@ namespace OpenRCT2
         }
     }
 
+    template<size_t TDecimalPlace, bool TDigitSep>
+    void FormatBigInt(FormatBuffer& ss, BigInt128 value)
+    {
+        // Fast paths for when the numbers are small enough (realistically, almost always)
+        const auto smallSigned = value.TryGetInt64();
+        if (smallSigned)
+        {
+            FormatNumber<TDecimalPlace, TDigitSep>(ss, *smallSigned);
+            return;
+        }
+
+        const auto smallUnsigned = value.TryGetUInt64();
+        if (smallUnsigned)
+        {
+            FormatNumber<TDecimalPlace, TDigitSep>(ss, *smallUnsigned);
+            return;
+        }
+
+        FormatNumber<TDecimalPlace, TDigitSep>(ss, value);
+    }
+
     template<size_t TDecimalPlace, bool TDigitSep, typename T>
     void FormatCurrency(FormatBuffer& ss, T rawValue)
     {
         const auto& currencyDesc = CurrencyDescriptors[EnumValue(Config::Get().general.currencyFormat)];
-        auto value = static_cast<int64_t>(rawValue) * currencyDesc.rate;
+        auto value = static_cast<BigInt128>(rawValue) * currencyDesc.rate;
 
         // Negative sign
         if (value < 0)
@@ -425,11 +471,11 @@ namespace OpenRCT2
         }
         if (dropPennies)
         {
-            FormatNumber<0, TDigitSep>(ss, value / 100);
+            FormatBigInt<0, TDigitSep>(ss, value / 100);
         }
         else
         {
-            FormatNumber<TDecimalPlace, TDigitSep>(ss, value);
+            FormatBigInt<TDecimalPlace, TDigitSep>(ss, value);
         }
 
         // Currency symbol suffix
