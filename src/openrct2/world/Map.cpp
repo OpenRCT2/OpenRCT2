@@ -376,7 +376,7 @@ namespace OpenRCT2
                 continue;
             if (tileElement->baseHeight >= loc.baseZ && tileElement->baseHeight <= loc.clearanceZ)
                 return tileElement;
-        } 
+        }
 
         return nullptr;
     }
@@ -709,7 +709,7 @@ namespace OpenRCT2
                 if (loc.z == pathElement->baseHeight && (pathElement->getEdges() & (1 << faceDirection)))
                     return true;
             }
-        } 
+        }
 
         return false;
     }
@@ -1818,7 +1818,7 @@ namespace OpenRCT2
                 continue;
 
             return trackElement;
-        } 
+        }
 
         return nullptr;
     }
@@ -1840,7 +1840,7 @@ namespace OpenRCT2
                 continue;
 
             return trackElement;
-        } 
+        }
 
         return nullptr;
     }
@@ -1866,7 +1866,7 @@ namespace OpenRCT2
                 continue;
 
             return trackElement;
-        } 
+        }
 
         return nullptr;
     }
@@ -1883,7 +1883,7 @@ namespace OpenRCT2
                 continue;
             return trackElement;
         }
-        
+
         return nullptr;
     }
 
@@ -1901,7 +1901,7 @@ namespace OpenRCT2
                 continue;
             return trackElement;
         }
-        
+
         return nullptr;
     }
 
@@ -1924,8 +1924,8 @@ namespace OpenRCT2
                 continue;
 
             return trackElement;
-        } 
-        
+        }
+
         return nullptr;
     }
 
@@ -1946,7 +1946,7 @@ namespace OpenRCT2
                 continue;
 
             return trackElement;
-        } 
+        }
 
         return nullptr;
     }
@@ -1965,8 +1965,8 @@ namespace OpenRCT2
             {
                 return trackElement;
             }
-        } 
-        
+        }
+
         return nullptr;
     }
 
@@ -1990,7 +1990,7 @@ namespace OpenRCT2
                 continue;
 
             return trackElement;
-        } 
+        }
 
         return nullptr;
     }
@@ -2025,7 +2025,7 @@ namespace OpenRCT2
                 continue;
 
             return wallElement;
-        } 
+        }
         return nullptr;
     }
 
