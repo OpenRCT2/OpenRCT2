@@ -2495,7 +2495,7 @@ declare global {
         readonly numPrimaryItemsSold: number;
 
         /**
-         * The total number of secondary items sold by the ride/stall since it was built. For rides, this is the number of on-ride photos sold.
+         * The total number of secondary items sold since the ride/stall was built. For rides, this is the number of on-ride photos sold.
          */
         readonly numSecondaryItemsSold: number;
 
