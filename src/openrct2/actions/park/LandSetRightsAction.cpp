@@ -183,31 +183,16 @@ namespace OpenRCT2::GameActions
                     }
                 }
 
-                const auto currentOwnership = surfaceElement->getOwnership();
-
-                // Are land rights or construction rights currently owned?
-                if (!currentOwnership.hasAny(OwnershipFlag::landOwned, OwnershipFlag::constructionRightsOwned))
-                {
-                    // Buying land
-                    if (!(currentOwnership.has(OwnershipFlag::landOwned) && _ownership.has(OwnershipFlag::landOwned)))
-                        res.cost = gameState.scenarioOptions.landPrice;
-
-                    // Buying construction rights
-                    if (!(currentOwnership.has(OwnershipFlag::constructionRightsOwned))
-                        && _ownership.has(OwnershipFlag::constructionRightsOwned))
-                        res.cost = gameState.scenarioOptions.constructionRightsPrice;
-                }
-                else
-                {
-                    // Selling land
-                    if ((currentOwnership.has(OwnershipFlag::landOwned)) && !(_ownership.has(OwnershipFlag::landOwned)))
-                        res.cost = -gameState.scenarioOptions.landPrice;
-
-                    // Selling construction rights
-                    if ((currentOwnership.has(OwnershipFlag::constructionRightsOwned))
-                        && !(_ownership.has(OwnershipFlag::constructionRightsOwned)))
-                        res.cost = -gameState.scenarioOptions.constructionRightsPrice;
-                }
+                const auto& scenarioOptions = gameState.scenarioOptions;
+                const auto ownershipValue = [&scenarioOptions](OwnershipFlags ownership) -> money64 {
+                    money64 value = 0;
+                    if (ownership.has(OwnershipFlag::landOwned))
+                        value += scenarioOptions.landPrice;
+                    if (ownership.has(OwnershipFlag::constructionRightsOwned))
+                        value += scenarioOptions.constructionRightsPrice;
+                    return value;
+                };
+                res.cost = ownershipValue(_ownership) - ownershipValue(surfaceElement->getOwnership());
 
                 if (isExecuting)
                 {
