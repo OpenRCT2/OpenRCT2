@@ -49,6 +49,7 @@
 #include "tile_element/SmallSceneryElement.h"
 #include "tile_element/SurfaceElement.h"
 #include "tile_element/TrackElement.h"
+#include "tile_element/WallElement.h"
 
 namespace OpenRCT2
 {
