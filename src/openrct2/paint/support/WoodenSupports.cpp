@@ -34,6 +34,7 @@ struct SupportsIdDescriptor
     ImageIndex Half;
     ImageIndex Flat;
     ImageIndex Slope;
+    ImageIndex Base = kImageIndexUndefined;
 };
 
 /* 0x0097B1C4 */
@@ -356,17 +357,24 @@ static void PaintRepeatedWoodenSupports(
         const bool isHalf = baseHeight & 0x10 || heightSteps == 1 || baseHeight + kWaterHeightStep == session.WaterHeight;
         if (isHalf)
         {
-            // Half support
-            auto imageId = imageTemplate.WithIndex(supportImages.Half);
+            // Half support (always use Base on the lowest ground tier)
+            const ImageIndex tierHalfImg = (!hasSupports && supportImages.Base != kImageIndexUndefined)
+                ? supportImages.Base
+                : supportImages.Half;
+            auto imageId = imageTemplate.WithIndex(tierHalfImg);
             uint8_t boundBoxHeight = (heightSteps == 1) ? 7 : 12;
             PaintAddImageAsParent(session, imageId, { 0, 0, baseHeight }, { 32, 32, boundBoxHeight });
             baseHeight += 16;
             heightSteps -= 1;
         }
+
         else
         {
-            // Full support
-            auto imageId = imageTemplate.WithIndex(supportImages.Full);
+            // Full support (use Base on the lowest ground tier)
+            const ImageIndex tierFullImg = (!hasSupports && supportImages.Base != kImageIndexUndefined)
+                ? supportImages.Base
+                : supportImages.Full;
+            auto imageId = imageTemplate.WithIndex(tierFullImg);
             uint8_t boundBoxHeight = (heightSteps == 2) ? 23 : 28;
             PaintAddImageAsParent(session, imageId, { 0, 0, baseHeight }, { 32, 32, boundBoxHeight });
             baseHeight += 32;
@@ -376,6 +384,7 @@ static void PaintRepeatedWoodenSupports(
         hasSupports = true;
     }
 }
+
 
 /**
  * Draw special pieces, e.g. curved supports.
@@ -631,13 +640,24 @@ bool PathBoxSupportsPaintSetup(
 {
     auto supportOrientationOffset = (supportType == WoodenSupportSubType::nwSe) ? 24 : 0;
 
+    ImageIndex fullImg = railings.bridgeImage + 22 + supportOrientationOffset; // 59 (NE-SW) or 83 (NW-SE)
+    ImageIndex halfImg = railings.bridgeImage + 23 + supportOrientationOffset; // 60 (NE-SW) or 84 (NW-SE)
+
+    if (railings.flags.has(RailingEntryFlag::directionalSupports) && ((session.CurrentRotation & 2) != 0))
+    {
+        // Use slots 55/56 (NE-SW rot 2) and 79/80 (NW-SE rot 3) for the opposite 180-degree camera views
+        fullImg = railings.bridgeImage + 18 + supportOrientationOffset; // 55 or 79
+        halfImg = railings.bridgeImage + 19 + supportOrientationOffset; // 56 or 80
+    }
+
     uint16_t baseHeight = 0;
     bool hasSupports = false;
     SupportsIdDescriptor supportIds = {
-        .Full = railings.bridgeImage + 22 + supportOrientationOffset,
-        .Half = railings.bridgeImage + 23 + supportOrientationOffset,
+        .Full = fullImg,
+        .Half = halfImg,
         .Flat = railings.bridgeImage + 48,
         .Slope = railings.bridgeImage + supportOrientationOffset,
+        .Base = railings.flags.has(RailingEntryFlag::directionalSupports) ? static_cast<ImageIndex>(fullImg - 16) : kImageIndexUndefined,
     };
 
     if (!WoodenSupportsPaintSetupCommon<11, false>(session, supportIds, height, imageTemplate, hasSupports, baseHeight))
