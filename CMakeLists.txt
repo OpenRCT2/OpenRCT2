@@ -5,8 +5,8 @@ if (CMAKE_BINARY_DIR STREQUAL CMAKE_SOURCE_DIR)
     message(FATAL_ERROR "Building in-source is not supported! Create a build dir and remove ${CMAKE_SOURCE_DIR}/CMakeCache.txt")
 endif()
 
-if (CMAKE_COMPILER_IS_GNUCXX AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS "12")
-	message(FATAL_ERROR "GCC 12+ required. Older GCC are known to fail compilation")
+if (CMAKE_COMPILER_IS_GNUCXX AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS "13")
+	message(FATAL_ERROR "GCC 13+ required. Older GCC versions may not be able to compile OpenRCT2.")
 endif()
 
 # Note: Searching for CCache must be before project() so project() can use CCache too
