@@ -112,6 +112,8 @@ namespace OpenRCT2::Scripting
         static JSValue totalCustomers_get(JSContext* ctx, JSValue thisVal);
         static JSValue totalCustomers_set(JSContext* ctx, JSValue thisVal, JSValue value);
         static JSValue customerHistory_get(JSContext* ctx, JSValue thisVal);
+        static JSValue numPrimaryItemsSold_get(JSContext* ctx, JSValue thisVal);
+        static JSValue numSecondaryItemsSold_get(JSContext* ctx, JSValue thisVal);
         static JSValue buildDate_get(JSContext* ctx, JSValue thisVal);
         static JSValue buildDate_set(JSContext* ctx, JSValue thisVal, JSValue value);
         static JSValue age_get(JSContext* ctx, JSValue thisVal);

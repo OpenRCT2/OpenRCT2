@@ -2490,6 +2490,16 @@ declare global {
         readonly customerHistory: number[];
 
         /**
+         * The total number of primary items sold since the ride/stall was built. For rides, this is zero (use totalCustomers to get number of customers).
+         */
+        readonly numPrimaryItemsSold: number;
+
+        /**
+         * The total number of secondary items sold by the ride/stall since it was built. For rides, this is the number of on-ride photos sold.
+         */
+        readonly numSecondaryItemsSold: number;
+
+        /**
          * The date in months when the ride was built.
          * Subtract this from `date.monthsElapsed` to get the age.
          */
