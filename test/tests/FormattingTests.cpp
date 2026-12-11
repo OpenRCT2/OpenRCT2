@@ -185,6 +185,7 @@ TEST_F(FormattingTests, currency_pts)
 {
     Config::Get().general.currencyFormat = CurrencyType::peseta;
     ASSERT_EQ("-251Pts", FormatString("{CURRENCY}", -2510));
+    ASSERT_EQ("1Pts", FormatString("{CURRENCY}", 4));
     ASSERT_EQ("112Pts", FormatString("{CURRENCY}", 1111));
 }
 
@@ -194,6 +195,90 @@ TEST_F(FormattingTests, currency2dp_pts)
     ASSERT_EQ("-251.00Pts", FormatString("{CURRENCY2DP}", -2510));
     ASSERT_EQ("0.40Pts", FormatString("{CURRENCY2DP}", 4));
     ASSERT_EQ("111.10Pts", FormatString("{CURRENCY2DP}", 1111));
+}
+
+TEST_F(FormattingTests, currency_huge_numbers)
+{
+    Config::Get().general.currencyFormat = CurrencyType::pounds;
+    auto min_pounds = FormatString("{CURRENCY}", std::numeric_limits<int64_t>::min());
+    EXPECT_EQ(u8"-£922,337,203,685,477,581", min_pounds);
+
+    auto max_pounds = FormatString("{CURRENCY}", std::numeric_limits<int64_t>::max());
+    EXPECT_EQ(u8"£922,337,203,685,477,581", max_pounds);
+
+    // Currently unsupported by money64 formats, but the formatter can take it
+    auto umax_pounds = FormatString("{CURRENCY}", std::numeric_limits<uint64_t>::max());
+    EXPECT_EQ(u8"£1,844,674,407,370,955,162", umax_pounds);
+}
+
+TEST_F(FormattingTests, currency2dp_huge_numbers)
+{
+    Config::Get().general.currencyFormat = CurrencyType::pounds;
+    auto min_pounds = FormatString("{CURRENCY2DP}", std::numeric_limits<int64_t>::min());
+    EXPECT_EQ(u8"-£922,337,203,685,477,580.80", min_pounds);
+
+    auto max_pounds = FormatString("{CURRENCY2DP}", std::numeric_limits<int64_t>::max());
+    EXPECT_EQ(u8"£922,337,203,685,477,580.70", max_pounds);
+
+    // Currently unsupported by money64 formats, but the formatter can take it
+    auto umax_pounds = FormatString("{CURRENCY2DP}", std::numeric_limits<uint64_t>::max());
+    EXPECT_EQ(u8"£1,844,674,407,370,955,161.50", umax_pounds);
+}
+
+TEST_F(FormattingTests, currency_huge_numbers_yen)
+{
+    Config::Get().general.currencyFormat = CurrencyType::yen;
+    auto min_yen = FormatString("{CURRENCY}", std::numeric_limits<int64_t>::min());
+    EXPECT_EQ(u8"-¥92,233,720,368,547,758,080", min_yen);
+
+    auto max_yen = FormatString("{CURRENCY}", std::numeric_limits<int64_t>::max());
+    EXPECT_EQ(u8"¥92,233,720,368,547,758,070", max_yen);
+
+    // Currently unsupported by money64 formats, but the formatter can take it
+    auto umax_yen = FormatString("{CURRENCY}", std::numeric_limits<uint64_t>::max());
+    EXPECT_EQ(u8"¥184,467,440,737,095,516,150", umax_yen);
+}
+
+TEST_F(FormattingTests, currency2dp_huge_numbers_yen)
+{
+    Config::Get().general.currencyFormat = CurrencyType::yen;
+    auto min_yen = FormatString("{CURRENCY2DP}", std::numeric_limits<int64_t>::min());
+    EXPECT_EQ(u8"-¥92,233,720,368,547,758,080", min_yen);
+
+    auto max_yen = FormatString("{CURRENCY2DP}", std::numeric_limits<int64_t>::max());
+    EXPECT_EQ(u8"¥92,233,720,368,547,758,070", max_yen);
+
+    // Currently unsupported by money64 formats, but the formatter can take it
+    auto umax_yen = FormatString("{CURRENCY2DP}", std::numeric_limits<uint64_t>::max());
+    EXPECT_EQ(u8"¥184,467,440,737,095,516,150", umax_yen);
+}
+
+TEST_F(FormattingTests, currency_huge_numbers_pts)
+{
+    Config::Get().general.currencyFormat = CurrencyType::peseta;
+    auto min_pts = FormatString("{CURRENCY}", std::numeric_limits<int64_t>::min());
+    EXPECT_EQ("-922,337,203,685,477,581Pts", min_pts);
+
+    auto max_pts = FormatString("{CURRENCY}", std::numeric_limits<int64_t>::max());
+    EXPECT_EQ("922,337,203,685,477,581Pts", max_pts);
+
+    // Currently unsupported by money64 formats, but the formatter can take it
+    auto umax_pts = FormatString("{CURRENCY}", std::numeric_limits<uint64_t>::max());
+    EXPECT_EQ("1,844,674,407,370,955,162Pts", umax_pts);
+}
+
+TEST_F(FormattingTests, currency2dp_huge_numbers_pts)
+{
+    Config::Get().general.currencyFormat = CurrencyType::peseta;
+    auto min_pts = FormatString("{CURRENCY2DP}", std::numeric_limits<int64_t>::min());
+    EXPECT_EQ("-922,337,203,685,477,580.80Pts", min_pts);
+
+    auto max_pts = FormatString("{CURRENCY2DP}", std::numeric_limits<int64_t>::max());
+    EXPECT_EQ("922,337,203,685,477,580.70Pts", max_pts);
+
+    // Currently unsupported by money64 formats, but the formatter can take it
+    auto umax_pts = FormatString("{CURRENCY2DP}", std::numeric_limits<uint64_t>::max());
+    EXPECT_EQ("1,844,674,407,370,955,161.50Pts", umax_pts);
 }
 
 TEST_F(FormattingTests, string)
