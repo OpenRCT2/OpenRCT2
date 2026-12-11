@@ -90,7 +90,7 @@ int main(int argc, const char** argv)
 extern "C" {
 int SDL_main(int argc, const char* argv[])
 {
-    return main(argc, argv);
+    return NormalisedMain(argc, argv);
 }
 }
 #endif
