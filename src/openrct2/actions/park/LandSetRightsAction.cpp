@@ -127,6 +127,7 @@ namespace OpenRCT2::GameActions
                     surfaceElement->setOwnership(surfaceElement->getOwnership().without(
                         OwnershipFlag::landOwned, OwnershipFlag::constructionRightsOwned));
                     Park::UpdateFencesAroundTile(loc);
+                    invalidateOwnershipIndicator(loc, *surfaceElement);
                 }
                 return res;
             case LandSetRightSetting::unownConstructionRights:
@@ -134,24 +135,21 @@ namespace OpenRCT2::GameActions
                 {
                     surfaceElement->setOwnership(
                         surfaceElement->getOwnership().without(OwnershipFlag::constructionRightsOwned));
-                    uint16_t baseZ = surfaceElement->getBaseZ();
-                    MapInvalidateTile({ loc, baseZ, baseZ + 16 });
+                    invalidateOwnershipIndicator(loc, *surfaceElement);
                 }
                 return res;
             case LandSetRightSetting::setForSale:
                 if (isExecuting)
                 {
                     surfaceElement->setOwnership(surfaceElement->getOwnership().with(OwnershipFlag::landForSale));
-                    uint16_t baseZ = surfaceElement->getBaseZ();
-                    MapInvalidateTile({ loc, baseZ, baseZ + 16 });
+                    invalidateOwnershipIndicator(loc, *surfaceElement);
                 }
                 return res;
             case LandSetRightSetting::setConstructionRightsForSale:
                 if (isExecuting)
                 {
                     surfaceElement->setOwnership(surfaceElement->getOwnership().with(OwnershipFlag::constructionRightsForSale));
-                    uint16_t baseZ = surfaceElement->getBaseZ();
-                    MapInvalidateTile({ loc, baseZ, baseZ + 16 });
+                    invalidateOwnershipIndicator(loc, *surfaceElement);
                 }
                 return res;
             case LandSetRightSetting::setOwnershipWithChecks:
@@ -208,6 +206,7 @@ namespace OpenRCT2::GameActions
                     }
                     surfaceElement->setOwnership(_ownership);
                     Park::UpdateFencesAroundTile(loc);
+                    invalidateOwnershipIndicator(loc, *surfaceElement);
                     gMapLandRightsUpdateSuccess = true;
                 }
                 return res;

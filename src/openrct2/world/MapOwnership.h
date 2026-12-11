@@ -11,10 +11,13 @@
 
 #include "../core/FlagHolder.hpp"
 
+struct CoordsXY;
 struct CoordsXYZ;
 
 namespace OpenRCT2
 {
+    struct SurfaceElement;
+
     enum class OwnershipFlag : uint8_t
     {
         constructionRightsOwned,
@@ -27,4 +30,5 @@ namespace OpenRCT2
     constexpr OwnershipFlags kUnowned = {};
 
     OwnershipFlags CheckMaxAllowableLandRightsForTile(const CoordsXYZ& tileMapPos);
+    void invalidateOwnershipIndicator(const CoordsXY& tilePos, const SurfaceElement& surfaceElement);
 } // namespace OpenRCT2
