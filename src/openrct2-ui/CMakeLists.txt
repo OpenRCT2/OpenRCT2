@@ -141,9 +141,7 @@ target_compile_definitions(openrct2 PUBLIC
     $<IF:$<BOOL:${DISABLE_OPENGL}>,DISABLE_OPENGL,OPENGL_NO_LINK>
 )
 
-if (MSVC)
-    add_definitions(-D__DISABLE_DLL_PROXY__)
-endif ()
+target_compile_definitions(openrct2 PRIVATE OPENRCT2_MAIN)
 
 # Add headers check to verify all headers carry their dependencies.
 # Only valid for Clang for now:

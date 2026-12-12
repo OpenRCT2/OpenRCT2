@@ -31,14 +31,7 @@ using namespace OpenRCT2;
 using namespace OpenRCT2::Audio;
 using namespace OpenRCT2::Ui;
 
-/**
- * Main entry point for non-Windows systems. Windows instead uses its own DLL proxy.
- */
-#if defined(_MSC_VER) && !defined(__DISABLE_DLL_PROXY__)
 int NormalisedMain(int argc, const char** argv)
-#else
-int main(int argc, const char** argv)
-#endif
 {
 #ifdef __EMSCRIPTEN__
     MAIN_THREAD_EM_ASM({
@@ -83,11 +76,21 @@ int main(int argc, const char** argv)
     return rc;
 }
 
+/**
+ * Main entry point for CMake.
+ */
+#ifdef OPENRCT2_MAIN
+int main(int argc, const char** argv)
+{
+    return NormalisedMain(argc, argv);
+}
+#endif
+
 #ifdef __ANDROID__
 extern "C" {
 int SDL_main(int argc, const char* argv[])
 {
-    return main(argc, argv);
+    return NormalisedMain(argc, argv);
 }
 }
 #endif
