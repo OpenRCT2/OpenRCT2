@@ -43,14 +43,14 @@ namespace OpenRCT2
         count
     };
 
-	enum class RailingEntryFlag : uint8_t
-	{
-		hasSupportBaseSprite = 0,
-		drawPathOverSupports = 1,
-		noQueueBanner = 2,
-		directionalSupports = 3,
-		wideRailings = 4,
-	};
+    enum class RailingEntryFlag : uint8_t
+    {
+        hasSupportBaseSprite = 0,
+        drawPathOverSupports = 1,
+        noQueueBanner = 2,
+        directionalSupports = 3,
+        wideRailings = 4,
+    };
 
     using RailingEntryFlags = FlagHolder<uint8_t, RailingEntryFlag>;
 
