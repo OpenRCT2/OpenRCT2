@@ -45,10 +45,13 @@ namespace OpenRCT2
 
     enum class RailingEntryFlag : uint8_t
     {
-        hasSupportBaseSprite,
-        drawPathOverSupports, // When elevated
-        noQueueBanner,
+        hasSupportBaseSprite = 0,
+        drawPathOverSupports = 1,
+        noQueueBanner = 2,
+        directionalSupports = 3,
+        wideRailings = 4,
     };
+
     using RailingEntryFlags = FlagHolder<uint8_t, RailingEntryFlag>;
 
     struct PathSurfaceDescriptor
