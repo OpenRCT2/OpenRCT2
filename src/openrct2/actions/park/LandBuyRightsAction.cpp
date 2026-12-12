@@ -135,6 +135,7 @@ namespace OpenRCT2::GameActions
                 {
                     surfaceElement->setOwnership(OwnershipFlag::landOwned);
                     Park::UpdateFencesAroundTile(loc);
+                    invalidateOwnershipIndicator(loc, *surfaceElement);
                 }
                 res.cost = gameState.scenarioOptions.landPrice;
                 return res;
@@ -154,8 +155,7 @@ namespace OpenRCT2::GameActions
                 if (isExecuting)
                 {
                     surfaceElement->setOwnership(surfaceElement->getOwnership().with(OwnershipFlag::constructionRightsOwned));
-                    uint16_t baseZ = surfaceElement->getBaseZ();
-                    MapInvalidateTile({ loc, baseZ, baseZ + 16 });
+                    invalidateOwnershipIndicator(loc, *surfaceElement);
                 }
                 res.cost = gameState.scenarioOptions.constructionRightsPrice;
                 return res;

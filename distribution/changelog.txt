@@ -3,6 +3,9 @@
 - Feature: [#27496] [Plugin] Add `customerHistory` to ride API.
 - Feature: [#27509] [Plugin] Add `isFocused` getter for textbox widgets.
 - Improved: [#27507] Reduce image fragmentation, making hitting the maximum image limit way less likely in long play sessions.
+- Fix: [#27532] Setting land ownership in the scenario editor or in sandbox mode shows or charges wrong costs.
+- Fix: [#27532] Land ownership indicators and for-sale signs are not always redrawn when land rights change.
+- Fix: [#27532] The Land Rights window does not update the displayed cost.
 
 0.5.8 (2026-12-06)
 ------------------------------------------------------------------------
