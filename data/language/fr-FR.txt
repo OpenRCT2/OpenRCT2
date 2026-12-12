@@ -5,7 +5,7 @@
 # https://github.com/OpenRCT2/Localisation/wiki/Translator-guidelines:-fr_FR
 STR_0000    :
 STR_0001    :{STRINGID} {COMMA16}
-STR_0002    :Montagnes russes en spirales
+STR_0002    :Montagnes russes en spirale
 STR_0003    :Montagnes russes debout
 STR_0004    :Montagnes russes suspendues
 STR_0005    :Montagnes russes inversées
@@ -78,7 +78,7 @@ STR_0074    :Vélos monorail
 STR_0075    :Montagnes compactes inversées
 STR_0076    :Montagnes aquatiques
 STR_0077    :Montagnes russes verticales à air comprimé
-STR_0078    :Epingle à cheveux inversée
+STR_0078    :Épingle à cheveux inversée
 STR_0079    :Tapis volant
 STR_0080    :Balade sous-marine
 STR_0081    :Radeau
@@ -97,14 +97,14 @@ STR_0099    :Montagnes russes tornado en bois
 STR_0512    :Des voitures individuelles descendent des pentes régulières en virage
 STR_0513    :Grand huit que les passagers parcourent debout
 STR_0514    :Des voitures suspendues sous la voie se balancent dans les virages des montagnes russes
-STR_0515    :Les passagers parcourent des boucles géantes, des virages et des grandes descentes en piqué, installés sur des sièges suspendus à la voie
+STR_0515    :Les passagers parcourent des boucles géantes, des virages et de grandes descentes en piqué, installés sur des sièges suspendus à la voie
 STR_0516    :Des montagnes russes tranquilles pour ceux qui n’osent pas encore aller plus loin
 STR_0517    :Balade à bord d’un train miniature sur une voie ferrée étroite
 STR_0518    :Balade à bord d’un train électrique sur un monorail
 STR_0519    :Les passagers voyagent dans de petites voitures suspendues à un rail et qui se balancent dans les virages
 STR_0520    :Le pont d’embarquement est constitué d’une plate-forme en bois construite sur un lac. Des voies guides peuvent être construites pour limiter la zone où les passagers peuvent diriger les bateaux
 STR_0521    :De petites voitures dévalent une voie en bois et sont chahutées dans des virages en épingle à cheveux et des descentes abruptes
-STR_0522    :La voie est constituée de deux rails en acier tubulaire, placés l’un sur l’autre et reliés par un renforcement. Les voitures sont maintenues sur la voie par des roues au-dessus, en-dessous en de chaque côté des rails.
+STR_0522    :La voie est constituée de deux rails en acier tubulaire, placés l’un sur l’autre et reliés par un renforcement. Les voitures sont maintenues sur la voie par des roues au-dessus, en dessous et de chaque côté des rails.
 STR_0523    :Balade à vitesse lente à bord d’une voiture à propulsion électrique
 STR_0524    :La voiture est propulsée hors de la station à l’aide de moteurs à induction linéaire puis, après avoir atteint une pointe verticale, revient à la station en chute libre.
 STR_0525    :Les passagers descendent un parcours plein de virages à bord d’une voiture en forme de bobsleigh dirigée uniquement par les courbes et l’inclinaison de la voie semi-circulaire
@@ -114,8 +114,8 @@ STR_0528    :Les passagers descendent un tube semi-circulaire ou entièrement fe
 STR_0529    :Trains emmenant les passagers sur des montagnes russes dont les voies rappellent les vieilles voies ferrées
 STR_0530    :Des voitures suspendues à un câble métallique font des allers-retours continus
 STR_0531    :Montagnes russes compactes dont les voies en acier prennent la forme de tire-bouchons et de boucles
-STR_0532    :Labyrinthe construit à partie de haies ou de murs de 2m de haut duquel les visiteurs ne peuvent sortir que lorsqu’ils en trouvent la sortie
-STR_0533    :Structure en bois constitué d’un escalier intérieur et d’un toboggan extérieur en spirale utilisable avec des tapis de glisse
+STR_0532    :Labyrinthe construit à partir de haies ou de murs de 2m de haut duquel les visiteurs ne peuvent sortir que lorsqu’ils en trouvent la sortie
+STR_0533    :Structure en bois constituée d’un escalier intérieur et d’un toboggan extérieur en spirale utilisable avec des tapis de glisse
 STR_0534    :Les visiteurs font la course dans des karts sur un terrain en bitume
 STR_0535    :Bateaux en forme de bûches géantes parcourant un tube aquatique dont les pentes abruptes auront pour effet de tremper les passagers
 STR_0536    :Des bateaux de forme circulaire serpentent le long d’un large cours d’eau, puis dévalent des rapides et des chutes d’eau spectaculaires
@@ -125,21 +125,21 @@ STR_0539    :Bateau attaché à un bras avec contrepoids à l’autre extrémit�
 STR_0540    :Échoppe vendant de la nourriture
 STR_0542    :Échoppe vendant des boissons
 STR_0544    :Échoppe vendant des souvenirs
-STR_0545    :Un carrousel traditionnel avec cheavaux de bois sculptés
+STR_0545    :Un carrousel traditionnel avec chevaux de bois sculptés
 STR_0547    :Échoppe vendant des cartes du parc ainsi que des parapluies
 STR_0548    :Toilettes
 STR_0549    :Grande roue avec sièges ouverts
 STR_0550    :Les visiteurs visionnent un film dans une cabine de simulation de mouvements propulsée par un bras hydraulique
 STR_0551    :Cinéma panoramique logé dans une sphère géodésique projetant des films 3D
-STR_0552    :Gondole suspendue à de large bras en rotation avant et arrière, projetant ses passagers à la renverse
+STR_0552    :Gondole suspendue à de larges bras en rotation avant et arrière, projetant ses passagers à la renverse
 STR_0553    :Anneaux concentriques permettant une libre rotation dans toutes les directions
 STR_0554    :La voiture est propulsée hors de la station à l’aide de moteurs à induction linéaire puis, après avoir atteint une pointe verticale, revient à la station en chute libre
 STR_0555    :Les passagers passent aux différents niveaux d’une tour verticale à bord d’un ascenseur
-STR_0556    :Des voitures très larges descendent des voies en pente verticale. pour amateurs de chute libre
-STR_0557    :D.A.B. (Distributeur Automatique de Billets) permettent aux visiteurs en manque d’argent liquide d’en retirer
+STR_0556    :Des voitures très larges descendent des voies en pente verticale, pour amateurs de chute libre
+STR_0557    :D.A.B. (Distributeur Automatique de Billets) permettant aux visiteurs en manque d’argent liquide d’en retirer
 STR_0558    :Les passagers sont transportés par paire au bout de trois longs bras en rotation
 STR_0559    :Grand bâtiment constitué de couloirs effrayants & de pièces étranges
-STR_0560    :Un endroit que les visiteurs malades peuvent rejoindre afin de remettre plus rapidement de leurs émotions
+STR_0560    :Un endroit que les visiteurs malades peuvent rejoindre afin de se remettre plus rapidement de leurs émotions
 STR_0561    :Spectacle d’animaux de cirque au sein d’une tente au plafond élevé
 STR_0562    :Des voitures à propulsion parcourent les étages d’un bâtiment bourré d’effets spéciaux et de décors
 STR_0563    :Retenus uniquement par les jambes dans des voitures confortables, les visiteurs effectuent des descentes géantes le long d’un tracé sinueux et décollent de leur siège en haut des collines
@@ -165,7 +165,7 @@ STR_0585    :Les passagers sont assis par deux, suspendus à la voie tandis qu�
 STR_0586    :Des voitures en forme de bateau franchissent des virages serrés et des descentes abruptes, et plongent dans des zones aquatiques
 STR_0587    :Après avoir été propulsé dans les airs, le train accélère sur une voie verticale, passe le sommet, et retombe de l’autre côté en direction de la station
 STR_0588    :Des voitures individuelles placées sous la voie zigzaguent à travers les virages en épingle à cheveux et les chutes abruptes
-STR_0589    :Large tapis volants se déplaçant cycliquement vers le haut & vers le bas au bout de quatre bras
+STR_0589    :Larges tapis volants se déplaçant cycliquement vers le haut & vers le bas au bout de quatre bras
 STR_0590    :Sous-marin immergé qui transporte les passagers dans un parcours sub-aquatique
 STR_0591    :Des bateaux en forme de radeau descendent paisiblement une voie navigable
 STR_0593    :Roue avec sièges suspendus en rotation commençant par tourner avant d’être levée par un bras
@@ -173,13 +173,13 @@ STR_0598    :Les trains de montagnes russes à impulsion sont propulsés hors de
 STR_0599    :Des voitures individuelles descendent des pentes régulières en virage
 STR_0600    :Train de mine à propulsion franchissant une voie régulière et alambiquée
 STR_0602    :Train de montagnes russes propulsé hors de la station par des moteurs à induction linéaire et fonçant dans des inversions renversantes
-STR_0603    :Train de montagnes russes en bois avec des rails en acier, permettant des grandes chutes et des inversions.
-STR_0604    :Les passagers parcourent une voie à rail unique dans des voitures mono-places, à travers des inversions et des virages serrés
+STR_0603    :Train de montagnes russes en bois avec des rails en acier, permettant de grandes chutes et des inversions.
+STR_0604    :Les passagers parcourent une voie à rail unique dans des voitures monoplaces, à travers des inversions et des virages serrés
 STR_0605    :Les passagers dévalent une voie en acier sinueuse, freinant pour contrôler leur vitesse
 STR_0606    :Des montagnes russes en bois au style ancien, rapides et turbulentes, avec de nombreux moments en suspension, quelques forces latérales et conçues pour paraître hors de contrôle
 STR_0607    :Les passagers parcourent debout une montagne russe en acier intense au style ancien, ponctuée d’inversions
 STR_0608    :Les trains sont propulsés par des moteurs linéaires synchrones et foncent à travers des virages serrés
-STR_0609    :Des montagnes russes en bois au style ancien, rapides et turbulentes, équipées de trains articulés, avec de nombreux de suspension et un tracé sinueux
+STR_0609    :Des montagnes russes en bois au style ancien, rapides et turbulentes, équipées de trains articulés, avec de nombreux moments de suspension et un tracé sinueux
 STR_0767    :Visiteur {INT32}
 STR_0768    :Agent d’entretien {INT32}
 STR_0769    :Mécanicien {INT32}
@@ -242,7 +242,7 @@ STR_0831    :Zoom arrière
 STR_0832    :Tourner la vue de 90° dans le sens des aiguilles d’une montre
 STR_0833    :Mettre en pause le jeu
 STR_0834    :Options du jeu et du disque
-STR_0847    :A propos d’OpenRCT2
+STR_0847    :À propos d’OpenRCT2
 STR_0850    :{WINDOW_COLOUR_2}Copyright © 2002 Chris Sawyer, tous droits réservés
 STR_0851    :{WINDOW_COLOUR_2}Conçu et programmé par Chris Sawyer
 STR_0852    :{WINDOW_COLOUR_2}Graphismes : Simon Foster
@@ -269,7 +269,7 @@ STR_0891    :Capture d’écran
 STR_0892    :Capture d’écran sauvegardée en tant que {SMALLFONT}{STRINGID}{MEDIUMFONT}
 STR_0893    :Échec de la capture d’écran !
 STR_0894    :Zone de données du paysage pleine !
-STR_0895    :Impossible de construire à la fois au-dessus et en-dessous du sol
+STR_0895    :Impossible de construire à la fois au-dessus et en dessous du sol
 STR_0896    :{STRING} Construction
 STR_0897    :Direction
 STR_0898    :Virage à gauche
@@ -368,7 +368,7 @@ STR_0991    :Quai
 STR_0992    :Démolir toute l’attraction
 STR_0993    :Démolir l’attraction
 STR_0994    :Démolir
-STR_0995    :{WINDOW_COLOUR_1}Souhaitez-vous vraiment démolir {STRINGID}?
+STR_0995    :{WINDOW_COLOUR_1}Souhaitez-vous vraiment démolir {STRINGID} ?
 STR_0996    :Vue d’ensemble
 STR_0997    :Vue sur la sélection
 STR_0998    :Plus de quais autorisés sur cette attraction
@@ -400,11 +400,11 @@ STR_1025    :{COMMA16} voitures par train
 STR_1026    :Le quai est trop long !
 STR_1027    :Localiser sur la vue principale
 STR_1028    :En dehors de la carte !
-STR_1029    :Impossible de construire à la fois au-dessus et en-dessous de l’eau !
+STR_1029    :Impossible de construire à la fois au-dessus et en dessous de l’eau !
 STR_1030    :Ne peut être construit que sous l’eau !
 STR_1031    :Impossible de construire ceci sous l’eau !
 STR_1032    :Ne peut être construit que sur l’eau !
-STR_1033    :Ne peut être construit qu’au dessus du sol !
+STR_1033    :Ne peut être construit qu’au-dessus du sol !
 STR_1034    :Ne peut être construit que sur le sol !
 STR_1035    :Les autorités locales n’autorisent pas les constructions plus hautes qu’un arbre !
 STR_1036    :Charger une partie
@@ -541,7 +541,7 @@ STR_1168    :Options
 STR_1169    :(Aucun)
 STR_1170    :{STRING}
 STR_1171    :{RED}Fermé
-STR_1173    :Construire des allées et des files d’attentes
+STR_1173    :Construire des allées et des files d’attente
 STR_1174    :Panneau d’affichage sur le passage
 STR_1175    :Impossible de construire ceci sur une allée en pente
 STR_1176    :Impossible de construire une allée ici…
@@ -642,7 +642,7 @@ STR_1270    :Voiture {COMMA16}
 STR_1271    :bâtiment
 STR_1272    :bâtiments
 STR_1273    :Bâtiment
-STR_1274    :Bâtiment
+STR_1274    :Bâtiments
 STR_1275    :{COMMA16} bâtiment
 STR_1276    :{COMMA16} bâtiments
 STR_1277    :Bâtiment {COMMA16}
@@ -658,7 +658,7 @@ STR_1286    :navires
 STR_1287    :Navire
 STR_1288    :Navires
 STR_1289    :{COMMA16} navire
-STR_1290    :{COMMA16} Navires
+STR_1290    :{COMMA16} navires
 STR_1291    :Navire {COMMA16}
 STR_1292    :cabine
 STR_1293    :cabines
@@ -725,7 +725,7 @@ STR_1354    :{WINDOW_COLOUR_2}Hauteur de chute maximale : {BLACK}{LENGTH}
 STR_1355    :{WINDOW_COLOUR_2}Chutes : {BLACK}{COMMA16}
 STR_1356    :{WINDOW_COLOUR_2}Inversions : {BLACK}{COMMA16}
 STR_1357    :{WINDOW_COLOUR_2}Trous : {BLACK}{COMMA16}
-STR_1358    :{WINDOW_COLOUR_2}Temps total en l’air : {BLACK}{COMMA2DP32}secs
+STR_1358    :{WINDOW_COLOUR_2}Temps total en l’air : {BLACK}{COMMA2DP32} s
 STR_1359    :{WINDOW_COLOUR_2}Temps d’attente : {BLACK}{COMMA16} minute
 STR_1360    :{WINDOW_COLOUR_2}Temps d’attente : {BLACK}{COMMA16} minutes
 STR_1361    :Impossible de changer la vitesse…
@@ -734,14 +734,14 @@ STR_1363    :Trop haut pour les supports !
 STR_1364    :Les supports pour la voie d’au-dessus ne peuvent être plus étendus !
 STR_1365    :Balanc. intér. (gauche)
 STR_1366    :Balanc. intér. (droite)
-STR_1367    :Petite demie boucle
+STR_1367    :Petite demi-boucle
 STR_1368    :Demi tire-bouchon (gauche)
 STR_1369    :Demi tire-bouchon (droite)
 STR_1370    :Tonneau (gauche)
 STR_1371    :Tonneau (droite)
 STR_1372    :Remontée à propulsion
-STR_1373    :Grande demie boucle (gauche)
-STR_1374    :Grande demie boucle (droite)
+STR_1373    :Grande demi-boucle (gauche)
+STR_1374    :Grande demi-boucle (droite)
 STR_1375    :Transfert supérieur
 STR_1376    :Transfert inférieur
 STR_1377    :Inversion à 360° (gauche)
@@ -890,10 +890,10 @@ STR_1520    :« Ce plan du parc de {STRINGID} est vraiment une bonne affaire �
 STR_1521    :« Cette photo sur le vif de {STRINGID} est vraiment une bonne affaire »
 STR_1522    :« Ce parapluie de {STRINGID} est vraiment une bonne affaire »
 STR_1523    :« Cette boisson de {STRINGID} est vraiment une bonne affaire »
-STR_1524    :« Cet hamburger de {STRINGID} est vraiment une bonne affaire »
+STR_1524    :« Ce hamburger de {STRINGID} est vraiment une bonne affaire »
 STR_1525    :« Ces frites de {STRINGID} sont vraiment une bonne affaire »
 STR_1526    :« Cette glace de {STRINGID} est vraiment une bonne affaire »
-STR_1527    :« Cette barbe-à-papa de {STRINGID} est vraiment une bonne affaire »
+STR_1527    :« Cette barbe à papa de {STRINGID} est vraiment une bonne affaire »
 STR_1528    :
 STR_1529    :
 STR_1530    :
@@ -927,7 +927,7 @@ STR_1557    :« Je ne paierai pas si cher pour une boisson de {STRINGID} »
 STR_1558    :« Je ne paierai pas si cher pour un hamburger de {STRINGID} »
 STR_1559    :« Je ne paierai pas si cher pour des frites de {STRINGID} »
 STR_1560    :« Je ne paierai pas si cher pour une glace de {STRINGID} »
-STR_1561    :« Je ne paierai pas si cher pour une barbe-à-papa de {STRINGID} »
+STR_1561    :« Je ne paierai pas si cher pour une barbe à papa de {STRINGID} »
 STR_1562    :
 STR_1563    :
 STR_1564    :
@@ -943,7 +943,7 @@ STR_1573    :« Je ne paierai pas si cher pour un donut de {STRINGID} »
 STR_1574    :« Je ne paierai pas si cher pour un café de {STRINGID} »
 STR_1575    :
 STR_1576    :« Je ne paierai pas si cher pour du poulet frit de {STRINGID} »
-STR_1577    :« Je ne paierai pas si cher pour un limonade de {STRINGID} »
+STR_1577    :« Je ne paierai pas si cher pour une limonade de {STRINGID} »
 STR_1578    :
 STR_1579    :
 STR_1580    :
@@ -959,7 +959,7 @@ STR_1589    :« Ce thé glacé de {STRINGID} est vraiment une bonne affaire »
 STR_1590    :« Ce funnel cake de {STRINGID} est vraiment une bonne affaire »
 STR_1591    :« Ces lunettes de soleil de {STRINGID} sont vraiment une bonne affaire »
 STR_1592    :« Ces nouilles au bœuf de {STRINGID} sont vraiment une bonne affaire »
-STR_1593    :« Ces nouilles au riz frit de {STRINGID} sont vraiment une bonne affaire »
+STR_1593    :« Ces nouilles de riz frites de {STRINGID} sont vraiment une bonne affaire »
 STR_1594    :« Cette soupe aux raviolis de {STRINGID} est vraiment une bonne affaire »
 STR_1595    :« Cette soupe aux boulettes de viande de {STRINGID} est vraiment une bonne affaire »
 STR_1596    :« Ce jus de fruits de {STRINGID} est vraiment une bonne affaire »
@@ -991,9 +991,9 @@ STR_1621    :« Je ne paierai pas si cher pour du thé glacé de {STRINGID} »
 STR_1622    :« Je ne paierai pas si cher pour un funnel cake de {STRINGID} »
 STR_1623    :« Je ne paierai pas si cher pour des lunettes de soleil de {STRINGID} »
 STR_1624    :« Je ne paierai pas si cher pour des nouilles au bœuf de {STRINGID} »
-STR_1625    :« Je ne paierai pas si cher pour des nouilles au riz frit de {STRINGID} »
+STR_1625    :« Je ne paierai pas si cher pour des nouilles de riz frites de {STRINGID} »
 STR_1626    :« Je ne paierai pas si cher pour une soupe aux raviolis de {STRINGID} »
-STR_1627    :« Je ne paierai pas si cher pour une soupe aux boulettes de viandes de {STRINGID} »
+STR_1627    :« Je ne paierai pas si cher pour une soupe aux boulettes de viande de {STRINGID} »
 STR_1628    :« Je ne paierai pas si cher pour un jus de fruits de {STRINGID} »
 STR_1629    :« Je ne paierai pas si cher pour du lait de soja de {STRINGID} »
 STR_1630    :« Je ne paierai pas si cher pour un Sujeonggwa de {STRINGID} »
@@ -1090,7 +1090,7 @@ STR_1722    :Parc ouvert
 STR_1723    :Impossible d’ouvrir le parc…
 STR_1724    :Impossible de fermer le parc…
 STR_1725    :Impossible d’acheter ce terrain…
-STR_1726    :Ce terrain n’est pas a vendre !
+STR_1726    :Ce terrain n’est pas à vendre !
 STR_1727    :Les droits de construction ne sont pas à vendre !
 STR_1728    :Impossible d’acheter les droits de construction ici…
 STR_1729    :Ce terrain n’appartient pas au parc !
@@ -1251,8 +1251,8 @@ STR_1912    :{MONTH}
 STR_1913    :{BLACK}+{CURRENCY2DP}
 STR_1914    :{BLACK}{CURRENCY2DP}
 STR_1915    :{RED}{CURRENCY2DP}
-STR_1916    :{WINDOW_COLOUR_2}Emprunt:
-STR_1918    :Impossible d’emprunter d’avantage !
+STR_1916    :{WINDOW_COLOUR_2}Emprunt :
+STR_1918    :Impossible d’emprunter davantage !
 STR_1919    :Pas assez d’argent disponible !
 STR_1920    :Impossible de rembourser l’emprunt !
 STR_1921    :Commencer une nouvelle partie
@@ -1260,7 +1260,7 @@ STR_1922    :Continuer une partie sauvegardée
 STR_1924    :Quitter
 STR_1925    :Impossible de placer quelqu’un ici…
 STR_1927    :{YELLOW}{STRINGID} est tombé en panne
-STR_1928    :{RED}{STRINGID} a eu un accident!
+STR_1928    :{RED}{STRINGID} a eu un accident !
 STR_1929    :{RED}{STRINGID} n’est toujours pas réparé{NEWLINE}Vérifiez où sont vos mécaniciens et pensez à leur attribuer des zones de patrouilles
 STR_1930    :Activer/désactiver la surveillance de ce visiteur (si la surveillance est activée, les mouvements du visiteur seront annoncés dans la zone de notifications)
 STR_1931    :{STRINGID} a rejoint la file d’attente pour {STRINGID}
@@ -1300,7 +1300,7 @@ STR_1965    :{WINDOW_COLOUR_2}Prix d’une boisson :
 STR_1966    :{WINDOW_COLOUR_2}Prix d’un hamburger :
 STR_1967    :{WINDOW_COLOUR_2}Prix des frites :
 STR_1968    :{WINDOW_COLOUR_2}Prix d’une glace :
-STR_1969    :{WINDOW_COLOUR_2}Prix d’une barbe-à-papa :
+STR_1969    :{WINDOW_COLOUR_2}Prix d’une barbe à papa :
 STR_1970    :{WINDOW_COLOUR_2}
 STR_1971    :{WINDOW_COLOUR_2}
 STR_1972    :{WINDOW_COLOUR_2}
@@ -1328,7 +1328,7 @@ STR_1993    :Boisson gazeuse
 STR_1994    :Hamburger
 STR_1995    :Frites
 STR_1996    :Glace
-STR_1997    :Barbe-à-papa
+STR_1997    :Barbe à papa
 STR_1998    :Canette vide
 STR_1999    :Déchet
 STR_2000    :Boîte à hamburger vide
@@ -1356,7 +1356,7 @@ STR_2021    :Boissons gazeuses
 STR_2022    :Hamburgers
 STR_2023    :Frites
 STR_2024    :Glaces
-STR_2025    :Barbes-à-papa
+STR_2025    :Barbes à papa
 STR_2026    :Canettes vides
 STR_2027    :Déchets
 STR_2028    :Boîtes à hamburger vides
@@ -1384,7 +1384,7 @@ STR_2049    :une boisson gazeuse
 STR_2050    :un hamburger
 STR_2051    :des frites
 STR_2052    :une glace
-STR_2053    :une barbe-à-papa
+STR_2053    :une barbe à papa
 STR_2054    :une canette vide
 STR_2055    :un déchet
 STR_2056    :une boîte à hamburger vide
@@ -1412,7 +1412,7 @@ STR_2077    :Boisson gazeuse
 STR_2078    :Hamburger
 STR_2079    :Frites
 STR_2080    :Glace
-STR_2081    :Barbe-à-papa
+STR_2081    :Barbe à papa
 STR_2082    :Canette vide
 STR_2083    :Déchet
 STR_2084    :Boîte à hamburger vide
@@ -1437,7 +1437,7 @@ STR_2105    :{WINDOW_COLOUR_2}Prix d’un thé glacé :
 STR_2106    :{WINDOW_COLOUR_2}Prix d’un gâteau :
 STR_2107    :{WINDOW_COLOUR_2}Prix des lunettes de soleil :
 STR_2108    :{WINDOW_COLOUR_2}Prix des nouilles au bœuf :
-STR_2109    :{WINDOW_COLOUR_2}Prix des nouilles au riz frit :
+STR_2109    :{WINDOW_COLOUR_2}Prix des nouilles de riz frites :
 STR_2110    :{WINDOW_COLOUR_2}Prix de la soupe aux raviolis :
 STR_2111    :{WINDOW_COLOUR_2}Prix de la soupe aux boulettes de viande :
 STR_2112    :{WINDOW_COLOUR_2}Prix d’un jus de fruits :
@@ -1456,7 +1456,7 @@ STR_2127    :Thé glacé
 STR_2128    :Gâteau
 STR_2129    :Lunettes de soleil
 STR_2130    :Nouilles au bœuf
-STR_2131    :Nouilles au riz frit
+STR_2131    :Nouilles de riz frites
 STR_2132    :Soupe aux raviolis
 STR_2133    :Soupe aux boulettes de viande
 STR_2134    :Jus de fruits
@@ -1470,12 +1470,12 @@ STR_2141    :Tasse de jus vide
 STR_2142    :Saucisse grillée
 STR_2143    :Bol vide
 STR_2147    :Bretzels
-STR_2148    :Chocolats chaud
+STR_2148    :Chocolats chauds
 STR_2149    :Thés glacés
 STR_2150    :Gâteaux
 STR_2151    :Lunettes de soleil
 STR_2152    :Nouilles au bœuf
-STR_2153    :Nouilles au riz frit
+STR_2153    :Nouilles de riz frites
 STR_2154    :Soupes aux raviolis
 STR_2155    :Soupes aux boulettes de viande
 STR_2156    :Jus de fruits
@@ -1494,7 +1494,7 @@ STR_2171    :un thé glacé
 STR_2172    :un gâteau
 STR_2173    :une paire de lunettes de soleil
 STR_2174    :des nouilles au bœuf
-STR_2175    :des nouilles au riz frit
+STR_2175    :des nouilles de riz frites
 STR_2176    :de la soupe aux raviolis
 STR_2177    :de la soupe aux boulettes de viande
 STR_2178    :un jus de fruits
@@ -1513,7 +1513,7 @@ STR_2193    :Thé glacé
 STR_2194    :Gâteau
 STR_2195    :Lunettes de soleil
 STR_2196    :Nouilles au bœuf
-STR_2197    :Nouilles au riz frit
+STR_2197    :Nouilles de riz frites
 STR_2198    :Soupe aux raviolis
 STR_2199    :Soupe aux boulettes de viande
 STR_2200    :Jus de fruits
@@ -1545,7 +1545,7 @@ STR_2225    :{WINDOW_COLOUR_2}Argent : {RED}{CURRENCY2DP}
 STR_2226    :{WINDOW_COLOUR_2}Valeur du parc : {BLACK}{CURRENCY}
 STR_2227    :{WINDOW_COLOUR_2}Valeur de l’entreprise : {BLACK}{CURRENCY}
 STR_2228    :{WINDOW_COLOUR_2}Profits du mois dernier provenant de l’alimentation et{NEWLINE} de la vente de marchandise : {BLACK}{CURRENCY}
-STR_2229    :Incl. jusque vertical
+STR_2229    :Incl. jusqu’à la verticale
 STR_2230    :Voie verticale
 STR_2231    :Maint. frein en chute
 STR_2232    :Remontée à chaîne
@@ -1596,7 +1596,7 @@ STR_2276    :Afficher le statut de la recherche et du développement
 STR_2277    :Inconnu
 STR_2278    :Attraction de transport
 STR_2279    :Attraction tranquille
-STR_2280    :Montagne russe
+STR_2280    :Montagnes russes
 STR_2281    :Attraction frisson
 STR_2282    :Attraction aquatique
 STR_2283    :Magasins et boutiques
@@ -1637,7 +1637,7 @@ STR_2322    :{WINDOW_COLOUR_2}Personnel : {BLACK}{COMMA32}
 STR_2323    :{WINDOW_COLOUR_2}Taille du parc : {BLACK}{COMMA32}m²
 STR_2324    :{WINDOW_COLOUR_2}Taille du parc : {BLACK}{COMMA32}sq.ft.
 STR_2325    :Acheter du terrain pour agrandir le parc
-STR_2326    :Acheter des droits de construction pour autoriser la construction en dehors du parc (au-dessus ou en-dessous du sol)
+STR_2326    :Acheter des droits de construction pour autoriser la construction en dehors du parc (au-dessus ou en dessous du sol)
 STR_2327    :Options
 STR_2328    :{WINDOW_COLOUR_2}Devise :
 STR_2329    :{WINDOW_COLOUR_2}Distance, vitesse :
@@ -1645,15 +1645,15 @@ STR_2330    :{WINDOW_COLOUR_2}Température :
 STR_2331    :{WINDOW_COLOUR_2}Altitude :
 STR_2332    :Unités
 STR_2333    :Son
-STR_2334    :Pounds (£)
+STR_2334    :Livres (£)
 STR_2335    :Dollars ($)
 STR_2336    :Francs (F)
 STR_2337    :Deutsche mark (DM)
 STR_2338    :Yen (¥)
-STR_2339    :Peseta (Pts)
-STR_2340    :Lira (L)
+STR_2339    :Pesetas (Pts)
+STR_2340    :Lires (L)
 STR_2341    :Florins (ƒ)
-STR_2342    :Krona (kr)
+STR_2342    :Couronnes (kr)
 STR_2343    :Euros (€)
 STR_2344    :Impérial
 STR_2345    :Métrique
@@ -1671,7 +1671,7 @@ STR_2358    :Unités
 STR_2359    :Valeurs réelles
 STR_2360    :{WINDOW_COLOUR_2}Résolution d’affichage :
 STR_2361    :Lissage du paysage
-STR_2362    :Active/désactive le lissage des arrêtes des cases de paysage
+STR_2362    :Active/désactive le lissage des arêtes des cases de paysage
 STR_2363    :Quadrillage du paysage
 STR_2364    :Active/désactive le quadrillage du paysage
 STR_2365    :La banque refuse d’augmenter votre emprunt !
@@ -1680,10 +1680,10 @@ STR_2367    :Fahrenheit (°F)
 STR_2368    :Aucun
 STR_2369    :Bas
 STR_2370    :Moyen
-STR_2371    :Elevé
+STR_2371    :Élevé
 STR_2372    :Bas
 STR_2373    :Moyen
-STR_2374    :Elevé
+STR_2374    :Élevé
 STR_2375    :Très élevé
 STR_2376    :Extrême
 STR_2377    :Ultra-extrême
@@ -1726,7 +1726,7 @@ STR_2413    :{BLACK}({CURRENCY2DP} par semaine)
 STR_2414    :(Non sélectionné)
 STR_2415    :{WINDOW_COLOUR_2}Attraction :
 STR_2416    :{WINDOW_COLOUR_2}Article :
-STR_2417    :{WINDOW_COLOUR_2}Duréee :
+STR_2417    :{WINDOW_COLOUR_2}Durée :
 STR_2418    :entrée gratuite pour {STRINGID}
 STR_2419    :tour gratuit sur {STRINGID}
 STR_2420    :entrée demi-tarif pour {STRINGID}
@@ -1761,7 +1761,7 @@ STR_2459    :Voir graphique Valeur du parc sur durée
 STR_2460    :Voir graphique Bénéfices hebdomadaires
 STR_2461    :Voir campagnes marketing
 STR_2462    :Voir entrée du parc
-STR_2463    :Voir graphique Evaluation du parc sur durée
+STR_2463    :Voir graphique Évaluation du parc sur durée
 STR_2464    :Voir graphique Nombre de visiteurs sur durée
 STR_2465    :Voir tarif d’entrée et informations
 STR_2466    :Voir statistiques du parc
@@ -1978,7 +1978,7 @@ STR_2822    :{WINDOW_COLOUR_2}Prix du parc ayant la meilleure nourriture
 STR_2823    :{WINDOW_COLOUR_2}Prix du parc ayant la pire nourriture
 STR_2824    :{WINDOW_COLOUR_2}Prix du parc ayant les meilleures toilettes
 STR_2825    :{WINDOW_COLOUR_2}Prix du parc le plus décevant
-STR_2826    :{WINDOW_COLOUR_2}Prix du parc ayant les meilleures attraction aquatiques
+STR_2826    :{WINDOW_COLOUR_2}Prix du parc ayant les meilleures attractions aquatiques
 STR_2827    :{WINDOW_COLOUR_2}Prix du parc ayant les meilleures attractions personnalisées
 STR_2828    :{WINDOW_COLOUR_2}Prix du parc ayant les couleurs les plus éclatantes
 STR_2829    :{WINDOW_COLOUR_2}Prix du parc le plus confus
@@ -1995,7 +1995,7 @@ STR_2839    :{TOPAZ}Votre parc a reçu le prix du « parc ayant la meilleure no
 STR_2840    :{TOPAZ}Votre parc a reçu le prix du « parc ayant la pire nourriture du pays » !
 STR_2841    :{TOPAZ}Votre parc a reçu le prix du « parc ayant les meilleures toilettes du pays » !
 STR_2842    :{TOPAZ}Votre parc a reçu le prix du « parc le plus décevant du pays » !
-STR_2843    :{TOPAZ}Votre parc a reçu le prix du « parc ayant les meilleures attraction aquatiques du pays » !
+STR_2843    :{TOPAZ}Votre parc a reçu le prix du « parc ayant les meilleures attractions aquatiques du pays » !
 STR_2844    :{TOPAZ}Votre parc a reçu le prix du « parc ayant les meilleures attractions personnalisées du pays » !
 STR_2845    :{TOPAZ}Votre parc a reçu le prix du « parc ayant les couleurs les plus éclatantes du pays » !
 STR_2846    :{TOPAZ}Votre parc a reçu le prix du « parc le plus confus du pays » !
@@ -2008,7 +2008,7 @@ STR_2852    :Voie déjà installée
 STR_2853    :Interdit par les autorités locales !
 STR_2854    :{RED}Vos visiteurs ne peuvent atteindre l’entrée de {STRINGID} !{NEWLINE}Construisez une allée vers l’entrée.
 STR_2855    :{RED}{STRINGID} ne dispose pas d’allée à partir de sa sortie !{NEWLINE}Construisez une allée à la sortie de l’attraction.
-STR_2858    :Impossible de commencer campagne marketing…
+STR_2858    :Impossible de lancer la campagne marketing…
 STR_2861    :{WINDOW_COLOUR_2}Sous licence d’Infogrames Interactive Inc.
 STR_2971    :Palette de couleurs principale
 STR_2972    :Palette de couleurs second. 1
@@ -2076,7 +2076,7 @@ STR_3070    :Niveau d’inclinaison
 STR_3071    :{WINDOW_COLOUR_2}Même tarif dans tout le parc
 STR_3072    :Choisir pour appliquer ce tarif à tout le parc
 STR_3073    :{RED}AVERTISSEMENT : l’évaluation de votre parc est inférieure à 700 !{NEWLINE}Si elle n’augmente pas d’ici à 4 semaines, votre parc sera fermé.
-STR_3074    :{RED}AVERTISSEMENT : l’évaluation de votre parc est toujours inférieure à 700 !NEWLINE}Il vous reste 3 semaines pour l’améliorer.
+STR_3074    :{RED}AVERTISSEMENT : l’évaluation de votre parc est toujours inférieure à 700 !{NEWLINE}Il vous reste 3 semaines pour l’améliorer.
 STR_3075    :{RED}AVERTISSEMENT : l’évaluation de votre parc est toujours inférieure à 700 !{NEWLINE}Il ne vous reste plus que 2 semaines pour l’améliorer, sous peine de fermeture.
 STR_3076    :{RED}DERNIER AVERTISSEMENT : l’évaluation de votre parc est toujours inférieure à 700 !{NEWLINE}Si elle n’a pas augmenté dans 7 jours, votre parc sera fermé.
 STR_3077    :{RED}AVIS DE FERMETURE : votre parc a été fermé !
@@ -2160,18 +2160,18 @@ STR_3189    :Allées classiques
 STR_3190    :Suppléments allées
 STR_3191    :Groupes de décor
 STR_3192    :Entrées du parc
-STR_3193    :Etendue d’eau
+STR_3193    :Étendue d’eau
 STR_3195    :Liste d’inventions
 STR_3196    :{WINDOW_COLOUR_2}Groupe de recherche : {BLACK}{STRINGID}
-STR_3197    :{WINDOW_COLOUR_2}Eléments pré-inventés au début d’une partie :
-STR_3198    :{WINDOW_COLOUR_2}Eléments à inventer pendant la partie :
+STR_3197    :{WINDOW_COLOUR_2}Éléments pré-inventés au début d’une partie :
+STR_3198    :{WINDOW_COLOUR_2}Éléments à inventer pendant la partie :
 STR_3199    :Choix aléatoire
 STR_3200    :Définissez de manière aléatoire la liste d’éléments à inventer pendant la partie
 STR_3201    :Sélection des objets
 STR_3202    :Éditeur de paysage
 STR_3203    :Liste d’inventions
 STR_3204    :Sélection des options
-STR_3205    :Selection d’objectif
+STR_3205    :Sélection d’objectif
 STR_3206    :Sauvegarder scénario
 STR_3207    :Concepteur de montagnes russes
 STR_3208    :Gestionnaire de voies
@@ -2179,7 +2179,7 @@ STR_3209    :Retour étape précédente :
 STR_3210    :Passer à l’étape suivante :
 STR_3211    :Taille carte :
 STR_3213    :Impossible de diminuer davantage la taille de la carte
-STR_3214    :Impossible d’augmenter davantage la taille de le carte
+STR_3214    :Impossible d’augmenter davantage la taille de la carte
 STR_3215    :Trop proche du bord de la carte
 STR_3216    :Choisir terrain du parc etc.
 STR_3217    :Terrain du parc
@@ -2291,10 +2291,10 @@ STR_3340    :{BLACK}{COMMA16} conceptions disponibles, ou conception personnalis
 STR_3341    :Outils
 STR_3342    :Éditeur de scénario
 STR_3343    :Convertir partie sauvegardée en scénario
-STR_3344    :Concepteur de montages russes
+STR_3344    :Concepteur de montagnes russes
 STR_3345    :Gestionnaire de voies
 STR_3346    :Impossible de sauvegarder le modèle du circuit…
-STR_3347    :L’attraction est trop large, contient trop d’éléments, ou le décor est trop éloigné
+STR_3347    :L’attraction est trop grande, contient trop d’éléments, ou le décor est trop éloigné
 STR_3348    :Renommer
 STR_3349    :Supprimer
 STR_3350    :Nom du modèle de circuit
@@ -2542,7 +2542,7 @@ STR_5362    :{BLACK}Intensité d’attraction préférée :
 STR_5363    :Plus de 1
 STR_5364    :Moins de 15
 STR_5365    :{BLACK}Vitesse du personnel :
-STR_5366    :Normal
+STR_5366    :Normale
 STR_5367    :Rapide
 STR_5368    :Réinit. accidents
 STR_5371    :Sélection d’objets
@@ -2553,7 +2553,7 @@ STR_5375    :▲
 STR_5376    :▼
 STR_5404    :Le nom existe déjà
 STR_5440    :Minimiser le plein écran au passage en arrière-plan
-STR_5442    :Eval. du parc :
+STR_5442    :Éval. du parc :
 STR_5447    :Type {STRINGID}
 STR_5448    :Attraction/véhicule {STRINGID}
 STR_5449    :Diminuer la vitesse de jeu
@@ -2576,12 +2576,12 @@ STR_5465    :Météo
 STR_5466    :Personnel
 STR_5467    :ALT + 
 STR_5468    :Messages récents
-STR_5469    :Défiler la carte vers le haut
-STR_5470    :Défiler la carte vers la gauche
-STR_5471    :Défiler la carte vers le bas
-STR_5472    :Défiler la carte vers la droite
+STR_5469    :Faire défiler la carte vers le haut
+STR_5470    :Faire défiler la carte vers la gauche
+STR_5471    :Faire défiler la carte vers le bas
+STR_5472    :Faire défiler la carte vers la droite
 STR_5473    :Cycle jour/nuit
-STR_5474    :Afficher le texte des bannières en majuscule
+STR_5474    :Afficher le texte des bannières en majuscules
 STR_5475    :{COMMA16} semaines
 STR_5476    :Matériel
 STR_5477    :Rendu de la carte
@@ -2675,10 +2675,10 @@ STR_5573    :Retirer des favoris
 STR_5574    :Nom du serveur :
 STR_5575    :Joueurs max. :
 STR_5576    :Port :
-STR_5577    :Won Sud-Coréen (₩)
-STR_5578    :Rouble Russe (₽)
+STR_5577    :Won sud-coréen (₩)
+STR_5578    :Rouble russe (₽)
 STR_5579    :Mise à l’échelle :
-STR_5580    :Couronne Tchèque (Kč)
+STR_5580    :Couronne tchèque (Kč)
 STR_5581    :Afficher les FPS
 STR_5582    :Toujours garder le curseur dans la fenêtre
 STR_5583    :{COMMA1DP16}m/s
@@ -2700,7 +2700,7 @@ STR_5598    :Avertissements du visiteur
 STR_5600    :Le visiteur a quitté le parc
 STR_5601    :Le visiteur fait la queue
 STR_5602    :Le visiteur est sur une attraction
-STR_5603    :le visiteur a quitté une attraction
+STR_5603    :Le visiteur a quitté une attraction
 STR_5604    :Le visiteur a acheté un objet
 STR_5605    :Le visiteur a utilisé une commodité
 STR_5606    :Le visiteur est mort
@@ -2746,7 +2746,7 @@ STR_5651    :Construire attraction
 STR_5652    :Options attraction
 STR_5653    :Décor
 STR_5654    :Allée
-STR_5655    :Guest
+STR_5655    :Visiteur
 STR_5656    :Employé
 STR_5657    :Propriétés du parc
 STR_5658    :Argent du parc
@@ -2760,7 +2760,7 @@ STR_5665    :Placement d’ensemble aléatoire
 STR_5666    :Connexion sans mot de passe
 STR_5701    :{WINDOW_COLOUR_2}Dernière action : {BLACK}{STRINGID}
 STR_5702    :Localise l’action la plus récente du joueur
-STR_5703    :Imposible d’expulser l’hébergeur
+STR_5703    :Impossible d’expulser l’hébergeur
 STR_5704    :Dernière action
 STR_5705    :Impossible d’attribuer à ce groupe
 STR_5706    :Impossible de supprimer un groupe ayant des joueurs
@@ -2792,9 +2792,9 @@ STR_5737    :Fermé, {COMMA16} visiteur toujours sur l’attraction
 STR_5738    :Fermé, {COMMA16} visiteurs toujours sur l’attraction
 STR_5739    :{WINDOW_COLOUR_2}Clients sur l’attraction : {BLACK}{COMMA16}
 STR_5740    :Campagnes marketing permanentes
-STR_5741    :Les campagnes marketings ne s’arrêtent jamais
+STR_5741    :Les campagnes marketing ne s’arrêtent jamais
 STR_5742    :Authentification…
-STR_5743    :Connection…
+STR_5743    :Connexion…
 STR_5744    :Résolution…
 STR_5745    :Désynchronisation détectée
 STR_5746    :Déconnecté
@@ -2802,7 +2802,7 @@ STR_5747    :Déconnecté : {STRING}
 STR_5748    :Expulsé
 STR_5749    :Sors du serveur !
 STR_5750    :Connexion fermée
-STR_5751    :Aucune données
+STR_5751    :Aucune donnée
 STR_5752    :{OUTLINE}{RED}{STRING} s’est déconnecté
 STR_5753    :{OUTLINE}{RED}{STRING} s’est déconnecté ({STRING})
 STR_5754    :Mauvais pseudo
@@ -2812,12 +2812,12 @@ STR_5757    :Serveur plein
 STR_5758    :{OUTLINE}{GREEN}{STRING} a rejoint la partie
 STR_5759    :Téléchargement de la carte…
 STR_5760    :Dollars de Hong Kong (HK$)
-STR_5761    :Nouveau Dollar Taïwanais (NT$)
-STR_5762    :Yuan Chinois (CN¥)
+STR_5761    :Nouveau dollar taïwanais (NT$)
+STR_5762    :Yuan chinois (CN¥)
 STR_5763    :Tous les fichiers
 STR_5764    :Type d’attraction invalide
 STR_5765    :Impossible d’éditer les attractions de type invalide
-STR_5766    :Forint Hongrois (Ft)
+STR_5766    :Forint hongrois (Ft)
 STR_5767    :Revenu
 STR_5768    :Clients total
 STR_5769    :Bénéfice total
@@ -2829,11 +2829,11 @@ STR_5774    :Bénéf. total : {CURRENCY2DP}
 STR_5775    :Clients : {COMMA32} par heure
 STR_5776    :Construit : cette année
 STR_5777    :Construit : l’année dernière
-STR_5778    :Construit : {COMMA16} ans
+STR_5778    :Construit : il y a {COMMA16} ans
 STR_5779    :Revenu : {CURRENCY2DP} par heure
 STR_5780    :Coût d’exploitation : {CURRENCY2DP} par heure
 STR_5781    :Coût d’exploitation : inconnu
-STR_5782    :Vous êtes maintenant connecté(e). Pressez {SMALLFONT}{STRING}{MEDIUMFONT} pour discuter.
+STR_5782    :Vous êtes maintenant connecté(e). Appuyez sur {SMALLFONT}{STRING}{MEDIUMFONT} pour discuter.
 STR_5783    :{WINDOW_COLOUR_2}Scénario verrouillé
 STR_5784    :{BLACK}Terminez les scénarios précédents pour déverrouiller ce scénario
 STR_5785    :Impossible de renommer le groupe…
@@ -2871,7 +2871,7 @@ STR_5815    :Affiche le nombre d’images par seconde durant le jeu
 STR_5816    :Définit le ratio de mise à l’échelle du jeu.{NEWLINE}Utile lors de l’utilisation de résolutions élevées.
 STR_5820    :Minimise le jeu si le focus est perdu en plein écran
 STR_5822    :Active le cycle jour/nuit.{NEWLINE}Chaque cycle dure un mois de jeu.
-STR_5823    :Affiche le texte des bannières en majuscule (comme dans RCT1)
+STR_5823    :Affiche le texte des bannières en majuscules (comme dans RCT1)
 STR_5824    :Désactive les éclairs pendant les orages
 STR_5825    :Garde le curseur dans la fenêtre
 STR_5826    :Inverse le déplacement de la vue lors de l’utilisation du clic droit
@@ -2904,7 +2904,7 @@ STR_5855    :Définit le mode fenêtré, plein écran normal, ou plein écran sa
 STR_5856    :Définit la résolution du jeu en plein écran
 STR_5857    :Options du jeu
 STR_5858    :Utilise la carte graphique au lieu du processeur pour l’affichage. Améliore la compatibilité avec les logiciels de capture. Peut dégrader légèrement les performances.
-STR_5859    :Active l’extrapolation des frames pour des animations plus fluides. Désactivé, le jeu s’affichera à 40FPS.
+STR_5859    :Active l’extrapolation des images pour des animations plus fluides. Désactivé, le jeu s’affichera à 40FPS.
 STR_5860    :Dessin des voies original/décompilé
 STR_5861    :Échec de la vérification de clé
 STR_5862    :Bloquer les joueurs inconnus
@@ -2926,7 +2926,7 @@ STR_5877    :Logiciel
 STR_5878    :Logiciel (aff. matériel)
 STR_5879    :OpenGL (expérimental)
 STR_5880    :Sélectionnés
-STR_5881    :Non-sélectionnés
+STR_5881    :Non sélectionnés
 STR_5882    :Devise personnalisée…
 STR_5883    :Configuration de la devise personnalisée
 STR_5884    :{WINDOW_COLOUR_2}Taux de change :
@@ -3048,7 +3048,7 @@ STR_6002    :Les lampes et attractions seront éclairées durant la nuit.{NEWLIN
 STR_6003    :Vue en coupe
 STR_6004    :Vue en coupe
 STR_6005    :Active la vue en coupe
-STR_6006    :La vue en coupe affiche les éléments de la carte qui sont à la hauteur de coupe ou en-dessous (coupe verticale) dans une zone sélectionnée (coupe horizontale).
+STR_6006    :La vue en coupe affiche les éléments de la carte qui sont à la hauteur de coupe ou en dessous (coupe verticale) dans une zone sélectionnée (coupe horizontale).
 STR_6007    :Haut. de coupe :
 STR_6008    :Cliquez pour permuter entre valeur brute/valeur en unités du système de mesure
 STR_6009    :Sélectionner hauteur de coupe
@@ -3069,7 +3069,7 @@ STR_6023    :Construction — Activer/désactiver la remontée à chaîne
 STR_6024    :Construction — Incliner à gauche
 STR_6025    :Construction — Incliner à droite
 STR_6026    :Construction — Morceau précédent
-STR_6027    :Construction — Morceau suivante
+STR_6027    :Construction — Morceau suivant
 STR_6028    :Construction — Construire l’actuel
 STR_6029    :Construction — Démolir l’actuel
 STR_6030    :Pipette de décor. Cliquez sur un décor sur la carte afin de sélectionner la même pièce et la construire.
@@ -3149,8 +3149,8 @@ STR_6105    :Hyper montagnes russes
 STR_6107    :Camions monstrueux
 STR_6109    :Montagnes russes hyper-tornade
 STR_6111    :Mini-montagnes russes classiques
-STR_6113    :Une grande montagne russe sans inversions avec de grandes descentes, une forte vitesse, et des trains confortables avec une simple ceinture
-STR_6115    :Des camions 4 x 4 géants qui peuvent grimper de pentes fortes
+STR_6113    :Une grande montagne russe sans inversion avec de grandes descentes, une forte vitesse, et des trains confortables avec une simple ceinture
+STR_6115    :Des camions 4 x 4 géants qui peuvent grimper de fortes pentes
 STR_6116    :Des trains de montagnes russes larges glissent le long d’un parcours fluide en métal, et parcourent une variété d’inversions
 STR_6119    :Des montagnes russes peu chères et faciles à construire, mais avec une hauteur limitée
 STR_6120    :{BABYBLUE}Nouveau véhicule disponible pour {STRINGID} :{NEWLINE}{STRINGID}
@@ -3187,7 +3187,7 @@ STR_6151    :Le serveur maître n’a pas réussi à renvoyer les serveurs
 STR_6152    :Réponse invalide du serveur maître (pas de tableau JSON)
 STR_6153    :Payer pour entrer dans le parc/Payer par attraction
 STR_6154    :Pour des raisons de sécurité, il n’est pas recommandé de démarrer OpenRCT2 avec des permissions élevées.
-STR_6155    :Ni KDialog ni Zenity ne sont installés. Veuillez installer l’un des deux, ou configurez depuis la ligne de commande.
+STR_6155    :Ni KDialog ni Zenity ne sont installés. Veuillez installer l’un des deux, ou configurer depuis la ligne de commande.
 STR_6156    :Le nom est réservé
 STR_6157    :Console
 STR_6160    :{WINDOW_COLOUR_2}Véhicules disponibles : {BLACK}{STRING}
@@ -3211,7 +3211,7 @@ STR_6194    :{INLINE_SPRITE}{11}{20}{00}{00}{COMMA16} visiteur
 STR_6195    :{INLINE_SPRITE}{10}{20}{00}{00}{COMMA16} visiteur
 STR_6196    :{BLACK}Année :
 STR_6197    :{BLACK}Mois :
-STR_6198    :{BLACK}Journée :
+STR_6198    :{BLACK}Jour :
 STR_6199    :Régler la date
 STR_6200    :Réinitialiser la date
 STR_6201    :{MONTH}
@@ -3290,9 +3290,9 @@ STR_6296    :Gio
 STR_6297    :Tio
 STR_6298    :{STRING}/s.
 STR_6299    :Tout télécharger
-STR_6300    :Télécharge tous les objets manquants s’ils sont disponible en ligne
-STR_6301    :Copie les noms des objets sélectionnés dans le presse-papier
-STR_6302    :Copie la liste des objets manquants dans le presse-papier
+STR_6300    :Télécharge tous les objets manquants s’ils sont disponibles en ligne
+STR_6301    :Copie les noms des objets sélectionnés dans le presse-papiers
+STR_6302    :Copie la liste des objets manquants dans le presse-papiers
 STR_6303    :Téléchargement de l’objet ({COMMA16}/{COMMA16}) : [{STRING}]
 STR_6304    :Ouvrir le sélecteur de décor
 STR_6305    :Multithreading
@@ -3334,8 +3334,8 @@ STR_6341    :Inspecteur de cases — Incrémenter la position sur l’axe X
 STR_6342    :Inspecteur de cases — Décrémenter la position sur l’axe X
 STR_6343    :Inspecteur de cases — Incrémenter la position sur l’axe Y
 STR_6344    :Inspecteur de cases — Décrémenter la position sur l’axe Y
-STR_6345    :Inspecteur de cases — Incrémenter la hauteur de l’élement
-STR_6346    :Inspecteur de cases — Décrémenter la hauteur de l’élement
+STR_6345    :Inspecteur de cases — Incrémenter la hauteur de l’élément
+STR_6346    :Inspecteur de cases — Décrémenter la hauteur de l’élément
 STR_6347    :Les objets pour les allées ne peuvent pas être placés sur les passages à niveau !
 STR_6348    :Supprimez le passage à niveau d’abord !
 STR_6349    :Séquence titre aléatoire
@@ -3350,8 +3350,8 @@ STR_6357    :Supprime tous les canards de la carte.
 STR_6358    :Page {UINT16}
 STR_6361    :Activer les effets de lumières sur les{NEWLINE}attractions (expérimental)
 STR_6362    :Si activé, les véhicules sur les attractions sur rails seront éclairés la nuit
-STR_6363    :Texte copié dans le presse-papier
-STR_6364    :{RED}{COMMA16} personne sont décédées dans un accident sur {STRINGID}
+STR_6363    :Texte copié dans le presse-papiers
+STR_6364    :{RED}{COMMA16} personnes sont décédées dans un accident sur {STRINGID}
 STR_6365    :Victimes de l’attraction
 STR_6366    :Véhicules coincés ou au point mort
 STR_6367    :Image de l’animation :
@@ -3366,7 +3366,7 @@ STR_6375    :Attraction inconnue
 STR_6376    :{WINDOW_COLOUR_2}Véhicule : {NEWLINE}{BLACK}{STRINGID} pour {STRINGID}
 STR_6377    :{WINDOW_COLOUR_2}Type : {BLACK}{STRINGID} pour {STRINGID}
 STR_6378    :Réception de la liste des objets :
-STR_6379    :Donnée(s) invalide(s) reçues
+STR_6379    :Donnée(s) invalide(s) reçue(s)
 STR_6380    :Mise à jour disponible !
 STR_6381    :Rejoindre le Discord d’OpenRCT2 !
 STR_6382    :Une nouvelle version d’OpenRCT2 est disponible : {STRING} !
@@ -3387,16 +3387,16 @@ STR_6396    :Désactiver écr. de veille et éco. d’énergie du moniteur
 STR_6397    :Si coché, l’écran de veille et d’autres fonctionnalités d’économie d’énergie du moniteur seront désactivés pendant qu’OpenRCT2 est lancé
 STR_6398    :Le fichier contient des types d’attractions non supportés. Veuillez mettre à jour OpenRCT2 vers une version plus récente.
 STR_6399    :OpenRCT2 a besoin des fichiers originaux de RollerCoaster Tycoon 2 pour fonctionner. Veuillez indiquer le chemin où vous avez installé RollerCoaster Tycoon 2 dans la variable {SMALLFONT}game_path{MEDIUMFONT} dans le fichier {SMALLFONT}config.ini{MEDIUMFONT}, puis redémarrez OpenRCT2.
-STR_6400    :J’ai téléchargé l’installeur GOG hors-ligne de RollerCoaster Tycoon 2, mais je ne l’ai pas encore installé
+STR_6400    :J’ai téléchargé l’installeur GOG hors ligne de RollerCoaster Tycoon 2, mais je ne l’ai pas encore installé
 STR_6401    :J’ai déjà installé RollerCoaster Tycoon 2
 STR_6402    :Configuration des données OpenRCT2
 STR_6403    :Sélectionnez la situation qui s’applique à votre cas
-STR_6404    :Veuillez sélectionnez l’installeur GOG de RollerCoaster Tycoon 2.
+STR_6404    :Veuillez sélectionner l’installeur GOG de RollerCoaster Tycoon 2.
 STR_6405    :Sélectionner l’installeur GOG
 STR_6406    :Installeur GOG RollerCoaster Tycoon 2
 STR_6407    :Ceci peut prendre quelques minutes.
-STR_6408    :Veuillez installer {SMALLFONT}innoextract{MEDIUMFONT} pour extraire l’installeur GOG, et redémarrez OpenRCT2.
-STR_6409    :Le fichier sélectionné n’est pas l’installeur GOG hors-ligne de RollerCoaster Tycoon 2. Vous avez peut-être téléchargé l’installeur de GOG Galaxy ou sélectionné le mauvais fichier.
+STR_6408    :Veuillez installer {SMALLFONT}innoextract{MEDIUMFONT} pour extraire l’installeur GOG, et redémarrer OpenRCT2.
+STR_6409    :Le fichier sélectionné n’est pas l’installeur GOG hors ligne de RollerCoaster Tycoon 2. Vous avez peut-être téléchargé l’installeur de GOG Galaxy ou sélectionné le mauvais fichier.
 STR_6410    :Zoom avant/arrière
 STR_6411    :Afficher les boutons de zoom dans la barre d’outils
 STR_6412    :Entrée pavé numérique
@@ -3413,12 +3413,12 @@ STR_6422    :Cmd
 STR_6423    :Cmd gauche
 STR_6424    :Cmd droite
 STR_6425    :Joystick gauche
-STR_6426    :Joystick droite
+STR_6426    :Joystick droit
 STR_6427    :Joystick haut
 STR_6428    :Joystick bas
 STR_6429    :Joystick {INT32}
 STR_6430    :Bouton gauche souris
-STR_6431    :Bouton droite souris
+STR_6431    :Bouton droit de la souris
 STR_6432    :Bouton souris {INT32}
 STR_6433    :Supprimer
 STR_6434    :Supprimer toutes les combinaisons pour ce raccourci.
@@ -3430,7 +3430,7 @@ STR_6439    :Inspecteur de cases — Permuter la visibilité
 STR_6440    :Eau transparente
 STR_6441    :Au moins un objet de surface d’allée (hors file d’attente) doit être sélectionné.
 STR_6442    :Au moins un objet de surface de file d’attente doit être sélectionné.
-STR_6443    :Au moins un object de rambarde doit être sélectionné.
+STR_6443    :Au moins un objet de rambarde doit être sélectionné.
 STR_6444    :Surfaces d’allée
 STR_6445    :Rambardes
 STR_6446    :{WINDOW_COLOUR_2}Nom de la surface : {BLACK}{STRINGID}
@@ -3475,8 +3475,8 @@ STR_6485    :Véhicules transparents
 STR_6486    :Visiteurs invisibles
 STR_6487    :Employés invisibles
 STR_6488    :{RED}Les visiteurs se plaignent de la longueur des files d’attente dans votre parc.{NEWLINE}Songez à raccourcir les files problématiques ou à augmenter la capacité des attractions.
-STR_6489    :Erreur : Version de parc incompatible
-STR_6490    :Avertissement : Version de parc semi-compatible
+STR_6489    :Erreur : version de parc incompatible
+STR_6490    :Avertissement : version de parc semi-compatible
 STR_6491    :Ce parc a été sauvegardé dans une version plus récente d’OpenRCT2. Il a été sauvegardé avec la version {INT32} et requiert au moins la version {INT32}. Vous utilisez la version {INT32}.
 STR_6492    :Ce parc a été sauvegardé dans une ancienne version d’OpenRCT2, et ne peut être ouvert avec cette version. Il a été sauvegardé avec la version {INT32}.
 STR_6493    :Ce parc a été sauvegardé dans une version plus récente d’OpenRCT2, certaines données pourraient être perdues. Il a été sauvegardé avec la version {INT32}, vous utilisez la version {INT32}.
@@ -3489,13 +3489,13 @@ STR_6499    :Type de véhicule non supporté par le format de conception de voie
 STR_6500    :Éléments de voie non supportés par le format de conception de voie
 STR_6501    :Couleur aléatoire
 STR_6502    :Entrez une valeur entre {COMMA16} et {COMMA16}
-STR_6503    :Au moins un object de station doit être selectionné
+STR_6503    :Au moins un objet de station doit être sélectionné
 STR_6504    :Au moins une surface de terrain doit être sélectionnée
 STR_6505    :Au moins un bord de terrain doit être sélectionné
-STR_6506    :Grand demi tire-bouchon (gauche)
-STR_6507    :Grand demi tire-bouchon (droite)
-STR_6508    :Demie boucle moyenne (gauche)
-STR_6509    :Demie boucle moyenne (droite)
+STR_6506    :Grand demi-tire-bouchon (gauche)
+STR_6507    :Grand demi-tire-bouchon (droite)
+STR_6508    :Demi-boucle moyenne (gauche)
+STR_6509    :Demi-boucle moyenne (droite)
 STR_6510    :Zero-G roll (gauche)
 STR_6511    :Zero-G roll (droite)
 STR_6512    :Grand zero-G roll (gauche)
@@ -3536,7 +3536,7 @@ STR_6546    :Utilise l’algorithme de calcul des intérêts de RollerCoaster Ty
 STR_6547    :Tous les décors
 STR_6548    :Afficher les rambardes aux intersections
 STR_6549    :Les objets de compatibilité ne peuvent pas être sélectionnés !
-STR_6550    :Cette entrée n’est présente que pour assurer la rétro-compatibilité avec les objets anciens ou corrompus. Elle ne peut pas être sélectionnée, seulement déselectionnée.
+STR_6550    :Cette entrée n’est présente que pour assurer la rétro-compatibilité avec les objets anciens ou corrompus. Elle ne peut pas être sélectionnée, seulement désélectionnée.
 STR_6551    :Vert militaire
 STR_6552    :Miel
 STR_6553    :Brun hâlé
@@ -3567,7 +3567,7 @@ STR_6577    :Vitesse des freins de bloc
 STR_6578    :Définit la vitesse maximale aux freins de bloc. En mode blocs de voie, les freins adjacents avec une vitesse plus faible sont liés aux freins de bloc.
 STR_6579    :La vitesse des freins de bloc sera changée à la valeur par défaut quand la conception de voie sera sauvegardée
 STR_6580    :Réinitialiser
-STR_6581    :Voulez-vous vraiment réinitialiser tous les raccourcis claviers de cet onglet ?
+STR_6581    :Voulez-vous vraiment réinitialiser tous les raccourcis clavier de cet onglet ?
 STR_6582    :Ouvrir la fenêtre des raccourcis clavier
 STR_6583    :{WINDOW_COLOUR_2}Trains inversés
 STR_6584    :Fait rouler les trains à l’envers
@@ -3580,7 +3580,7 @@ STR_6590    :Place les boutons de fenêtre (par exemple pour fermer la fenêtre)
 STR_6591    :L’employé est en train de réparer une attraction et ne peut pas être licencié.
 STR_6592    :L’employé est en train d’inspecter une attraction et ne peut pas être licencié.
 STR_6593    :Retirer les clôtures du parc
-STR_6594    :Inspecteur de cases: Permuter la pente des murs
+STR_6594    :Inspecteur de cases — Permuter la pente des murs
 STR_6595    :{WINDOW_COLOUR_2}Créé par : {BLACK}{STRING}
 STR_6596    :{WINDOW_COLOUR_2}Créé par : {BLACK}{STRING}
 STR_6597    :Paramètre invalide
@@ -3610,13 +3610,13 @@ STR_6620    :Objet introuvable !
 STR_6621    :Restreindre
 STR_6622    :Restreint l’objet à l’éditeur de scénario et au mode bac à sable
 STR_6623    :Tapez « help » pour une liste des commandes disponibles. Tapez « hide » pour cacher la console.
-STR_6624    :Inspecteur de cases : Trier les éléments
+STR_6624    :Inspecteur de cases — Trier les éléments
 STR_6625    :Couleur invalide
 STR_6626    :L’animation est retournée
 STR_6627    :Vitesse de voie trop élevée !
 STR_6628    :Ne peut être placé que sur le bord des allées !
 STR_6629    :Centrer les boutons de la barre d’outils
-STR_6630    :Ce réglage aligne horizontalement les boutons de la barre d’outil au centre de l’écran, au lieu de les répartir à gauche et à droite
+STR_6630    :Ce réglage aligne horizontalement les boutons de la barre d’outils au centre de l’écran, au lieu de les répartir à gauche et à droite
 STR_6631    :Chargement…
 STR_6632    :Vérification des fichiers d’objet…
 STR_6633    :Vérification des fichiers de scénario…
@@ -3802,8 +3802,8 @@ STR_7011    :Impossible de jouer l’enregistrement
 STR_7012    :Złoty polonais (PLN)
 STR_7013    :Remplir des zones de chemins
 STR_7014    :Je possède le jeu dans Steam, mais je ne l’ai pas encore installé.
-STR_7015    :Veuillez quitter Steam s’il est lancé, puis cliquez « OK ».
-STR_7016    :OpenRCT2 a essayé de lancer un téléchargement dans Steam. Veuillez ouvrir Steam et laisser le jeu se télécharger. Quand Steam aura terminé, cliquez « OK ».
+STR_7015    :Veuillez quitter Steam s’il est lancé, puis cliquez sur « OK ».
+STR_7016    :OpenRCT2 a essayé de lancer un téléchargement dans Steam. Veuillez ouvrir Steam et laisser le jeu se télécharger. Quand Steam aura terminé, cliquez sur « OK ».
 STR_7017    :Quitter
 STR_7023    :Rendre invisible
 STR_7024    :Rend toute l’attraction invisible
@@ -3839,7 +3839,7 @@ STR_7054    :Visiteurs sur {STRINGID}
 STR_7055    :Visiteurs dans {STRINGID}
 STR_7056    :Visiteurs à {STRINGID}
 STR_7057    :Visiteurs assis
-STR_7058    :Visiteurs étant déplacé
+STR_7058    :Visiteurs étant déplacés
 STR_7059    :Visiteurs regardant {STRINGID}
 STR_7060    :Visiteurs regardant la construction de {STRINGID}
 STR_7061    :Visiteurs regardant le décor
