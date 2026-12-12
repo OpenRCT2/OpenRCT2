@@ -48,6 +48,8 @@ namespace OpenRCT2::Scripting
             JS_CGETSET_DEF("nausea", ScRide::nausea_get, ScRide::nausea_set),
             JS_CGETSET_DEF("totalCustomers", ScRide::totalCustomers_get, ScRide::totalCustomers_set),
             JS_CGETSET_DEF("customerHistory", ScRide::customerHistory_get, nullptr),
+            JS_CGETSET_DEF("numPrimaryItemsSold", ScRide::numPrimaryItemsSold_get, nullptr),
+            JS_CGETSET_DEF("numSecondaryItemsSold", ScRide::numSecondaryItemsSold_get, nullptr),
             JS_CGETSET_DEF("buildDate", ScRide::buildDate_get, ScRide::buildDate_set),
             JS_CGETSET_DEF("age", ScRide::age_get, nullptr),
             JS_CGETSET_DEF("runningCost", ScRide::runningCost_get, ScRide::runningCost_set),
@@ -560,6 +562,18 @@ namespace OpenRCT2::Scripting
             }
         }
         return result;
+    }
+
+    JSValue ScRide::numPrimaryItemsSold_get(JSContext* ctx, JSValue thisVal)
+    {
+        auto ride = GetRide(thisVal);
+        return JS_NewInt32(ctx, ride != nullptr ? ride->numPrimaryItemsSold : 0);
+    }
+
+    JSValue ScRide::numSecondaryItemsSold_get(JSContext* ctx, JSValue thisVal)
+    {
+        auto ride = GetRide(thisVal);
+        return JS_NewInt32(ctx, ride != nullptr ? ride->numSecondaryItemsSold : 0);
     }
 
     JSValue ScRide::buildDate_get(JSContext* ctx, JSValue thisVal)
