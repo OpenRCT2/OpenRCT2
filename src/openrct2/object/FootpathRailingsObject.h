@@ -39,7 +39,7 @@ namespace OpenRCT2
         const PathRailingsDescriptor& GetDescriptor() const
         {
             return _descriptor;
-		}
+        }
         bool HasDirectionalSupports() const
         {
             return Flags.has(RailingEntryFlag::directionalSupports);
@@ -49,6 +49,7 @@ namespace OpenRCT2
         {
             return Flags.has(RailingEntryFlag::wideRailings);
         }
+
     private:
         RailingEntrySupportType ParseSupportType(std::string_view s);
     };
