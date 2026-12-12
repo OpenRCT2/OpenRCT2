@@ -358,9 +358,8 @@ static void PaintRepeatedWoodenSupports(
         if (isHalf)
         {
             // Half support (always use Base on the lowest ground tier)
-            const ImageIndex tierHalfImg = (!hasSupports && supportImages.Base != kImageIndexUndefined)
-                ? supportImages.Base
-                : supportImages.Half;
+            const ImageIndex tierHalfImg = (!hasSupports && supportImages.Base != kImageIndexUndefined) ? supportImages.Base
+                                                                                                        : supportImages.Half;
             auto imageId = imageTemplate.WithIndex(tierHalfImg);
             uint8_t boundBoxHeight = (heightSteps == 1) ? 7 : 12;
             PaintAddImageAsParent(session, imageId, { 0, 0, baseHeight }, { 32, 32, boundBoxHeight });
@@ -371,9 +370,8 @@ static void PaintRepeatedWoodenSupports(
         else
         {
             // Full support (use Base on the lowest ground tier)
-            const ImageIndex tierFullImg = (!hasSupports && supportImages.Base != kImageIndexUndefined)
-                ? supportImages.Base
-                : supportImages.Full;
+            const ImageIndex tierFullImg = (!hasSupports && supportImages.Base != kImageIndexUndefined) ? supportImages.Base
+                                                                                                        : supportImages.Full;
             auto imageId = imageTemplate.WithIndex(tierFullImg);
             uint8_t boundBoxHeight = (heightSteps == 2) ? 23 : 28;
             PaintAddImageAsParent(session, imageId, { 0, 0, baseHeight }, { 32, 32, boundBoxHeight });
@@ -384,7 +382,6 @@ static void PaintRepeatedWoodenSupports(
         hasSupports = true;
     }
 }
-
 
 /**
  * Draw special pieces, e.g. curved supports.
@@ -657,7 +654,8 @@ bool PathBoxSupportsPaintSetup(
         .Half = halfImg,
         .Flat = railings.bridgeImage + 48,
         .Slope = railings.bridgeImage + supportOrientationOffset,
-        .Base = railings.flags.has(RailingEntryFlag::directionalSupports) ? static_cast<ImageIndex>(fullImg - 16) : kImageIndexUndefined,
+        .Base = railings.flags.has(RailingEntryFlag::directionalSupports) ? static_cast<ImageIndex>(fullImg - 16)
+                                                                          : kImageIndexUndefined,
     };
 
     if (!WoodenSupportsPaintSetupCommon<11, false>(session, supportIds, height, imageTemplate, hasSupports, baseHeight))
