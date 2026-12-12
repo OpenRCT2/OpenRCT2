@@ -31,7 +31,7 @@ constexpr money64 operator""_GBP(long double money) noexcept
 
 constexpr money64 ToMoney64FromGBP(int32_t money) noexcept
 {
-    return money * 10;
+    return money * 10LL;
 }
 
 constexpr money64 ToMoney64FromGBP(int64_t money) noexcept

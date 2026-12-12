@@ -1447,7 +1447,7 @@ namespace OpenRCT2::Ui::Windows
                         [[fallthrough]];
 
                     default:
-                        value = std::clamp(MetresToBaseZ(value), kMinimumLandHeight, kMaximumLandHeight);
+                        value = std::clamp<int32_t>(MetresToBaseZ(value), kMinimumLandHeight, kMaximumLandHeight);
                         break;
                 }
             }
