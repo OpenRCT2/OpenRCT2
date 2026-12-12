@@ -32,8 +32,8 @@ namespace OpenRCT2::Ui::Windows
     // clang-format off
     static constexpr auto window_ride_refurbish_widgets = makeWidgets(
         makeWindowShim(STR_REFURBISH_RIDE, kWindowSize                                                                                                   ),
-        makeWidget    ({                     10, kWindowSize.height - 22 }, { 85, 14 }, WidgetType::button, WindowColour::primary, STR_REFURBISH         ),
-        makeWidget    ({ kWindowSize.width - 95, kWindowSize.height - 22 }, { 85, 14 }, WidgetType::button, WindowColour::primary, STR_SAVE_PROMPT_CANCEL)
+        makeWidget    ({                     10, kWindowSize.height - 22 }, { 85, kButtonFaceHeight }, WidgetType::button, WindowColour::primary, STR_REFURBISH         ),
+        makeWidget    ({ kWindowSize.width - 95, kWindowSize.height - 22 }, { 85, kButtonFaceHeight }, WidgetType::button, WindowColour::primary, STR_SAVE_PROMPT_CANCEL)
     );
     // clang-format on
 
