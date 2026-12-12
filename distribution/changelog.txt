@@ -35,14 +35,17 @@
 - Fix: [#16510] Changing the objective of a scenario does not re-evaluate loss state.
 - Fix: [#20015] When placing scenery in very high places, the height may overflow, causing buggy behaviour.
 - Fix: [#21418] Cannot place scenery in top 30 or so units, unless the terrain is raised.
+- Fix: [#21859] The number of food, drinks and souvenirs a guest has bought rolls over to 0 after 255 (original bug).
 - Fix: [#23866] The `object_count` console command stops counting at the first empty object slot.
 - Fix: [#24082] [Plugin] `objectManager.getInstalledObject()` returns null for DAT objects.
+- Fix: [#25119] Installing a CMake build made with `DISABLE_GUI` fails because the graphics files are not built.
 - Fix: [#25395] `openrct2 <command> -h` fails instead of showing help for the command, and `openrct2 -ha` leaves out the command name.
 - Fix: [#26929] Connecting to a server or plugin socket that refuses the connection is reported as connected.
 - Fix: [#26957] The frame 0 image is skipped when changing the state from `swim` to `flyAway`.
 - Fix: [#27225] News ticker is shown for a frame when opening a new park from within a park.
 - Fix: [#27279] Fixed RideSetVisibilityAction parameter name from `visiblity` to `visibility`.
 - Fix: [#27304] Left corkscrews block supports incorrectly (original bug).
+- Fix: [#27308] Hosting a server crashes when groups.json has no groups.
 - Fix: [#27319] Crash when clicking an item in the Scenery window while a search filter is active.
 - Fix: [#27353] Some hacked colours appear differently between OpenGL and software drawing modes.
 - Fix: [#27361] Clicking the lower part of a colour button in the Themes window selects the colour below it.
@@ -56,13 +59,10 @@
 - Fix: [#16807] Error messages when trying to load regular JSON files as custom objects.
 - Fix: [#18954] When researching Classic Mini Roller Coaster vehicles in Bumbly Beach, they all appear as new rides. 
 - Fix: [#21030, #26981] Slow object loading and index building when using RCT Classic or running from a Flatpak.
-- Fix: [#21859] The number of food, drinks and souvenirs a guest has bought rolls over to 0 after 255 (original bug).
 - Fix: [#24524] Some build types (like AppImage) lack information about their specific build.
-- Fix: [#25119] Installing a CMake build made with `DISABLE_GUI` fails because the graphics files are not built.
 - Fix: [#27264] Headless server crashes when loading a recolourable terrain surface.
 - Fix: [#27286] Headless servers no longer write chat logs.
 - Fix: [#27300] Walls cannot be placed on every edge of the Reverse Freefall/Air Powered flat to vertical slopes (original bug).
-- Fix: [#27308] Hosting a server crashes when groups.json has no groups.
 - Fix: [#27316] Height markers are incorrect on diagonal flat to left banked down, large gentle turn left and right banked large gentle turn pieces.
 
 0.5.6 (2026-10-10)
@@ -338,6 +338,7 @@
 0.4.30 (2026-01-04)
 ------------------------------------------------------------------------
 - Improved: [#24912] Staff now use an appropriate standing animation while waiting at level crossings.
+- Improved: [#25502] Track height markers on flat rides now more sensible.
 - Improved: [#25515] Path dragging can now be disabled via multiplayer group permissions.
 - Improved: [#25529] The map selection grid no longer redraws every frame if it has not changed.
 - Improved: [#25530] Wall dragging can now be cancelled without closing the Scenery window.
@@ -356,6 +357,7 @@
 - Fix: [#25187] On-ride photo platform does not render as ghost when placing track design.
 - Fix: [#25229] Excessive logging of game actions, reduced to top-level game actions and filters ghost related ones.
 - Fix: [#25469] Drawing in the ui.imageManager.draw callback causes an assertion.
+- Fix: [#25503] Height markers missing from some maze tiles.
 - Fix: [#25524] The track construction arrow does not immediately change position when deleting track pieces.
 - Fix: [#25552] Clear Scenery does not show an error message about insufficient money if cash is negative.
 - Fix: [#25565] Chairlift station ends are missing tunnels at certain rotations.
@@ -379,7 +381,6 @@
 - Improved: [#25028] Stalls now support colour presets, just like regular rides.
 - Improved: [#25426] Building the track designs index is now quicker.
 - Improved: [#25490] The ‘New Ride’ window can now be resized.
-- Improved: [#25502] Track height markers on flat rides now more sensible.
 - Fix: [#6228] The saved queue line path connections are not preserved when placing track designs (original bug).
 - Fix: [#14365] Track designs with scenery below the lowest track piece do not preview correctly.
 - Fix: [#25451] Dropdown item tooltips stay open if the mouse is moved over an empty space.
@@ -390,7 +391,6 @@
 - Fix: [#25480] The mini track design preview and price are misaligned in Enlarged UI mode.
 - Fix: [#25488] Crash in headless mode.
 - Fix: [#25494] The Go-Karts steep to flat track does not draw correctly in the flat side tunnel.
-- Fix: [#25503] Height markers missing from some maze tiles.
 - Fix: [#25518] The virtual floor does not draw correctly if expanded on the positive x and y axes.
 - Fix: [#25519] Crackling audio when sampling frequencies do not match.
 - Fix: [objects#401] Round tunnels on down slopes glitch.
@@ -405,6 +405,7 @@
 - Feature: [#25286] Footpath area dragging tool.
 - Feature: [#25379] Add an option to the command line screenshot function to draw debug segment heights.
 - Improved: [#21375] The `load_object` console command now allows loading JSON objects.
+- Improved: [#25192] Ride List now allows sorting by ride type.
 - Improved: [#25297] Paths on the ground in SV4/SC4 no longer block supports of the paths above.
 - Improved: [#25349] ‘Recent Messages’ window can now be fully themed.
 - Improved: [#25433] Colour dropdown now uses bigger images in Enlarged UI mode.
@@ -439,10 +440,10 @@
 
 0.4.27 (2025-10-04)
 ------------------------------------------------------------------------
+- Feature: [#25070] Allow custom number of spin frames for some types of spinning vehicles.
 - Feature: [#25218] `sprite exportobject` command, which allows extracting images from an object.
 - Feature: [#25274] New title sequence (see https://github.com/OpenRCT2/title-sequences/releases/tag/v0.4.26 for credits).
 - Improved: [#2296, #2307] The land tool now takes sloped track and paths into account when modifying land.
-- Improved: [#25192] Ride List now allows sorting by ride type.
 - Change: [#25111] Frozen guests no longer finish consuming any food or drink they are carrying.
 - Change: [#25161] Revert to the ‘fair ride price’ calculation of vanilla RCT2.
 - Change: [#25201] Ride List: put unknown popularity and satisfaction last when sorting.
@@ -473,7 +474,6 @@
 0.4.26 (2025-09-06)
 ------------------------------------------------------------------------
 - Feature: [#24949] Add an option to the command line screenshot function to draw debug bounding boxes.
-- Feature: [#25070] Allow custom number of spin frames for some types of spinning vehicles.
 - Improved: [#9890, #18714] Rides using block-sectioned operating modes can now enter simulating mode without having to complete the circuit first.
 - Improved: [#24734] Save files now use Zstd compression for faster saving and smaller files.
 - Improved: [#24890] The ride list is now searchable.
@@ -564,6 +564,7 @@
 - Fix: [#21703] Scenery wall doors get stuck open if the game is saved and loaded whilst they are open.
 - Fix: [#24456] Zoomed out vehicles on the ride window tab can sometimes draw incorrectly.
 - Fix: [#24458] Vehicles in the ride window vehicle tab are offset differently than vanilla RCT2, and the sprites are cut off at the bottom.
+- Fix: [#24527] Minor string artefacts when rebuilding scenario index.
 - Fix: [#24576] It is possible to edit open rides in certain circumstances.
 - Fix: [#24589] Music tab doesn’t fully render in multiplayer.
 - Fix: [#24615] Blank strings in Windows installer.
@@ -703,7 +704,6 @@
 - Fix: [#24009] [Plugin] The object manager API does not identify recently introduced object types.
 - Fix: [#24028] Giga and LSM Launched Coaster booster sprites have pixels that draw over transparent pixels.
 - Fix: [#24077] Track Designer crashes when clicking the park fence.
-- Fix: [#24527] Minor string artefacts when rebuilding scenario index.
 
 0.4.20 (2025-02-25)
 ------------------------------------------------------------------------
@@ -890,6 +890,7 @@
 - Feature: [#22206] Add option to randomise train or vehicle colours.
 - Feature: [#22392] [Plugin] Expose ride vehicle’s spin to the plugin API.
 - Feature: [#22414] Finance graphs can be resized.
+- Feature: [#22472] New title sequence (see https://github.com/OpenRCT2/title-sequences/releases/tag/v0.4.14 for credits).
 - Feature: [#22569] Footpath placement now respects the construction modifier keys (ctrl/shift).
 - Change: [#21189] Patches to fix scenario bugs are now described in .parkpatch files, instead of inside the code.
 - Change: [#21659] Increase the Hybrid Roller Coaster’s maximum lift speed to 17 km/h (11 mph).
@@ -926,7 +927,6 @@
 - Feature: [#22213] [Plugin] Allow plugins to focus on textboxes in custom windows.
 - Feature: [#22272] [Plugin] Expose ride vehicle’s current track type via car trackLocation.
 - Feature: [#22301] Loading save games or scenarios now indicates loading progress.
-- Feature: [#22472] New title sequence (see https://github.com/OpenRCT2/title-sequences/releases/tag/v0.4.14 for credits).
 - Feature: [OpenMusic#54] Added Progressive ride music style (feat. Approaching Nirvana).
 - Improved: [#22352] The object selection window now groups relevant object tabs together.
 - Improved: [#22357] Error messages are now themeable and easier to read.
@@ -1032,6 +1032,7 @@
 - Change: [#21866] Hide the FPS Counter when the top toolbar/widgets have been toggled off.
 - Change: [#21950] Construction and removal buttons can now be held down for repeated placement.
 - Fix: [#866] Boat Hire boats get stuck entering track (original bug).
+- Fix: [#6725] Z fighting issue with cars using animated doors.
 - Fix: [#10701] No reason specified when placing door over unsuitable track.
 - Fix: [#18723, #21870] Attempting to demolish a flat ride in pause mode allows you to place multiple copies.
 - Fix: [#19559] Custom rides with long descriptions extend into lower widgets.
@@ -1061,9 +1062,9 @@
 - Improved: [objects#313] buildMenuPriority for dodgems and flying saucers vehicles.
 - Change: [#21529] Classify “Southern Sands”, “Tiny Towers”, “Nevermore Park”, “Pacifica” as expert scenarios.
 - Fix: [#910] Extra viewport does not preserve the location when rotating.
-- Fix: [#6725] Z fighting issue with cars using animated doors.
 - Fix: [#18413] Crash when mouse over a hacked train.
 - Fix: [#20338] Cannot select Scenery Picker or Scatter Tool when the scenery recolouring tool is active.
+- Fix: [#21289] Text overlaps and overflows in the map window for some languages.
 - Fix: [#21317] Track designer allows proceeding without an object selected.
 - Fix: [#21360] If the object selection is missing certain types, the Object Selection window will switch to an incorrect tab.
 - Fix: [#21419] Cannot place walls underground beneath sloped tiles with clearance checks disabled.
@@ -1108,11 +1109,11 @@
 - Fix: [#20164] Grass and Rock terrain objects cannot be de-selected.
 - Fix: [#20907] RCT1/AA scenarios use the 4-across train for the Inverted Roller Coaster.
 - Fix: [#21037] Map animations in the title sequence are stuck.
+- Fix: [#21039] Text rendering bleeds pixels through windows.
 - Fix: [#21208] Error message will stay open only for a brief moment when the game has been running a while.
 - Fix: [#21220] When creating a new park from a SC4 file, the localised park name is not applied.
 - Fix: [#21286] Cannot build unbanking turns with RCT1 vehicles.
 - Fix: [#21288] Text overlaps in the “About ‘OpenRCT2’” window for Arabic, Chinese, Japanese, Korean and Vietnamese.
-- Fix: [#21289] Text overlaps and overflows in the map window for some languages.
 - Fix: [#21310] Some half loop elements require more clearance than their upward/downward counterparts.
 - Fix: [#21318] Virtual Floor for building scenery is not properly invalidated.
 - Fix: [#21330] Tooltips from dropdown widgets have the wrong position.
@@ -1143,7 +1144,6 @@
 - Fix: [#20628] Moving caret using Ctrl+left can move too far when using a multibyte grapheme.
 - Fix: [#20631] IME window not positioned correctly.
 - Fix: [#20845] Trying to save under a folder with no write permissions causes a crash.
-- Fix: [#21039] Text rendering bleeds pixels through windows.
 - Fix: [#21054] “No entrance” style is selected by default in the track designer.
 - Fix: [#21145] [Plugin] setInterval/setTimeout handle conflict.
 - Fix: [#21157] [Plugin] Widgets do not redraw correctly when updating disabled or visibility state.
@@ -1214,6 +1214,7 @@
 - Fix: [#19735] Server unable to advertise to master server after a connection loss.
 - Fix: [#19822] Tile inspector does not deep copy banners.
 - Fix: [#19823] Parkobj: disallow overriding objects of different object types.
+- Fix: [#19832] Some scenery group items missing from all scenery tab.
 - Fix: [#19878] Unresearched scenery can be placed via prebuilt rides.
 - Fix: [#20083] Cannot use terrain surfaces with ID > 32 and terrain edges with ID > 16.
 - Fix: [#20089] Potential crash when a window is closed from another window.
@@ -1279,7 +1280,6 @@
 - Fix: [#19767] No message when path is not connected to ride exit and is therefore unreachable for mechanics.
 - Fix: [#19800] Crash when displaying station stats with more than 62 stations.
 - Fix: [#19801] The in-game load/save window cannot be resized anymore.
-- Fix: [#19832] Some scenery group items missing from all scenery tab.
 - Fix: [#19854] Looping Coaster trains clipping through steep quarter turns down.
 - Fix: [#19858] Issue drawing simulate flag icon on alternate colour palettes.
 - Fix: [#19901] Random shop colours never assigning last colour.
@@ -1970,6 +1970,7 @@
 - Feature: [#12347] The ‘About OpenRCT2’ window now has a link to the OpenRCT2 Discord Server.
 - Feature: [#12591] Show authors of an object on the object selection dialog.
 - Improved: [#3205] Make handymen less likely to get stuck in ride queues.
+- Improved: [#6024] The close button in the object selection now advances to the next step.
 - Improved: [#6530] Allow water and land height changes on park borders.
 - Improved: [#8110] OpenRCT2 now uses a single directory name for title sequences instead of three.
 - Improved: [#11390] Build hash written to screenshot metadata.
@@ -2040,7 +2041,6 @@
 - Feature: [#11272] Option for toggling notifications for ‘Ride casualties’ and ‘Stuck or stalled vehicles’.
 - Feature: [#11281] add_news_item command for console.
 - Feature: [#11300] Add powered launch and reverse incline launched shuttle mode to the Stand-Up Roller Coaster (for RCT1 parity).
-- Improved: [#6024] The close button in the object selection now advances to the next step.
 - Improved: [#11157] Slimmer virtual floor lines.
 - Fix: [#475] Water sides drawn incorrectly (original bug).
 - Fix: [#6123, #7907, #9472, #11028] Cannot build some track designs with 4 stations (original bug).
@@ -2086,11 +2086,14 @@
 - Fix: [#7784] Vehicle tab takes 1st car colour instead of tab_vehicle’s colour.
 - Fix: [#7854] Cannot build a custom spiral roller coaster design.
 - Fix: [#7854] Empty entries in spiral roller coaster designs list.
+- Fix: [#8064] Ride construction errors shown as (undefined string).
 - Fix: [#8151] Game freezes upon demolishing mazes at odd heights.
 - Fix: [#8875] RCT1 competition scenarios are classified incorrectly.
 - Fix: [#10176] Mistake in the sprite for the land tool’s 6x6 grid.
 - Fix: [#10196] Doors unable to be placed at end of track corners.
 - Fix: [#10228] Can’t import RCT1 Deluxe from Steam.
+- Fix: [#10249] Desync because of ride crashes and simulation mode.
+- Fix: [#10256] Desync because of advancing ahead of server ticks during map change.
 - Fix: [#10313] Path furniture can be placed on level crossings.
 - Fix: [#10325] Crash when banners have no text.
 - Fix: [#10376] No ratings generated when a shop and track intersect.
@@ -2153,8 +2156,6 @@
 - Fix: [#10036] Do not allocate large chunks of memory for save file classification.
 - Fix: [#10106] Ride circuits should not be used for modes that do not support it.
 - Fix: [#10149] Desync in headless mode with rides that create smoke particles.
-- Fix: [#10249] Desync because of ride crashes and simulation mode.
-- Fix: [#10256] Desync because of advancing ahead of server ticks during map change.
 
 0.2.3 (2019-07-10)
 ------------------------------------------------------------------------
@@ -2194,7 +2195,6 @@
 - Fix: [#7878] Scroll shortcut keys ignore SHIFT/CTRL/ALT modifiers.
 - Fix: [#7884] Unfinished preserved rides can be demolished with quick demolish.
 - Fix: [#7913] RCT1/RCT2 title sequence timing is off.
-- Fix: [#8064] Ride construction errors shown as (undefined string).
 - Fix: [#8219] Faulty folder recreation in ‘save’ folder.
 - Fix: [#8480, #8535] Crash when mirroring track design.
 - Fix: [#8507] Incorrect change in vehicle rolling direction.
@@ -2643,10 +2643,12 @@
 - Fix: [#4512] Invisible map edge tiles corrupted.
 - Fix: [#5009] Ride rating calculations can overflow.
 - Fix: [#5253] RCT1 park value conversion factor too high.
+- Fix: [#5381] Game crashes in scenario editor when scenery or pathing is clicked on when no objects loaded.
 - Fix: [#5400] New Ride window does not focus properly on newly invented ride.
 - Fix: [#5489] Sprite index crash for car view on car ride.
 - Fix: [#5730] Unable to uncheck ‘No money’ in the Scenario Editor.
 - Fix: [#5750] Game freezes when ride queue linked list is corrupted.
+- Fix: [#5787] Opening an incomplete ride moves the viewport to unrelated place.
 - Fix: [#5819] Vertical multi-dimension coaster tunnels drawn incorrectly.
 - Fix: Non-invented vehicles can be used via track designs in select-by-track-type mode.
 - Fix: Track components added by OpenRCT2 are now usable in older scenarios.
@@ -2714,7 +2716,6 @@
 - Feature: [#4916] FreeBSD support.
 - Feature: [#4963] Add boosters (from RCT1 and RCTC).
 - Feature: [#5113] Entertainers are now hired with a random costume.
-- Feature: [#5222] Added Catalan translation.
 - Improved: [#4847] Guest / staff pathfinding.
 - Improved: [#4938] Checksum calculations speeded up.
 - Improved: [#5007] Vehicles and functioning rides are now imported when loading SC4 / SV4 parks.
@@ -2729,8 +2730,6 @@
 - Fix: [#5003] Able to remove entrance/exit of unedittable rides (such as in Volcania).
 - Fix: [#5096] Failure to open parks with out of bounds sprite coordinates.
 - Fix: [#5114] Some entertainer costumes never select-able.
-- Fix: [#5381] Game crashes in scenario editor when scenery or pathing is clicked on when no objects loaded.
-- Fix: [#5787] Opening an incomplete ride moves the viewport to unrelated place.
 
 0.0.5 (2016-12-27)
 ------------------------------------------------------------------------
@@ -2791,6 +2790,7 @@ This is the first fully implemented version of OpenRCT2. RCT2.EXE is no longer r
 - Fix: [#3824] Segfault when passing invalid arguments to ride set type.
 - Fix: [#3858] Tooltip shown when hovering over title logo.
 - Fix: [#3915] Restore horizontal and vertical scrollbar behaviour from RCT2 when clicking on one of the scrollbars.
+- Fix: [#4134] Can’t enable park-wide photo price for log flume and river rapids.
 - Fix: Lay-down Roller Coasters from RCT1 saves are imported with an incorrect vehicle type (not reported).
 - Fix: High lateral G-forces penalty applied too early (not reported).
 
@@ -2860,7 +2860,6 @@ This is the first fully implemented version of OpenRCT2. RCT2.EXE is no longer r
 - Fix: [#3015] Walls in SC4/SV4 files are not imported correctly.
 - Fix: [#3063] Search exe directory for SSL bundle as well as CWD.
 - Fix: [#3120] Negative cash in finance window is not red.
-- Fix: [#4134] Can’t enable park-wide photo price for log flume and river rapids.
 - Fix: Dated autosave files are not created on OSX and Linux.
 - Fix: Title sequence directories are not deleted when title sequence is deleted on OSX and Linux.
 - Fix: Tile not highlighted when placing staff members.
