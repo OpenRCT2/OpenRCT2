@@ -35,10 +35,10 @@ namespace OpenRCT2
 
     // List of currency formats
     // TODO: refactor into getter
-    extern CurrencyDescriptor CurrencyDescriptors[EnumValue(CurrencyType::count)];
+    extern CurrencyDescriptor gCurrencyDescriptors[EnumValue(CurrencyType::count)];
 
     /**
-     * Loads custom currency saved parameters into {@link CurrencyDescriptors}'
+     * Loads custom currency saved parameters into {@link gCurrencyDescriptors}'
      * custom currency entry
      */
     void CurrencyLoadCustomCurrencyConfig();

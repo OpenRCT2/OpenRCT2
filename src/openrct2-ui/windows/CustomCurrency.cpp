@@ -9,6 +9,7 @@
 
 #include <openrct2-ui/UiStringIds.h>
 #include <openrct2-ui/interface/Dropdown.h>
+#include <openrct2-ui/interface/Theme.h>
 #include <openrct2-ui/interface/Widget.h>
 #include <openrct2-ui/interface/Window.h>
 #include <openrct2-ui/windows/Windows.h>
@@ -24,16 +25,18 @@
 namespace OpenRCT2::Ui::Windows
 {
     static constexpr StringId kWindowTitle = STR_CUSTOM_CURRENCY_WINDOW_TITLE;
-    static constexpr ScreenSize kWindowSize = { 400, 100 };
+    static constexpr ScreenSize kWindowSize = { 375, 85 };
 
     enum WindowCustomCurrencyWidgetIdx : WidgetIndex
     {
         WIDX_BACKGROUND,
         WIDX_TITLE,
         WIDX_CLOSE,
+        WIDX_RATE_LABEL,
         WIDX_RATE,
         WIDX_RATE_UP,
         WIDX_RATE_DOWN,
+        WIDX_SYMBOL_TEXT_LABEL,
         WIDX_SYMBOL_TEXT,
         WIDX_AFFIX_DROPDOWN,
         WIDX_AFFIX_DROPDOWN_BUTTON,
@@ -42,10 +45,11 @@ namespace OpenRCT2::Ui::Windows
     // clang-format off
     static constexpr auto window_custom_currency_widgets = makeWidgets(
         makeWindowShim(kWindowTitle, kWindowSize),
-        makeHoldableSpinnerWidgets({100, 30}, {101, 11}, WidgetType::spinner,      WindowColour::secondary, kStringIdEmpty     ), // NB: 3 widgets
-        makeWidget                ({120, 50}, { 81, 11}, WidgetType::button,       WindowColour::secondary, kStringIdEmpty     ),
-        makeWidget                ({220, 50}, {131, 11}, WidgetType::dropdownMenu, WindowColour::secondary                     ),
-        makeWidget                ({339, 51}, { 11,  9}, WidgetType::button,       WindowColour::secondary, STR_DROPDOWN_GLYPH )
+        makeWidget                ({ 10, 31}, { 85, kLabelHeight     }, WidgetType::label,        WindowColour::secondary, STR_RATE           ),
+        makeHoldableSpinnerWidgets({100, 30}, {101, kSpinnerHeight   }, WidgetType::spinner,      WindowColour::secondary, kStringIdEmpty     ), // NB: 3 widgets
+        makeWidget                ({ 10, 51}, {105, kLabelHeight     }, WidgetType::label,        WindowColour::secondary, STR_CURRENCY_SYMBOL_TEXT           ),
+        makeWidget                ({120, 50}, { 81, kButtonFaceHeight}, WidgetType::textBox,      WindowColour::secondary, kStringIdEmpty     ),
+        makeDropdownWidgets       ({220, 50}, {131, kDropdownHeight  }, WidgetType::dropdownMenu, WindowColour::secondary, STR_PREFIX         )  // NB: 2 widgets
     );
     // clang-format on
 
@@ -58,15 +62,12 @@ namespace OpenRCT2::Ui::Windows
         {
             setWidgets(window_custom_currency_widgets);
             WindowInitScrollWidgets(*this);
-            colours[0] = Drawing::Colour::lightBrown;
-            colours[1] = Drawing::Colour::lightBrown;
-            colours[2] = Drawing::Colour::lightBrown;
         }
 
         void onMouseDown(WidgetIndex widgetIndex) override
         {
-            auto* widget = &widgets[widgetIndex - 1];
             auto* windowMgr = GetWindowManager();
+            auto& currency = gCurrencyDescriptors[EnumValue(CurrencyType::custom)];
 
             switch (widgetIndex)
             {
@@ -74,42 +75,38 @@ namespace OpenRCT2::Ui::Windows
                     close();
                     break;
                 case WIDX_RATE_UP:
-                    CurrencyDescriptors[EnumValue(CurrencyType::custom)].rate += 1;
-                    Config::Get().general.customCurrencyRate = CurrencyDescriptors[EnumValue(CurrencyType::custom)].rate;
+                    gCurrencyDescriptors[EnumValue(CurrencyType::custom)].rate += 1;
+                    Config::Get().general.customCurrencyRate = currency.rate;
                     Config::Save();
                     windowMgr->InvalidateAll();
                     break;
                 case WIDX_RATE_DOWN:
-                    if (CurrencyDescriptors[EnumValue(CurrencyType::custom)].rate > 1)
+                    if (currency.rate > 1)
                     {
-                        CurrencyDescriptors[EnumValue(CurrencyType::custom)].rate -= 1;
-                        Config::Get().general.customCurrencyRate = CurrencyDescriptors[EnumValue(CurrencyType::custom)].rate;
+                        currency.rate -= 1;
+                        Config::Get().general.customCurrencyRate = currency.rate;
                         Config::Save();
                         windowMgr->InvalidateAll();
                     }
                     break;
                 case WIDX_AFFIX_DROPDOWN_BUTTON:
+                {
                     gDropdown.items[0] = Dropdown::MenuLabel(STR_PREFIX);
                     gDropdown.items[1] = Dropdown::MenuLabel(STR_SUFFIX);
 
+                    const auto& widget = widgets[widgetIndex - 1];
                     WindowDropdownShowTextCustomWidth(
-                        { windowPos.x + widget->left, windowPos.y + widget->top }, widget->height(), colours[1], 0, {}, 2,
-                        widget->width() - 4);
+                        { windowPos.x + widget.left, windowPos.y + widget.top }, widget.height(), colours[1], 0, {}, 2,
+                        widget.width() - 4);
 
-                    if (CurrencyDescriptors[EnumValue(CurrencyType::custom)].affix_unicode == CurrencyAffix::prefix)
-                    {
-                        gDropdown.items[0].setChecked(true);
-                    }
-                    else
-                    {
-                        gDropdown.items[1].setChecked(true);
-                    }
-
+                    gDropdown.items[0].setChecked(currency.affix_unicode == CurrencyAffix::prefix);
+                    gDropdown.items[1].setChecked(currency.affix_unicode == CurrencyAffix::suffix);
                     break;
+                }
                 case WIDX_SYMBOL_TEXT:
                     WindowTextInputRawOpen(
                         this, WIDX_SYMBOL_TEXT, STR_CUSTOM_CURRENCY_SYMBOL_INPUT_TITLE, STR_CUSTOM_CURRENCY_SYMBOL_INPUT_DESC,
-                        {}, CurrencyDescriptors[EnumValue(CurrencyType::custom)].symbol_unicode, kCurrencySymbolMaxSize);
+                        {}, currency.symbol_unicode, kCurrencySymbolMaxSize);
                     break;
             }
         }
@@ -121,7 +118,7 @@ namespace OpenRCT2::Ui::Windows
                 case WIDX_RATE:
                     WindowTextInputOpen(
                         this, WIDX_RATE, STR_RATE_INPUT_TITLE, STR_RATE_INPUT_DESC, {}, STR_FORMAT_INTEGER,
-                        static_cast<uint32_t>(CurrencyDescriptors[EnumValue(CurrencyType::custom)].rate),
+                        static_cast<uint32_t>(gCurrencyDescriptors[EnumValue(CurrencyType::custom)].rate),
                         kCurrencyRateMaxNumDigits);
                     break;
             }
@@ -134,18 +131,19 @@ namespace OpenRCT2::Ui::Windows
 
             if (widgetIndex == WIDX_AFFIX_DROPDOWN_BUTTON)
             {
+                auto& currency = gCurrencyDescriptors[EnumValue(CurrencyType::custom)];
                 if (dropdownIndex == 0)
                 {
-                    CurrencyDescriptors[EnumValue(CurrencyType::custom)].affix_ascii = CurrencyAffix::prefix;
-                    CurrencyDescriptors[EnumValue(CurrencyType::custom)].affix_unicode = CurrencyAffix::prefix;
+                    currency.affix_ascii = CurrencyAffix::prefix;
+                    currency.affix_unicode = CurrencyAffix::prefix;
                 }
                 else if (dropdownIndex == 1)
                 {
-                    CurrencyDescriptors[EnumValue(CurrencyType::custom)].affix_ascii = CurrencyAffix::suffix;
-                    CurrencyDescriptors[EnumValue(CurrencyType::custom)].affix_unicode = CurrencyAffix::suffix;
+                    currency.affix_ascii = CurrencyAffix::suffix;
+                    currency.affix_unicode = CurrencyAffix::suffix;
                 }
 
-                Config::Get().general.customCurrencyAffix = CurrencyDescriptors[EnumValue(CurrencyType::custom)].affix_unicode;
+                Config::Get().general.customCurrencyAffix = currency.affix_unicode;
                 Config::Save();
 
                 auto* windowMgr = GetWindowManager();
@@ -159,29 +157,25 @@ namespace OpenRCT2::Ui::Windows
                 return;
 
             auto* windowMgr = GetWindowManager();
+            auto& currency = gCurrencyDescriptors[EnumValue(CurrencyType::custom)];
 
             switch (widgetIndex)
             {
                 case WIDX_SYMBOL_TEXT:
-                    String::safeUtf8Copy(
-                        CurrencyDescriptors[EnumValue(CurrencyType::custom)].symbol_unicode, std::string(text).c_str(),
-                        kCurrencySymbolMaxSize);
+                    String::safeUtf8Copy(currency.symbol_unicode, std::string(text).c_str(), kCurrencySymbolMaxSize);
 
-                    Config::Get().general.customCurrencySymbol = CurrencyDescriptors[EnumValue(CurrencyType::custom)]
-                                                                     .symbol_unicode;
-
+                    Config::Get().general.customCurrencySymbol = currency.symbol_unicode;
                     Config::Save();
 
                     windowMgr->InvalidateAll();
                     break;
 
                 case WIDX_RATE:
-                    const auto res = String::tryParse<int32_t>(text);
-                    if (res.has_value())
+                    const auto rate = String::tryParse<int32_t>(text);
+                    if (rate.has_value() && *rate > 0)
                     {
-                        int32_t rate = res.value();
-                        CurrencyDescriptors[EnumValue(CurrencyType::custom)].rate = rate;
-                        Config::Get().general.customCurrencyRate = CurrencyDescriptors[EnumValue(CurrencyType::custom)].rate;
+                        currency.rate = *rate;
+                        Config::Get().general.customCurrencyRate = currency.rate;
                         Config::Save();
                         windowMgr->InvalidateAll();
                     }
@@ -189,35 +183,27 @@ namespace OpenRCT2::Ui::Windows
             }
         }
 
-        void onDraw(Drawing::RenderTarget& rt) override
+        void onPrepareDraw() override
         {
+            auto& currency = gCurrencyDescriptors[EnumValue(CurrencyType::custom)];
+
             _spinnerValue = FormatStringID(STR_CURRENCY_FORMAT, 10.00_GBP);
             widgets[WIDX_RATE].setString(_spinnerValue.c_str());
+
+            widgets[WIDX_AFFIX_DROPDOWN].setString(currency.affix_unicode == CurrencyAffix::prefix ? STR_PREFIX : STR_SUFFIX);
+            widgets[WIDX_SYMBOL_TEXT].setString(currency.symbol_unicode);
+        }
+
+        void onDraw(Drawing::RenderTarget& rt) override
+        {
             drawWidgets(rt);
 
-            auto screenCoords = windowPos + ScreenCoordsXY{ 10, 18 + widgets[WIDX_TITLE].height() - 1 };
-
-            drawText(rt, screenCoords, STR_RATE, { colours[1] });
-
-            int32_t baseExchange = CurrencyDescriptors[EnumValue(CurrencyType::pounds)].rate;
+            auto& currency = gCurrencyDescriptors[EnumValue(CurrencyType::custom)];
             auto ft = Formatter();
-            ft.Add<int32_t>(baseExchange);
-            drawText(rt, screenCoords + ScreenCoordsXY{ 200, 0 }, STR_CUSTOM_CURRENCY_EQUIVALENCY, ft, { colours[1] });
+            ft.Add<int32_t>(currency.rate);
 
-            screenCoords.y += 20;
-
-            drawText(rt, screenCoords, STR_CURRENCY_SYMBOL_TEXT, { colours[1] });
-
-            screenCoords = windowPos + ScreenCoordsXY{ widgets[WIDX_SYMBOL_TEXT].left + 1, widgets[WIDX_SYMBOL_TEXT].top };
-
-            drawText(rt, screenCoords, CurrencyDescriptors[EnumValue(CurrencyType::custom)].symbol_unicode, { colours[1] });
-
-            auto drawPos = windowPos
-                + ScreenCoordsXY{ widgets[WIDX_AFFIX_DROPDOWN].left + 1, widgets[WIDX_AFFIX_DROPDOWN].top };
-            StringId stringId = (CurrencyDescriptors[EnumValue(CurrencyType::custom)].affix_unicode == CurrencyAffix::prefix)
-                ? STR_PREFIX
-                : STR_SUFFIX;
-            drawText(rt, drawPos, stringId, { colours[1] });
+            auto screenCoords = windowPos + ScreenCoordsXY{ 210, widgets[WIDX_RATE_LABEL].top };
+            drawText(rt, screenCoords, STR_CUSTOM_CURRENCY_EQUIVALENCY, ft, { colours[1] });
         }
     };
 

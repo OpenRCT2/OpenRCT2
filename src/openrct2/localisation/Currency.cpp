@@ -21,7 +21,7 @@
 namespace OpenRCT2
 {
     // clang-format off
-    CurrencyDescriptor CurrencyDescriptors[EnumValue(CurrencyType::count)] = {
+    CurrencyDescriptor gCurrencyDescriptors[EnumValue(CurrencyType::count)] = {
         {   "GBP",  10,     CurrencyAffix::prefix,    u8"£",      CurrencyAffix::suffix,    "GBP",  STR_POUNDS          },  // British Pound
         {   "USD",  10,     CurrencyAffix::prefix,    u8"$",      CurrencyAffix::prefix,    "$",    STR_DOLLARS         },  // US Dollar
         {   "FRF",  10,     CurrencyAffix::suffix,    u8"F",      CurrencyAffix::suffix,    "F",    STR_FRANC           },  // French Franc
@@ -46,20 +46,21 @@ namespace OpenRCT2
 
     void CurrencyLoadCustomCurrencyConfig()
     {
-        CurrencyDescriptors[EnumValue(CurrencyType::custom)].rate = Config::Get().general.customCurrencyRate;
-        CurrencyDescriptors[EnumValue(CurrencyType::custom)].affix_unicode = Config::Get().general.customCurrencyAffix;
-        if (!Config::Get().general.customCurrencySymbol.empty())
-        {
-            String::safeUtf8Copy(
-                CurrencyDescriptors[EnumValue(CurrencyType::custom)].symbol_unicode,
-                Config::Get().general.customCurrencySymbol.c_str(), kCurrencySymbolMaxSize);
-        }
+        auto& config = Config::Get().general;
+        auto& currency = gCurrencyDescriptors[EnumValue(CurrencyType::custom)];
+        currency.affix_unicode = config.customCurrencyAffix;
+
+        if (config.customCurrencyRate > 0)
+            currency.rate = config.customCurrencyRate;
+
+        if (!config.customCurrencySymbol.empty())
+            String::safeUtf8Copy(currency.symbol_unicode, config.customCurrencySymbol.c_str(), kCurrencySymbolMaxSize);
     }
 
     money64 StringToMoney(const char* string_to_monetise)
     {
         const char* decimal_char = LanguageGetString(STR_LOCALE_DECIMAL_POINT);
-        const CurrencyDescriptor* currencyDesc = &CurrencyDescriptors[EnumValue(Config::Get().general.currencyFormat)];
+        const CurrencyDescriptor* currencyDesc = &gCurrencyDescriptors[EnumValue(Config::Get().general.currencyFormat)];
         char processedString[128] = {};
 
         Guard::Assert(strlen(string_to_monetise) < sizeof(processedString));
@@ -149,7 +150,7 @@ namespace OpenRCT2
             return;
         }
 
-        const CurrencyDescriptor& currencyDesc = CurrencyDescriptors[EnumValue(Config::Get().general.currencyFormat)];
+        const CurrencyDescriptor& currencyDesc = gCurrencyDescriptors[EnumValue(Config::Get().general.currencyFormat)];
 
         const char* sign = amount >= 0 ? "" : "-";
         const uint64_t a = std::abs(amount) * currencyDesc.rate;
