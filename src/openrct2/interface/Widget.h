@@ -258,6 +258,7 @@ namespace OpenRCT2
     constexpr ScreenSize kCloseButtonSizeTouch = { 21, kTitleHeightLarge - 2 };
 
     constexpr int32_t kScrollableRowHeight = 12;
+    constexpr uint8_t kLabelHeight = 12;
     constexpr uint8_t kListRowHeight = 12;
     constexpr uint8_t kTableCellHeight = 12;
     constexpr uint8_t kButtonFaceHeight = 14;
