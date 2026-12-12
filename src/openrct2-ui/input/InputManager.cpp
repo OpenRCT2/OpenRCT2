@@ -346,6 +346,11 @@ void InputManager::process(const InputEvent& e)
             return;
         }
 
+        if (e.textInputActive)
+        {
+            return;
+        }
+
         if (e.deviceKind == InputDeviceKind::keyboard)
         {
             auto* windowMgr = GetWindowManager();

@@ -42,6 +42,7 @@ namespace OpenRCT2::Ui
         uint32_t modifiers;
         uint32_t button;
         InputEventState state;
+        bool textInputActive{};
         int16_t axisValue{}; // For analogue stick values (-32768 to 32767)
     };
 
