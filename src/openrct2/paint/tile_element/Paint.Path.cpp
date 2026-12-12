@@ -181,27 +181,35 @@ static void PathPaintSlopedFences(
     {
         case 0:
             PaintAddImageAsParent(
-                session, imageId.WithIndexOffset(8 + queueOffset), { 0, edgeMin, height }, { { 0, edgeMin, height + 2 }, { 32, 1, 23 } });
+                session, imageId.WithIndexOffset(8 + queueOffset), { 0, edgeMin, height },
+                { { 0, edgeMin, height + 2 }, { 32, 1, 23 } });
             PaintAddImageAsParent(
-                session, imageId.WithIndexOffset(8 + queueOffset), { 0, edgeMax, height }, { { 0, bbMax, height + 2 }, { 32, 1, 23 } });
+                session, imageId.WithIndexOffset(8 + queueOffset), { 0, edgeMax, height },
+                { { 0, bbMax, height + 2 }, { 32, 1, 23 } });
             break;
         case 1:
             PaintAddImageAsParent(
-                session, imageId.WithIndexOffset(7 + queueOffset), { edgeMin, 0, height }, { { edgeMin, 0, height + 2 }, { 1, 32, 23 } });
+                session, imageId.WithIndexOffset(7 + queueOffset), { edgeMin, 0, height },
+                { { edgeMin, 0, height + 2 }, { 1, 32, 23 } });
             PaintAddImageAsParent(
-                session, imageId.WithIndexOffset(7 + queueOffset), { edgeMax, 0, height }, { { bbMax, 0, height + 2 }, { 1, 32, 23 } });
+                session, imageId.WithIndexOffset(7 + queueOffset), { edgeMax, 0, height },
+                { { bbMax, 0, height + 2 }, { 1, 32, 23 } });
             break;
         case 2:
             PaintAddImageAsParent(
-                session, imageId.WithIndexOffset(9 + queueOffset), { 0, edgeMin, height }, { { 0, edgeMin, height + 2 }, { 32, 1, 23 } });
+                session, imageId.WithIndexOffset(9 + queueOffset), { 0, edgeMin, height },
+                { { 0, edgeMin, height + 2 }, { 32, 1, 23 } });
             PaintAddImageAsParent(
-                session, imageId.WithIndexOffset(9 + queueOffset), { 0, edgeMax, height }, { { 0, bbMax, height + 2 }, { 32, 1, 23 } });
+                session, imageId.WithIndexOffset(9 + queueOffset), { 0, edgeMax, height },
+                { { 0, bbMax, height + 2 }, { 32, 1, 23 } });
             break;
         case 3:
             PaintAddImageAsParent(
-                session, imageId.WithIndexOffset(6 + queueOffset), { edgeMin, 0, height }, { { edgeMin, 0, height + 2 }, { 1, 32, 23 } });
+                session, imageId.WithIndexOffset(6 + queueOffset), { edgeMin, 0, height },
+                { { edgeMin, 0, height + 2 }, { 1, 32, 23 } });
             PaintAddImageAsParent(
-                session, imageId.WithIndexOffset(6 + queueOffset), { edgeMax, 0, height }, { { bbMax, 0, height + 2 }, { 1, 32, 23 } });
+                session, imageId.WithIndexOffset(6 + queueOffset), { edgeMax, 0, height },
+                { { bbMax, 0, height + 2 }, { 1, 32, 23 } });
             break;
     }
 }
@@ -241,7 +249,8 @@ static void PathPaintFencesAndQueueBannersQueue(
                 PaintAddImageAsParent(
                     session, imageId.WithIndexOffset(17), { 0, edgeMin, height }, { { 0, edgeMin, height + 2 }, { 26, 1, 7 } });
                 PaintAddImageAsParent(
-                    session, imageId.WithIndexOffset(18), { edgeMax, 0, height }, { { bbMax, edgeMin, height + 2 }, { 1, 27, 7 } });
+                    session, imageId.WithIndexOffset(18), { edgeMax, 0, height },
+                    { { bbMax, edgeMin, height + 2 }, { 1, 27, 7 } });
                 PaintAddImageAsParent(
                     session, imageId.WithIndexOffset(25), { 0, 0, height }, { { 0, bbMax, height + 2 }, { 4, 4, 7 } });
                 break;
@@ -269,7 +278,8 @@ static void PathPaintFencesAndQueueBannersQueue(
                 if (pathElement.hasJunctionRailings())
                 {
                     PaintAddImageAsParent(
-                        session, imageId.WithIndexOffset(15), { 0, edgeMin, height }, { { 0, edgeMin, height + 2 }, { 32, 1, 7 } });
+                        session, imageId.WithIndexOffset(15), { 0, edgeMin, height },
+                        { { 0, edgeMin, height + 2 }, { 32, 1, 7 } });
                     PaintAddImageAsParent(
                         session, imageId.WithIndexOffset(25), { 0, 0, height }, { { 0, bbMax, height + 2 }, { 4, 4, 7 } });
                     PaintAddImageAsParent(
@@ -300,7 +310,8 @@ static void PathPaintFencesAndQueueBannersQueue(
                 if (pathElement.hasJunctionRailings())
                 {
                     PaintAddImageAsParent(
-                        session, imageId.WithIndexOffset(14), { edgeMax, 0, height }, { { bbMax, 0, height + 2 }, { 1, 32, 7 } });
+                        session, imageId.WithIndexOffset(14), { edgeMax, 0, height },
+                        { { bbMax, 0, height + 2 }, { 1, 32, 7 } });
                     PaintAddImageAsParent(
                         session, imageId.WithIndexOffset(24), { 0, 0, height }, { { 0, 0, height + 2 }, { 4, 4, 7 } });
                     PaintAddImageAsParent(
@@ -311,7 +322,8 @@ static void PathPaintFencesAndQueueBannersQueue(
                 PaintAddImageAsParent(
                     session, imageId.WithIndexOffset(16), { edgeMin, 0, height }, { { edgeMin, 0, height + 2 }, { 1, 26, 7 } });
                 PaintAddImageAsParent(
-                    session, imageId.WithIndexOffset(19), { 0, edgeMax, height }, { { edgeMin, bbMax, height + 2 }, { 27, 1, 7 } });
+                    session, imageId.WithIndexOffset(19), { 0, edgeMax, height },
+                    { { edgeMin, bbMax, height + 2 }, { 27, 1, 7 } });
                 PaintAddImageAsParent(
                     session, imageId.WithIndexOffset(27), { 0, 0, height }, { { bbMax, 0, height + 2 }, { 4, 4, 7 } });
                 break;
@@ -319,7 +331,8 @@ static void PathPaintFencesAndQueueBannersQueue(
                 if (pathElement.hasJunctionRailings())
                 {
                     PaintAddImageAsParent(
-                        session, imageId.WithIndexOffset(15), { 0, edgeMax, height }, { { 0, bbMax, height + 2 }, { 32, 1, 7 } });
+                        session, imageId.WithIndexOffset(15), { 0, edgeMax, height },
+                        { { 0, bbMax, height + 2 }, { 32, 1, 7 } });
                     PaintAddImageAsParent(
                         session, imageId.WithIndexOffset(24), { 0, 0, height }, { { 0, 0, height + 2 }, { 4, 4, 7 } });
                     PaintAddImageAsParent(
@@ -330,7 +343,8 @@ static void PathPaintFencesAndQueueBannersQueue(
                 if (pathElement.hasJunctionRailings())
                 {
                     PaintAddImageAsParent(
-                        session, imageId.WithIndexOffset(14), { edgeMin, 0, height }, { { edgeMin, 0, height + 2 }, { 1, 32, 7 } });
+                        session, imageId.WithIndexOffset(14), { edgeMin, 0, height },
+                        { { edgeMin, 0, height + 2 }, { 1, 32, 7 } });
                     PaintAddImageAsParent(
                         session, imageId.WithIndexOffset(26), { 0, 0, height }, { { bbMax, bbMax, height + 2 }, { 4, 4, 7 } });
                     PaintAddImageAsParent(
@@ -435,7 +449,8 @@ static void PathPaintFencesAndQueueBannersNonQueue(
                 PaintAddImageAsParent(
                     session, imageId.WithIndexOffset(3), { 0, edgeMin, height }, { { 0, edgeMin, height + 2 }, { 26, 1, 7 } });
                 PaintAddImageAsParent(
-                    session, imageId.WithIndexOffset(4), { edgeMax, 0, height }, { { bbMax, edgeMin, height + 2 }, { 1, 27, 7 } });
+                    session, imageId.WithIndexOffset(4), { edgeMax, 0, height },
+                    { { bbMax, edgeMin, height + 2 }, { 1, 27, 7 } });
                 if (!(drawnCorners & FOOTPATH_CORNER_0))
                 {
                     PaintAddImageAsParent(
@@ -468,7 +483,8 @@ static void PathPaintFencesAndQueueBannersNonQueue(
                 PaintAddImageAsParent(
                     session, imageId.WithIndexOffset(2), { edgeMin, 0, height }, { { edgeMin, 0, height + 2 }, { 1, 26, 7 } });
                 PaintAddImageAsParent(
-                    session, imageId.WithIndexOffset(5), { 0, edgeMax, height }, { { edgeMin, bbMax, height + 2 }, { 27, 1, 7 } });
+                    session, imageId.WithIndexOffset(5), { 0, edgeMax, height },
+                    { { edgeMin, bbMax, height + 2 }, { 27, 1, 7 } });
                 if (!(drawnCorners & FOOTPATH_CORNER_2))
                 {
                     PaintAddImageAsParent(
