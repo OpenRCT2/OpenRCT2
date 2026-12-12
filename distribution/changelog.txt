@@ -162,6 +162,7 @@
 
 0.5.4 (2026-08-02)
 ------------------------------------------------------------------------
+- Feature: [#26675] [Plugin] Add automation APIs: ride reliability, guest count and income metrics, station queue time, readonly `context.gameSpeed`, and `FootpathElement.isAdditionFull`.
 - Improved: [#26560] [Plugin] Scripts can now be used to trigger saving a game (limited to the user save folder).
 - Improved: [#26638] Guests will no longer watch rides while they’re underground.
 - Improved: [#26747] Exporting a sprite file now also outputs a JSON file, allowing for round-trip conversions.
@@ -183,7 +184,6 @@
 ------------------------------------------------------------------------
 - Feature: [#26308] Add all new track pieces to the inverted roller coaster.
 - Feature: [#26442] Add cheat to disable grass growing.
-- Feature: [#26675] [Plugin] Add automation APIs: ride reliability, guest count and income metrics, station queue time, readonly `context.gameSpeed`, `riderefurbish` game action, `map.getElementsInRect`, `map.getGuestsInRect`, and `FootpathElement.isAdditionFull`.
 - Improved: [#7921] On Linux, RCT2 and RCT1 installs in Wine are now automatically detected.
 - Improved: [#26325] Changing the train type, length, or direction no longer resets the number of laps if there is just one train.
 - Improved: [objects#437] Re-order St. Basil’s Cathedral pieces to be more consistent.
@@ -622,6 +622,7 @@
 
 0.4.22 (2025-05-04)
 ------------------------------------------------------------------------
+- Feature: [#24146] [Plugin] Add APIs for colouring balloons and setting the value of money effects.
 - Feature: [#24206] [Plugin] Add APIs for breaking down rides, reading the current breakdown, and for fixing broken down rides.
 - Improved: [#20073] The OpenGL drawing engine now supports screen invalidation which avoids the redrawing of unchanged regions.
 - Improved: [#21767] RCT Classic for macOS can now be used as the source game.
@@ -660,7 +661,6 @@
 - Feature: [#22646] New scenario files now contain a minimap image, shown in the scenario selection window.
 - Feature: [#23774] Climates can now be customised using objects.
 - Feature: [#23876] New park save files now contain a preview image, shown in the load/save window.
-- Feature: [#24146] [Plugin] Add APIs for colouring balloons and setting the value of money effects.
 - Improved: [#24078] Handrails on Wooden Roller Coaster station sprites with no platforms have been removed.
 - Improved: [objects#379] Add additional colour schemes to Mine Train.
 - Change: [#23932] The land rights window now checks “Land Owned” by default.
@@ -1004,6 +1004,7 @@
 - Fix: [#14630] Non-ASCII thousands and decimal separators not processed correctly.
 - Fix: [#21496] Some RCT1 scenery is hidden after saving and reloading.
 - Fix: [#21533] Support glitches on Hybrid Coaster.
+- Fix: [#21627] [Plugin] Banners are properly created or deleted when tile elements are changed by plugins.
 - Fix: [#21974] No reason specified when attempting to place benches, lamps, or bins on path with no unconnected edges (original bug).
 - Fix: [#21987] [Plugin] API cannot handle negative removal prices.
 - Fix: [#22008] Uninverted Lay-down roller coaster uses the wrong support type.
@@ -1070,7 +1071,6 @@
 - Fix: [#21434] Number of guests overflows in objective text.
 - Fix: [#21522] Supports for 3×3 turns and 45 degree turns on the Hybrid Coaster and Wooden Roller Coaster not drawn correctly.
 - Fix: [#21543] Crash with creating a TrackIterator with invalid arguments.
-- Fix: [#21627] [Plugin] Banners are properly created or deleted when tile elements are changed by plugins.
 - Fix: [#21635] Tile inspector hotkey can set wall slope for non-slopeable objects.
 - Fix: [#21641] Crash when creating track iterator from an invalid tile element.
 - Fix: [#21652] Dialog window to confirm overwriting files does not apply the theme colours correctly.
@@ -1200,6 +1200,7 @@
 0.4.6 (2023-09-03)
 ------------------------------------------------------------------------
 - Feature: [#15660] Ability to show window buttons on the left.
+- Feature: [#19979] Add plugin API for scenery groups.
 - Feature: [#20680] New title sequences (https://github.com/OpenRCT2/title-sequences/releases/tag/v0.4.6).
 - Feature: [OpenMusic#41] Official Title Theme by Allister Brimble.
 - Improved: [#20119, #20243] Add new colour presets to several roller coasters (using the new colours).
@@ -1252,7 +1253,6 @@
 - Feature: [#19446] Add new colour options to colour dropdown.
 - Feature: [#19547] Add large sloped turns to hybrid coaster and single rail coaster.
 - Feature: [#19930] Add plugin APIs for research.
-- Feature: [#19979] Add plugin API for scenery groups.
 - Feature: [OpenMusic#25] Added Prehistoric ride music style.
 - Feature: [OpenMusic#26] Fairground Organ style 2 with new recordings from Herman’s 35er Voigt (Previously known as Bressingham Voigt).
 - Feature: [OpenMusic#28] Add Ragtime style 2 ride music.
