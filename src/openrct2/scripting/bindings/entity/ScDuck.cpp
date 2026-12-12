@@ -156,8 +156,7 @@ namespace OpenRCT2::Scripting
         auto newState = getDuckStateFromName(name);
         if (newState == std::nullopt)
         {
-            JS_ThrowPlainError(ctx, "Invalid animation for this duck (%s)", name.data());
-            return JS_EXCEPTION;
+            return JS_ThrowPlainError(ctx, "Invalid animation for this duck (%s)", name.data());
         }
 
         auto duck = getDuck(thisVal);

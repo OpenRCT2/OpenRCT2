@@ -107,8 +107,7 @@ namespace OpenRCT2::Scripting
             auto count = JSToOptionalInt64(ctx, argv[0], "count");
             if (!start.has_value() || !count.has_value())
             {
-                JS_ThrowPlainError(ctx, "Invalid argument");
-                return JS_EXCEPTION;
+                return JS_ThrowPlainError(ctx, "Invalid argument");
             }
 
             ImageList range(start.value(), count.value());
@@ -117,8 +116,7 @@ namespace OpenRCT2::Scripting
             auto plugin = scriptEngine.GetExecInfo().GetCurrentPlugin();
             if (!FreeCustomImages(plugin, range))
             {
-                JS_ThrowPlainError(ctx, "This plugin did not allocate the specified image range.");
-                return JS_EXCEPTION;
+                return JS_ThrowPlainError(ctx, "This plugin did not allocate the specified image range.");
             }
 
             return JS_UNDEFINED;
@@ -147,8 +145,7 @@ namespace OpenRCT2::Scripting
             auto plugin = scriptEngine.GetExecInfo().GetCurrentPlugin();
             if (!DoesPluginOwnImage(plugin, id))
             {
-                JS_ThrowPlainError(ctx, "This plugin did not allocate the specified image range.");
-                return JS_EXCEPTION;
+                return JS_ThrowPlainError(ctx, "This plugin did not allocate the specified image range.");
             }
 
             try
@@ -157,8 +154,7 @@ namespace OpenRCT2::Scripting
             }
             catch (const std::exception& e)
             {
-                JS_ThrowInternalError(ctx, "%s", e.what());
-                return JS_EXCEPTION;
+                return JS_ThrowInternalError(ctx, "%s", e.what());
             }
             return JS_UNDEFINED;
         }
@@ -170,8 +166,7 @@ namespace OpenRCT2::Scripting
             auto height = JSToOptionalInt64(ctx, argv[1], "height");
             if (!width.has_value() || !height.has_value())
             {
-                JS_ThrowPlainError(ctx, "Invalid size argument");
-                return JS_EXCEPTION;
+                return JS_ThrowPlainError(ctx, "Invalid size argument");
             }
             JSCallback callback(ctx, argv[2]);
 
@@ -179,8 +174,7 @@ namespace OpenRCT2::Scripting
             auto plugin = scriptEngine.GetExecInfo().GetCurrentPlugin();
             if (!DoesPluginOwnImage(plugin, id))
             {
-                JS_ThrowPlainError(ctx, "This plugin did not allocate the specified image range.");
-                return JS_EXCEPTION;
+                return JS_ThrowPlainError(ctx, "This plugin did not allocate the specified image range.");
             }
 
             JSDrawCustomImage(
