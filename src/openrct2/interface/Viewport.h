@@ -10,6 +10,7 @@
 #pragma once
 
 #include "../core/FlagHolder.hpp"
+#include "../drawing/ImageIndexType.h"
 #include "../interface/ScreenCoords.hpp"
 #include "../interface/ViewportFlags.h"
 #include "../interface/ZoomLevel.h"
@@ -22,6 +23,7 @@
 
 struct PaintSession;
 struct PaintStruct;
+struct PaintRecordedColumn;
 
 namespace OpenRCT2::Drawing
 {
@@ -164,6 +166,38 @@ namespace OpenRCT2
     void ViewportRotateSingle(WindowBase* window, int32_t direction);
     void ViewportRotateAll(int32_t direction);
     void ViewportRender(Drawing::RenderTarget& rt, const Viewport* viewport);
+
+    // Draws one viewport its own way, from its real paint: every image painted for it, in order. While it does,
+    // the drawing engines repaint the whole screen each frame and its window is painted whole, even where opaque
+    // windows cover it, so each frame paints the viewport once and completely, recording its images instead of
+    // drawing them.
+    struct IViewportPaintRecorder
+    {
+        virtual ~IViewportPaintRecorder() = default;
+
+        // The viewport to record, or nullptr for none (main thread)
+        virtual const Viewport* GetRecordedViewport() = 0;
+
+        // The viewport was painted (main thread): draws it into rt, which holds the viewport's pixels, or returns
+        // false to have the game draw the recorded images. It paints in columns, which each sort on their own, so an
+        // image across several is in each, and only a column's own order holds within it. The structs the images
+        // point to last until this returns. The weather's gloom and floating text are drawn over it afterwards.
+        virtual bool DrawViewport(
+            const Viewport& viewport, const PaintRecordedColumn* columns, size_t columnCount, Drawing::RenderTarget& rt)
+            = 0;
+
+        // An image's pixels changed, or its index now holds another image (objects loaded or unloaded), so anything
+        // kept of it is stale (main thread)
+        virtual void InvalidateImage([[maybe_unused]] ImageIndex image)
+        {
+        }
+    };
+
+    void ViewportSetPaintRecorder(IViewportPaintRecorder* recorder);
+    // Whether a recorder wants the viewport (any viewport for nullptr)
+    bool ViewportIsRecorded(const Viewport* viewport);
+    // Tells the recorder an image changed (DrawingEngineInvalidateImage)
+    void ViewportInvalidateRecordedImage(ImageIndex image);
 
     CoordsXYZ ViewportAdjustForMapHeight(const ScreenCoordsXY& startCoords, uint8_t rotation);
 

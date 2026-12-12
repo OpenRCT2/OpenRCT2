@@ -13,6 +13,7 @@
 #include "../drawing/Drawing.h"
 #include "../interface/ScreenCoords.hpp"
 #include "../interface/Screenshot.h"
+#include "../interface/Viewport.h"
 #include "../platform/Platform.h"
 #include "../ui/UiContext.h"
 #include "IDrawingContext.h"
@@ -128,6 +129,7 @@ bool DrawingEngineHasDirtyOptimisations()
 
 void DrawingEngineInvalidateImage(uint32_t image)
 {
+    ViewportInvalidateRecordedImage(image);
     auto drawingEngine = GetDrawingEngine();
     if (drawingEngine != nullptr)
     {

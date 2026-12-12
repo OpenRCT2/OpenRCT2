@@ -14,6 +14,7 @@
 #include "../core/Numerics.hpp"
 #include "../interface/ColourWithFlags.h"
 #include "../interface/Screenshot.h"
+#include "../interface/Viewport.h"
 #include "../interface/Window.h"
 #include "../scenes/intro/IntroScene.h"
 #include "BlendColourMap.h"
@@ -187,7 +188,8 @@ void X8DrawingEngine::EndDraw()
 
 void X8DrawingEngine::PaintWindows()
 {
-    if (gPaintForceRedraw)
+    // A recorded viewport is drawn from each frame's paint, so it is painted every frame
+    if (gPaintForceRedraw || ViewportIsRecorded(nullptr))
     {
         WindowUpdateAllViewports();
         WindowDrawAll(_mainRT, 0, 0, _width, _height);

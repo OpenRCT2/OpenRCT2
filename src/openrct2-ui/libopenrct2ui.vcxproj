@@ -103,6 +103,9 @@
     <ClInclude Include="ProvisionalElements.h" />
     <ClInclude Include="SDLException.h" />
     <ClInclude Include="TextComposition.h" />
+    <ClInclude Include="spatial\DepthBuffer.h" />
+    <ClInclude Include="spatial\Spatial.h" />
+    <ClInclude Include="spatial\SpatialScene.h" />
     <ClInclude Include="title\TitleSequencePlayer.h" />
     <ClInclude Include="Ui.h" />
     <ClInclude Include="UiContext.h" />
@@ -165,6 +168,9 @@
     <ClCompile Include="ProvisionalElements.cpp" />
     <ClCompile Include="SDLException.cpp" />
     <ClCompile Include="TextComposition.cpp" />
+    <ClCompile Include="spatial\DepthBuffer.cpp" />
+    <ClCompile Include="spatial\Spatial.cpp" />
+    <ClCompile Include="spatial\SpatialScene.cpp" />
     <ClCompile Include="title\TitleSequencePlayer.cpp" />
     <ClCompile Include="Ui.cpp" />
     <ClCompile Include="UiContext.Android.cpp" />
