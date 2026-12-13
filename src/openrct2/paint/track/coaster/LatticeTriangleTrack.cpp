@@ -23,24 +23,24 @@ using namespace OpenRCT2;
 static constexpr TunnelGroup kTunnelGroup = TunnelGroup::square;
 
 // Closed block brakes and regular brakes use the same images
-static constexpr uint32_t LATTICE_TRIANGLE_BRAKE_SW_NE_OPEN_1 = 18076;
-static constexpr uint32_t LATTICE_TRIANGLE_BRAKE_NW_SE_OPEN_1 = 18077;
-static constexpr uint32_t LATTICE_TRIANGLE_BRAKE_SW_NE_CLOSED_1 = 18078;
-static constexpr uint32_t LATTICE_TRIANGLE_BRAKE_NW_SE_CLOSED_1 = 18079;
-static constexpr uint32_t LATTICE_TRIANGLE_BRAKE_SW_NE_OPEN_2 = 18080;
-static constexpr uint32_t LATTICE_TRIANGLE_BRAKE_NW_SE_OPEN_2 = 18081;
-static constexpr uint32_t LATTICE_TRIANGLE_BRAKE_SW_NE_CLOSED_2 = 18082;
-static constexpr uint32_t LATTICE_TRIANGLE_BRAKE_NW_SE_CLOSED_2 = 18083;
+static constexpr uint32_t kLatticeTriangleBrakeSwNeOpen1 = 18076;
+static constexpr uint32_t kLatticeTriangleBrakeNwSeOpen1 = 18077;
+static constexpr uint32_t kLatticeTriangleBrakeSwNeClosed1 = 18078;
+static constexpr uint32_t kLatticeTriangleBrakeNwSeClosed1 = 18079;
+static constexpr uint32_t kLatticeTriangleBrakeSwNeOpen2 = 18080;
+static constexpr uint32_t kLatticeTriangleBrakeNwSeOpen2 = 18081;
+static constexpr uint32_t kLatticeTriangleBrakeSwNeClosed2 = 18082;
+static constexpr uint32_t kLatticeTriangleBrakeNwSeClosed2 = 18083;
 
 static constexpr uint32_t kLatticeTriangleBrakeImages[kNumOrthogonalDirections][2][2] = {
-    { { LATTICE_TRIANGLE_BRAKE_SW_NE_OPEN_1, LATTICE_TRIANGLE_BRAKE_SW_NE_OPEN_2 },
-      { LATTICE_TRIANGLE_BRAKE_SW_NE_CLOSED_1, LATTICE_TRIANGLE_BRAKE_SW_NE_CLOSED_2 } },
-    { { LATTICE_TRIANGLE_BRAKE_NW_SE_OPEN_1, LATTICE_TRIANGLE_BRAKE_NW_SE_OPEN_2 },
-      { LATTICE_TRIANGLE_BRAKE_NW_SE_CLOSED_1, LATTICE_TRIANGLE_BRAKE_NW_SE_CLOSED_2 } },
-    { { LATTICE_TRIANGLE_BRAKE_SW_NE_OPEN_1, LATTICE_TRIANGLE_BRAKE_SW_NE_OPEN_2 },
-      { LATTICE_TRIANGLE_BRAKE_SW_NE_CLOSED_1, LATTICE_TRIANGLE_BRAKE_SW_NE_CLOSED_2 } },
-    { { LATTICE_TRIANGLE_BRAKE_NW_SE_OPEN_1, LATTICE_TRIANGLE_BRAKE_NW_SE_OPEN_2 },
-      { LATTICE_TRIANGLE_BRAKE_NW_SE_CLOSED_1, LATTICE_TRIANGLE_BRAKE_NW_SE_CLOSED_2 } },
+    { { kLatticeTriangleBrakeSwNeOpen1, kLatticeTriangleBrakeSwNeOpen2 },
+      { kLatticeTriangleBrakeSwNeClosed1, kLatticeTriangleBrakeSwNeClosed2 } },
+    { { kLatticeTriangleBrakeNwSeOpen1, kLatticeTriangleBrakeNwSeOpen2 },
+      { kLatticeTriangleBrakeNwSeClosed1, kLatticeTriangleBrakeNwSeClosed2 } },
+    { { kLatticeTriangleBrakeSwNeOpen1, kLatticeTriangleBrakeSwNeOpen2 },
+      { kLatticeTriangleBrakeSwNeClosed1, kLatticeTriangleBrakeSwNeClosed2 } },
+    { { kLatticeTriangleBrakeNwSeOpen1, kLatticeTriangleBrakeNwSeOpen2 },
+      { kLatticeTriangleBrakeNwSeClosed1, kLatticeTriangleBrakeNwSeClosed2 } },
 };
 
 /* first level : open, closed
@@ -4370,19 +4370,19 @@ static void LatticeTriangleTrackBrakes(
         case 0:
         case 2:
             PaintAddImageAsParentRotated(
-                session, direction, session.TrackColours.WithIndex(LATTICE_TRIANGLE_BRAKE_SW_NE_CLOSED_1), { 0, 0, height },
+                session, direction, session.TrackColours.WithIndex(kLatticeTriangleBrakeSwNeClosed1), { 0, 0, height },
                 { { 0, 6, height }, { 32, 20, 3 } });
             PaintAddImageAsParentRotated(
-                session, direction, session.TrackColours.WithIndex(LATTICE_TRIANGLE_BRAKE_SW_NE_CLOSED_2), { 0, 0, height },
+                session, direction, session.TrackColours.WithIndex(kLatticeTriangleBrakeSwNeClosed2), { 0, 0, height },
                 { { 0, 27, height + 5 }, { 32, 1, 11 } });
             break;
         case 1:
         case 3:
             PaintAddImageAsParentRotated(
-                session, direction, session.TrackColours.WithIndex(LATTICE_TRIANGLE_BRAKE_NW_SE_CLOSED_1), { 0, 0, height },
+                session, direction, session.TrackColours.WithIndex(kLatticeTriangleBrakeNwSeClosed1), { 0, 0, height },
                 { { 0, 6, height }, { 32, 20, 3 } });
             PaintAddImageAsParentRotated(
-                session, direction, session.TrackColours.WithIndex(LATTICE_TRIANGLE_BRAKE_NW_SE_CLOSED_2), { 0, 0, height },
+                session, direction, session.TrackColours.WithIndex(kLatticeTriangleBrakeNwSeClosed2), { 0, 0, height },
                 { { 0, 27, height + 5 }, { 32, 1, 11 } });
             break;
     }

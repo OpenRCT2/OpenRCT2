@@ -22,16 +22,16 @@ using namespace OpenRCT2;
 
 static constexpr TunnelGroup kTunnelGroup = TunnelGroup::standard;
 
-static constexpr uint32_t STAND_UP_BLOCK_BRAKE_SW_NE_OPEN = 25571;
-static constexpr uint32_t STAND_UP_BLOCK_BRAKE_NW_SE_OPEN = 25572;
-static constexpr uint32_t STAND_UP_BLOCK_BRAKE_SW_NE_CLOSED = 25573;
-static constexpr uint32_t STAND_UP_BLOCK_BRAKE_NW_SE_CLOSED = 25574;
+static constexpr uint32_t kStandUpBlockBrakeSwNeOpen = 25571;
+static constexpr uint32_t kStandUpBlockBrakeNwSeOpen = 25572;
+static constexpr uint32_t kStandUpBlockBrakeSwNeClosed = 25573;
+static constexpr uint32_t kStandUpBlockBrakeNwSeClosed = 25574;
 
 static constexpr uint32_t kStandUpBlockBrakeImages[kNumOrthogonalDirections][2] = {
-    { STAND_UP_BLOCK_BRAKE_SW_NE_OPEN, STAND_UP_BLOCK_BRAKE_SW_NE_CLOSED },
-    { STAND_UP_BLOCK_BRAKE_NW_SE_OPEN, STAND_UP_BLOCK_BRAKE_NW_SE_CLOSED },
-    { STAND_UP_BLOCK_BRAKE_SW_NE_OPEN, STAND_UP_BLOCK_BRAKE_SW_NE_CLOSED },
-    { STAND_UP_BLOCK_BRAKE_NW_SE_OPEN, STAND_UP_BLOCK_BRAKE_NW_SE_CLOSED },
+    { kStandUpBlockBrakeSwNeOpen, kStandUpBlockBrakeSwNeClosed },
+    { kStandUpBlockBrakeNwSeOpen, kStandUpBlockBrakeNwSeClosed },
+    { kStandUpBlockBrakeSwNeOpen, kStandUpBlockBrakeSwNeClosed },
+    { kStandUpBlockBrakeNwSeOpen, kStandUpBlockBrakeNwSeClosed },
 };
 
 static constexpr const uint32_t kStandupRCDiagBrakeImages[kNumOrthogonalDirections] = {

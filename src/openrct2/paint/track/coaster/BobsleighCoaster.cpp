@@ -21,16 +21,16 @@ using namespace OpenRCT2;
 
 static constexpr TunnelGroup kTunnelGroup = TunnelGroup::standard;
 
-static constexpr uint32_t BOBSLEIGH_BLOCK_BRAKE_SW_NE_OPEN = 14586;
-static constexpr uint32_t BOBSLEIGH_BLOCK_BRAKE_NW_SE_OPEN = 14587;
-static constexpr uint32_t BOBSLEIGH_BLOCK_BRAKE_SW_NE_CLOSED = 14588;
-static constexpr uint32_t BOBSLEIGH_BLOCK_BRAKE_NW_SE_CLOSED = 14589;
+static constexpr uint32_t kBobsleighBlockBrakeSwNeOpen = 14586;
+static constexpr uint32_t kBobsleighBlockBrakeNwSeOpen = 14587;
+static constexpr uint32_t kBobsleighBlockBrakeSwNeClosed = 14588;
+static constexpr uint32_t kBobsleighBlockBrakeNwSeClosed = 14589;
 
 static constexpr uint32_t kBobsleighBlockBrakeImages[kNumOrthogonalDirections][2] = {
-    { BOBSLEIGH_BLOCK_BRAKE_SW_NE_OPEN, BOBSLEIGH_BLOCK_BRAKE_SW_NE_CLOSED },
-    { BOBSLEIGH_BLOCK_BRAKE_NW_SE_OPEN, BOBSLEIGH_BLOCK_BRAKE_NW_SE_CLOSED },
-    { BOBSLEIGH_BLOCK_BRAKE_SW_NE_OPEN, BOBSLEIGH_BLOCK_BRAKE_SW_NE_CLOSED },
-    { BOBSLEIGH_BLOCK_BRAKE_NW_SE_OPEN, BOBSLEIGH_BLOCK_BRAKE_NW_SE_CLOSED },
+    { kBobsleighBlockBrakeSwNeOpen, kBobsleighBlockBrakeSwNeClosed },
+    { kBobsleighBlockBrakeNwSeOpen, kBobsleighBlockBrakeNwSeClosed },
+    { kBobsleighBlockBrakeSwNeOpen, kBobsleighBlockBrakeSwNeClosed },
+    { kBobsleighBlockBrakeNwSeOpen, kBobsleighBlockBrakeNwSeClosed },
 };
 
 /** rct2: 0x006FE5B4 */

@@ -24,15 +24,15 @@ using namespace OpenRCT2;
 
 static constexpr TunnelGroup kTunnelGroup = TunnelGroup::square;
 
-static constexpr uint32_t MULTI_DIM_STATION_BLOCK_BRAKE_SW_NE_OPEN = 15812;
-static constexpr uint32_t MULTI_DIM_STATION_BLOCK_BRAKE_NW_SE_OPEN = 15813;
-static constexpr uint32_t MULTI_DIM_STATION_BLOCK_BRAKE_SW_NE_CLOSED = 15814;
-static constexpr uint32_t MULTI_DIM_STATION_BLOCK_BRAKE_NW_SE_CLOSED = 15815;
+static constexpr uint32_t kMultiDimStationBlockBrakeSwNeOpen = 15812;
+static constexpr uint32_t kMultiDimStationBlockBrakeNwSeOpen = 15813;
+static constexpr uint32_t kMultiDimStationBlockBrakeSwNeClosed = 15814;
+static constexpr uint32_t kMultiDimStationBlockBrakeNwSeClosed = 15815;
 
-static constexpr uint32_t MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_SW_NE_OPEN = 16220;
-static constexpr uint32_t MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_NW_SE_OPEN = 16221;
-static constexpr uint32_t MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_SW_NE_CLOSED = 16222;
-static constexpr uint32_t MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_NW_SE_CLOSED = 16223;
+static constexpr uint32_t kMultiDimNonInvertedBlockBrakeSwNeOpen = 16220;
+static constexpr uint32_t kMultiDimNonInvertedBlockBrakeNwSeOpen = 16221;
+static constexpr uint32_t kMultiDimNonInvertedBlockBrakeSwNeClosed = 16222;
+static constexpr uint32_t kMultiDimNonInvertedBlockBrakeNwSeClosed = 16223;
 
 static constexpr const uint32_t MultidimDiagBrakeImages[kNumOrthogonalDirections] = {
     SPR_TRACKS_MULTIDIM_UPRIGHT_DIAG_BRAKES,
@@ -156,16 +156,16 @@ static void MultiDimensionRCTrackStation(
 
     static constexpr uint32_t imageIds[2][kNumOrthogonalDirections][3] = {
         {
-            { 15810, MULTI_DIM_STATION_BLOCK_BRAKE_SW_NE_OPEN, MULTI_DIM_STATION_BLOCK_BRAKE_SW_NE_CLOSED },
-            { 15811, MULTI_DIM_STATION_BLOCK_BRAKE_NW_SE_OPEN, MULTI_DIM_STATION_BLOCK_BRAKE_NW_SE_CLOSED },
-            { 15810, MULTI_DIM_STATION_BLOCK_BRAKE_SW_NE_OPEN, MULTI_DIM_STATION_BLOCK_BRAKE_SW_NE_CLOSED },
-            { 15811, MULTI_DIM_STATION_BLOCK_BRAKE_NW_SE_OPEN, MULTI_DIM_STATION_BLOCK_BRAKE_NW_SE_CLOSED },
+            { 15810, kMultiDimStationBlockBrakeSwNeOpen, kMultiDimStationBlockBrakeSwNeClosed },
+            { 15811, kMultiDimStationBlockBrakeNwSeOpen, kMultiDimStationBlockBrakeNwSeClosed },
+            { 15810, kMultiDimStationBlockBrakeSwNeOpen, kMultiDimStationBlockBrakeSwNeClosed },
+            { 15811, kMultiDimStationBlockBrakeNwSeOpen, kMultiDimStationBlockBrakeNwSeClosed },
         },
         {
-            { 16218, MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_SW_NE_OPEN, MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_SW_NE_CLOSED },
-            { 16219, MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_NW_SE_OPEN, MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_NW_SE_CLOSED },
-            { 16218, MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_SW_NE_OPEN, MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_SW_NE_CLOSED },
-            { 16219, MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_NW_SE_OPEN, MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_NW_SE_CLOSED },
+            { 16218, kMultiDimNonInvertedBlockBrakeSwNeOpen, kMultiDimNonInvertedBlockBrakeSwNeClosed },
+            { 16219, kMultiDimNonInvertedBlockBrakeNwSeOpen, kMultiDimNonInvertedBlockBrakeNwSeClosed },
+            { 16218, kMultiDimNonInvertedBlockBrakeSwNeOpen, kMultiDimNonInvertedBlockBrakeSwNeClosed },
+            { 16219, kMultiDimNonInvertedBlockBrakeNwSeOpen, kMultiDimNonInvertedBlockBrakeNwSeClosed },
         }
     };
 
@@ -7396,10 +7396,10 @@ static void MultiDimensionRCTrackBlockBrakes(
     bool isClosed = trackElement.isBrakeClosed();
 
     static constexpr uint32_t imageIds[kNumOrthogonalDirections][2] = {
-        { MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_SW_NE_OPEN, MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_SW_NE_CLOSED },
-        { MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_NW_SE_OPEN, MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_NW_SE_CLOSED },
-        { MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_SW_NE_OPEN, MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_SW_NE_CLOSED },
-        { MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_NW_SE_OPEN, MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_NW_SE_CLOSED },
+        { kMultiDimNonInvertedBlockBrakeSwNeOpen, kMultiDimNonInvertedBlockBrakeSwNeClosed },
+        { kMultiDimNonInvertedBlockBrakeNwSeOpen, kMultiDimNonInvertedBlockBrakeNwSeClosed },
+        { kMultiDimNonInvertedBlockBrakeSwNeOpen, kMultiDimNonInvertedBlockBrakeSwNeClosed },
+        { kMultiDimNonInvertedBlockBrakeNwSeOpen, kMultiDimNonInvertedBlockBrakeNwSeClosed },
     };
 
     PaintAddImageAsParentRotated(
