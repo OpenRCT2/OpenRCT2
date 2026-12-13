@@ -9,7 +9,12 @@
 
 #include "JobPool.h"
 
+#include "../platform/Platform.h"
+
 #include <cassert>
+#include <format>
+
+using namespace OpenRCT2;
 
 JobPool::TaskData::TaskData(std::function<void()> workFn, std::function<void()> completionFn)
     : WorkFn(std::move(workFn))
@@ -17,12 +22,13 @@ JobPool::TaskData::TaskData(std::function<void()> workFn, std::function<void()> 
 {
 }
 
-JobPool::JobPool(size_t maxThreads)
+JobPool::JobPool(const char* poolName, size_t maxThreads)
 {
     maxThreads = std::min<size_t>(maxThreads, std::max(1u, std::thread::hardware_concurrency()));
+    _threads.reserve(maxThreads);
     for (size_t n = 0; n < maxThreads; n++)
     {
-        _threads.emplace_back(&JobPool::ProcessQueue, this);
+        _threads.emplace_back(&JobPool::ProcessQueue, this, poolName, n);
     }
 }
 
@@ -97,8 +103,10 @@ bool JobPool::IsBusy()
     return _processing != 0 || !_pending.empty();
 }
 
-void JobPool::ProcessQueue()
+void JobPool::ProcessQueue(const char* poolName, size_t threadIndex)
 {
+    Platform::SetThreadName(std::format("{} #{}", poolName, threadIndex + 1).c_str());
+
     std::unique_lock lock(_mutex);
     do
     {

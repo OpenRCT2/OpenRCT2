@@ -909,7 +909,7 @@ namespace OpenRCT2
         bool useMultithreading = Config::Get().general.multiThreading;
         if (useMultithreading && _paintJobs == nullptr)
         {
-            _paintJobs = std::make_unique<JobPool>();
+            _paintJobs = std::make_unique<JobPool>("VportPaint");
         }
         else if (useMultithreading == false && _paintJobs != nullptr)
         {

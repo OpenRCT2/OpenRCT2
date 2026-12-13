@@ -9,10 +9,13 @@
 
 #pragma once
 
+#include "../platform/Platform.h"
+
 #include <algorithm>
 #include <atomic>
 #include <condition_variable>
 #include <deque>
+#include <format>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -184,9 +187,9 @@ namespace OpenRCT2
             // Adjust the number of threads if needed.
             const auto numThreads = std::min(threadsAvailable, 2u);
 
-            for (auto i = 0u; i < numThreads; ++i)
+            for (size_t i = 0u; i < numThreads; ++i)
             {
-                _workThreads.emplace_back([this] { processJobs(); });
+                _workThreads.emplace_back(&BackgroundWorker::processJobs, this, i);
             }
         }
 
@@ -295,8 +298,10 @@ namespace OpenRCT2
         }
 
     private:
-        void processJobs()
+        void processJobs(size_t threadIndex)
         {
+            Platform::SetThreadName(std::format("BG Worker #{}", threadIndex + 1).c_str());
+
             while (true)
             {
                 std::shared_ptr<Detail::JobBase> job;

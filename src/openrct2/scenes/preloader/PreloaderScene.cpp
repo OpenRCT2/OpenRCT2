@@ -23,7 +23,7 @@ using namespace OpenRCT2;
 
 PreloaderScene::PreloaderScene(IContext& context)
     : Scene(context)
-    , _jobs(1)
+    , _jobs("Preloader", 1)
 {
 }
 

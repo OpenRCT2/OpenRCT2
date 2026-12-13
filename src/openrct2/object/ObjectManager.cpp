@@ -650,7 +650,7 @@ namespace OpenRCT2
             };
 
             // Dispatch loading the objects
-            JobPool jobs{};
+            JobPool jobs("LoadObjects");
             for (auto* object : objectsToLoad)
             {
                 jobs.AddTask([object, &loadSingleObject]() { loadSingleObject(object); }, completionFn);
