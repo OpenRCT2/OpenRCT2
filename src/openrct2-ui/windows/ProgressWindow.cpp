@@ -203,6 +203,16 @@ namespace OpenRCT2::Ui::Windows
 
         void setCaption(const std::string& text)
         {
+            // A different caption means a new stage has started, so the count left behind by the previous stage
+            // must not be shown. Repeated opens with the same caption (e.g. while downloading the map in
+            // multiplayer) are not a new stage and keep their progress.
+            if (_progressTitle != text)
+            {
+                _currentProgress = 0;
+                _totalCount = 0;
+                _progressFormat = kStringIdEmpty;
+            }
+
             _progressTitle = text;
             invalidate();
         }
