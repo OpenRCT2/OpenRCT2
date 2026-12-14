@@ -22,16 +22,16 @@ using namespace OpenRCT2;
 
 static constexpr TunnelGroup kTunnelGroup = TunnelGroup::square;
 
-static constexpr uint32_t MINE_TRAIN_BLOCK_BRAKE_SW_NE_OPEN = 20060;
-static constexpr uint32_t MINE_TRAIN_BLOCK_BRAKE_NW_SE_OPEN = 20061;
-static constexpr uint32_t MINE_TRAIN_BLOCK_BRAKE_SW_NE_CLOSED = 20062;
-static constexpr uint32_t MINE_TRAIN_BLOCK_BRAKE_NW_SE_CLOSED = 20063;
+static constexpr uint32_t kMineTrainBlockBrakeSwNeOpen = 20060;
+static constexpr uint32_t kMineTrainBlockBrakeNwSeOpen = 20061;
+static constexpr uint32_t kMineTrainBlockBrakeSwNeClosed = 20062;
+static constexpr uint32_t kMineTrainBlockBrakeNwSeClosed = 20063;
 
 static constexpr uint32_t kMineTrainBlockBrakeImages[kNumOrthogonalDirections][2] = {
-    { MINE_TRAIN_BLOCK_BRAKE_SW_NE_OPEN, MINE_TRAIN_BLOCK_BRAKE_SW_NE_CLOSED },
-    { MINE_TRAIN_BLOCK_BRAKE_NW_SE_OPEN, MINE_TRAIN_BLOCK_BRAKE_NW_SE_CLOSED },
-    { MINE_TRAIN_BLOCK_BRAKE_SW_NE_OPEN, MINE_TRAIN_BLOCK_BRAKE_SW_NE_CLOSED },
-    { MINE_TRAIN_BLOCK_BRAKE_NW_SE_OPEN, MINE_TRAIN_BLOCK_BRAKE_NW_SE_CLOSED },
+    { kMineTrainBlockBrakeSwNeOpen, kMineTrainBlockBrakeSwNeClosed },
+    { kMineTrainBlockBrakeNwSeOpen, kMineTrainBlockBrakeNwSeClosed },
+    { kMineTrainBlockBrakeSwNeOpen, kMineTrainBlockBrakeSwNeClosed },
+    { kMineTrainBlockBrakeNwSeOpen, kMineTrainBlockBrakeNwSeClosed },
 };
 
 static constexpr const uint32_t kMinetrainRCDiagBrakeImages[kNumOrthogonalDirections] = {

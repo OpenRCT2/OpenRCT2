@@ -22,16 +22,16 @@ using namespace OpenRCT2;
 
 static constexpr TunnelGroup kTunnelGroup = TunnelGroup::square;
 
-static constexpr uint32_t MINI_RC_BLOCK_BRAKE_SW_NE_OPEN = 18742;
-static constexpr uint32_t MINI_RC_BLOCK_BRAKE_NW_SE_OPEN = 18743;
-static constexpr uint32_t MINI_RC_BLOCK_BRAKE_SW_NE_CLOSED = 18744;
-static constexpr uint32_t MINI_RC_BLOCK_BRAKE_NW_SE_CLOSED = 18745;
+static constexpr uint32_t kMiniRCBlockBrakeSwNeOpen = 18742;
+static constexpr uint32_t kMiniRCBlockBrakeNwSeOpen = 18743;
+static constexpr uint32_t kMiniRCBlockBrakeSwNeClosed = 18744;
+static constexpr uint32_t kMiniRCBlockBrakeNwSeClosed = 18745;
 
 static constexpr uint32_t kMiniRCBlockBrakeImages[kNumOrthogonalDirections][2] = {
-    { MINI_RC_BLOCK_BRAKE_SW_NE_OPEN, MINI_RC_BLOCK_BRAKE_SW_NE_CLOSED },
-    { MINI_RC_BLOCK_BRAKE_NW_SE_OPEN, MINI_RC_BLOCK_BRAKE_NW_SE_CLOSED },
-    { MINI_RC_BLOCK_BRAKE_SW_NE_OPEN, MINI_RC_BLOCK_BRAKE_SW_NE_CLOSED },
-    { MINI_RC_BLOCK_BRAKE_NW_SE_OPEN, MINI_RC_BLOCK_BRAKE_NW_SE_CLOSED },
+    { kMiniRCBlockBrakeSwNeOpen, kMiniRCBlockBrakeSwNeClosed },
+    { kMiniRCBlockBrakeNwSeOpen, kMiniRCBlockBrakeNwSeClosed },
+    { kMiniRCBlockBrakeSwNeOpen, kMiniRCBlockBrakeSwNeClosed },
+    { kMiniRCBlockBrakeNwSeOpen, kMiniRCBlockBrakeNwSeClosed },
 };
 
 constexpr auto kTrackPaintTrackArgs = TrackPaintTrackArgs{

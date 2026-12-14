@@ -16,10 +16,10 @@ namespace OpenRCT2::MultiDimensionRCInverted
 {
     static constexpr TunnelGroup kTunnelGroup = TunnelGroup::square;
 
-    static constexpr ImageIndex MULTI_DIM_INVERTED_BLOCK_BRAKE_SW_NE_OPEN = 26551;
-    static constexpr ImageIndex MULTI_DIM_INVERTED_BLOCK_BRAKE_NW_SE_OPEN = 26552;
-    static constexpr ImageIndex MULTI_DIM_INVERTED_BLOCK_BRAKE_SW_NE_CLOSED = 26553;
-    static constexpr ImageIndex MULTI_DIM_INVERTED_BLOCK_BRAKE_NW_SE_CLOSED = 26554;
+    static constexpr ImageIndex kMultiDimInvertedBlockBrakeSwNeOpen = 26551;
+    static constexpr ImageIndex kMultiDimInvertedBlockBrakeNwSeOpen = 26552;
+    static constexpr ImageIndex kMultiDimInvertedBlockBrakeSwNeClosed = 26553;
+    static constexpr ImageIndex kMultiDimInvertedBlockBrakeNwSeClosed = 26554;
 
     static constexpr const ImageIndex kMultidimDiagBrakeImages[kNumOrthogonalDirections] = {
         SPR_TRACKS_MULTIDIM_INVERTED_DIAG_BRAKES,
@@ -6165,10 +6165,10 @@ namespace OpenRCT2::MultiDimensionRCInverted
     {
         const bool isClosed = trackElement.isBrakeClosed();
         static constexpr uint32_t imageIds[kNumOrthogonalDirections][2] = {
-            { MULTI_DIM_INVERTED_BLOCK_BRAKE_SW_NE_OPEN, MULTI_DIM_INVERTED_BLOCK_BRAKE_SW_NE_CLOSED },
-            { MULTI_DIM_INVERTED_BLOCK_BRAKE_NW_SE_OPEN, MULTI_DIM_INVERTED_BLOCK_BRAKE_NW_SE_CLOSED },
-            { MULTI_DIM_INVERTED_BLOCK_BRAKE_SW_NE_OPEN, MULTI_DIM_INVERTED_BLOCK_BRAKE_SW_NE_CLOSED },
-            { MULTI_DIM_INVERTED_BLOCK_BRAKE_NW_SE_OPEN, MULTI_DIM_INVERTED_BLOCK_BRAKE_NW_SE_CLOSED },
+            { kMultiDimInvertedBlockBrakeSwNeOpen, kMultiDimInvertedBlockBrakeSwNeClosed },
+            { kMultiDimInvertedBlockBrakeNwSeOpen, kMultiDimInvertedBlockBrakeNwSeClosed },
+            { kMultiDimInvertedBlockBrakeSwNeOpen, kMultiDimInvertedBlockBrakeSwNeClosed },
+            { kMultiDimInvertedBlockBrakeNwSeOpen, kMultiDimInvertedBlockBrakeNwSeClosed },
         };
 
         PaintAddImageAsParentRotated(

@@ -22,16 +22,16 @@ using namespace OpenRCT2;
 
 static constexpr TunnelGroup kTunnelGroup = TunnelGroup::standard;
 
-static constexpr uint32_t LIM_LAUNCHED_RC_BLOCK_BRAKE_SW_NE_OPEN = 15020;
-static constexpr uint32_t LIM_LAUNCHED_RC_BLOCK_BRAKE_NW_SE_OPEN = 15021;
-static constexpr uint32_t LIM_LAUNCHED_RC_BLOCK_BRAKE_SW_NE_CLOSED = 15022;
-static constexpr uint32_t LIM_LAUNCHED_RC_BLOCK_BRAKE_NW_SE_CLOSED = 15023;
+static constexpr uint32_t kLimLaunchedRCBlockBrakeSwNeOpen = 15020;
+static constexpr uint32_t kLimLaunchedRCBlockBrakeNwSeOpen = 15021;
+static constexpr uint32_t kLimLaunchedRCBlockBrakeSwNeClosed = 15022;
+static constexpr uint32_t kLimLaunchedRCBlockBrakeNwSeClosed = 15023;
 
 static constexpr uint32_t kLimLauncherBlockBrakeImages[kNumOrthogonalDirections][2] = {
-    { LIM_LAUNCHED_RC_BLOCK_BRAKE_SW_NE_OPEN, LIM_LAUNCHED_RC_BLOCK_BRAKE_SW_NE_CLOSED },
-    { LIM_LAUNCHED_RC_BLOCK_BRAKE_NW_SE_OPEN, LIM_LAUNCHED_RC_BLOCK_BRAKE_NW_SE_CLOSED },
-    { LIM_LAUNCHED_RC_BLOCK_BRAKE_SW_NE_OPEN, LIM_LAUNCHED_RC_BLOCK_BRAKE_SW_NE_CLOSED },
-    { LIM_LAUNCHED_RC_BLOCK_BRAKE_NW_SE_OPEN, LIM_LAUNCHED_RC_BLOCK_BRAKE_NW_SE_CLOSED },
+    { kLimLaunchedRCBlockBrakeSwNeOpen, kLimLaunchedRCBlockBrakeSwNeClosed },
+    { kLimLaunchedRCBlockBrakeNwSeOpen, kLimLaunchedRCBlockBrakeNwSeClosed },
+    { kLimLaunchedRCBlockBrakeSwNeOpen, kLimLaunchedRCBlockBrakeSwNeClosed },
+    { kLimLaunchedRCBlockBrakeNwSeOpen, kLimLaunchedRCBlockBrakeNwSeClosed },
 };
 
 constexpr auto kTrackPaintTrackArgs = TrackPaintTrackArgs{
