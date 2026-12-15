@@ -9,20 +9,18 @@
 
 #pragma once
 
-#include "../platform/Platform.h"
-
-#include <algorithm>
+#include <array>
 #include <atomic>
 #include <condition_variable>
+#include <cstddef>
 #include <deque>
-#include <format>
 #include <functional>
 #include <memory>
 #include <mutex>
 #include <optional>
-#include <stop_token>
 #include <thread>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace OpenRCT2
@@ -35,7 +33,7 @@ namespace OpenRCT2
         template<typename TFn>
         struct ResultType<TFn, std::true_type>
         {
-            using type = std::invoke_result_t<TFn, std::atomic_bool&>;
+            using type = std::invoke_result_t<TFn, const std::atomic_bool&>;
         };
 
         template<typename TFn>
@@ -54,18 +52,18 @@ namespace OpenRCT2
 
             void cancel()
             {
-                _stopSource.store(true);
-                _valid.store(false);
+                _stopSource.store(true, std::memory_order_relaxed);
+                _valid.store(false, std::memory_order_relaxed);
             }
 
             bool isCompleted() const
             {
-                return _completed.load();
+                return _completed.load(std::memory_order_acquire);
             }
 
             bool isValid() const
             {
-                return _valid.load();
+                return _valid.load(std::memory_order_acquire);
             }
 
         protected:
@@ -78,7 +76,7 @@ namespace OpenRCT2
         class JobImpl final : public JobBase
         {
         public:
-            using WorkFunc = std::function<Result(std::atomic_bool&)>;
+            using WorkFunc = std::function<Result(const std::atomic_bool&)>;
             using CompletionFunc = std::function<void(Result)>;
 
             JobImpl(WorkFunc work, CompletionFunc completion)
@@ -89,19 +87,19 @@ namespace OpenRCT2
 
             void run() override
             {
-                if (!_stopSource.load())
+                if (!_stopSource.load(std::memory_order_relaxed))
                 {
                     _result.emplace(_workFn(_stopSource));
-                    _completed.store(true);
+                    _completed.store(true, std::memory_order_release);
                 }
             }
 
             void dispatch() override
             {
-                if (!_stopSource.load() && _completed.load() && _completionFn)
+                if (!_stopSource.load(std::memory_order_relaxed))
                 {
                     _completionFn(std::move(_result.value()));
-                    _valid.store(false);
+                    _valid.store(false, std::memory_order_release);
                 }
             }
 
@@ -115,7 +113,7 @@ namespace OpenRCT2
         class JobImpl<void> final : public JobBase
         {
         public:
-            using WorkFunc = std::function<void(std::atomic_bool&)>;
+            using WorkFunc = std::function<void(const std::atomic_bool&)>;
             using CompletionFunc = std::function<void()>;
 
             JobImpl(WorkFunc work, CompletionFunc completion)
@@ -126,18 +124,22 @@ namespace OpenRCT2
 
             void run() override
             {
-                if (!_stopSource.load())
+                if (!_stopSource.load(std::memory_order_relaxed))
                 {
                     _workFn(_stopSource);
-                    _completed.store(true);
+                    _completed.store(true, std::memory_order_release);
                 }
             }
 
             void dispatch() override
             {
-                if (!_stopSource.load() && _completed.load() && _completionFn)
+                if (!_stopSource.load(std::memory_order_relaxed))
                 {
-                    _completionFn();
+                    if (_completionFn)
+                    {
+                        _completionFn();
+                    }
+                    _valid.store(false);
                 }
             }
 
@@ -155,7 +157,7 @@ namespace OpenRCT2
         {
         public:
             Job() = default;
-            explicit Job(std::shared_ptr<Detail::JobBase> job)
+            explicit Job(const std::shared_ptr<Detail::JobBase>& job)
                 : _jobRef(job)
             {
             }
@@ -172,6 +174,7 @@ namespace OpenRCT2
                 {
                     job->cancel();
                 }
+                _jobRef.reset();
             }
 
         private:
@@ -179,48 +182,23 @@ namespace OpenRCT2
         };
 
     public:
-        BackgroundWorker()
+        BackgroundWorker();
+        ~BackgroundWorker();
+
+        template<typename WorkF, typename CompletionF = std::nullptr_t>
+        Job addJob(WorkF&& work, CompletionF&& completion = nullptr)
         {
-            const auto threadsAvailable = std::max(std::thread::hardware_concurrency(), 1u);
+            using WorkFunc = std::decay_t<WorkF>;
+            using CompletionFunc = std::decay_t<CompletionF>;
 
-            // NOTE: We don't want to use all available threads, this is for background work only.
-            // Adjust the number of threads if needed.
-            const auto numThreads = std::min(threadsAvailable, 2u);
-
-            for (size_t i = 0u; i < numThreads; ++i)
-            {
-                _workThreads.emplace_back(&BackgroundWorker::processJobs, this, i);
-            }
-        }
-
-        ~BackgroundWorker()
-        {
-            {
-                std::lock_guard lock(_mtx);
-                _shouldStop = true;
-            }
-            _cv.notify_all();
-            for (auto& thread : _workThreads)
-            {
-                if (thread.joinable())
-                {
-                    thread.join();
-                }
-            }
-        }
-
-        template<typename WorkFunc, typename CompletionFunc>
-        Job addJob(WorkFunc&& work, CompletionFunc&& completion)
-        {
+            constexpr bool kEpectsToken = std::is_invocable_v<WorkFunc, const std::atomic_bool&>;
             static_assert(
-                std::is_invocable_v<WorkFunc, std::atomic_bool&> || std::is_invocable_v<WorkFunc>,
-                "Work function must be callable with or without stop_token");
+                kEpectsToken || std::is_invocable_v<WorkFunc>, "Work function must be callable with or without stop_token");
 
-            constexpr bool expectsToken = std::is_invocable_v<WorkFunc, std::atomic_bool&>;
-            using Result = Detail::ResultType<WorkFunc, std::integral_constant<bool, expectsToken>>::type;
+            using Result = Detail::ResultType<WorkFunc, std::integral_constant<bool, kEpectsToken>>::type;
 
-            const auto wrappedFunc = [wf = std::forward<WorkFunc>(work)](std::atomic_bool& token) {
-                if constexpr (std::is_invocable_v<WorkFunc, std::atomic_bool&>)
+            auto wrappedFunc = [wf = std::forward<WorkF>(work)](const std::atomic_bool& token) {
+                if constexpr (std::is_invocable_v<WorkFunc, const std::atomic_bool&>)
                 {
                     return wf(token);
                 }
@@ -232,16 +210,19 @@ namespace OpenRCT2
 
             if constexpr (std::is_void_v<Result>)
             {
-                static_assert(std::is_invocable_v<CompletionFunc>, "Completion function must take no arguments for void work");
+                static_assert(
+                    std::is_same_v<CompletionFunc, std::nullptr_t> || std::is_invocable_v<CompletionFunc>,
+                    "Completion function must take no arguments for void work");
             }
             else
             {
+                static_assert(
+                    !std::is_same_v<CompletionFunc, std::nullptr_t>,
+                    "Work returning a value needs a completion function to receive it");
                 static_assert(std::is_invocable_v<CompletionFunc, Result>, "Completion function must match work result type");
             }
 
-            auto job = std::make_shared<Detail::JobImpl<Result>>(
-                std::move(wrappedFunc), std::forward<CompletionFunc>(completion));
-
+            auto job = std::make_shared<Detail::JobImpl<Result>>(std::move(wrappedFunc), std::forward<CompletionF>(completion));
             {
                 std::lock_guard lock(_mtx);
                 _jobs.push_back(job);
@@ -252,81 +233,21 @@ namespace OpenRCT2
             return Job(job);
         }
 
-        void dispatchCompleted()
-        {
-            std::vector<std::shared_ptr<Detail::JobBase>> completed;
+        void dispatchCompleted();
 
-            {
-                std::lock_guard lock(_mtx);
-                _jobs.erase(
-                    std::remove_if(
-                        _jobs.begin(), _jobs.end(),
-                        [&](const auto& job) {
-                            // Check if job is completed and valid
-                            if (job->isCompleted() && job->isValid())
-                            {
-                                completed.push_back(std::move(job));
-                                return true;
-                            }
-                            // Remove invalid jobs
-                            if (!job->isValid())
-                            {
-                                return true;
-                            }
-                            // Keep the job in the list.
-                            return false;
-                        }),
-                    _jobs.end());
-            }
-
-            for (auto& job : completed)
-            {
-                job->dispatch();
-            }
-        }
-
-        bool empty() const
-        {
-            std::lock_guard lock(_mtx);
-            return _jobs.empty();
-        }
-
-        size_t size() const
-        {
-            std::lock_guard lock(_mtx);
-            return _jobs.size();
-        }
+        // NOTE: We don't want to use all available threads, this is for background work only.
+        // Adjust the number of threads if needed.
+        static constexpr size_t kMaxConcurrentJobs = 2u;
 
     private:
-        void processJobs(size_t threadIndex)
-        {
-            Platform::SetThreadName(std::format("BG Worker #{}", threadIndex + 1).c_str());
+        void processJobs(size_t threadIndex);
 
-            while (true)
-            {
-                std::shared_ptr<Detail::JobBase> job;
-                {
-                    std::unique_lock lock(_mtx);
-                    _cv.wait(lock, [this] { return !_pending.empty() || _shouldStop; });
-
-                    if (_shouldStop)
-                    {
-                        break;
-                    }
-
-                    job = _pending.front();
-                    _pending.pop_front();
-                }
-                job->run();
-            }
-        }
-
-        mutable std::mutex _mtx;
-        std::vector<std::thread> _workThreads;
+        std::mutex _mtx;
+        std::array<std::thread, kMaxConcurrentJobs> _workThreads;
         std::condition_variable _cv;
-        std::atomic_bool _shouldStop{ false };
         std::vector<std::shared_ptr<Detail::JobBase>> _jobs;
         std::deque<std::shared_ptr<Detail::JobBase>> _pending;
+        bool _shouldStop = false;
     };
 
 } // namespace OpenRCT2
