@@ -72,7 +72,6 @@
 #include "scenario/ScenarioRepository.h"
 #include "scenes/SceneManager.h"
 #include "scenes/editor/EditorScene.h"
-#include "scenes/preloader/PreloaderScene.h"
 #include "scenes/title/TitleSequenceManager.h"
 #include "scripting/ScriptEngine.h"
 #include "ui/UiContext.h"
@@ -86,6 +85,7 @@
 #include <exception>
 #include <future>
 #include <memory>
+#include <optional>
 #include <string>
 
 using namespace OpenRCT2;
@@ -152,10 +152,10 @@ namespace OpenRCT2
         bool _hasNewVersionInfo = false;
 
         // We keep track of this to perform certain operations differently.
-        std::thread::id _mainThreadId{};
+        std::thread::id _mainThreadId{ std::this_thread::get_id() };
         Timer _forcedUpdateTimer;
 
-        BackgroundWorker _backgroundWorker;
+        std::optional<BackgroundWorker> _backgroundWorker{ std::in_place };
 
     public:
         // Singleton of Context.
@@ -185,7 +185,6 @@ namespace OpenRCT2
             Guard::Assert(Instance == nullptr);
 
             Instance = this;
-            _mainThreadId = std::this_thread::get_id();
         }
 
         ~Context() override
@@ -202,6 +201,9 @@ namespace OpenRCT2
 #ifndef DISABLE_NETWORK
             _network.Close();
 #endif
+
+            // Make sure no more jobs can run
+            _backgroundWorker.reset();
 
             auto* windowMgr = GetWindowManager();
             windowMgr->Cleanup();
@@ -485,11 +487,10 @@ namespace OpenRCT2
 
             if (!gOpenRCT2Headless)
             {
-                auto* preloaderScene = static_cast<PreloaderScene*>(_sceneManager->getPreloaderScene());
+                IScene* preloaderScene = _sceneManager->getPreloaderScene();
                 _sceneManager->setActiveScene(preloaderScene);
 
-                // TODO: preload the title scene in another (parallel) job.
-                preloaderScene->AddJob([this]() { InitialiseRepositories(); });
+                GetBackgroundWorker().addJob([this] { InitialiseRepositories(); }, [this] { SwitchToStartUpScene(); });
             }
             else
             {
@@ -1201,11 +1202,7 @@ namespace OpenRCT2
                 });
             }
 
-            if (!gOpenRCT2Headless)
-            {
-                _sceneManager->getPreloaderScene()->SetOnComplete([&]() { SwitchToStartUpScene(); });
-            }
-            else
+            if (gOpenRCT2Headless)
             {
                 SwitchToStartUpScene();
             }
@@ -1336,7 +1333,7 @@ namespace OpenRCT2
                 _ticksAccumulator -= kGameUpdateTimeMS;
             }
 
-            _backgroundWorker.dispatchCompleted();
+            GetBackgroundWorker().dispatchCompleted();
 
             ContextHandleInput();
             WindowUpdateAll();
@@ -1371,7 +1368,7 @@ namespace OpenRCT2
                     tweener.postTick();
             }
 
-            _backgroundWorker.dispatchCompleted();
+            GetBackgroundWorker().dispatchCompleted();
 
             ContextHandleInput();
             WindowUpdateAll();
@@ -1561,7 +1558,7 @@ namespace OpenRCT2
 
         BackgroundWorker& GetBackgroundWorker() override
         {
-            return _backgroundWorker;
+            return *_backgroundWorker;
         }
     };
 
