@@ -48,8 +48,7 @@ namespace OpenRCT2::Scripting
             JS_CGETSET_DEF("nausea", ScRide::nausea_get, ScRide::nausea_set),
             JS_CGETSET_DEF("totalCustomers", ScRide::totalCustomers_get, ScRide::totalCustomers_set),
             JS_CGETSET_DEF("customerHistory", ScRide::customerHistory_get, nullptr),
-            JS_CGETSET_DEF("numPrimaryItemsSold", ScRide::numPrimaryItemsSold_get, nullptr),
-            JS_CGETSET_DEF("numSecondaryItemsSold", ScRide::numSecondaryItemsSold_get, nullptr),
+            JS_CGETSET_DEF("itemsSold", ScRide::itemsSold_get, nullptr),
             JS_CGETSET_DEF("buildDate", ScRide::buildDate_get, ScRide::buildDate_set),
             JS_CGETSET_DEF("age", ScRide::age_get, nullptr),
             JS_CGETSET_DEF("runningCost", ScRide::runningCost_get, ScRide::runningCost_set),
@@ -564,16 +563,33 @@ namespace OpenRCT2::Scripting
         return result;
     }
 
-    JSValue ScRide::numPrimaryItemsSold_get(JSContext* ctx, JSValue thisVal)
+    JSValue ScRide::itemsSold_get(JSContext* ctx, JSValue thisVal)
     {
+        JSValue result = JS_NewArray(ctx);
         auto ride = GetRide(thisVal);
-        return JS_NewInt32(ctx, ride != nullptr ? ride->numPrimaryItemsSold : 0);
-    }
-
-    JSValue ScRide::numSecondaryItemsSold_get(JSContext* ctx, JSValue thisVal)
-    {
-        auto ride = GetRide(thisVal);
-        return JS_NewInt32(ctx, ride != nullptr ? ride->numSecondaryItemsSold : 0);
+        if (ride != nullptr)
+        {
+            size_t numPrices = ride->getNumPrices();
+            if (ride->getClassification() == RideClassification::ride)
+            {
+                if (numPrices > 1)
+                {
+                    JS_SetPropertyUint32(ctx, result, 0, JS_NewUint32(ctx, ride->numSecondaryItemsSold));
+                }
+            }
+            else
+            {
+                if (numPrices > 0)
+                {
+                    JS_SetPropertyUint32(ctx, result, 0, JS_NewUint32(ctx, ride->numPrimaryItemsSold));
+                    if (numPrices > 1)
+                    {
+                        JS_SetPropertyUint32(ctx, result, 1, JS_NewUint32(ctx, ride->numSecondaryItemsSold));
+                    }
+                }
+            }
+        }
+        return result;
     }
 
     JSValue ScRide::buildDate_get(JSContext* ctx, JSValue thisVal)

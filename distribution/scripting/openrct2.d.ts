@@ -2490,14 +2490,10 @@ declare global {
         readonly customerHistory: number[];
 
         /**
-         * The total number of primary items sold since the ride/stall was built. For rides, this is zero (use totalCustomers to get number of customers).
+         * The total number of items sold since the ride/stall was built. For stalls and facilities, index 0 is the primary item and index 1 is the secondary item. For rides, index 0 is the on-ride photo.
+         * If there are no items for sale (eg. Cash Machine or a ride with no on-ride photo section), this will be an empty array.
          */
-        readonly numPrimaryItemsSold: number;
-
-        /**
-         * The total number of secondary items sold since the ride/stall was built. For rides, this is the number of on-ride photos sold.
-         */
-        readonly numSecondaryItemsSold: number;
+        readonly itemsSold: number[];
 
         /**
          * The date in months when the ride was built.
