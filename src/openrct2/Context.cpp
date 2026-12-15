@@ -83,7 +83,6 @@
 #include <chrono>
 #include <cmath>
 #include <exception>
-#include <future>
 #include <memory>
 #include <optional>
 #include <string>
@@ -147,7 +146,6 @@ namespace OpenRCT2
         // false.
         bool _finished = false;
 
-        std::future<void> _versionCheckFuture;
         NewVersionInfo _newVersionInfo;
         bool _hasNewVersionInfo = false;
 
@@ -1191,16 +1189,13 @@ namespace OpenRCT2
          */
         void Launch()
         {
-            if (!_versionCheckFuture.valid())
-            {
-                _versionCheckFuture = std::async(std::launch::async, [this] {
-                    _newVersionInfo = GetLatestVersion();
-                    if (!String::startsWith(gVersionInfoTag, _newVersionInfo.tag))
-                    {
-                        _hasNewVersionInfo = true;
-                    }
-                });
-            }
+            GetBackgroundWorker().addJob(&GetLatestVersion, [this](NewVersionInfo result) {
+                _newVersionInfo = std::move(result);
+                if (!String::startsWith(gVersionInfoTag, _newVersionInfo.tag))
+                {
+                    _hasNewVersionInfo = true;
+                }
+            });
 
             if (gOpenRCT2Headless)
             {
