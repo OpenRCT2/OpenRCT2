@@ -15,12 +15,14 @@
 #include "../../core/Money.hpp"
 #include "../../core/Numerics.hpp"
 #include "../../management/Finance.h"
+#include "../../ride/Ride.h"
 #include "../../ride/RideColour.h"
 #include "../../ride/RideData.h"
 #include "../../ride/Track.h"
 #include "../../ride/TrackData.h"
 #include "../../ride/TrackDesign.h"
 #include "../../ride/ted/TrackElementDescriptor.h"
+#include "../../ui/WindowManager.h"
 #include "../../world/ConstructionClearance.h"
 #include "../../world/Footpath.h"
 #include "../../world/Map.h"
@@ -428,6 +430,8 @@ namespace OpenRCT2::GameActions
             return Result(Status::invalidParameters, STR_RIDE_CONSTRUCTION_CANT_CONSTRUCT_THIS_HERE, STR_ERR_RIDE_NOT_FOUND);
         }
 
+        const auto isFirstTrackElement = !GetFlags().has(CommandFlag::ghost) && !RideHasAnyTrackElements(*ride);
+
         const auto* rideEntry = GetRideEntryByIndex(ride->subtype);
         if (rideEntry == nullptr)
         {
@@ -736,6 +740,12 @@ namespace OpenRCT2::GameActions
         price >>= 16;
         res.cost = costs + supportCosts + price;
         res.setData(std::move(resultData));
+
+        if (isFirstTrackElement)
+        {
+            auto* windowMgr = Ui::GetWindowManager();
+            windowMgr->BroadcastIntent(Intent(INTENT_ACTION_REFRESH_RIDE_LIST));
+        }
 
         return res;
     }
