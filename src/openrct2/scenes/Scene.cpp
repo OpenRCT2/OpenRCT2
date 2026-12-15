@@ -28,16 +28,3 @@ GameState_t& Scene::getGameState()
 {
     return OpenRCT2::getGameState();
 }
-
-void Scene::FinishScene()
-{
-    if (_onComplete != nullptr)
-    {
-        _onComplete();
-    }
-}
-
-void Scene::SetOnComplete(std::function<void()> onComplete)
-{
-    _onComplete = onComplete;
-}

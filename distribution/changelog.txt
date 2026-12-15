@@ -5,6 +5,7 @@
 - Feature: [#27529] [Plugin] Add `itemsSold` to ride API.
 - Improved: [#27507] Reduce image fragmentation, making hitting the maximum image limit way less likely in long play sessions.
 - Fix: [#27165] Progress window keeps showing the previous stage’s progress count.
+- Fix: [#27549] Crash when shutting down the game immediately after launch.
 
 0.5.8 (2026-12-06)
 ------------------------------------------------------------------------
