@@ -3868,3 +3868,8 @@ STR_7081    :Plata
 STR_7082    :Diseño de vía instalado con éxito
 STR_7083    :Diseño de vía ya instalado
 STR_7084    :Selector de estilo de tierra. Haz clic en cualquier casilla del mapa para seleccionar el mismo estilo para terraformar.
+STR_7085    :Unirse a un servidor multijugador
+STR_7086    :Iniciar un nuevo servidor
+STR_7087    :Iniciar desde un escenario…
+STR_7088    :Iniciar desde una partida guardada…
+STR_7089    :Anunciar el servidor públicamente en la lista de servidores de OpenRCT2
