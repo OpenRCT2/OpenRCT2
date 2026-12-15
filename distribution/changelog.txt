@@ -21,6 +21,7 @@
 - Fix: [#26900] Raising land below a very high coaster can sometimes fail with ‘Supports for track above can’t be extended any further!’.
 - Fix: [#27165] Progress window keeps showing the previous stage’s progress count.
 - Fix: [#27253] Crash when demolishing a sign from its window after the sign was replaced by another kind of sign.
+- Fix: [#27386] Server exits silently with SIGPIPE (exit code 141) when hosting multiplayer on macOS.
 - Fix: [#27402] Crash when resizing the map window in languages with long ride labels, e.g. French.
 - Fix: [#27549] Crash when shutting down the game immediately after launch.
 - Fix: [#27565] Object Selection tool cannot focus on subtabs when reporting a selection error (e.g. no Stations selected).
@@ -86,7 +87,6 @@
 - Fix: [#27353] Some hacked colours appear differently between OpenGL and software drawing modes.
 - Fix: [#27361] Clicking the lower part of a colour button in the Themes window selects the colour below it.
 - Fix: [#27385] Crash in `BannerSetNameAction` when called on something that is not a banner.
-- Fix: [#27386] Server exits silently with SIGPIPE (exit code 141) when hosting multiplayer on macOS.
 - Fix: [#27392] Crash in `BannerSetStyleAction` when called on something that is not a banner.
 - Fix: [#27409] The ‘not enough cash’ message and track design costs show the wrong amount on big-endian systems.
 - Fix: [#27447] ‘Remove ducks’ cheat does not skip frozen ducks.
