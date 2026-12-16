@@ -75,5 +75,11 @@ namespace OpenRCT2::MapSelection
     void addSelectedTile(const CoordsXY& coords);
     const std::vector<CoordsXY>& getSelectedTiles();
 
+    bool isTileSelected(const CoordsXY& coords);
+
+    // Replaces the selected-tile set with `tiles`, invalidating only the tiles
+    // whose selection state actually changed
+    void setSelectedTiles(const std::vector<CoordsXY>& tiles);
+
     void invalidate();
 } // namespace OpenRCT2::MapSelection
