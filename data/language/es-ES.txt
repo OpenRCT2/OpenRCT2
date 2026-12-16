@@ -3873,3 +3873,10 @@ STR_7086    :Iniciar un nuevo servidor
 STR_7087    :Iniciar desde un escenario…
 STR_7088    :Iniciar desde una partida guardada…
 STR_7089    :Anunciar el servidor públicamente en la lista de servidores de OpenRCT2
+STR_7090    :Jugadores en línea: {BLACK}{COMMA32}
+STR_7091    :Nuevo
+STR_7092    :Eliminar
+STR_7093    :Renombrar
+STR_7094    :Editar los permisos del grupo:
+STR_7095    :Administrar grupos:
+STR_7096    :Grupo por defecto para los nuevos jugadores:
