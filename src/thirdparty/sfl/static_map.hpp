@@ -21,15 +21,18 @@
 #ifndef SFL_STATIC_MAP_HPP_INCLUDED
 #define SFL_STATIC_MAP_HPP_INCLUDED
 
+#include <sfl/detail/concepts/container_compatible_range.hpp>
+#include <sfl/detail/functional/first.hpp>
+#include <sfl/detail/tags/from_range_t.hpp>
+#include <sfl/detail/type_traits/enable_if_t.hpp>
+#include <sfl/detail/type_traits/has_is_transparent.hpp>
+#include <sfl/detail/type_traits/is_input_iterator.hpp>
+#include <sfl/detail/type_traits/remove_cvref_t.hpp>
 #include <sfl/detail/allocator_traits.hpp>
-#include <sfl/detail/container_compatible_range.hpp>
 #include <sfl/detail/cpp.hpp>
 #include <sfl/detail/exceptions.hpp>
-#include <sfl/detail/functional.hpp>
-#include <sfl/detail/node_static_allocator.hpp>
 #include <sfl/detail/rb_tree.hpp>
-#include <sfl/detail/tags.hpp>
-#include <sfl/detail/type_traits.hpp>
+#include <sfl/detail/static_node_allocator.hpp>
 
 #include <cstddef>          // size_t
 #include <functional>       // equal_to, less
@@ -61,11 +64,13 @@ public:
 
     private:
 
+        SFL_CONSTEXPR_20
         value_compare(const key_compare& c) : key_compare(c)
         {}
 
     public:
 
+        SFL_CONSTEXPR_20
         bool operator()(const value_type& x, const value_type& y) const
         {
             return key_compare::operator()(x.first, y.first);
@@ -80,8 +85,7 @@ private:
         value_type,
         sfl::dtl::first,
         key_compare,
-        sfl::dtl::node_static_allocator<value_type, N>,
-        static_map
+        sfl::dtl::static_node_allocator<value_type, N>
     >;
 
     tree_type tree_;
@@ -109,6 +113,7 @@ public:
     // ---- CONSTRUCTION AND DESTRUCTION --------------------------------------
     //
 
+    SFL_CONSTEXPR_20
     static_map() noexcept
     (
         std::is_nothrow_default_constructible<Compare>::value
@@ -116,6 +121,7 @@ public:
         : tree_()
     {}
 
+    SFL_CONSTEXPR_20
     explicit static_map(const Compare& comp) noexcept
     (
         std::is_nothrow_copy_constructible<Compare>::value
@@ -125,6 +131,7 @@ public:
 
     template <typename InputIt,
               sfl::dtl::enable_if_t<sfl::dtl::is_input_iterator<InputIt>::value>* = nullptr>
+    SFL_CONSTEXPR_20
     static_map(InputIt first, InputIt last)
         : tree_()
     {
@@ -133,24 +140,29 @@ public:
 
     template <typename InputIt,
               sfl::dtl::enable_if_t<sfl::dtl::is_input_iterator<InputIt>::value>* = nullptr>
+    SFL_CONSTEXPR_20
     static_map(InputIt first, InputIt last, const Compare& comp)
         : tree_(comp)
     {
         insert(first, last);
     }
 
+    SFL_CONSTEXPR_20
     static_map(std::initializer_list<value_type> ilist)
         : static_map(ilist.begin(), ilist.end())
     {}
 
+    SFL_CONSTEXPR_20
     static_map(std::initializer_list<value_type> ilist, const Compare& comp)
         : static_map(ilist.begin(), ilist.end(), comp)
     {}
 
+    SFL_CONSTEXPR_20
     static_map(const static_map& other)
         : tree_(other.tree_)
     {}
 
+    SFL_CONSTEXPR_20
     static_map(static_map&& other)
         : tree_(std::move(other.tree_))
     {}
@@ -158,6 +170,7 @@ public:
 #if SFL_CPP_VERSION >= SFL_CPP_20
 
     template <sfl::dtl::container_compatible_range<value_type> Range>
+    SFL_CONSTEXPR_20
     static_map(sfl::from_range_t, Range&& range)
         : tree_()
     {
@@ -165,6 +178,7 @@ public:
     }
 
     template <sfl::dtl::container_compatible_range<value_type> Range>
+    SFL_CONSTEXPR_20
     static_map(sfl::from_range_t, Range&& range, const Compare& comp)
         : tree_(comp)
     {
@@ -189,6 +203,7 @@ public:
 
 #endif // before C++20
 
+    SFL_CONSTEXPR_20
     ~static_map()
     {}
 
@@ -196,18 +211,21 @@ public:
     // ---- ASSIGNMENT --------------------------------------------------------
     //
 
+    SFL_CONSTEXPR_20
     static_map& operator=(const static_map& other)
     {
-        tree_.operator=(other.tree_);
+        tree_.assign_copy(other.tree_);
         return *this;
     }
 
+    SFL_CONSTEXPR_20
     static_map& operator=(static_map&& other)
     {
-        tree_.operator=(std::move(other.tree_));
+        tree_.assign_move(other.tree_);
         return *this;
     }
 
+    SFL_CONSTEXPR_20
     static_map& operator=(std::initializer_list<value_type> ilist)
     {
         SFL_ASSERT(size_type(ilist.size()) <= capacity());
@@ -220,9 +238,10 @@ public:
     //
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     key_compare key_comp() const
     {
-        return key_compare(tree_.ref_to_comp());
+        return key_compare(tree_.ref_to_key_compare());
     }
 
     //
@@ -230,9 +249,10 @@ public:
     //
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     value_compare value_comp() const
     {
-        return value_compare(tree_.ref_to_comp());
+        return value_compare(tree_.ref_to_key_compare());
     }
 
     //
@@ -240,72 +260,84 @@ public:
     //
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     iterator begin() noexcept
     {
         return tree_.begin();
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_iterator begin() const noexcept
     {
         return tree_.begin();
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_iterator cbegin() const noexcept
     {
         return tree_.cbegin();
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     iterator end() noexcept
     {
         return tree_.end();
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_iterator end() const noexcept
     {
         return tree_.end();
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_iterator cend() const noexcept
     {
         return tree_.cend();
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     reverse_iterator rbegin() noexcept
     {
         return tree_.rbegin();
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_reverse_iterator rbegin() const noexcept
     {
         return tree_.rbegin();
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_reverse_iterator crbegin() const noexcept
     {
         return tree_.crbegin();
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     reverse_iterator rend() noexcept
     {
         return tree_.rend();
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_reverse_iterator rend() const noexcept
     {
         return tree_.rend();
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_reverse_iterator crend() const noexcept
     {
         return tree_.crend();
@@ -316,18 +348,21 @@ public:
     //
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     bool empty() const noexcept
     {
         return tree_.empty();
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     bool full() const noexcept
     {
         return size() == capacity();
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     size_type size() const noexcept
     {
         return tree_.size();
@@ -346,6 +381,7 @@ public:
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     size_type available() const noexcept
     {
         return capacity() - size();
@@ -355,12 +391,14 @@ public:
     // ---- MODIFIERS ---------------------------------------------------------
     //
 
+    SFL_CONSTEXPR_20
     void clear()
     {
         tree_.clear();
     }
 
     template <typename... Args>
+    SFL_CONSTEXPR_20
     std::pair<iterator, bool> emplace(Args&&... args)
     {
         SFL_ASSERT(!full());
@@ -368,18 +406,21 @@ public:
     }
 
     template <typename... Args>
+    SFL_CONSTEXPR_20
     iterator emplace_hint(const_iterator hint, Args&&... args)
     {
         SFL_ASSERT(!full());
         return tree_.emplace_hint_unique(hint, std::forward<Args>(args)...);
     }
 
+    SFL_CONSTEXPR_20
     std::pair<iterator, bool> insert(const value_type& value)
     {
         SFL_ASSERT(!full());
         return tree_.insert_unique(value);
     }
 
+    SFL_CONSTEXPR_20
     std::pair<iterator, bool> insert(value_type&& value)
     {
         SFL_ASSERT(!full());
@@ -388,18 +429,21 @@ public:
 
     template <typename P,
               sfl::dtl::enable_if_t<std::is_constructible<value_type, P&&>::value>* = nullptr>
+    SFL_CONSTEXPR_20
     std::pair<iterator, bool> insert(P&& value)
     {
         SFL_ASSERT(!full());
         return tree_.insert_unique(std::forward<P>(value));
     }
 
+    SFL_CONSTEXPR_20
     iterator insert(const_iterator hint, const value_type& value)
     {
         SFL_ASSERT(!full());
         return tree_.insert_hint_unique(hint, value);
     }
 
+    SFL_CONSTEXPR_20
     iterator insert(const_iterator hint, value_type&& value)
     {
         SFL_ASSERT(!full());
@@ -408,6 +452,7 @@ public:
 
     template <typename P,
               sfl::dtl::enable_if_t<std::is_constructible<value_type, P>::value>* = nullptr>
+    SFL_CONSTEXPR_20
     iterator insert(const_iterator hint, P&& value)
     {
         SFL_ASSERT(!full());
@@ -416,11 +461,13 @@ public:
 
     template <typename InputIt,
               sfl::dtl::enable_if_t<sfl::dtl::is_input_iterator<InputIt>::value>* = nullptr>
+    SFL_CONSTEXPR_20
     void insert(InputIt first, InputIt last)
     {
         insert_range_aux(first, last);
     }
 
+    SFL_CONSTEXPR_20
     void insert(std::initializer_list<value_type> ilist)
     {
         insert_range_aux(ilist.begin(), ilist.end());
@@ -429,6 +476,7 @@ public:
 #if SFL_CPP_VERSION >= SFL_CPP_20
 
     template <sfl::dtl::container_compatible_range<value_type> Range>
+    SFL_CONSTEXPR_20
     void insert_range(Range&& range)
     {
         insert_range_aux(std::ranges::begin(range), std::ranges::end(range));
@@ -448,66 +496,74 @@ public:
 
     template <typename M,
               sfl::dtl::enable_if_t<std::is_assignable<mapped_type&, M&&>::value>* = nullptr>
+    SFL_CONSTEXPR_20
     std::pair<iterator, bool> insert_or_assign(const Key& key, M&& obj)
     {
         SFL_ASSERT(!full());
-        return insert_or_assign_aux(key, std::forward<M>(obj));
+        return tree_.insert_or_assign(key, std::forward<M>(obj));
     }
 
     template <typename M,
               sfl::dtl::enable_if_t<std::is_assignable<mapped_type&, M&&>::value>* = nullptr>
+    SFL_CONSTEXPR_20
     std::pair<iterator, bool> insert_or_assign(Key&& key, M&& obj)
     {
         SFL_ASSERT(!full());
-        return insert_or_assign_aux(std::move(key), std::forward<M>(obj));
+        return tree_.insert_or_assign(std::move(key), std::forward<M>(obj));
     }
 
     template <typename K, typename M,
               sfl::dtl::enable_if_t< sfl::dtl::has_is_transparent<Compare, K>::value &&
                                      std::is_assignable<mapped_type&, M&&>::value >* = nullptr>
+    SFL_CONSTEXPR_20
     std::pair<iterator, bool> insert_or_assign(K&& key, M&& obj)
     {
         SFL_ASSERT(!full());
-        return insert_or_assign_aux(std::forward<K>(key), std::forward<M>(obj));
+        return tree_.insert_or_assign(std::forward<K>(key), std::forward<M>(obj));
     }
 
     template <typename M,
               sfl::dtl::enable_if_t<std::is_assignable<mapped_type&, M&&>::value>* = nullptr>
+    SFL_CONSTEXPR_20
     iterator insert_or_assign(const_iterator hint, const Key& key, M&& obj)
     {
         SFL_ASSERT(!full());
-        return insert_or_assign_aux(hint, key, std::forward<M>(obj));
+        return tree_.insert_or_assign_hint(hint, key, std::forward<M>(obj));
     }
 
     template <typename M,
               sfl::dtl::enable_if_t<std::is_assignable<mapped_type&, M&&>::value>* = nullptr>
+    SFL_CONSTEXPR_20
     iterator insert_or_assign(const_iterator hint, Key&& key, M&& obj)
     {
         SFL_ASSERT(!full());
-        return insert_or_assign_aux(hint, std::move(key), std::forward<M>(obj));
+        return tree_.insert_or_assign_hint(hint, std::move(key), std::forward<M>(obj));
     }
 
     template <typename K, typename M,
               sfl::dtl::enable_if_t< sfl::dtl::has_is_transparent<Compare, K>::value &&
                                      std::is_assignable<mapped_type&, M&&>::value >* = nullptr>
+    SFL_CONSTEXPR_20
     iterator insert_or_assign(const_iterator hint, K&& key, M&& obj)
     {
         SFL_ASSERT(!full());
-        return insert_or_assign_aux(hint, std::forward<K>(key), std::forward<M>(obj));
+        return tree_.insert_or_assign_hint(hint, std::forward<K>(key), std::forward<M>(obj));
     }
 
     template <typename... Args>
+    SFL_CONSTEXPR_20
     std::pair<iterator, bool> try_emplace(const Key& key, Args&&... args)
     {
         SFL_ASSERT(!full());
-        return try_emplace_aux(key, std::forward<Args>(args)...);
+        return tree_.try_emplace(key, std::forward<Args>(args)...);
     }
 
     template <typename... Args>
+    SFL_CONSTEXPR_20
     std::pair<iterator, bool> try_emplace(Key&& key, Args&&... args)
     {
         SFL_ASSERT(!full());
-        return try_emplace_aux(std::move(key), std::forward<Args>(args)...);
+        return tree_.try_emplace(std::move(key), std::forward<Args>(args)...);
     }
 
     template <typename K, typename... Args,
@@ -520,24 +576,27 @@ public:
                 !std::is_convertible<K&&, const_iterator>::value &&
                 !std::is_convertible<K&&, iterator>::value
               >* = nullptr>
+    SFL_CONSTEXPR_20
     std::pair<iterator, bool> try_emplace(K&& key, Args&&... args)
     {
         SFL_ASSERT(!full());
-        return try_emplace_aux(std::forward<K>(key), std::forward<Args>(args)...);
+        return tree_.try_emplace(std::forward<K>(key), std::forward<Args>(args)...);
     }
 
     template <typename... Args>
+    SFL_CONSTEXPR_20
     iterator try_emplace(const_iterator hint, const Key& key, Args&&... args)
     {
         SFL_ASSERT(!full());
-        return try_emplace_aux(hint, key, std::forward<Args>(args)...);
+        return tree_.try_emplace_hint(hint, key, std::forward<Args>(args)...);
     }
 
     template <typename... Args>
+    SFL_CONSTEXPR_20
     iterator try_emplace(const_iterator hint, Key&& key, Args&&... args)
     {
         SFL_ASSERT(!full());
-        return try_emplace_aux(hint, std::move(key), std::forward<Args>(args)...);
+        return tree_.try_emplace_hint(hint, std::move(key), std::forward<Args>(args)...);
     }
 
     template <typename K, typename... Args,
@@ -548,39 +607,46 @@ public:
                 #endif
                 sfl::dtl::has_is_transparent<Compare, K>::value
               >* = nullptr>
+    SFL_CONSTEXPR_20
     iterator try_emplace(const_iterator hint, K&& key, Args&&... args)
     {
         SFL_ASSERT(!full());
-        return try_emplace_aux(hint, std::forward<K>(key), std::forward<Args>(args)...);
+        return tree_.try_emplace_hint(hint, std::forward<K>(key), std::forward<Args>(args)...);
     }
 
+    SFL_CONSTEXPR_20
     iterator erase(iterator pos)
     {
         return tree_.erase(pos);
     }
 
+    SFL_CONSTEXPR_20
     iterator erase(const_iterator pos)
     {
         return tree_.erase(pos);
     }
 
+    SFL_CONSTEXPR_20
     iterator erase(const_iterator first, const_iterator last)
     {
         return tree_.erase(first, last);
     }
 
+    SFL_CONSTEXPR_20
     size_type erase(const Key& key)
     {
-        return tree_.erase(key);
+        return tree_.erase_key_unique(key);
     }
 
     template <typename K,
               sfl::dtl::enable_if_t<sfl::dtl::has_is_transparent<Compare, K>::value>* = nullptr>
+    SFL_CONSTEXPR_20
     size_type erase(K&& x)
     {
-        return tree_.erase(x);
+        return tree_.erase_key_unique(x);
     }
 
+    SFL_CONSTEXPR_20
     void swap(static_map& other)
     {
         tree_.swap(other.tree_);
@@ -591,12 +657,14 @@ public:
     //
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     iterator lower_bound(const Key& key)
     {
         return tree_.lower_bound(key);
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_iterator lower_bound(const Key& key) const
     {
         return tree_.lower_bound(key);
@@ -605,6 +673,7 @@ public:
     template <typename K,
               sfl::dtl::enable_if_t<sfl::dtl::has_is_transparent<Compare, K>::value>* = nullptr>
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     iterator lower_bound(const K& x)
     {
         return tree_.lower_bound(x);
@@ -613,18 +682,21 @@ public:
     template <typename K,
               sfl::dtl::enable_if_t<sfl::dtl::has_is_transparent<Compare, K>::value>* = nullptr>
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_iterator lower_bound(const K& x) const
     {
         return tree_.lower_bound(x);
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     iterator upper_bound(const Key& key)
     {
         return tree_.upper_bound(key);
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_iterator upper_bound(const Key& key) const
     {
         return tree_.upper_bound(key);
@@ -633,6 +705,7 @@ public:
     template <typename K,
               sfl::dtl::enable_if_t<sfl::dtl::has_is_transparent<Compare, K>::value>* = nullptr>
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     iterator upper_bound(const K& x)
     {
         return tree_.upper_bound(x);
@@ -641,18 +714,21 @@ public:
     template <typename K,
               sfl::dtl::enable_if_t<sfl::dtl::has_is_transparent<Compare, K>::value>* = nullptr>
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_iterator upper_bound(const K& x) const
     {
         return tree_.upper_bound(x);
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     std::pair<iterator, iterator> equal_range(const Key& key)
     {
         return tree_.equal_range(key);
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     std::pair<const_iterator, const_iterator> equal_range(const Key& key) const
     {
         return tree_.equal_range(key);
@@ -661,6 +737,7 @@ public:
     template <typename K,
               sfl::dtl::enable_if_t<sfl::dtl::has_is_transparent<Compare, K>::value>* = nullptr>
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     std::pair<iterator, iterator> equal_range(const K& x)
     {
         return tree_.equal_range(x);
@@ -669,18 +746,21 @@ public:
     template <typename K,
               sfl::dtl::enable_if_t<sfl::dtl::has_is_transparent<Compare, K>::value>* = nullptr>
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     std::pair<const_iterator, const_iterator> equal_range(const K& x) const
     {
         return tree_.equal_range(x);
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     iterator find(const Key& key)
     {
         return tree_.find(key);
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_iterator find(const Key& key) const
     {
         return tree_.find(key);
@@ -689,6 +769,7 @@ public:
     template <typename K,
               sfl::dtl::enable_if_t<sfl::dtl::has_is_transparent<Compare, K>::value>* = nullptr>
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     iterator find(const K& x)
     {
         return tree_.find(x);
@@ -697,26 +778,30 @@ public:
     template <typename K,
               sfl::dtl::enable_if_t<sfl::dtl::has_is_transparent<Compare, K>::value>* = nullptr>
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_iterator find(const K& x) const
     {
         return tree_.find(x);
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     size_type count(const Key& key) const
     {
-        return tree_.count(key);
+        return tree_.count_unique(key);
     }
 
     template <typename K,
               sfl::dtl::enable_if_t<sfl::dtl::has_is_transparent<Compare, K>::value>* = nullptr>
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     size_type count(const K& x) const
     {
-        return tree_.count(x);
+        return tree_.count_unique(x);
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     bool contains(const Key& key) const
     {
         return tree_.contains(key);
@@ -725,6 +810,7 @@ public:
     template <typename K,
               sfl::dtl::enable_if_t<sfl::dtl::has_is_transparent<Compare, K>::value>* = nullptr>
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     bool contains(const K& x) const
     {
         return tree_.contains(x);
@@ -735,6 +821,7 @@ public:
     //
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     T& at(const Key& key)
     {
         auto it = find(key);
@@ -748,6 +835,7 @@ public:
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const T& at(const Key& key) const
     {
         auto it = find(key);
@@ -763,6 +851,7 @@ public:
     template <typename K,
               sfl::dtl::enable_if_t<sfl::dtl::has_is_transparent<Compare, K>::value>* = nullptr>
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     T& at(const K& x)
     {
         auto it = find(x);
@@ -778,6 +867,7 @@ public:
     template <typename K,
               sfl::dtl::enable_if_t<sfl::dtl::has_is_transparent<Compare, K>::value>* = nullptr>
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const T& at(const K& x) const
     {
         auto it = find(x);
@@ -791,12 +881,14 @@ public:
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     T& operator[](const Key& key)
     {
         return try_emplace(key).first->second;
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     T& operator[](Key&& key)
     {
         return try_emplace(std::move(key)).first->second;
@@ -805,6 +897,7 @@ public:
     template <typename K,
               sfl::dtl::enable_if_t<sfl::dtl::has_is_transparent<Compare, K>::value>* = nullptr>
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     T& operator[](K&& key)
     {
         return try_emplace(std::forward<K>(key)).first->second;
@@ -813,6 +906,7 @@ public:
 private:
 
     template <typename InputIt, typename Sentinel>
+    SFL_CONSTEXPR_20
     void insert_range_aux(InputIt first, Sentinel last)
     {
         while (first != last)
@@ -822,101 +916,29 @@ private:
         }
     }
 
-    template <typename K, typename M>
-    std::pair<iterator, bool> insert_or_assign_aux(K&& key, M&& obj)
-    {
-        auto res = tree_.calculate_position_for_insert_unique(key);
-        if (res.status)
-        {
-            typename tree_type::make_node_functor make_node(tree_);
-            typename tree_type::node_pointer x = make_node
-            (
-                std::piecewise_construct,
-                std::forward_as_tuple(std::forward<K>(key)),
-                std::forward_as_tuple(std::forward<M>(obj))
-            );
-            tree_.insert(x, res.pos, res.left, tree_.data_.root(), tree_.data_.minimum());
-            ++tree_.data_.size_;
-            return std::make_pair(iterator(x), true);
-        }
-        else
-        {
-            iterator it(res.pos);
-            it->second = std::forward<M>(obj);
-            return std::make_pair(it, false);
-        }
-    }
+    template <typename K2, typename T2, std::size_t N2, typename C2>
+    SFL_CONSTEXPR_20
+    friend bool operator==(const static_map<K2, T2, N2, C2>& x, const static_map<K2, T2, N2, C2>& y);
 
-    template <typename K, typename M>
-    iterator insert_or_assign_aux(const_iterator hint, K&& key, M&& obj)
-    {
-        auto res = tree_.calculate_position_for_insert_hint_unique(hint, key);
-        if (res.status)
-        {
-            typename tree_type::make_node_functor make_node(tree_);
-            typename tree_type::node_pointer x = make_node
-            (
-                std::piecewise_construct,
-                std::forward_as_tuple(std::forward<K>(key)),
-                std::forward_as_tuple(std::forward<M>(obj))
-            );
-            tree_.insert(x, res.pos, res.left, tree_.data_.root(), tree_.data_.minimum());
-            ++tree_.data_.size_;
-            return iterator(x);
-        }
-        else
-        {
-            iterator it(res.pos);
-            it->second = std::forward<M>(obj);
-            return it;
-        }
-    }
+    template <typename K2, typename T2, std::size_t N2, typename C2>
+    SFL_CONSTEXPR_20
+    friend bool operator!=(const static_map<K2, T2, N2, C2>& x, const static_map<K2, T2, N2, C2>& y);
 
-    template <typename K, typename... Args>
-    std::pair<iterator, bool> try_emplace_aux(K&& key, Args&&... args)
-    {
-        auto res = tree_.calculate_position_for_insert_unique(key);
-        if (res.status)
-        {
-            typename tree_type::make_node_functor make_node(tree_);
-            typename tree_type::node_pointer x = make_node
-            (
-                std::piecewise_construct,
-                std::forward_as_tuple(std::forward<K>(key)),
-                std::forward_as_tuple(std::forward<Args>(args)...)
-            );
-            tree_.insert(x, res.pos, res.left, tree_.data_.root(), tree_.data_.minimum());
-            ++tree_.data_.size_;
-            return std::make_pair(iterator(x), true);
-        }
-        else
-        {
-            return std::make_pair(iterator(res.pos), false);
-        }
-    }
+    template <typename K2, typename T2, std::size_t N2, typename C2>
+    SFL_CONSTEXPR_20
+    friend bool operator<(const static_map<K2, T2, N2, C2>& x, const static_map<K2, T2, N2, C2>& y);
 
-    template <typename K, typename... Args>
-    iterator try_emplace_aux(const_iterator hint, K&& key, Args&&... args)
-    {
-        auto res = tree_.calculate_position_for_insert_hint_unique(hint, key);
-        if (res.status)
-        {
-            typename tree_type::make_node_functor make_node(tree_);
-            typename tree_type::node_pointer x = make_node
-            (
-                std::piecewise_construct,
-                std::forward_as_tuple(std::forward<K>(key)),
-                std::forward_as_tuple(std::forward<Args>(args)...)
-            );
-            tree_.insert(x, res.pos, res.left, tree_.data_.root(), tree_.data_.minimum());
-            ++tree_.data_.size_;
-            return iterator(x);
-        }
-        else
-        {
-            return iterator(res.pos);
-        }
-    }
+    template <typename K2, typename T2, std::size_t N2, typename C2>
+    SFL_CONSTEXPR_20
+    friend bool operator>(const static_map<K2, T2, N2, C2>& x, const static_map<K2, T2, N2, C2>& y);
+
+    template <typename K2, typename T2, std::size_t N2, typename C2>
+    SFL_CONSTEXPR_20
+    friend bool operator<=(const static_map<K2, T2, N2, C2>& x, const static_map<K2, T2, N2, C2>& y);
+
+    template <typename K2, typename T2, std::size_t N2, typename C2>
+    SFL_CONSTEXPR_20
+    friend bool operator>=(const static_map<K2, T2, N2, C2>& x, const static_map<K2, T2, N2, C2>& y);
 };
 
 //
@@ -925,71 +947,78 @@ private:
 
 template <typename K, typename T, std::size_t N, typename C>
 SFL_NODISCARD
+SFL_CONSTEXPR_20
 bool operator==
 (
     const static_map<K, T, N, C>& x,
     const static_map<K, T, N, C>& y
 )
 {
-    return x.size() == y.size() && std::equal(x.begin(), x.end(), y.begin());
+    return x.tree_ == y.tree_;
 }
 
 template <typename K, typename T, std::size_t N, typename C>
 SFL_NODISCARD
+SFL_CONSTEXPR_20
 bool operator!=
 (
     const static_map<K, T, N, C>& x,
     const static_map<K, T, N, C>& y
 )
 {
-    return !(x == y);
+    return x.tree_ != y.tree_;
 }
 
 template <typename K, typename T, std::size_t N, typename C>
 SFL_NODISCARD
+SFL_CONSTEXPR_20
 bool operator<
 (
     const static_map<K, T, N, C>& x,
     const static_map<K, T, N, C>& y
 )
 {
-    return std::lexicographical_compare(x.begin(), x.end(), y.begin(), y.end());
+    return x.tree_ < y.tree_;
 }
 
 template <typename K, typename T, std::size_t N, typename C>
 SFL_NODISCARD
+SFL_CONSTEXPR_20
 bool operator>
 (
     const static_map<K, T, N, C>& x,
     const static_map<K, T, N, C>& y
 )
 {
-    return y < x;
+    return x.tree_ > y.tree_;
 }
 
 template <typename K, typename T, std::size_t N, typename C>
 SFL_NODISCARD
+SFL_CONSTEXPR_20
 bool operator<=
 (
     const static_map<K, T, N, C>& x,
     const static_map<K, T, N, C>& y
 )
 {
-    return !(y < x);
+    return x.tree_ <= y.tree_;
 }
 
 template <typename K, typename T, std::size_t N, typename C>
 SFL_NODISCARD
+SFL_CONSTEXPR_20
 bool operator>=
 (
     const static_map<K, T, N, C>& x,
     const static_map<K, T, N, C>& y
 )
 {
-    return !(x < y);
+    return x.tree_ >= y.tree_;
 }
 
 template <typename K, typename T, std::size_t N, typename C>
+SFL_CONSTEXPR_20
 void swap
 (
     static_map<K, T, N, C>& x,
@@ -1000,6 +1029,7 @@ void swap
 }
 
 template <typename K, typename T, std::size_t N, typename C, typename Predicate>
+SFL_CONSTEXPR_20
 typename static_map<K, T, N, C>::size_type
     erase_if(static_map<K, T, N, C>& c, Predicate pred)
 {

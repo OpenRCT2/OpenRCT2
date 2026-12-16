@@ -21,16 +21,21 @@
 #ifndef SFL_DETAIL_RB_TREE_HPP_INCLUDED
 #define SFL_DETAIL_RB_TREE_HPP_INCLUDED
 
+#include <sfl/detail/memory/construct_at_a.hpp>
+#include <sfl/detail/memory/destroy_at_a.hpp>
+#include <sfl/detail/memory/to_address.hpp>
+#include <sfl/detail/type_traits/disjunction.hpp>
+#include <sfl/detail/type_traits/enable_if_t.hpp>
+#include <sfl/detail/type_traits/is_input_iterator.hpp>
+#include <sfl/detail/utility/optional_value.hpp>
 #include <sfl/detail/allocator_traits.hpp>
 #include <sfl/detail/cpp.hpp>
-#include <sfl/detail/to_address.hpp>
-#include <sfl/detail/type_traits.hpp>
-#include <sfl/detail/uninitialized_memory_algorithms.hpp>
 
 #include <algorithm>    // equal, lexicographical_compare
 #include <cstddef>      // size_t, ptrdiff_t
 #include <iterator>     // iterator_traits, xxxxx_iterator_tag, reverse_iterator
 #include <memory>       // pointer_traits
+#include <tuple>        // forward_as_tuple
 #include <type_traits>  // is_xxxxx
 #include <utility>      // forward, move, pair
 
@@ -45,6 +50,12 @@ namespace sfl
 namespace dtl
 {
 
+///////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////
+// NODES
+///////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////
+
 enum class rb_tree_node_color
 {
     red,
@@ -57,8 +68,11 @@ struct rb_tree_node_base
     using base_node_pointer = typename std::pointer_traits<VoidPointer>::template rebind<rb_tree_node_base>;
 
     rb_tree_node_color color_;
+
     base_node_pointer parent_;
+
     base_node_pointer left_;
+
     base_node_pointer right_;
 };
 
@@ -75,37 +89,26 @@ struct rb_tree_node : rb_tree_node_base<VoidPointer>
 
     using node_pointer = typename std::pointer_traits<VoidPointer>::template rebind<rb_tree_node>;
 
-    union
-    {
-        Value value_;
-    };
+    sfl::dtl::optional_value<Value> value_;
 
-    rb_tree_node() noexcept
-    {}
-
-    rb_tree_node(const rb_tree_node& other) = delete;
-
-    rb_tree_node(rb_tree_node&& other) = delete;
-
-    rb_tree_node& operator=(const rb_tree_node& other) = delete;
-
-    rb_tree_node& operator=(rb_tree_node&& other) = delete;
-
-    #if defined(__clang__) && (__clang_major__ == 3) // For CentOS 7
+    #if defined(_MSC_VER) && SFL_CPP_VERSION >= SFL_CPP_20 // Visual C++ needs this in C++20 constexpr
+    SFL_CONSTEXPR_20
     ~rb_tree_node()
-    {}
-    #else
-    ~rb_tree_node() noexcept
     {}
     #endif
 };
+
+///////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////
+// RED-BLACK TREE
+///////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////
 
 template < typename Key,
            typename Value,
            typename KeyOfValue,
            typename KeyCompare,
-           typename Allocator,
-           typename UpperLevelContainer >
+           typename Allocator >
 class rb_tree
 {
     static_assert
@@ -118,8 +121,6 @@ class rb_tree
     template <int>
     friend void ::test_rb_tree();
     #endif
-
-    friend UpperLevelContainer;
 
 public:
 
@@ -159,8 +160,6 @@ public:
 
         friend class rb_tree;
 
-        friend UpperLevelContainer;
-
     public:
 
         using difference_type   = std::ptrdiff_t;
@@ -173,8 +172,13 @@ public:
 
         base_node_pointer node_;
 
+    #if defined(_MSC_VER) // Workaround for Visual C++ bug in C++20 constexpr
+    public:
+    #else
     private:
+    #endif
 
+        SFL_CONSTEXPR_20
         explicit iterator(base_node_pointer x) noexcept
             : node_(x)
         {}
@@ -182,40 +186,32 @@ public:
     public:
 
         // Default constructor
+        SFL_CONSTEXPR_20
         iterator() noexcept
-            : node_()
         {}
-
-        // Copy constructor
-        iterator(const iterator& other) noexcept
-            : node_(other.node_)
-        {}
-
-        // Copy assignment operator
-        iterator& operator=(const iterator& other) noexcept
-        {
-            node_ = other.node_;
-            return *this;
-        }
 
         SFL_NODISCARD
+        SFL_CONSTEXPR_20
         reference operator*() const noexcept
         {
-            return static_cast<node_pointer>(node_)->value_;
+            return static_cast<node_pointer>(node_)->value_.ref();
         }
 
         SFL_NODISCARD
+        SFL_CONSTEXPR_20
         pointer operator->() const noexcept
         {
-            return std::addressof(static_cast<node_pointer>(node_)->value_);
+            return static_cast<node_pointer>(node_)->value_.ptr();
         }
 
+        SFL_CONSTEXPR_20
         iterator& operator++() noexcept
         {
             node_ = rb_tree::next(node_);
             return *this;
         }
 
+        SFL_CONSTEXPR_20
         iterator operator++(int) noexcept
         {
             auto temp = *this;
@@ -223,12 +219,14 @@ public:
             return temp;
         }
 
+        SFL_CONSTEXPR_20
         iterator& operator--() noexcept
         {
             node_ = rb_tree::prev(node_);
             return *this;
         }
 
+        SFL_CONSTEXPR_20
         iterator operator--(int) noexcept
         {
             auto temp = *this;
@@ -237,12 +235,14 @@ public:
         }
 
         SFL_NODISCARD
+        SFL_CONSTEXPR_20
         friend bool operator==(const iterator& x, const iterator& y) noexcept
         {
             return x.node_ == y.node_;
         }
 
         SFL_NODISCARD
+        SFL_CONSTEXPR_20
         friend bool operator!=(const iterator& x, const iterator& y) noexcept
         {
             return !(x == y);
@@ -258,8 +258,6 @@ public:
 
         friend class rb_tree;
 
-        friend UpperLevelContainer;
-
     public:
 
         using difference_type   = std::ptrdiff_t;
@@ -272,8 +270,13 @@ public:
 
         base_node_pointer node_;
 
+    #if defined(_MSC_VER) // Workaround for Visual C++ bug in C++20 constexpr
+    public:
+    #else
     private:
+    #endif
 
+        SFL_CONSTEXPR_20
         explicit const_iterator(base_node_pointer x) noexcept
             : node_(x)
         {}
@@ -281,45 +284,38 @@ public:
     public:
 
         // Default constructor
+        SFL_CONSTEXPR_20
         const_iterator() noexcept
-            : node_()
-        {}
-
-        // Copy constructor
-        const_iterator(const const_iterator& other) noexcept
-            : node_(other.node_)
         {}
 
         // Converting constructor (from iterator to const_iterator)
+        SFL_CONSTEXPR_20
         const_iterator(const iterator& other) noexcept
             : node_(other.node_)
         {}
 
-        // Copy assignment operator
-        const_iterator& operator=(const const_iterator& other) noexcept
-        {
-            node_ = other.node_;
-            return *this;
-        }
-
         SFL_NODISCARD
+        SFL_CONSTEXPR_20
         reference operator*() const noexcept
         {
-            return static_cast<node_pointer>(node_)->value_;
+            return static_cast<node_pointer>(node_)->value_.ref();
         }
 
         SFL_NODISCARD
+        SFL_CONSTEXPR_20
         pointer operator->() const noexcept
         {
-            return std::addressof(static_cast<node_pointer>(node_)->value_);
+            return static_cast<node_pointer>(node_)->value_.ptr();
         }
 
+        SFL_CONSTEXPR_20
         const_iterator& operator++() noexcept
         {
             node_ = rb_tree::next(node_);
             return *this;
         }
 
+        SFL_CONSTEXPR_20
         const_iterator operator++(int) noexcept
         {
             auto temp = *this;
@@ -327,12 +323,14 @@ public:
             return temp;
         }
 
+        SFL_CONSTEXPR_20
         const_iterator& operator--() noexcept
         {
             node_ = rb_tree::prev(node_);
             return *this;
         }
 
+        SFL_CONSTEXPR_20
         const_iterator operator--(int) noexcept
         {
             auto temp = *this;
@@ -341,12 +339,14 @@ public:
         }
 
         SFL_NODISCARD
+        SFL_CONSTEXPR_20
         friend bool operator==(const const_iterator& x, const const_iterator& y) noexcept
         {
             return x.node_ == y.node_;
         }
 
         SFL_NODISCARD
+        SFL_CONSTEXPR_20
         friend bool operator!=(const const_iterator& x, const const_iterator& y) noexcept
         {
             return !(x == y);
@@ -359,32 +359,37 @@ public:
 
 private:
 
-    class data_base
+    class data
+        : private key_compare
+        , private node_allocator_type
     {
-    public:
+    private:
 
         base_node_type header_;
 
+    public:
+
         size_type size_;
 
-        SFL_NODISCARD
-        base_node_pointer header() noexcept
+        SFL_CONSTEXPR_20
+        base_node_pointer header() const noexcept
         {
-            return std::pointer_traits<base_node_pointer>::pointer_to(header_);
+            return std::pointer_traits<base_node_pointer>::pointer_to(const_cast<base_node_type&>(header_));
         }
 
-        SFL_NODISCARD
-        base_node_pointer& root() noexcept
+        SFL_CONSTEXPR_20
+        base_node_pointer& root() const noexcept
         {
-            return header_.left_;
+            return const_cast<base_node_pointer&>(header_.left_);
         }
 
-        SFL_NODISCARD
-        base_node_pointer& minimum() noexcept
+        SFL_CONSTEXPR_20
+        base_node_pointer& minimum() const noexcept
         {
-            return header_.parent_;
+            return const_cast<base_node_pointer&>(header_.parent_);
         }
 
+        SFL_CONSTEXPR_20
         void reset() noexcept
         {
             header_.color_  = rb_tree_node_color::red;
@@ -394,87 +399,104 @@ private:
             size_ = 0;
         }
 
-        data_base() noexcept
+    public:
+
+        SFL_CONSTEXPR_20
+        data()
+            : key_compare()
+            , node_allocator_type()
         {
             reset();
         }
 
-        data_base(const data_base& other) = delete;
+        SFL_CONSTEXPR_20
+        data(const key_compare& comp)
+            : key_compare(comp)
+            , node_allocator_type()
+        {
+            reset();
+        }
 
-        data_base(data_base&& other) = delete;
+        template <typename Alloc>
+        SFL_CONSTEXPR_20
+        data(const Alloc& alloc)
+            : key_compare()
+            , node_allocator_type(alloc)
+        {
+            reset();
+        }
 
-        data_base& operator=(const data_base& other) = delete;
+        template <typename Alloc>
+        SFL_CONSTEXPR_20
+        data(const key_compare& comp, const Alloc& alloc)
+            : key_compare(comp)
+            , node_allocator_type(alloc)
+        {
+            reset();
+        }
 
-        data_base& operator=(data_base&& other) = delete;
+        SFL_CONSTEXPR_20
+        data(const data& other)
+            : key_compare(other.ref_to_key_compare())
+            , node_allocator_type(sfl::dtl::allocator_traits<node_allocator_type>::select_on_container_copy_construction(other.ref_to_node_alloc()))
+        {
+            reset();
+        }
 
-        ~data_base() noexcept
-        {};
+        template <typename Alloc>
+        SFL_CONSTEXPR_20
+        data(const data& other, const Alloc& alloc)
+            : key_compare(other.ref_to_key_compare())
+            , node_allocator_type(alloc)
+        {
+            reset();
+        }
+
+        SFL_CONSTEXPR_20
+        data(data&& other)
+            : key_compare(std::move(other.ref_to_key_compare()))
+            , node_allocator_type(std::move(other.ref_to_node_alloc()))
+        {
+            reset();
+        }
+
+        template <typename Alloc>
+        SFL_CONSTEXPR_20
+        data(data&& other, const Alloc& alloc)
+            : key_compare(std::move(other.ref_to_key_compare()))
+            , node_allocator_type(alloc)
+        {
+            reset();
+        }
+
+        ///////////////////////////////////////////////////////////////////////
+
+        SFL_CONSTEXPR_20
+        key_compare& ref_to_key_compare()
+        {
+            return *this;
+        }
+
+        SFL_CONSTEXPR_20
+        const key_compare& ref_to_key_compare() const
+        {
+            return *this;
+        }
+
+        SFL_CONSTEXPR_20
+        node_allocator_type& ref_to_node_alloc()
+        {
+            return *this;
+        }
+
+        SFL_CONSTEXPR_20
+        const node_allocator_type& ref_to_node_alloc() const
+        {
+            return *this;
+        }
     };
 
-    class data : public data_base, public node_allocator_type, public key_compare
-    {
-    public:
-
-        data() noexcept
-        (
-            std::is_nothrow_default_constructible<node_allocator_type>::value &&
-            std::is_nothrow_default_constructible<key_compare>::value
-        )
-            : node_allocator_type()
-            , key_compare()
-        {}
-
-        template <typename Allocator2>
-        data(const Allocator2& alloc) noexcept
-        (
-            std::is_nothrow_copy_constructible<node_allocator_type>::value &&
-            std::is_nothrow_default_constructible<key_compare>::value
-        )
-            : node_allocator_type(alloc)
-            , key_compare()
-        {}
-
-        data(const key_compare& comp) noexcept
-        (
-            std::is_nothrow_default_constructible<node_allocator_type>::value &&
-            std::is_nothrow_copy_constructible<key_compare>::value
-        )
-            : node_allocator_type()
-            , key_compare(comp)
-        {}
-
-        template <typename Allocator2>
-        data(const key_compare& comp, const Allocator2& alloc) noexcept
-        (
-            std::is_nothrow_copy_constructible<node_allocator_type>::value &&
-            std::is_nothrow_copy_constructible<key_compare>::value
-        )
-            : node_allocator_type(alloc)
-            , key_compare(comp)
-        {}
-
-        template <typename Allocator2>
-        data(key_compare&& comp, const Allocator2& alloc) noexcept
-        (
-            std::is_nothrow_copy_constructible<node_allocator_type>::value &&
-            std::is_nothrow_move_constructible<key_compare>::value
-        )
-            : node_allocator_type(alloc)
-            , key_compare(std::move(comp))
-        {}
-
-        template <typename Allocator2>
-        data(key_compare&& comp, Allocator2&& alloc) noexcept
-        (
-            std::is_nothrow_move_constructible<node_allocator_type>::value &&
-            std::is_nothrow_move_constructible<key_compare>::value
-        )
-            : node_allocator_type(std::move(alloc))
-            , key_compare(std::move(comp))
-        {}
-    };
-
-    mutable data data_;
+    data data_;
 
 public:
 
@@ -482,78 +504,59 @@ public:
     // ---- CONSTRUCTION AND DESTRUCTION --------------------------------------
     //
 
-    rb_tree() noexcept
-    (
-        std::is_nothrow_default_constructible<Allocator>::value &&
-        std::is_nothrow_default_constructible<KeyCompare>::value
-    )
+    SFL_CONSTEXPR_20
+    rb_tree()
     {}
 
-    explicit rb_tree(const KeyCompare& comp) noexcept
-    (
-        std::is_nothrow_default_constructible<Allocator>::value &&
-        std::is_nothrow_copy_constructible<KeyCompare>::value
-    )
+    SFL_CONSTEXPR_20
+    rb_tree(const KeyCompare& comp)
         : data_(comp)
     {}
 
-    template <typename Allocator2>
-    explicit rb_tree(const Allocator2& alloc) noexcept
-    (
-        std::is_nothrow_copy_constructible<Allocator>::value &&
-        std::is_nothrow_default_constructible<KeyCompare>::value
-    )
+    template <typename Alloc>
+    SFL_CONSTEXPR_20
+    rb_tree(const Alloc& alloc)
         : data_(alloc)
     {}
 
-    template <typename Allocator2>
-    explicit rb_tree(const KeyCompare& comp, const Allocator2& alloc) noexcept
-    (
-        std::is_nothrow_copy_constructible<Allocator>::value &&
-        std::is_nothrow_copy_constructible<KeyCompare>::value
-    )
+    template <typename Alloc>
+    SFL_CONSTEXPR_20
+    rb_tree(const KeyCompare& comp, const Alloc& alloc)
         : data_(comp, alloc)
     {}
 
+    SFL_CONSTEXPR_20
     rb_tree(const rb_tree& other)
-        : data_
-        (
-            other.ref_to_comp(),
-            sfl::dtl::allocator_traits<node_allocator_type>::select_on_container_copy_construction(other.ref_to_node_alloc())
-        )
+        : data_(other.data_)
     {
         initialize_copy(other);
     }
 
-    template <typename Allocator2>
-    rb_tree(const rb_tree& other, const Allocator2& alloc)
-        : data_(other.ref_to_comp(), alloc)
+    template <typename Alloc>
+    SFL_CONSTEXPR_20
+    rb_tree(const rb_tree& other, const Alloc& alloc)
+        : data_(other.data_, alloc)
     {
         initialize_copy(other);
     }
 
+    SFL_CONSTEXPR_20
     rb_tree(rb_tree&& other)
-        : data_
-        (
-            std::move(other.ref_to_comp()),
-            std::move(other.ref_to_node_alloc())
-        )
+        : data_(std::move(other.data_))
     {
         initialize_move(other);
     }
 
-    template <typename Allocator2>
-    rb_tree(rb_tree&& other, const Allocator2& alloc)
-        : data_
-        (
-            std::move(other.ref_to_comp()),
-            alloc
-        )
+    template <typename Alloc>
+    SFL_CONSTEXPR_20
+    rb_tree(rb_tree&& other, const Alloc& alloc)
+        : data_(std::move(other.data_), alloc)
     {
         initialize_move(other);
     }
 
-    ~rb_tree() noexcept
+    SFL_CONSTEXPR_20
+    ~rb_tree()
     {
         if (data_.root() != nullptr)
         {
@@ -565,20 +568,27 @@ public:
     // ---- ASSIGNMENT --------------------------------------------------------
     //
 
-    rb_tree& operator=(const rb_tree& other)
+    // This is deleted. Use `assign_copy` instead.
+    rb_tree& operator=(const rb_tree& other) = delete;
+
+    // This is deleted. Use `assign_move` instead.
+    rb_tree& operator=(rb_tree&& other) = delete;
+
+    SFL_CONSTEXPR_20
+    void assign_copy(const rb_tree& other)
     {
-        assign_copy(other);
-        return *this;
+        assign_copy_impl(other);
     }
 
-    rb_tree& operator=(rb_tree&& other)
+    SFL_CONSTEXPR_20
+    void assign_move(rb_tree& other)
     {
-        assign_move(other);
-        return *this;
+        assign_move_impl(other);
     }
 
     template <typename InputIt,
               sfl::dtl::enable_if_t<sfl::dtl::is_input_iterator<InputIt>::value>* = nullptr>
+    SFL_CONSTEXPR_20
     void assign_range_equal(InputIt first, InputIt last)
     {
         make_node_with_recycling_functor make_node(*this);
@@ -592,6 +602,7 @@ public:
 
     template <typename InputIt,
               sfl::dtl::enable_if_t<sfl::dtl::is_input_iterator<InputIt>::value>* = nullptr>
+    SFL_CONSTEXPR_20
     void assign_range_unique(InputIt first, InputIt last)
     {
         make_node_with_recycling_functor make_node(*this);
@@ -604,47 +615,39 @@ public:
     }
 
     //
-    // ---- ALLOCATOR ---------------------------------------------------------
-    //
-
-    SFL_NODISCARD
-    node_allocator_type& ref_to_node_alloc() noexcept
-    {
-        return data_;
-    }
-
-    SFL_NODISCARD
-    const node_allocator_type& ref_to_node_alloc() const noexcept
-    {
-        return data_;
-    }
-
-    SFL_NODISCARD
-    allocator_type get_allocator() const
-    {
-        return allocator_type(ref_to_node_alloc());
-    }
-
-    //
     // ---- KEY COMPARE -------------------------------------------------------
     //
 
     SFL_NODISCARD
-    key_compare& ref_to_comp() noexcept
+    SFL_CONSTEXPR_20
+    key_compare& ref_to_key_compare() noexcept
     {
-        return data_;
+        return data_.ref_to_key_compare();
     }
 
     SFL_NODISCARD
-    const key_compare& ref_to_comp() const noexcept
+    SFL_CONSTEXPR_20
+    const key_compare& ref_to_key_compare() const noexcept
     {
-        return data_;
+        return data_.ref_to_key_compare();
+    }
+
+    //
+    // ---- ALLOCATOR ---------------------------------------------------------
+    //
+
+    SFL_NODISCARD
+    SFL_CONSTEXPR_20
+    node_allocator_type& ref_to_node_alloc() noexcept
+    {
+        return data_.ref_to_node_alloc();
     }
 
     SFL_NODISCARD
-    key_compare key_comp() const
+    SFL_CONSTEXPR_20
+    const node_allocator_type& ref_to_node_alloc() const noexcept
     {
-        return ref_to_comp();
+        return data_.ref_to_node_alloc();
     }
 
     //
@@ -652,72 +655,84 @@ public:
     //
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     iterator begin() noexcept
     {
         return iterator(data_.minimum());
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_iterator begin() const noexcept
     {
         return const_iterator(data_.minimum());
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_iterator cbegin() const noexcept
     {
         return const_iterator(data_.minimum());
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     iterator end() noexcept
     {
         return iterator(data_.header());
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_iterator end() const noexcept
     {
         return const_iterator(data_.header());
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_iterator cend() const noexcept
     {
         return const_iterator(data_.header());
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     reverse_iterator rbegin() noexcept
     {
         return reverse_iterator(end());
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_reverse_iterator rbegin() const noexcept
     {
         return const_reverse_iterator(end());
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_reverse_iterator crbegin() const noexcept
     {
         return const_reverse_iterator(end());
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     reverse_iterator rend() noexcept
     {
         return reverse_iterator(begin());
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_reverse_iterator rend() const noexcept
     {
         return const_reverse_iterator(begin());
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_reverse_iterator crend() const noexcept
     {
         return const_reverse_iterator(begin());
@@ -728,27 +743,31 @@ public:
     //
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     bool empty() const noexcept
     {
         return data_.size_ == 0;
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     size_type size() const noexcept
     {
         return data_.size_;
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     size_type max_size() const noexcept
     {
-        return sfl::dtl::allocator_traits<node_allocator_type>::max_size(ref_to_node_alloc());
+        return sfl::dtl::allocator_traits<node_allocator_type>::max_size(data_.ref_to_node_alloc());
     }
 
     //
     // ---- MODIFIERS ---------------------------------------------------------
     //
 
+    SFL_CONSTEXPR_20
     void clear()
     {
         if (data_.root() != nullptr)
@@ -760,22 +779,24 @@ public:
     }
 
     template <typename... Args>
+    SFL_CONSTEXPR_20
     iterator emplace_equal(Args&&... args)
     {
         make_node_functor make_node(*this);
         node_pointer x = make_node(std::forward<Args>(args)...);
-        auto res = calculate_position_for_insert_equal(key(x));
+        auto res = calculate_position_for_insert_equal(key_of(x));
         insert(x, res.pos, res.left, data_.root(), data_.minimum());
         ++data_.size_;
         return iterator(x);
     }
 
     template <typename... Args>
+    SFL_CONSTEXPR_20
     std::pair<iterator, bool> emplace_unique(Args&&... args)
     {
         make_node_functor make_node(*this);
         node_pointer x = make_node(std::forward<Args>(args)...);
-        auto res = calculate_position_for_insert_unique(key(x));
+        auto res = calculate_position_for_insert_unique(key_of(x));
         if (res.status)
         {
             insert(x, res.pos, res.left, data_.root(), data_.minimum());
@@ -790,22 +811,24 @@ public:
     }
 
     template <typename... Args>
+    SFL_CONSTEXPR_20
     iterator emplace_hint_equal(const_iterator hint, Args&&... args)
     {
         make_node_functor make_node(*this);
         node_pointer x = make_node(std::forward<Args>(args)...);
-        auto res = calculate_position_for_insert_hint_equal(hint, key(x));
+        auto res = calculate_position_for_insert_hint_equal(hint, key_of(x));
         insert(x, res.pos, res.left, data_.root(), data_.minimum());
         ++data_.size_;
         return iterator(x);
     }
 
     template <typename... Args>
+    SFL_CONSTEXPR_20
     iterator emplace_hint_unique(const_iterator hint, Args&&... args)
     {
         make_node_functor make_node(*this);
         node_pointer x = make_node(std::forward<Args>(args)...);
-        auto res = calculate_position_for_insert_hint_unique(hint, key(x));
+        auto res = calculate_position_for_insert_hint_unique(hint, key_of(x));
         if (res.status)
         {
             insert(x, res.pos, res.left, data_.root(), data_.minimum());
@@ -822,6 +845,7 @@ public:
 private:
 
     template <typename V, typename MakeNodeFunctor>
+    SFL_CONSTEXPR_20
     iterator insert_equal(V&& value, MakeNodeFunctor& make_node)
     {
         auto res = calculate_position_for_insert_equal(KeyOfValue()(value));
@@ -832,6 +856,7 @@ private:
     }
 
     template <typename V, typename MakeNodeFunctor>
+    SFL_CONSTEXPR_20
     std::pair<iterator, bool> insert_unique(V&& value, MakeNodeFunctor& make_node)
     {
         auto res = calculate_position_for_insert_unique(KeyOfValue()(value));
@@ -851,6 +876,7 @@ private:
 public:
 
     template <typename V>
+    SFL_CONSTEXPR_20
     iterator insert_equal(V&& value)
     {
         make_node_functor make_node(*this);
@@ -858,6 +884,7 @@ public:
     }
 
     template <typename V>
+    SFL_CONSTEXPR_20
     std::pair<iterator, bool> insert_unique(V&& value)
     {
         make_node_functor make_node(*this);
@@ -865,6 +892,7 @@ public:
     }
 
     template <typename V>
+    SFL_CONSTEXPR_20
     iterator insert_hint_equal(const_iterator hint, V&& value)
     {
         auto res = calculate_position_for_insert_hint_equal(hint, KeyOfValue()(value));
@@ -876,6 +904,7 @@ public:
     }
 
     template <typename V>
+    SFL_CONSTEXPR_20
     iterator insert_hint_unique(const_iterator hint, V&& value)
     {
         auto res = calculate_position_for_insert_hint_unique(hint, KeyOfValue()(value));
@@ -893,16 +922,107 @@ public:
         }
     }
 
-    iterator erase(iterator pos)
+    template <typename K, typename M>
+    SFL_CONSTEXPR_20
+    std::pair<iterator, bool> insert_or_assign(K&& k, M&& obj)
     {
-        base_node_pointer x = pos.node_;
-        base_node_pointer y = next(x);
-        --data_.size_;
-        remove(x, data_.root(), data_.minimum());
-        drop_node(static_cast<node_pointer>(x));
-        return iterator(y);
+        auto res = calculate_position_for_insert_unique(k);
+        if (res.status)
+        {
+            make_node_functor make_node(*this);
+            node_pointer x = make_node
+            (
+                std::piecewise_construct,
+                std::forward_as_tuple(std::forward<K>(k)),
+                std::forward_as_tuple(std::forward<M>(obj))
+            );
+            insert(x, res.pos, res.left, data_.root(), data_.minimum());
+            ++data_.size_;
+            return std::make_pair(iterator(x), true);
+        }
+        else
+        {
+            iterator it(res.pos);
+            it->second = std::forward<M>(obj);
+            return std::make_pair(it, false);
+        }
     }
 
+    template <typename K, typename M>
+    SFL_CONSTEXPR_20
+    iterator insert_or_assign_hint(const_iterator hint, K&& k, M&& obj)
+    {
+        auto res = calculate_position_for_insert_hint_unique(hint, k);
+        if (res.status)
+        {
+            make_node_functor make_node(*this);
+            node_pointer x = make_node
+            (
+                std::piecewise_construct,
+                std::forward_as_tuple(std::forward<K>(k)),
+                std::forward_as_tuple(std::forward<M>(obj))
+            );
+            insert(x, res.pos, res.left, data_.root(), data_.minimum());
+            ++data_.size_;
+            return iterator(x);
+        }
+        else
+        {
+            iterator it(res.pos);
+            it->second = std::forward<M>(obj);
+            return it;
+        }
+    }
+
+    template <typename K, typename... Args>
+    SFL_CONSTEXPR_20
+    std::pair<iterator, bool> try_emplace(K&& k, Args&&... args)
+    {
+        auto res = calculate_position_for_insert_unique(k);
+        if (res.status)
+        {
+            make_node_functor make_node(*this);
+            node_pointer x = make_node
+            (
+                std::piecewise_construct,
+                std::forward_as_tuple(std::forward<K>(k)),
+                std::forward_as_tuple(std::forward<Args>(args)...)
+            );
+            insert(x, res.pos, res.left, data_.root(), data_.minimum());
+            ++data_.size_;
+            return std::make_pair(iterator(x), true);
+        }
+        else
+        {
+            return std::make_pair(iterator(res.pos), false);
+        }
+    }
+
+    template <typename K, typename... Args>
+    SFL_CONSTEXPR_20
+    iterator try_emplace_hint(const_iterator hint, K&& k, Args&&... args)
+    {
+        auto res = calculate_position_for_insert_hint_unique(hint, k);
+        if (res.status)
+        {
+            make_node_functor make_node(*this);
+            node_pointer x = make_node
+            (
+                std::piecewise_construct,
+                std::forward_as_tuple(std::forward<K>(k)),
+                std::forward_as_tuple(std::forward<Args>(args)...)
+            );
+            insert(x, res.pos, res.left, data_.root(), data_.minimum());
+            ++data_.size_;
+            return iterator(x);
+        }
+        else
+        {
+            return iterator(res.pos);
+        }
+    }
+
+    SFL_CONSTEXPR_20
     iterator erase(const_iterator pos)
     {
         base_node_pointer x = pos.node_;
@@ -913,6 +1033,7 @@ public:
         return iterator(y);
     }
 
+    SFL_CONSTEXPR_20
     iterator erase(const_iterator first, const_iterator last)
     {
         iterator it(first.node_);
@@ -924,7 +1045,8 @@ public:
     }
 
     template <typename K>
-    size_type erase(const K& k)
+    SFL_CONSTEXPR_20
+    size_type erase_key_equal(const K& k)
     {
         const auto er = equal_range(k);
         const auto sz = std::distance(er.first, er.second);
@@ -932,9 +1054,27 @@ public:
         return sz;
     }
 
+    template <typename K>
+    SFL_CONSTEXPR_20
+    size_type erase_key_unique(const K& k)
+    {
+        auto it = find(k);
+
+        if (it != end())
+        {
+            erase(it);
+            return 1;
+        }
+        else
+        {
+            return 0;
+        }
+    }
+
+    SFL_CONSTEXPR_20
     void swap(rb_tree& other)
     {
-        swap(other, typename sfl::dtl::allocator_traits<node_allocator_type>::is_partially_propagable());
+        swap_impl(other);
     }
 
     //
@@ -943,14 +1083,15 @@ public:
 
     template <typename K>
     SFL_NODISCARD
-    iterator lower_bound(const K& k) noexcept
+    SFL_CONSTEXPR_20
+    iterator lower_bound(const K& k)
     {
         base_node_pointer x = data_.root();
         base_node_pointer y = data_.header();
 
         while (x != nullptr)
         {
-            if (!ref_to_comp()(key(x), k))
+            if (!data_.ref_to_key_compare()(key_of(x), k))
             {
                 y = x;
                 x = x->left_;
@@ -966,14 +1107,15 @@ public:
 
     template <typename K>
     SFL_NODISCARD
-    const_iterator lower_bound(const K& k) const noexcept
+    SFL_CONSTEXPR_20
+    const_iterator lower_bound(const K& k) const
     {
         base_node_pointer x = data_.root();
         base_node_pointer y = data_.header();
 
         while (x != nullptr)
         {
-            if (!ref_to_comp()(key(x), k))
+            if (!data_.ref_to_key_compare()(key_of(x), k))
             {
                 y = x;
                 x = x->left_;
@@ -989,14 +1131,15 @@ public:
 
     template <typename K>
     SFL_NODISCARD
-    iterator upper_bound(const K& k) noexcept
+    SFL_CONSTEXPR_20
+    iterator upper_bound(const K& k)
     {
         base_node_pointer x = data_.root();
         base_node_pointer y = data_.header();
 
         while (x != nullptr)
         {
-            if (ref_to_comp()(k, key(x)))
+            if (data_.ref_to_key_compare()(k, key_of(x)))
             {
                 y = x;
                 x = x->left_;
@@ -1012,14 +1155,15 @@ public:
 
     template <typename K>
     SFL_NODISCARD
-    const_iterator upper_bound(const K& k) const noexcept
+    SFL_CONSTEXPR_20
+    const_iterator upper_bound(const K& k) const
     {
         base_node_pointer x = data_.root();
         base_node_pointer y = data_.header();
 
         while (x != nullptr)
         {
-            if (ref_to_comp()(k, key(x)))
+            if (data_.ref_to_key_compare()(k, key_of(x)))
             {
                 y = x;
                 x = x->left_;
@@ -1035,18 +1179,19 @@ public:
 
     template <typename K>
     SFL_NODISCARD
-    std::pair<iterator, iterator> equal_range(const K& k) noexcept
+    SFL_CONSTEXPR_20
+    std::pair<iterator, iterator> equal_range(const K& k)
     {
         base_node_pointer x = data_.root();
         base_node_pointer y = data_.header();
 
         while (x != nullptr)
         {
-            if (ref_to_comp()(key(x), k))
+            if (data_.ref_to_key_compare()(key_of(x), k))
             {
                 x = x->right_;
             }
-            else if (ref_to_comp()(k, key(x)))
+            else if (data_.ref_to_key_compare()(k, key_of(x)))
             {
                 y = x;
                 x = x->left_;
@@ -1058,7 +1203,7 @@ public:
                 base_node_pointer y_lower = x;
                 while (x_lower != nullptr)
                 {
-                    if (!ref_to_comp()(key(x_lower), k))
+                    if (!data_.ref_to_key_compare()(key_of(x_lower), k))
                     {
                         y_lower = x_lower;
                         x_lower = x_lower->left_;
@@ -1074,7 +1219,7 @@ public:
                 base_node_pointer y_upper = y;
                 while (x_upper != nullptr)
                 {
-                    if (ref_to_comp()(k, key(x_upper)))
+                    if (data_.ref_to_key_compare()(k, key_of(x_upper)))
                     {
                         y_upper = x_upper;
                         x_upper = x_upper->left_;
@@ -1094,18 +1239,19 @@ public:
 
     template <typename K>
     SFL_NODISCARD
-    std::pair<const_iterator, const_iterator> equal_range(const K& k) const noexcept
+    SFL_CONSTEXPR_20
+    std::pair<const_iterator, const_iterator> equal_range(const K& k) const
     {
         base_node_pointer x = data_.root();
         base_node_pointer y = data_.header();
 
         while (x != nullptr)
         {
-            if (ref_to_comp()(key(x), k))
+            if (data_.ref_to_key_compare()(key_of(x), k))
             {
                 x = x->right_;
             }
-            else if (ref_to_comp()(k, key(x)))
+            else if (data_.ref_to_key_compare()(k, key_of(x)))
             {
                 y = x;
                 x = x->left_;
@@ -1117,7 +1263,7 @@ public:
                 base_node_pointer y_lower = x;
                 while (x_lower != nullptr)
                 {
-                    if (!ref_to_comp()(key(x_lower), k))
+                    if (!data_.ref_to_key_compare()(key_of(x_lower), k))
                     {
                         y_lower = x_lower;
                         x_lower = x_lower->left_;
@@ -1133,7 +1279,7 @@ public:
                 base_node_pointer y_upper = y;
                 while (x_upper != nullptr)
                 {
-                    if (ref_to_comp()(k, key(x_upper)))
+                    if (data_.ref_to_key_compare()(k, key_of(x_upper)))
                     {
                         y_upper = x_upper;
                         x_upper = x_upper->left_;
@@ -1153,11 +1299,12 @@ public:
 
     template <typename K>
     SFL_NODISCARD
-    iterator find(const K& k) noexcept
+    SFL_CONSTEXPR_20
+    iterator find(const K& k)
     {
         auto it = lower_bound(k);
 
-        if (it != end() && ref_to_comp()(k, key(it.node_)))
+        if (it != end() && data_.ref_to_key_compare()(k, key_of(it.node_)))
         {
             it = end();
         }
@@ -1167,11 +1314,12 @@ public:
 
     template <typename K>
     SFL_NODISCARD
-    const_iterator find(const K& k) const noexcept
+    SFL_CONSTEXPR_20
+    const_iterator find(const K& k) const
     {
         auto it = lower_bound(k);
 
-        if (it != end() && ref_to_comp()(k, key(it.node_)))
+        if (it != end() && data_.ref_to_key_compare()(k, key_of(it.node_)))
         {
             it = end();
         }
@@ -1181,7 +1329,8 @@ public:
 
     template <typename K>
     SFL_NODISCARD
-    size_type count(const K& k) const noexcept
+    SFL_CONSTEXPR_20
+    size_type count_equal(const K& k) const
     {
         const auto er = equal_range(k);
         return std::distance(er.first, er.second);
@@ -1189,13 +1338,25 @@ public:
 
     template <typename K>
     SFL_NODISCARD
-    bool contains(const K& k) const noexcept
+    SFL_CONSTEXPR_20
+    size_type count_unique(const K& k) const
+    {
+        return find(k) != end() ? 1 : 0;
+    }
+
+    template <typename K>
+    SFL_NODISCARD
+    SFL_CONSTEXPR_20
+    bool contains(const K& k) const
     {
         return find(k) != end();
     }
 
 private:
 
+    ///////////////////////////////////////////////////////////////////////////
+
+    SFL_CONSTEXPR_20
     static base_node_pointer minimum(base_node_pointer x) noexcept
     {
         SFL_ASSERT(x != nullptr);
@@ -1208,6 +1369,7 @@ private:
         return x;
     }
 
+    SFL_CONSTEXPR_20
     static base_node_pointer maximum(base_node_pointer x) noexcept
     {
         SFL_ASSERT(x != nullptr);
@@ -1220,6 +1382,7 @@ private:
         return x;
     }
 
+    SFL_CONSTEXPR_20
     static base_node_pointer next(base_node_pointer x) noexcept
     {
         SFL_ASSERT(x != nullptr);
@@ -1242,6 +1405,7 @@ private:
         }
     }
 
+    SFL_CONSTEXPR_20
     static base_node_pointer prev(base_node_pointer x) noexcept
     {
         SFL_ASSERT(x != nullptr);
@@ -1264,6 +1428,7 @@ private:
         }
     }
 
+    SFL_CONSTEXPR_20
     static void rotate_left(base_node_pointer x) noexcept
     {
         /*
@@ -1303,6 +1468,7 @@ private:
         x->parent_ = y;
     }
 
+    SFL_CONSTEXPR_20
     static void rotate_right(base_node_pointer x) noexcept
     {
         /*
@@ -1342,6 +1508,7 @@ private:
         x->parent_ = y;
     }
 
+    SFL_CONSTEXPR_20
     static void insert(base_node_pointer x,
                        base_node_pointer parent,
                        bool insert_left,
@@ -1374,6 +1541,7 @@ private:
         insert_fixup(x, root);
     }
 
+    SFL_CONSTEXPR_20
     static void insert_fixup(base_node_pointer x, base_node_pointer& root) noexcept
     {
         while (x != root && x->parent_->color_ == rb_tree_node_color::red)
@@ -1434,6 +1602,7 @@ private:
         root->color_ = rb_tree_node_color::black;
     }
 
+    SFL_CONSTEXPR_20
     static void transplant(base_node_pointer x, base_node_pointer y)
     {
         SFL_ASSERT(x != nullptr);
@@ -1454,6 +1623,7 @@ private:
         }
     }
 
+    SFL_CONSTEXPR_20
     static void remove(base_node_pointer z, base_node_pointer& root, base_node_pointer& minimum)
     {
         SFL_ASSERT(z != nullptr);
@@ -1510,6 +1680,7 @@ private:
         }
     }
 
+    SFL_CONSTEXPR_20
     static void remove_fixup(base_node_pointer x, base_node_pointer x_parent, base_node_pointer& root)
     {
         while (x != root && (x == nullptr || x->color_ == rb_tree_node_color::black))
@@ -1612,53 +1783,54 @@ private:
 
     ///////////////////////////////////////////////////////////////////////////
 
-    static const Key& key(node_pointer x) noexcept
-    {
-        return KeyOfValue()(x->value_);
-    }
-
-    static const Key& key(base_node_pointer x) noexcept
-    {
-        return KeyOfValue()(static_cast<node_pointer>(x)->value_);
-    }
-
-    ///////////////////////////////////////////////////////////////////////////
-
+    SFL_CONSTEXPR_20
     node_pointer allocate_node()
     {
-        return sfl::dtl::allocate(ref_to_node_alloc(), 1);
+        return sfl::dtl::allocator_traits<node_allocator_type>::allocate
+        (
+            data_.ref_to_node_alloc(),
+            1
+        );
     }
 
+    SFL_CONSTEXPR_20
     void deallocate_node(node_pointer p) noexcept
     {
-        sfl::dtl::deallocate(ref_to_node_alloc(), p, 1);
+        sfl::dtl::allocator_traits<node_allocator_type>::deallocate
+        (
+            data_.ref_to_node_alloc(),
+            p,
+            1
+        );
     }
 
     template <typename... Args>
+    SFL_CONSTEXPR_20
     void construct_node(node_pointer p, Args&&... args)
     {
-        sfl::dtl::construct_at_a(ref_to_node_alloc(), p);
+        sfl::dtl::construct_at_a(data_.ref_to_node_alloc(), p);
 
         SFL_TRY
         {
             sfl::dtl::construct_at_a
             (
-                ref_to_node_alloc(),
-                std::addressof(p->value_),
+                data_.ref_to_node_alloc(),
+                p->value_.ptr(),
                 std::forward<Args>(args)...
             );
         }
         SFL_CATCH (...)
         {
-            sfl::dtl::destroy_at_a(ref_to_node_alloc(), p);
+            sfl::dtl::destroy_at_a(data_.ref_to_node_alloc(), p);
             SFL_RETHROW;
         }
     }
 
+    SFL_CONSTEXPR_20
     void destroy_node(node_pointer p) noexcept
     {
-        sfl::dtl::destroy_at_a(ref_to_node_alloc(), std::addressof(p->value_));
-        sfl::dtl::destroy_at_a(ref_to_node_alloc(), p);
+        sfl::dtl::destroy_at_a(data_.ref_to_node_alloc(), p->value_.ptr());
+        sfl::dtl::destroy_at_a(data_.ref_to_node_alloc(), p);
     }
 
     class make_node_functor
@@ -1669,11 +1841,13 @@ private:
 
     public:
 
+        SFL_CONSTEXPR_20
         make_node_functor(rb_tree& tree)
             : tree_(tree)
         {}
 
         template <typename... Args>
+        SFL_CONSTEXPR_20
         node_pointer operator()(Args&&... args)
         {
             node_pointer p = tree_.allocate_node();
@@ -1702,6 +1876,7 @@ private:
 
     public:
 
+        SFL_CONSTEXPR_20
         make_node_with_recycling_functor(rb_tree& tree)
             : tree_(tree)
             , root_(tree.data_.root())
@@ -1709,6 +1884,7 @@ private:
             tree.data_.reset();
         }
 
+        SFL_CONSTEXPR_20
         ~make_node_with_recycling_functor()
         {
             if (root_ != nullptr)
@@ -1718,6 +1894,7 @@ private:
         }
 
         template <typename... Args>
+        SFL_CONSTEXPR_20
         node_pointer operator()(Args&&... args)
         {
             node_pointer p = this->allocate_node();
@@ -1737,6 +1914,7 @@ private:
 
     private:
 
+        SFL_CONSTEXPR_20
         node_pointer allocate_node()
         {
             if (root_ == nullptr)
@@ -1773,6 +1951,7 @@ private:
         }
     };
 
+    SFL_CONSTEXPR_20
     void drop_node(node_pointer p) noexcept
     {
         destroy_node(p);
@@ -1781,20 +1960,35 @@ private:
 
     ///////////////////////////////////////////////////////////////////////////
 
+    SFL_CONSTEXPR_20
+    static const Key& key_of(node_pointer x) noexcept
+    {
+        return KeyOfValue()(x->value_.ref());
+    }
+
+    SFL_CONSTEXPR_20
+    static const Key& key_of(base_node_pointer x) noexcept
+    {
+        return KeyOfValue()(static_cast<node_pointer>(x)->value_.ref());
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+
     struct position_for_insert_equal
     {
         base_node_pointer pos;
-        bool               left;
+        bool              left;
     };
 
     struct position_for_insert_unique
     {
         base_node_pointer pos;
-        bool               left;
-        bool               status;
+        bool              left;
+        bool              status;
     };
 
     template <typename K>
+    SFL_CONSTEXPR_20
     position_for_insert_equal calculate_position_for_insert_equal(const K& k)
     {
         base_node_pointer x = data_.root();
@@ -1806,7 +2000,7 @@ private:
         {
             y = x;
 
-            comp = ref_to_comp()(k, key(x));
+            comp = data_.ref_to_key_compare()(k, key_of(x));
 
             if (comp)
             {
@@ -1822,6 +2016,7 @@ private:
     }
 
     template <typename K>
+    SFL_CONSTEXPR_20
     position_for_insert_unique calculate_position_for_insert_unique(const K& k)
     {
         base_node_pointer x = data_.root();
@@ -1833,7 +2028,7 @@ private:
         {
             y = x;
 
-            comp = ref_to_comp()(k, key(x));
+            comp = data_.ref_to_key_compare()(k, key_of(x));
 
             if (comp)
             {
@@ -1852,7 +2047,7 @@ private:
 
         base_node_pointer z = comp ? prev(y) : y;
 
-        if (z != data_.header() && !ref_to_comp()(key(z), k))
+        if (z != data_.header() && !data_.ref_to_key_compare()(key_of(z), k))
         {
             return position_for_insert_unique{z, comp, false};
         }
@@ -1861,6 +2056,7 @@ private:
     }
 
     template <typename K>
+    SFL_CONSTEXPR_20
     position_for_insert_equal calculate_position_for_insert_hint_equal(const_iterator hint, const K& k)
     {
         if (hint == cend())
@@ -1873,7 +2069,7 @@ private:
             {
                 const_iterator maximum = std::prev(hint);
 
-                if (!ref_to_comp()(k, key(maximum.node_))) // k >= maximum
+                if (!data_.ref_to_key_compare()(k, key_of(maximum.node_))) // k >= maximum
                 {
                     return position_for_insert_equal{maximum.node_, false};
                 }
@@ -1883,7 +2079,7 @@ private:
                 }
             }
         }
-        else if (!ref_to_comp()(key(hint.node_), k)) // k <= hint
+        else if (!data_.ref_to_key_compare()(key_of(hint.node_), k)) // k <= hint
         {
             if (hint == cbegin()) // hint == minimum
             {
@@ -1893,7 +2089,7 @@ private:
             {
                 const_iterator prev = std::prev(hint);
 
-                if (!ref_to_comp()(k, key(prev.node_))) // prev <= k
+                if (!data_.ref_to_key_compare()(k, key_of(prev.node_))) // prev <= k
                 {
                     if (prev.node_->right_ == nullptr)
                     {
@@ -1920,7 +2116,7 @@ private:
             {
                 const_iterator next = std::next(hint);
 
-                if (!ref_to_comp()(key(next.node_), k)) // k <= next
+                if (!data_.ref_to_key_compare()(key_of(next.node_), k)) // k <= next
                 {
                     if (next.node_->left_ == nullptr)
                     {
@@ -1940,6 +2136,7 @@ private:
     }
 
     template <typename K>
+    SFL_CONSTEXPR_20
     position_for_insert_unique calculate_position_for_insert_hint_unique(const_iterator hint, const K& k)
     {
         if (hint == cend())
@@ -1952,7 +2149,7 @@ private:
             {
                 const_iterator maximum = std::prev(hint);
 
-                if (ref_to_comp()(key(maximum.node_), k)) // maximum < k
+                if (data_.ref_to_key_compare()(key_of(maximum.node_), k)) // maximum < k
                 {
                     return position_for_insert_unique{maximum.node_, false, true};
                 }
@@ -1962,7 +2159,7 @@ private:
                 }
             }
         }
-        else if (ref_to_comp()(k, key(hint.node_))) // k < hint
+        else if (data_.ref_to_key_compare()(k, key_of(hint.node_))) // k < hint
         {
             if (hint == cbegin()) // hint == minimum
             {
@@ -1972,7 +2169,7 @@ private:
             {
                 const_iterator prev = std::prev(hint);
 
-                if (ref_to_comp()(key(prev.node_), k)) // prev < k
+                if (data_.ref_to_key_compare()(key_of(prev.node_), k)) // prev < k
                 {
                     if (prev.node_->right_ == nullptr)
                     {
@@ -1989,7 +2186,7 @@ private:
                 }
             }
         }
-        else if (ref_to_comp()(key(hint.node_), k)) // hint < k
+        else if (data_.ref_to_key_compare()(key_of(hint.node_), k)) // hint < k
         {
             if (hint == std::prev(cend())) // hint == maximum
             {
@@ -1999,7 +2196,7 @@ private:
             {
                 const_iterator next = std::next(hint);
 
-                if (ref_to_comp()(k, key(next.node_))) // k < next
+                if (data_.ref_to_key_compare()(k, key_of(next.node_))) // k < next
                 {
                     if (next.node_->left_ == nullptr)
                     {
@@ -2025,11 +2222,12 @@ private:
     ///////////////////////////////////////////////////////////////////////////
 
     template <typename MakeNodeFunctor>
+    SFL_CONSTEXPR_20
     base_node_pointer copy(base_node_pointer x, MakeNodeFunctor& make_node)
     {
         SFL_ASSERT(x != nullptr);
 
-        base_node_pointer y = make_node(static_cast<node_pointer>(x)->value_);
+        base_node_pointer y = make_node(static_cast<node_pointer>(x)->value_.ref());
 
         y->color_ = x->color_;
         y->left_  = nullptr;
@@ -2059,11 +2257,12 @@ private:
     }
 
     template <typename MakeNodeFunctor>
+    SFL_CONSTEXPR_20
     base_node_pointer move(base_node_pointer x, MakeNodeFunctor& make_node)
     {
         SFL_ASSERT(x != nullptr);
 
-        base_node_pointer y = make_node(std::move(static_cast<node_pointer>(x)->value_));
+        base_node_pointer y = make_node(std::move(static_cast<node_pointer>(x)->value_.ref()));
 
         y->color_ = x->color_;
         y->left_  = nullptr;
@@ -2092,6 +2291,7 @@ private:
         return y;
     }
 
+    SFL_CONSTEXPR_20
     void clear(base_node_pointer x)
     {
         SFL_ASSERT(x != nullptr);
@@ -2111,49 +2311,72 @@ private:
 
     ///////////////////////////////////////////////////////////////////////////
 
+    SFL_CONSTEXPR_20
     void initialize_copy(const rb_tree& other)
     {
         if (other.data_.root() != nullptr)
         {
             make_node_functor make_node(*this);
             data_.root() = copy(other.data_.root(), make_node);
+            data_.root()->parent_ = data_.header();
             data_.minimum() = minimum(data_.root());
             data_.size_ = other.data_.size_;
         }
     }
 
+    ///////////////////////////////////////////////////////////////////////////
+
+    SFL_CONSTEXPR_20
     void initialize_move(rb_tree& other)
     {
-        initialize_move(other, typename sfl::dtl::allocator_traits<node_allocator_type>::is_partially_propagable());
+        initialize_move
+        (
+            other,
+            typename sfl::dtl::allocator_traits<node_allocator_type>::is_partially_propagable()
+        );
     }
 
+    SFL_CONSTEXPR_20
     void initialize_move(rb_tree& other, std::true_type)
     {
         if (other.data_.root() != nullptr)
         {
             make_node_functor make_node(*this);
             data_.root() = move(other.data_.root(), make_node);
+            data_.root()->parent_ = data_.header();
             data_.minimum() = minimum(data_.root());
             data_.size_ = other.data_.size_;
         }
     }
 
+    SFL_CONSTEXPR_20
     void initialize_move(rb_tree& other, std::false_type)
     {
-        initialize_move(other, std::false_type(), typename sfl::dtl::allocator_traits<node_allocator_type>::is_always_equal());
+        initialize_move
+        (
+            other,
+            std::false_type(),
+            typename sfl::dtl::allocator_traits<node_allocator_type>::is_always_equal()
+        );
     }
 
+    SFL_CONSTEXPR_20
     void initialize_move(rb_tree& other, std::false_type, std::true_type)
     {
-        data_.root() = other.data_.root();
-        data_.minimum() = other.data_.minimum();
-        data_.size_ = other.data_.size_;
-        other.data_.reset();
+        if (other.data_.root() != nullptr)
+        {
+            data_.root() = other.data_.root();
+            data_.root()->parent_ = data_.header();
+            data_.minimum() = other.data_.minimum();
+            data_.size_ = other.data_.size_;
+            other.data_.reset();
+        }
     }
 
+    SFL_CONSTEXPR_20
     void initialize_move(rb_tree& other, std::false_type, std::false_type)
     {
-        if (ref_to_node_alloc() == other.ref_to_node_alloc())
+        if (data_.ref_to_node_alloc() == other.data_.ref_to_node_alloc())
         {
             initialize_move(other, std::false_type(), std::true_type());
         }
@@ -2163,104 +2386,161 @@ private:
         }
     }
 
-    void assign_copy(const rb_tree& other)
+    ///////////////////////////////////////////////////////////////////////////
+
+    SFL_CONSTEXPR_20
+    void assign_copy_impl(const rb_tree& other)
     {
         if (this != &other)
         {
+            // Copy function. May throw exception. No effects if throw.
+            data_.ref_to_key_compare() = other.data_.ref_to_key_compare();
+
+            // Copy allocator (noexcept)
             if (sfl::dtl::allocator_traits<node_allocator_type>::propagate_on_container_copy_assignment::value)
             {
-                if (ref_to_node_alloc() != other.ref_to_node_alloc())
+                if (data_.ref_to_node_alloc() != other.data_.ref_to_node_alloc())
                 {
                     clear();
                 }
 
-                ref_to_node_alloc() = other.ref_to_node_alloc();
+                data_.ref_to_node_alloc() = other.data_.ref_to_node_alloc();
             }
 
-            ref_to_comp() = other.ref_to_comp();
-
+            // Copy elements one-by-one from other to this. May throw exception.
             make_node_with_recycling_functor make_node(*this);
 
             if (other.data_.root() != nullptr)
             {
                 data_.root() = copy(other.data_.root(), make_node);
+                data_.root()->parent_ = data_.header();
                 data_.minimum() = minimum(data_.root());
                 data_.size_ = other.data_.size_;
             }
         }
     }
 
-    void assign_move(rb_tree& other)
+    ///////////////////////////////////////////////////////////////////////////
+
+    SFL_CONSTEXPR_20
+    void assign_move_impl(rb_tree& other)
     {
-        assign_move(other, typename sfl::dtl::allocator_traits<node_allocator_type>::is_partially_propagable());
+        assign_move_impl
+        (
+            other,
+            typename sfl::dtl::allocator_traits<node_allocator_type>::is_partially_propagable()
+        );
     }
 
-    void assign_move(rb_tree& other, std::true_type)
+    SFL_CONSTEXPR_20
+    void assign_move_impl(rb_tree& other, std::true_type)
     {
+        // Move function. May throw exception. No effects if throw.
+        data_.ref_to_key_compare() = std::move(other.data_.ref_to_key_compare());
+
+        // Move allocator (noexcept)
         if (sfl::dtl::allocator_traits<node_allocator_type>::propagate_on_container_move_assignment::value)
         {
-            if (ref_to_node_alloc() != other.ref_to_node_alloc())
+            if (data_.ref_to_node_alloc() != other.data_.ref_to_node_alloc())
             {
                 clear();
             }
 
-            ref_to_node_alloc() = std::move(other.ref_to_node_alloc());
+            data_.ref_to_node_alloc() = std::move(other.data_.ref_to_node_alloc());
         }
 
-        ref_to_comp() = std::move(other.ref_to_comp());
-
+        // Move elements one-by-one from other to this. May throw exception.
         make_node_with_recycling_functor make_node(*this);
 
         if (other.data_.root() != nullptr)
         {
             data_.root() = move(other.data_.root(), make_node);
+            data_.root()->parent_ = data_.header();
             data_.minimum() = minimum(data_.root());
             data_.size_ = other.data_.size_;
         }
     }
 
-    void assign_move(rb_tree& other, std::false_type)
+    SFL_CONSTEXPR_20
+    void assign_move_impl(rb_tree& other, std::false_type)
     {
-        assign_move(other, std::false_type(), typename sfl::dtl::allocator_traits<node_allocator_type>::is_always_equal());
+        assign_move_impl
+        (
+            other,
+            std::false_type(),
+            typename sfl::dtl::disjunction
+            <
+                typename sfl::dtl::allocator_traits<node_allocator_type>::propagate_on_container_move_assignment,
+                typename sfl::dtl::allocator_traits<node_allocator_type>::is_always_equal
+            >()
+        );
     }
 
-    void assign_move(rb_tree& other, std::false_type, std::true_type)
+    SFL_CONSTEXPR_20
+    void assign_move_impl(rb_tree& other, std::false_type, std::true_type)
     {
+        // Move function. May throw exception. No effects if throw.
+        data_.ref_to_key_compare() = std::move(other.data_.ref_to_key_compare());
+
+        // Move allocator (noexcept)
         if (sfl::dtl::allocator_traits<node_allocator_type>::propagate_on_container_move_assignment::value)
         {
-            ref_to_node_alloc() = std::move(other.ref_to_node_alloc());
+            data_.ref_to_node_alloc() = std::move(other.data_.ref_to_node_alloc());
         }
 
-        ref_to_comp() = std::move(other.ref_to_comp());
-
+        // Drop nodes (noexcept)
         clear();
 
-        data_.root() = other.data_.root();
-        data_.minimum() = other.data_.minimum();
-        data_.size_ = other.data_.size_;
+        // Steal data (noexcept)
+        if (other.data_.root() != nullptr)
+        {
+            data_.root() = other.data_.root();
+            data_.root()->parent_ = data_.header();
+            data_.minimum() = other.data_.minimum();
+            data_.size_ = other.data_.size_;
+        }
 
+        // Set other data (noexcept)
         other.data_.reset();
     }
 
-    void assign_move(rb_tree& other, std::false_type, std::false_type)
+    SFL_CONSTEXPR_20
+    void assign_move_impl(rb_tree& other, std::false_type, std::false_type)
     {
-        if (ref_to_node_alloc() == other.ref_to_node_alloc())
+        if (data_.ref_to_node_alloc() == other.data_.ref_to_node_alloc())
         {
-            assign_move(other, std::false_type(), std::true_type());
+            assign_move_impl(other, std::false_type(), std::true_type());
         }
         else
         {
-            assign_move(other, std::true_type());
+            assign_move_impl(other, std::true_type());
         }
     }
 
-    void swap(rb_tree& other, std::true_type)
+    ///////////////////////////////////////////////////////////////////////////
+
+    SFL_CONSTEXPR_20
+    void swap_impl(rb_tree& other)
+    {
+        swap_impl
+        (
+            other,
+            typename sfl::dtl::allocator_traits<node_allocator_type>::is_partially_propagable()
+        );
+    }
+
+    SFL_CONSTEXPR_20
+    void swap_impl(rb_tree& other, std::true_type)
     {
         SFL_ASSERT(this->size() < this->max_size());
         SFL_ASSERT(other.size() < other.max_size());
 
         using std::swap;
 
+        // Swap functions. May throw exception. No effects if thrown.
+        swap(data_.ref_to_key_compare(), other.data_.ref_to_key_compare());
+
+        // Steal data (noexcept)
         base_node_pointer old_this = this->data_.root();
         base_node_pointer old_other = other.data_.root();
 
@@ -2273,18 +2553,22 @@ private:
             old_other->parent_ = nullptr;
         }
 
+        // Reset data (noexcept)
         this->data_.reset();
         other.data_.reset();
 
+        // Swap allocators (noexcept)
         if (sfl::dtl::allocator_traits<node_allocator_type>::propagate_on_container_swap::value)
         {
-            swap(ref_to_node_alloc(), other.ref_to_node_alloc()); // noexcept
+            swap(data_.ref_to_node_alloc(), other.data_.ref_to_node_alloc());
         }
 
+        // Swap nodes one-by-one. May throw exception.
         SFL_TRY
         {
             struct help
             {
+                SFL_CONSTEXPR_20
                 static base_node_pointer next_to_swap(base_node_pointer x)
                 {
                     SFL_ASSERT(x != nullptr);
@@ -2303,6 +2587,7 @@ private:
                     }
                 }
 
+                SFL_CONSTEXPR_20
                 static base_node_pointer detach(base_node_pointer x)
                 {
                     SFL_ASSERT(x != nullptr);
@@ -2344,18 +2629,18 @@ private:
                     (
                         sfl::dtl::allocator_traits<node_allocator_type>::is_storage_unpropagable
                         (
-                            this->ref_to_node_alloc(),
+                            this->data_.ref_to_node_alloc(),
                             static_cast<node_pointer>(p_this)
                         )
                         ||
                         (
                             !sfl::dtl::allocator_traits<node_allocator_type>::propagate_on_container_swap::value
                             &&
-                            this->ref_to_node_alloc() != other.ref_to_node_alloc()
+                            this->data_.ref_to_node_alloc() != other.data_.ref_to_node_alloc()
                         )
                     )
                     {
-                        other.insert_equal(std::move(static_cast<node_pointer>(p_this)->value_)); // may throw exception
+                        other.insert_equal(std::move(static_cast<node_pointer>(p_this)->value_.ref())); // may throw
 
                         base_node_pointer p_this_parent = help::detach(p_this);
 
@@ -2365,7 +2650,7 @@ private:
                     }
                     else
                     {
-                        auto res = other.calculate_position_for_insert_equal(key(p_this));
+                        auto res = other.calculate_position_for_insert_equal(key_of(p_this));
 
                         base_node_pointer p_this_parent = help::detach(p_this);
 
@@ -2387,18 +2672,18 @@ private:
                     (
                         sfl::dtl::allocator_traits<node_allocator_type>::is_storage_unpropagable
                         (
-                            other.ref_to_node_alloc(),
+                            other.data_.ref_to_node_alloc(),
                             static_cast<node_pointer>(p_other)
                         )
                         ||
                         (
                             !sfl::dtl::allocator_traits<node_allocator_type>::propagate_on_container_swap::value
                             &&
-                            this->ref_to_node_alloc() != other.ref_to_node_alloc()
+                            this->data_.ref_to_node_alloc() != other.data_.ref_to_node_alloc()
                         )
                     )
                     {
-                        this->insert_equal(std::move(static_cast<node_pointer>(p_other)->value_)); // may throw exception
+                        this->insert_equal(std::move(static_cast<node_pointer>(p_other)->value_.ref())); // may throw
 
                         base_node_pointer p_other_parent = help::detach(p_other);
 
@@ -2408,7 +2693,7 @@ private:
                     }
                     else
                     {
-                        auto res = this->calculate_position_for_insert_equal(key(p_other));
+                        auto res = this->calculate_position_for_insert_equal(key_of(p_other));
 
                         base_node_pointer p_other_parent = help::detach(p_other);
 
@@ -2430,6 +2715,7 @@ private:
         {
             struct help
             {
+                SFL_CONSTEXPR_20
                 static base_node_pointer next_to_remove(base_node_pointer x)
                 {
                     SFL_ASSERT(x != nullptr);
@@ -2448,6 +2734,7 @@ private:
                     }
                 }
 
+                SFL_CONSTEXPR_20
                 static base_node_pointer detach(base_node_pointer x)
                 {
                     SFL_ASSERT(x != nullptr);
@@ -2485,7 +2772,7 @@ private:
                 (
                     sfl::dtl::allocator_traits<node_allocator_type>::is_storage_unpropagable
                     (
-                        this->ref_to_node_alloc(),
+                        this->data_.ref_to_node_alloc(),
                         static_cast<node_pointer>(p_this)
                     )
                 )
@@ -2517,7 +2804,7 @@ private:
                 (
                     sfl::dtl::allocator_traits<node_allocator_type>::is_storage_unpropagable
                     (
-                        other.ref_to_node_alloc(),
+                        other.data_.ref_to_node_alloc(),
                         static_cast<node_pointer>(p_other)
                     )
                 )
@@ -2543,41 +2830,88 @@ private:
         }
     }
 
-    void swap(rb_tree& other, std::false_type)
+    SFL_CONSTEXPR_20
+    void swap_impl(rb_tree& other, std::false_type)
     {
-        swap(other, std::false_type(), typename sfl::dtl::allocator_traits<node_allocator_type>::is_always_equal());
+        swap_impl
+        (
+            other,
+            std::false_type(),
+            typename sfl::dtl::disjunction
+            <
+                typename sfl::dtl::allocator_traits<node_allocator_type>::propagate_on_container_swap,
+                typename sfl::dtl::allocator_traits<node_allocator_type>::is_always_equal
+            >()
+        );
     }
 
-    void swap(rb_tree& other, std::false_type, std::true_type)
+    SFL_CONSTEXPR_20
+    void swap_impl(rb_tree& other, std::false_type, std::true_type)
     {
         using std::swap;
 
+        // Swap functions. May throw exception. No effects if thrown.
+        swap(data_.ref_to_key_compare(), other.data_.ref_to_key_compare());
+
+        // Swap allocators (noexcept)
         if (sfl::dtl::allocator_traits<node_allocator_type>::propagate_on_container_swap::value)
         {
-            swap(ref_to_node_alloc(), other.ref_to_node_alloc());
+            swap(data_.ref_to_node_alloc(), other.data_.ref_to_node_alloc());
         }
 
-        swap(ref_to_comp(), other.ref_to_comp());
-
-        swap(data_.root(), other.data_.root());
-        swap(data_.minimum(), other.data_.minimum());
-        swap(data_.size_, other.data_.size_);
-    }
-
-    void swap(rb_tree& other, std::false_type, std::false_type)
-    {
-        if (ref_to_node_alloc() == other.ref_to_node_alloc())
+        // Swap data (noexcept)
+        if (data_.root() != nullptr)
         {
-            swap(other, std::false_type(), std::true_type());
+            if (other.data_.root() != nullptr)
+            {
+                swap(data_.root(), other.data_.root());
+                data_.root()->parent_ = data_.header();
+                other.data_.root()->parent_ = other.data_.header();
+                swap(data_.minimum(), other.data_.minimum());
+                swap(data_.size_, other.data_.size_);
+            }
+            else
+            {
+                other.data_.root() = data_.root();
+                other.data_.root()->parent_ = other.data_.header();
+                other.data_.minimum() = data_.minimum();
+                other.data_.size_ = data_.size_;
+                data_.reset();
+            }
         }
         else
         {
-            swap(other, std::true_type());
+            if (other.data_.root() != nullptr)
+            {
+                data_.root() = other.data_.root();
+                data_.root()->parent_ = data_.header();
+                data_.minimum() = other.data_.minimum();
+                data_.size_ = other.data_.size_;
+                other.data_.reset();
+            }
+            else
+            {
+                // Do nothing
+            }
+        }
+    }
+
+    SFL_CONSTEXPR_20
+    void swap_impl(rb_tree& other, std::false_type, std::false_type)
+    {
+        if (data_.ref_to_node_alloc() == other.data_.ref_to_node_alloc())
+        {
+            swap_impl(other, std::false_type(), std::true_type());
+        }
+        else
+        {
+            swap_impl(other, std::true_type());
         }
     }
 
     ///////////////////////////////////////////////////////////////////////////
 
+    SFL_CONSTEXPR_20
     std::size_t verify_black_count(base_node_pointer x, base_node_pointer root) const
     {
         if (x == nullptr)
@@ -2605,14 +2939,15 @@ private:
         return count;
     }
 
+    SFL_CONSTEXPR_20
     bool verify() const
     {
         if (data_.size_ == 0 || begin() == end())
         {
             return data_.size_ == 0
                 && begin() == end()
-                && data_.header_.parent_ == std::pointer_traits<base_node_pointer>::pointer_to(data_.header_)
-                && data_.header_.left_ == nullptr;
+                && data_.header()->parent_ == data_.header()
+                && data_.header()->left_ == nullptr;
         }
 
         const std::size_t len = verify_black_count(data_.minimum(), data_.root());
@@ -2635,12 +2970,12 @@ private:
                 }
             }
 
-            if (l != nullptr && ref_to_comp()(key(x), key(l)))
+            if (l != nullptr && data_.ref_to_key_compare()(key_of(x), key_of(l)))
             {
                 return false;
             }
 
-            if (r != nullptr && ref_to_comp()(key(r), key(x)))
+            if (r != nullptr && data_.ref_to_key_compare()(key_of(r), key_of(x)))
             {
                 return false;
             }
@@ -2660,122 +2995,85 @@ private:
     }
 };
 
-//
-// ---- NON-MEMBER FUNCTIONS --------------------------------------------------
-//
+///////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////
+// NON-MEMBER FUNCTIONS
+///////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////
 
-template < typename Key,
-           typename Value,
-           typename KeyOfValue,
-           typename KeyCompare,
-           typename Allocator,
-           typename UpperLevelContainer >
+template <typename TP1, typename TP2, typename TP3, typename TP4, typename TP5>
 SFL_NODISCARD
+SFL_CONSTEXPR_20
 bool operator==
 (
-    const rb_tree<Key, Value, KeyOfValue, KeyCompare, Allocator, UpperLevelContainer>& x,
-    const rb_tree<Key, Value, KeyOfValue, KeyCompare, Allocator, UpperLevelContainer>& y
+    const rb_tree<TP1, TP2, TP3, TP4, TP5>& x,
+    const rb_tree<TP1, TP2, TP3, TP4, TP5>& y
 )
 {
     return x.size() == y.size() && std::equal(x.begin(), x.end(), y.begin());
 }
 
-template < typename Key,
-           typename Value,
-           typename KeyOfValue,
-           typename KeyCompare,
-           typename Allocator,
-           typename UpperLevelContainer >
+template <typename TP1, typename TP2, typename TP3, typename TP4, typename TP5>
 SFL_NODISCARD
+SFL_CONSTEXPR_20
 bool operator!=
 (
-    const rb_tree<Key, Value, KeyOfValue, KeyCompare, Allocator, UpperLevelContainer>& x,
-    const rb_tree<Key, Value, KeyOfValue, KeyCompare, Allocator, UpperLevelContainer>& y
+    const rb_tree<TP1, TP2, TP3, TP4, TP5>& x,
+    const rb_tree<TP1, TP2, TP3, TP4, TP5>& y
 )
 {
     return !(x == y);
 }
 
-template < typename Key,
-           typename Value,
-           typename KeyOfValue,
-           typename KeyCompare,
-           typename Allocator,
-           typename UpperLevelContainer >
+template <typename TP1, typename TP2, typename TP3, typename TP4, typename TP5>
 SFL_NODISCARD
+SFL_CONSTEXPR_20
 bool operator<
 (
-    const rb_tree<Key, Value, KeyOfValue, KeyCompare, Allocator, UpperLevelContainer>& x,
-    const rb_tree<Key, Value, KeyOfValue, KeyCompare, Allocator, UpperLevelContainer>& y
+    const rb_tree<TP1, TP2, TP3, TP4, TP5>& x,
+    const rb_tree<TP1, TP2, TP3, TP4, TP5>& y
 )
 {
     return std::lexicographical_compare(x.begin(), x.end(), y.begin(), y.end());
 }
 
-template < typename Key,
-           typename Value,
-           typename KeyOfValue,
-           typename KeyCompare,
-           typename Allocator,
-           typename UpperLevelContainer >
+template <typename TP1, typename TP2, typename TP3, typename TP4, typename TP5>
 SFL_NODISCARD
+SFL_CONSTEXPR_20
 bool operator>
 (
-    const rb_tree<Key, Value, KeyOfValue, KeyCompare, Allocator, UpperLevelContainer>& x,
-    const rb_tree<Key, Value, KeyOfValue, KeyCompare, Allocator, UpperLevelContainer>& y
+    const rb_tree<TP1, TP2, TP3, TP4, TP5>& x,
+    const rb_tree<TP1, TP2, TP3, TP4, TP5>& y
 )
 {
     return y < x;
 }
 
-template < typename Key,
-           typename Value,
-           typename KeyOfValue,
-           typename KeyCompare,
-           typename Allocator,
-           typename UpperLevelContainer >
+template <typename TP1, typename TP2, typename TP3, typename TP4, typename TP5>
 SFL_NODISCARD
+SFL_CONSTEXPR_20
 bool operator<=
 (
-    const rb_tree<Key, Value, KeyOfValue, KeyCompare, Allocator, UpperLevelContainer>& x,
-    const rb_tree<Key, Value, KeyOfValue, KeyCompare, Allocator, UpperLevelContainer>& y
+    const rb_tree<TP1, TP2, TP3, TP4, TP5>& x,
+    const rb_tree<TP1, TP2, TP3, TP4, TP5>& y
 )
 {
     return !(y < x);
 }
 
-template < typename Key,
-           typename Value,
-           typename KeyOfValue,
-           typename KeyCompare,
-           typename Allocator,
-           typename UpperLevelContainer >
+template <typename TP1, typename TP2, typename TP3, typename TP4, typename TP5>
 SFL_NODISCARD
+SFL_CONSTEXPR_20
 bool operator>=
 (
-    const rb_tree<Key, Value, KeyOfValue, KeyCompare, Allocator, UpperLevelContainer>& x,
-    const rb_tree<Key, Value, KeyOfValue, KeyCompare, Allocator, UpperLevelContainer>& y
+    const rb_tree<TP1, TP2, TP3, TP4, TP5>& x,
+    const rb_tree<TP1, TP2, TP3, TP4, TP5>& y
 )
 {
     return !(x < y);
 }
 
-template < typename Key,
-           typename Value,
-           typename KeyOfValue,
-           typename KeyCompare,
-           typename Allocator,
-           typename UpperLevelContainer >
-void swap
-(
-    rb_tree<Key, Value, KeyOfValue, KeyCompare, Allocator, UpperLevelContainer>& x,
-    rb_tree<Key, Value, KeyOfValue, KeyCompare, Allocator, UpperLevelContainer>& y
-)
-{
-    x.swap(y);
-}
-
-} //namespace dtl
+} // namespace dtl
 
 } // namespace sfl
 

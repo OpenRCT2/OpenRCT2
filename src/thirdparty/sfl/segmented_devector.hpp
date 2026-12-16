@@ -21,21 +21,38 @@
 #ifndef SFL_SEGMENTED_DEVECTOR_HPP_INCLUDED
 #define SFL_SEGMENTED_DEVECTOR_HPP_INCLUDED
 
-#include <sfl/detail/container_compatible_range.hpp>
+#include <sfl/detail/algorithm/copy.hpp>
+#include <sfl/detail/algorithm/copy_backward.hpp>
+#include <sfl/detail/algorithm/fill.hpp>
+#include <sfl/detail/algorithm/move.hpp>
+#include <sfl/detail/algorithm/move_backward.hpp>
+#include <sfl/detail/concepts/container_compatible_range.hpp>
+#include <sfl/detail/memory/allocate.hpp>
+#include <sfl/detail/memory/construct_at_a.hpp>
+#include <sfl/detail/memory/deallocate.hpp>
+#include <sfl/detail/memory/destroy_a.hpp>
+#include <sfl/detail/memory/destroy_at_a.hpp>
+#include <sfl/detail/memory/destroy_n_a.hpp>
+#include <sfl/detail/memory/uninitialized_copy_a.hpp>
+#include <sfl/detail/memory/uninitialized_default_construct_a.hpp>
+#include <sfl/detail/memory/uninitialized_default_construct_n_a.hpp>
+#include <sfl/detail/memory/uninitialized_fill_a.hpp>
+#include <sfl/detail/memory/uninitialized_fill_n_a.hpp>
+#include <sfl/detail/memory/uninitialized_move_a.hpp>
+#include <sfl/detail/tags/from_range_t.hpp>
+#include <sfl/detail/type_traits/enable_if_t.hpp>
+#include <sfl/detail/type_traits/is_input_iterator.hpp>
+#include <sfl/detail/allocator_traits.hpp>
 #include <sfl/detail/cpp.hpp>
 #include <sfl/detail/exceptions.hpp>
-#include <sfl/detail/initialized_memory_algorithms.hpp>
 #include <sfl/detail/segmented_iterator.hpp>
-#include <sfl/detail/tags.hpp>
-#include <sfl/detail/type_traits.hpp>
-#include <sfl/detail/uninitialized_memory_algorithms.hpp>
 
 #include <algorithm>        // copy, move, swap, swap_ranges
 #include <cstddef>          // size_t
 #include <initializer_list> // initializer_list
 #include <iterator>         // distance, next, reverse_iterator
 #include <limits>           // numeric_limits
-#include <memory>           // allocator, allocator_traits, pointer_traits
+#include <memory>           // allocator, pointer_traits
 #include <type_traits>      // is_same, is_nothrow_xxxxx
 #include <utility>          // forward, move, pair
 
@@ -52,24 +69,23 @@ class segmented_devector
 public:
 
     using allocator_type         = Allocator;
-    using allocator_traits       = std::allocator_traits<Allocator>;
     using value_type             = T;
-    using size_type              = typename allocator_traits::size_type;
-    using difference_type        = typename allocator_traits::difference_type;
+    using size_type              = typename sfl::dtl::allocator_traits<allocator_type>::size_type;
+    using difference_type        = typename sfl::dtl::allocator_traits<allocator_type>::difference_type;
     using reference              = T&;
     using const_reference        = const T&;
-    using pointer                = typename allocator_traits::pointer;
-    using const_pointer          = typename allocator_traits::const_pointer;
+    using pointer                = typename sfl::dtl::allocator_traits<allocator_type>::pointer;
+    using const_pointer          = typename sfl::dtl::allocator_traits<allocator_type>::const_pointer;
 
 private:
 
-    using segment_allocator      = typename std::allocator_traits<allocator_type>::template rebind_alloc<pointer>;
-    using segment_pointer        = typename std::allocator_traits<segment_allocator>::pointer;
+    using segment_allocator      = typename sfl::dtl::allocator_traits<allocator_type>::template rebind_alloc<pointer>;
+    using segment_pointer        = typename sfl::dtl::allocator_traits<segment_allocator>::pointer;
 
 public:
 
-    using iterator               = sfl::dtl::segmented_iterator<segment_pointer, pointer,       N, segmented_devector>;
-    using const_iterator         = sfl::dtl::segmented_iterator<segment_pointer, const_pointer, N, segmented_devector>;
+    using iterator               = sfl::dtl::segmented_iterator<segment_pointer, pointer, N, false>;
+    using const_iterator         = sfl::dtl::segmented_iterator<segment_pointer, pointer, N, true>;
     using reverse_iterator       = std::reverse_iterator<iterator>;
     using const_reverse_iterator = std::reverse_iterator<const_iterator>;
 
@@ -108,23 +124,28 @@ private:
     {
     public:
 
+        SFL_CONSTEXPR_20
         data() noexcept(std::is_nothrow_default_constructible<allocator_type>::value)
             : allocator_type()
         {}
 
+        SFL_CONSTEXPR_20
         data(const allocator_type& alloc) noexcept(std::is_nothrow_copy_constructible<allocator_type>::value)
             : allocator_type(alloc)
         {}
 
+        SFL_CONSTEXPR_20
         data(allocator_type&& other) noexcept(std::is_nothrow_move_constructible<allocator_type>::value)
             : allocator_type(std::move(other))
         {}
 
+        SFL_CONSTEXPR_20
         allocator_type& ref_to_alloc() noexcept
         {
             return *this;
         }
 
+        SFL_CONSTEXPR_20
         const allocator_type& ref_to_alloc() const noexcept
         {
             return *this;
@@ -139,36 +160,42 @@ public:
     // ---- CONSTRUCTION AND DESTRUCTION --------------------------------------
     //
 
+    SFL_CONSTEXPR_20
     segmented_devector()
         : data_()
     {
         initialize_empty();
     }
 
+    SFL_CONSTEXPR_20
     explicit segmented_devector(const Allocator& alloc)
         : data_(alloc)
     {
         initialize_empty();
     }
 
+    SFL_CONSTEXPR_20
     segmented_devector(size_type n)
         : data_()
     {
         initialize_default_n(n);
     }
 
+    SFL_CONSTEXPR_20
     explicit segmented_devector(size_type n, const Allocator& alloc)
         : data_(alloc)
     {
         initialize_default_n(n);
     }
 
+    SFL_CONSTEXPR_20
     segmented_devector(size_type n, const T& value)
         : data_()
     {
         initialize_fill_n(n, value);
     }
 
+    SFL_CONSTEXPR_20
     segmented_devector(size_type n, const T& value, const Allocator& alloc)
         : data_(alloc)
     {
@@ -177,6 +204,7 @@ public:
 
     template <typename InputIt,
               sfl::dtl::enable_if_t<sfl::dtl::is_input_iterator<InputIt>::value>* = nullptr>
+    SFL_CONSTEXPR_20
     segmented_devector(InputIt first, InputIt last)
         : data_()
     {
@@ -185,24 +213,28 @@ public:
 
     template <typename InputIt,
               sfl::dtl::enable_if_t<sfl::dtl::is_input_iterator<InputIt>::value>* = nullptr>
+    SFL_CONSTEXPR_20
     segmented_devector(InputIt first, InputIt last, const Allocator& alloc)
         : data_(alloc)
     {
         initialize_range(first, last);
     }
 
+    SFL_CONSTEXPR_20
     segmented_devector(std::initializer_list<T> ilist)
         : segmented_devector(ilist.begin(), ilist.end())
     {}
 
+    SFL_CONSTEXPR_20
     segmented_devector(std::initializer_list<T> ilist, const Allocator& alloc)
         : segmented_devector(ilist.begin(), ilist.end(), alloc)
     {}
 
+    SFL_CONSTEXPR_20
     segmented_devector(const segmented_devector& other)
         : data_
         (
-            allocator_traits::select_on_container_copy_construction
+            sfl::dtl::allocator_traits<allocator_type>::select_on_container_copy_construction
             (
                 other.data_.ref_to_alloc()
             )
@@ -211,18 +243,21 @@ public:
         initialize_copy(other);
     }
 
+    SFL_CONSTEXPR_20
     segmented_devector(const segmented_devector& other, const Allocator& alloc)
         : data_(alloc)
     {
         initialize_copy(other);
     }
 
+    SFL_CONSTEXPR_20
     segmented_devector(segmented_devector&& other)
         : data_(std::move(other.data_.ref_to_alloc()))
     {
         initialize_move(other);
     }
 
+    SFL_CONSTEXPR_20
     segmented_devector(segmented_devector&& other, const Allocator& alloc)
         : data_(alloc)
     {
@@ -232,6 +267,7 @@ public:
 #if SFL_CPP_VERSION >= SFL_CPP_20
 
     template <sfl::dtl::container_compatible_range<value_type> Range>
+    SFL_CONSTEXPR_20
     segmented_devector(sfl::from_range_t, Range&& range)
         : data_()
     {
@@ -239,6 +275,7 @@ public:
     }
 
     template <sfl::dtl::container_compatible_range<value_type> Range>
+    SFL_CONSTEXPR_20
     segmented_devector(sfl::from_range_t, Range&& range, const Allocator& alloc)
         : data_(alloc)
     {
@@ -263,6 +300,7 @@ public:
 
 #endif // before C++20
 
+    SFL_CONSTEXPR_20
     ~segmented_devector()
     {
         sfl::dtl::destroy_a
@@ -279,6 +317,7 @@ public:
     // ---- ASSIGNMENT --------------------------------------------------------
     //
 
+    SFL_CONSTEXPR_20
     void assign(size_type n, const T& value)
     {
         assign_fill_n(n, value);
@@ -286,11 +325,13 @@ public:
 
     template <typename InputIt,
               sfl::dtl::enable_if_t<sfl::dtl::is_input_iterator<InputIt>::value>* = nullptr>
+    SFL_CONSTEXPR_20
     void assign(InputIt first, InputIt last)
     {
         assign_range(first, last);
     }
 
+    SFL_CONSTEXPR_20
     void assign(std::initializer_list<T> ilist)
     {
         assign_range(ilist.begin(), ilist.end());
@@ -299,6 +340,7 @@ public:
 #if SFL_CPP_VERSION >= SFL_CPP_20
 
     template <sfl::dtl::container_compatible_range<value_type> Range>
+    SFL_CONSTEXPR_20
     void assign_range(Range&& range)
     {
         if constexpr (std::ranges::forward_range<Range>)
@@ -323,18 +365,21 @@ public:
 
 #endif // before C++20
 
+    SFL_CONSTEXPR_20
     segmented_devector& operator=(const segmented_devector& other)
     {
         assign_copy(other);
         return *this;
     }
 
+    SFL_CONSTEXPR_20
     segmented_devector& operator=(segmented_devector&& other)
     {
         assign_move(other);
         return *this;
     }
 
+    SFL_CONSTEXPR_20
     segmented_devector& operator=(std::initializer_list<T> ilist)
     {
         assign_range(ilist.begin(), ilist.end());
@@ -346,6 +391,7 @@ public:
     //
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     allocator_type get_allocator() const noexcept
     {
         return data_.ref_to_alloc();
@@ -356,78 +402,91 @@ public:
     //
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     iterator begin() noexcept
     {
         return data_.first_;
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_iterator begin() const noexcept
     {
         return data_.first_;
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_iterator cbegin() const noexcept
     {
         return data_.first_;
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     iterator end() noexcept
     {
         return data_.last_;
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_iterator end() const noexcept
     {
         return data_.last_;
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_iterator cend() const noexcept
     {
         return data_.last_;
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     reverse_iterator rbegin() noexcept
     {
         return reverse_iterator(end());
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_reverse_iterator rbegin() const noexcept
     {
         return const_reverse_iterator(end());
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_reverse_iterator crbegin() const noexcept
     {
         return const_reverse_iterator(end());
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     reverse_iterator rend() noexcept
     {
         return reverse_iterator(begin());
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_reverse_iterator rend() const noexcept
     {
         return const_reverse_iterator(begin());
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_reverse_iterator crend() const noexcept
     {
         return const_reverse_iterator(begin());
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     iterator nth(size_type pos) noexcept
     {
         SFL_ASSERT(pos <= size());
@@ -435,6 +494,7 @@ public:
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_iterator nth(size_type pos) const noexcept
     {
         SFL_ASSERT(pos <= size());
@@ -442,6 +502,7 @@ public:
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     size_type index_of(const_iterator pos) const noexcept
     {
         SFL_ASSERT(cbegin() <= pos && pos <= cend());
@@ -453,45 +514,52 @@ public:
     //
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     bool empty() const noexcept
     {
         return data_.last_ == data_.first_;
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     size_type size() const noexcept
     {
         return std::distance(data_.first_, data_.last_);
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     size_type max_size() const noexcept
     {
         return std::min<size_type>
         (
-            allocator_traits::max_size(data_.ref_to_alloc()),
+            sfl::dtl::allocator_traits<allocator_type>::max_size(data_.ref_to_alloc()),
             std::numeric_limits<difference_type>::max() / sizeof(value_type)
         );
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     size_type capacity() const noexcept
     {
         return std::distance(data_.bos_, data_.eos_);
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     size_type available_front() const noexcept
     {
         return std::distance(data_.bos_, data_.first_);
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     size_type available_back() const noexcept
     {
         return std::distance(data_.last_, data_.eos_);
     }
 
+    SFL_CONSTEXPR_20
     void reserve_front(size_type new_capacity)
     {
         const size_type size = this->size();
@@ -503,6 +571,7 @@ public:
         }
     }
 
+    SFL_CONSTEXPR_20
     void reserve_back(size_type new_capacity)
     {
         const size_type size = this->size();
@@ -514,6 +583,7 @@ public:
         }
     }
 
+    SFL_CONSTEXPR_20
     void shrink_to_fit()
     {
         shrink_storage();
@@ -524,6 +594,7 @@ public:
     //
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     reference at(size_type pos)
     {
         if (pos >= size())
@@ -534,6 +605,7 @@ public:
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_reference at(size_type pos) const
     {
         if (pos >= size())
@@ -544,6 +616,7 @@ public:
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     reference operator[](size_type pos) noexcept
     {
         SFL_ASSERT(pos < size());
@@ -551,6 +624,7 @@ public:
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_reference operator[](size_type pos) const noexcept
     {
         SFL_ASSERT(pos < size());
@@ -558,6 +632,7 @@ public:
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     reference front() noexcept
     {
         SFL_ASSERT(!empty());
@@ -565,6 +640,7 @@ public:
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_reference front() const noexcept
     {
         SFL_ASSERT(!empty());
@@ -572,6 +648,7 @@ public:
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     reference back() noexcept
     {
         SFL_ASSERT(!empty());
@@ -579,6 +656,7 @@ public:
     }
 
     SFL_NODISCARD
+    SFL_CONSTEXPR_20
     const_reference back() const noexcept
     {
         SFL_ASSERT(!empty());
@@ -589,6 +667,7 @@ public:
     // ---- MODIFIERS ---------------------------------------------------------
     //
 
+    SFL_CONSTEXPR_20
     void clear() noexcept
     {
         sfl::dtl::destroy_a
@@ -602,11 +681,12 @@ public:
     }
 
     template <typename... Args>
+    SFL_CONSTEXPR_20
     iterator emplace(const_iterator pos, Args&&... args)
     {
         SFL_ASSERT(cbegin() <= pos && pos <= cend());
 
-        iterator p1 = begin() + std::distance(cbegin(), pos);
+        iterator p1(pos.segment_, pos.local_);
 
         const size_type dist_to_begin = std::distance(cbegin(), pos);
         const size_type dist_to_end   = std::distance(pos, cend());
@@ -722,18 +802,21 @@ public:
         }
     }
 
+    SFL_CONSTEXPR_20
     iterator insert(const_iterator pos, const T& value)
     {
         SFL_ASSERT(cbegin() <= pos && pos <= cend());
         return emplace(pos, value);
     }
 
+    SFL_CONSTEXPR_20
     iterator insert(const_iterator pos, T&& value)
     {
         SFL_ASSERT(cbegin() <= pos && pos <= cend());
         return emplace(pos, std::move(value));
     }
 
+    SFL_CONSTEXPR_20
     iterator insert(const_iterator pos, size_type n, const T& value)
     {
         SFL_ASSERT(cbegin() <= pos && pos <= cend());
@@ -742,12 +825,14 @@ public:
 
     template <typename InputIt,
               sfl::dtl::enable_if_t<sfl::dtl::is_input_iterator<InputIt>::value>* = nullptr>
+    SFL_CONSTEXPR_20
     iterator insert(const_iterator pos, InputIt first, InputIt last)
     {
         SFL_ASSERT(cbegin() <= pos && pos <= cend());
         return insert_range(pos, first, last);
     }
 
+    SFL_CONSTEXPR_20
     iterator insert(const_iterator pos, std::initializer_list<T> ilist)
     {
         SFL_ASSERT(cbegin() <= pos && pos <= cend());
@@ -757,6 +842,7 @@ public:
 #if SFL_CPP_VERSION >= SFL_CPP_20
 
     template <sfl::dtl::container_compatible_range<value_type> Range>
+    SFL_CONSTEXPR_20
     iterator insert_range(const_iterator pos, Range&& range)
     {
         SFL_ASSERT(cbegin() <= pos && pos <= cend());
@@ -784,6 +870,7 @@ public:
 #endif // before C++20
 
     template <typename... Args>
+    SFL_CONSTEXPR_20
     reference emplace_front(Args&&... args)
     {
         if (data_.first_ == data_.bos_)
@@ -806,6 +893,7 @@ public:
     }
 
     template <typename... Args>
+    SFL_CONSTEXPR_20
     reference emplace_back(Args&&... args)
     {
         if (data_.last_ == data_.eos_)
@@ -827,21 +915,25 @@ public:
         return *old_last;
     }
 
+    SFL_CONSTEXPR_20
     void push_front(const T& value)
     {
         emplace_front(value);
     }
 
+    SFL_CONSTEXPR_20
     void push_front(T&& value)
     {
         emplace_front(std::move(value));
     }
 
+    SFL_CONSTEXPR_20
     void push_back(const T& value)
     {
         emplace_back(value);
     }
 
+    SFL_CONSTEXPR_20
     void push_back(T&& value)
     {
         emplace_back(std::move(value));
@@ -850,12 +942,14 @@ public:
 #if SFL_CPP_VERSION >= SFL_CPP_20
 
     template <sfl::dtl::container_compatible_range<value_type> Range>
+    SFL_CONSTEXPR_20
     void prepend_range(Range&& range)
     {
         insert_range(begin(), std::forward<Range>(range));
     }
 
     template <sfl::dtl::container_compatible_range<value_type> Range>
+    SFL_CONSTEXPR_20
     void append_range(Range&& range)
     {
         insert_range(end(), std::forward<Range>(range));
@@ -877,74 +971,126 @@ public:
 
 #endif // before C++20
 
+    SFL_CONSTEXPR_20
     void pop_front()
     {
         SFL_ASSERT(!empty());
 
-        sfl::dtl::destroy_at_a(data_.ref_to_alloc(), std::addressof(*data_.first_));
+        sfl::dtl::destroy_at_a(data_.ref_to_alloc(), data_.first_.local_);
 
         ++data_.first_;
+
+        // If local iterator points to the begin of the segment, that means
+        // we have just removed element that was at the back of segment.
+        // In that case, we are going to deallocate one segment at the front
+        // of table just to have predictable memory usage in case when this
+        // container is used as double-ended queue (push_back + pop_front)
+        if (data_.first_.local_ == *data_.first_.segment_)
+        {
+            deallocate_segment(*data_.table_first_);
+
+            ++data_.table_first_;
+
+            data_.bos_.segment_ =  data_.table_first_;
+            data_.bos_.local_   = *data_.table_first_;
+        }
     }
 
+    SFL_CONSTEXPR_20
     void pop_back()
     {
         SFL_ASSERT(!empty());
 
         --data_.last_;
 
-        sfl::dtl::destroy_at_a(data_.ref_to_alloc(), std::addressof(*data_.last_));
+        sfl::dtl::destroy_at_a(data_.ref_to_alloc(), data_.last_.local_);
+
+        // If local iterator points to the end of the segment, that means
+        // we have just removed element that was at the front of segment.
+        // In that case, we are going to deallocate one segment at the back
+        // of table just to have predictable memory usage in case when this
+        // container is used as double-ended queue (push_front + pop_back)
+        if (data_.last_.local_ == *data_.last_.segment_ + (N - 1))
+        {
+            --data_.table_last_;
+
+            deallocate_segment(*data_.table_last_);
+
+            data_.eos_.segment_ =  (data_.table_last_ - 1);
+            data_.eos_.local_   = *(data_.table_last_ - 1) + (N - 1);
+        }
     }
 
+    SFL_CONSTEXPR_20
     iterator erase(const_iterator pos)
     {
         SFL_ASSERT(cbegin() <= pos && pos < cend());
 
-        const size_type dist_to_begin = std::distance(cbegin(), pos);
-        const size_type dist_to_end   = std::distance(pos, cend());
-
-        const iterator p1 = begin() + std::distance(cbegin(), pos);
+        const iterator p1(pos.segment_, pos.local_);
         const iterator p2 = ++iterator(p1);
+
+        const size_type dist_to_begin = std::distance(begin(), p1);
+        const size_type dist_to_end   = std::distance(p2, end());
 
         if (dist_to_begin < dist_to_end)
         {
-            const iterator old_first = data_.first_;
+            sfl::dtl::move_backward(data_.first_, p1, p2);
 
-            data_.first_ = sfl::dtl::move_backward(data_.first_, p1, p2);
-
-            sfl::dtl::destroy_at_a(data_.ref_to_alloc(), std::addressof(*old_first));
+            pop_front();
 
             return p2;
         }
         else
         {
-            data_.last_ = sfl::dtl::move(p2, data_.last_, p1);
+            sfl::dtl::move(p2, data_.last_, p1);
 
-            sfl::dtl::destroy_at_a(data_.ref_to_alloc(), std::addressof(*data_.last_));
+            pop_back();
 
             return p1;
         }
     }
 
+    SFL_CONSTEXPR_20
     iterator erase(const_iterator first, const_iterator last)
     {
         SFL_ASSERT(cbegin() <= first && first <= last && last <= cend());
 
         if (first == last)
         {
-            return begin() + std::distance(cbegin(), first);
+            return iterator(first.segment_, first.local_);
         }
 
-        const size_type dist_to_begin = std::distance(cbegin(), first);
-        const size_type dist_to_end   = std::distance(last, cend());
+        if (first == cbegin() && last == cend())
+        {
+            clear();
+            return end();
+        }
+
+        const iterator p1(first.segment_, first.local_);
+        const iterator p2(last.segment_, last.local_);
+
+        const size_type dist_to_begin = std::distance(begin(), p1);
+        const size_type dist_to_end   = std::distance(p2, end());
 
         if (dist_to_begin < dist_to_end)
         {
-            const iterator p1 = begin() + std::distance(cbegin(), first);
-            const iterator p2 = begin() + std::distance(cbegin(), last);
-
             const iterator new_first = sfl::dtl::move_backward(data_.first_, p1, p2);
 
             sfl::dtl::destroy_a(data_.ref_to_alloc(), data_.first_, new_first);
+
+            const size_type n = std::distance(data_.first_.segment_, new_first.segment_);
+
+            if (n != 0)
+            {
+                const segment_pointer new_table_first = data_.table_first_ + n;
+
+                deallocate_segments(data_.table_first_, new_table_first);
+
+                data_.table_first_ = new_table_first;
+
+                data_.bos_.segment_ =  data_.table_first_;
+                data_.bos_.local_   = *data_.table_first_;
+            }
 
             data_.first_ = new_first;
 
@@ -952,12 +1098,23 @@ public:
         }
         else
         {
-            const iterator p1 = begin() + std::distance(cbegin(), first);
-            const iterator p2 = begin() + std::distance(cbegin(), last);
-
             const iterator new_last = sfl::dtl::move(p2, data_.last_, p1);
 
             sfl::dtl::destroy_a(data_.ref_to_alloc(), new_last, data_.last_);
+
+            const size_type n = std::distance(new_last.segment_, data_.last_.segment_);
+
+            if (n != 0)
+            {
+                const segment_pointer new_table_last = data_.table_last_ - n;
+
+                deallocate_segments(new_table_last, data_.table_last_);
+
+                data_.table_last_ = new_table_last;
+
+                data_.eos_.segment_ =  (data_.table_last_ - 1);
+                data_.eos_.local_   = *(data_.table_last_ - 1) + (N - 1);
+            }
 
             data_.last_ = new_last;
 
@@ -965,6 +1122,7 @@ public:
         }
     }
 
+    SFL_CONSTEXPR_20
     void resize(size_type n)
     {
         const size_type size = this->size();
@@ -1045,6 +1203,7 @@ public:
         }
     }
 
+    SFL_CONSTEXPR_20
     void resize(size_type n, const T& value)
     {
         const size_type size = this->size();
@@ -1130,6 +1289,7 @@ public:
         }
     }
 
+    SFL_CONSTEXPR_20
     void resize_front(size_type n)
     {
         const size_type size = this->size();
@@ -1169,6 +1329,7 @@ public:
         }
     }
 
+    SFL_CONSTEXPR_20
     void resize_front(size_type n, const T& value)
     {
         const size_type size = this->size();
@@ -1209,6 +1370,7 @@ public:
         }
     }
 
+    SFL_CONSTEXPR_20
     void resize_back(size_type n)
     {
         const size_type size = this->size();
@@ -1244,6 +1406,7 @@ public:
         }
     }
 
+    SFL_CONSTEXPR_20
     void resize_back(size_type n, const T& value)
     {
         const size_type size = this->size();
@@ -1280,11 +1443,12 @@ public:
         }
     }
 
+    SFL_CONSTEXPR_20
     void swap(segmented_devector& other) noexcept
     {
         SFL_ASSERT
         (
-            allocator_traits::propagate_on_container_swap::value ||
+            sfl::dtl::allocator_traits<allocator_type>::propagate_on_container_swap::value ||
             this->data_.ref_to_alloc() == other.data_.ref_to_alloc()
         );
 
@@ -1295,7 +1459,7 @@ public:
 
         using std::swap;
 
-        if (allocator_traits::propagate_on_container_swap::value)
+        if (sfl::dtl::allocator_traits<allocator_type>::propagate_on_container_swap::value)
         {
             swap(this->data_.ref_to_alloc(), other.data_.ref_to_alloc());
         }
@@ -1309,19 +1473,41 @@ private:
     // It does not construct any element (segment).
     // It only allocates memory for table.
     //
+    SFL_CONSTEXPR_20
     segment_pointer allocate_table(size_type n)
     {
         segment_allocator seg_alloc(data_.ref_to_alloc());
-        return sfl::dtl::allocate(seg_alloc, n);
+
+        segment_pointer p = sfl::dtl::allocate(seg_alloc, n);
+
+        // Workaround for C++20 constexpr for Clang, but doesn't harm for other compilers
+        #if SFL_CPP_VERSION >= SFL_CPP_20
+        if (std::is_constant_evaluated())
+        {
+            sfl::dtl::uninitialized_default_construct_n_a(seg_alloc, p, n);
+        }
+        #endif
+
+        return p;
     }
 
     // Deallocates table.
     // It does not destroy_a any element (segment).
     // It only deallocates memory used by table.
     //
+    SFL_CONSTEXPR_20
     void deallocate_table(segment_pointer p, size_type n) noexcept
     {
         segment_allocator seg_alloc(data_.ref_to_alloc());
+
+        // Workaround for C++20 constexpr for Clang, but doesn't harm for other compilers
+        #if SFL_CPP_VERSION >= SFL_CPP_20
+        if (std::is_constant_evaluated())
+        {
+            sfl::dtl::destroy_n_a(seg_alloc, p, n);
+        }
+        #endif
+
         sfl::dtl::deallocate(seg_alloc, p, n);
     }
 
@@ -1329,6 +1515,7 @@ private:
     // It does not construct any element.
     // It only allocates memory for segment.
     //
+    SFL_CONSTEXPR_20
     pointer allocate_segment()
     {
         return sfl::dtl::allocate(data_.ref_to_alloc(), N);
@@ -1338,6 +1525,7 @@ private:
     // It does not destroy_a any element.
     // It only deallocates memory used by segment.
     //
+    SFL_CONSTEXPR_20
     void deallocate_segment(pointer p) noexcept
     {
         sfl::dtl::deallocate(data_.ref_to_alloc(), p, N);
@@ -1347,6 +1535,7 @@ private:
     // It does not construct any element.
     // It only allocates memory for segments.
     //
+    SFL_CONSTEXPR_20
     void allocate_segments(segment_pointer first, segment_pointer last)
     {
         segment_pointer curr = first;
@@ -1370,6 +1559,7 @@ private:
     // It does not destroy_a any element.
     // It only deallocates memory used by segments.
     //
+    SFL_CONSTEXPR_20
     void deallocate_segments(segment_pointer first, segment_pointer last) noexcept
     {
         while (first != last)
@@ -1388,6 +1578,7 @@ private:
     // It does not construct any element.
     // It only allocates memory.
     //
+    SFL_CONSTEXPR_20
     void allocate_storage(size_type num_elements)
     {
         if (num_elements > max_size())
@@ -1432,6 +1623,7 @@ private:
     // It does not destroy_a any element.
     // It only deallocates memory.
     //
+    SFL_CONSTEXPR_20
     void deallocate_storage() noexcept
     {
         deallocate_segments
@@ -1451,6 +1643,7 @@ private:
     // It does not construct any element.
     // It only allocates memory.
     //
+    SFL_CONSTEXPR_20
     void grow_storage_front(size_type num_additional_elements)
     {
         if (max_size() - capacity() < num_additional_elements)
@@ -1466,59 +1659,98 @@ private:
         const size_type table_available_front =
             std::distance(data_.table_bos_, data_.table_first_);
 
-        // Increase table capacity at back if neccessary
+        // If there is no enough free space at the front of table
         if (table_required_front > table_available_front)
         {
-            const size_type table_capacity =
-                std::distance(data_.table_bos_, data_.table_eos_);
+            // Available capacity at the back of table
+            const size_type table_available_back =
+                std::distance(data_.table_last_, data_.table_eos_);
 
-            const size_type new_table_capacity = std::max
-            (
-                table_capacity + table_capacity / 2,
-                table_capacity - table_available_front + table_required_front
-            );
+            // If there is enough free space at both front and back of table
+            if (table_required_front <= table_available_front + table_available_back)
+            {
+                // There is no need to allocate new table.
+                // We are going to shift elements in table to the right.
 
-            // Distance (in segments) from BEGIN of storage to FIRST element.
-            const size_type dist1 =
-                std::distance(data_.bos_.segment_, data_.first_.segment_);
+                // Calculate shift count (noexcept)
+                const size_type shift = table_required_front - table_available_front;
 
-            // Distance (in segments) from BEGIN of storage to LAST element.
-            const size_type dist2 =
-                std::distance(data_.bos_.segment_, data_.last_.segment_);
+                // New pointer to one-past-last element in table (noexcept)
+                const segment_pointer new_table_last = data_.table_last_ + shift;
 
-            // Allocate new table. No effects if allocation fails.
-            const segment_pointer new_table_bos =
-                allocate_table(new_table_capacity);
+                // Shift elements in table to the right (noexcept)
+                const segment_pointer new_table_first = sfl::dtl::copy_backward
+                (
+                    data_.table_first_,
+                    data_.table_last_,
+                    new_table_last
+                );
 
-            const segment_pointer new_table_eos =
-                new_table_bos + new_table_capacity;
+                // Update table (noexcept)
+                data_.table_first_ = new_table_first;
+                data_.table_last_  = new_table_last;
 
-            // Initialize LAST element in new table (noexecept).
-            const segment_pointer new_table_last =
-                new_table_eos - std::distance(data_.table_last_, data_.table_eos_);
+                // Update iterators (noexcept).
+                data_.bos_.segment_ = data_.table_first_;
+                data_.eos_.segment_ = data_.table_last_ - 1;
+                data_.first_.segment_ += shift;
+                data_.last_.segment_  += shift;
+            }
+            else
+            {
+                // We have to allocate new table.
 
-            // Initialize FIRST element in new table (noexecept).
-            const segment_pointer new_table_first = sfl::dtl::copy_backward
-            (
-                data_.table_first_,
-                data_.table_last_,
-                new_table_last
-            );
+                const size_type table_capacity =
+                    std::distance(data_.table_bos_, data_.table_eos_);
 
-            // Deallocate old table (noexecept).
-            deallocate_table(data_.table_bos_, table_capacity);
+                const size_type new_table_capacity = std::max
+                (
+                    table_capacity + table_capacity / 2,
+                    table_capacity - table_available_front + table_required_front
+                );
 
-            // Update table (noexcept).
-            data_.table_bos_   = new_table_bos;
-            data_.table_eos_   = new_table_eos;
-            data_.table_first_ = new_table_first;
-            data_.table_last_  = new_table_last;
+                // Distance (in segments) from BEGIN of storage to FIRST element.
+                const size_type dist1 =
+                    std::distance(data_.bos_.segment_, data_.first_.segment_);
 
-            // Update iterators (noexcept).
-            data_.bos_.segment_   = data_.table_first_;
-            data_.eos_.segment_   = data_.table_last_ - 1;
-            data_.first_.segment_ = data_.table_first_ + dist1;
-            data_.last_.segment_  = data_.table_first_ + dist2;
+                // Distance (in segments) from BEGIN of storage to LAST element.
+                const size_type dist2 =
+                    std::distance(data_.bos_.segment_, data_.last_.segment_);
+
+                // Allocate new table. No effects if allocation fails.
+                const segment_pointer new_table_bos =
+                    allocate_table(new_table_capacity);
+
+                const segment_pointer new_table_eos =
+                    new_table_bos + new_table_capacity;
+
+                // Initialize LAST element in new table (noexecept).
+                const segment_pointer new_table_last =
+                    new_table_eos - std::distance(data_.table_last_, data_.table_eos_);
+
+                // Initialize FIRST element in new table (noexecept).
+                const segment_pointer new_table_first = sfl::dtl::copy_backward
+                (
+                    data_.table_first_,
+                    data_.table_last_,
+                    new_table_last
+                );
+
+                // Deallocate old table (noexecept).
+                deallocate_table(data_.table_bos_, table_capacity);
+
+                // Update table (noexcept).
+                data_.table_bos_   = new_table_bos;
+                data_.table_eos_   = new_table_eos;
+                data_.table_first_ = new_table_first;
+                data_.table_last_  = new_table_last;
+
+                // Update iterators (noexcept).
+                data_.bos_.segment_   = data_.table_first_;
+                data_.eos_.segment_   = data_.table_last_ - 1;
+                data_.first_.segment_ = data_.table_first_ + dist1;
+                data_.last_.segment_  = data_.table_first_ + dist2;
+            }
         }
 
         const segment_pointer new_table_first =
@@ -1539,6 +1771,7 @@ private:
     // It does not construct any element.
     // It only allocates memory.
     //
+    SFL_CONSTEXPR_20
     void grow_storage_back(size_type num_additional_elements)
     {
         if (max_size() - capacity() < num_additional_elements)
@@ -1554,60 +1787,99 @@ private:
         const size_type table_available_back =
             std::distance(data_.table_last_, data_.table_eos_);
 
-        // Increase table capacity at back if neccessary
+        // If there is no enough free space at the back of table
         if (table_required_back > table_available_back)
         {
-            const size_type table_capacity =
-                std::distance(data_.table_bos_, data_.table_eos_);
+            // Available capacity at the front of table
+            const size_type table_available_front =
+                std::distance(data_.table_bos_, data_.table_first_);
 
-            const size_type new_table_capacity = std::max
-            (
-                table_capacity + table_capacity / 2,
-                table_capacity - table_available_back + table_required_back
-            );
+            // If there is enough free space at both front and back of table
+            if (table_required_back <= table_available_front + table_available_back)
+            {
+                // There is no need to allocate new table.
+                // We are going to shift elements in table to the right.
 
-            // Distance (in segments) from BEGIN of storage to FIRST element.
-            const size_type dist1 =
-                std::distance(data_.bos_.segment_, data_.first_.segment_);
+                // Calculate shift count (noexcept)
+                const size_type shift = table_required_back - table_available_back;
 
-            // Distance (in segments) from BEGIN of storage to LAST element.
-            const size_type dist2 =
-                std::distance(data_.bos_.segment_, data_.last_.segment_);
+                // New pointer to first element in table (noexcept)
+                const segment_pointer new_table_first = data_.table_first_ - shift;
 
-            // Allocate new table. No effects if allocation fails.
-            const segment_pointer new_table_bos =
-                allocate_table(new_table_capacity);
+                // Shift elements in table to the left (noexcept)
+                const segment_pointer new_table_last = sfl::dtl::copy
+                (
+                    data_.table_first_,
+                    data_.table_last_,
+                    new_table_first
+                );
 
-            const segment_pointer new_table_eos =
-                new_table_bos + new_table_capacity;
+                // Update table (noexcept)
+                data_.table_first_ = new_table_first;
+                data_.table_last_  = new_table_last;
 
-            // Initialize FIRST element in new table (noexcept).
-            const segment_pointer new_table_first =
-                new_table_bos +
-                    std::distance(data_.table_bos_, data_.table_first_);
+                // Update iterators (noexcept).
+                data_.bos_.segment_ = data_.table_first_;
+                data_.eos_.segment_ = data_.table_last_ - 1;
+                data_.first_.segment_ -= shift;
+                data_.last_.segment_  -= shift;
+            }
+            else
+            {
+                // We have to allocate new table.
 
-            // Initialize LAST element in new table (noexecept).
-            const segment_pointer new_table_last = sfl::dtl::copy
-            (
-                data_.table_first_,
-                data_.table_last_,
-                new_table_first
-            );
+                const size_type table_capacity =
+                    std::distance(data_.table_bos_, data_.table_eos_);
 
-            // Deallocate old table (noexecept).
-            deallocate_table(data_.table_bos_, table_capacity);
+                const size_type new_table_capacity = std::max
+                (
+                    table_capacity + table_capacity / 2,
+                    table_capacity - table_available_back + table_required_back
+                );
 
-            // Update table (noexcept).
-            data_.table_bos_   = new_table_bos;
-            data_.table_eos_   = new_table_eos;
-            data_.table_first_ = new_table_first;
-            data_.table_last_  = new_table_last;
+                // Distance (in segments) from BEGIN of storage to FIRST element.
+                const size_type dist1 =
+                    std::distance(data_.bos_.segment_, data_.first_.segment_);
 
-            // Update iterators (noexcept).
-            data_.bos_.segment_   = data_.table_first_;
-            data_.eos_.segment_   = data_.table_last_ - 1;
-            data_.first_.segment_ = data_.table_first_ + dist1;
-            data_.last_.segment_  = data_.table_first_ + dist2;
+                // Distance (in segments) from BEGIN of storage to LAST element.
+                const size_type dist2 =
+                    std::distance(data_.bos_.segment_, data_.last_.segment_);
+
+                // Allocate new table. No effects if allocation fails.
+                const segment_pointer new_table_bos =
+                    allocate_table(new_table_capacity);
+
+                const segment_pointer new_table_eos =
+                    new_table_bos + new_table_capacity;
+
+                // Initialize FIRST element in new table (noexcept).
+                const segment_pointer new_table_first =
+                    new_table_bos +
+                        std::distance(data_.table_bos_, data_.table_first_);
+
+                // Initialize LAST element in new table (noexecept).
+                const segment_pointer new_table_last = sfl::dtl::copy
+                (
+                    data_.table_first_,
+                    data_.table_last_,
+                    new_table_first
+                );
+
+                // Deallocate old table (noexecept).
+                deallocate_table(data_.table_bos_, table_capacity);
+
+                // Update table (noexcept).
+                data_.table_bos_   = new_table_bos;
+                data_.table_eos_   = new_table_eos;
+                data_.table_first_ = new_table_first;
+                data_.table_last_  = new_table_last;
+
+                // Update iterators (noexcept).
+                data_.bos_.segment_   = data_.table_first_;
+                data_.eos_.segment_   = data_.table_last_ - 1;
+                data_.first_.segment_ = data_.table_first_ + dist1;
+                data_.last_.segment_  = data_.table_first_ + dist2;
+            }
         }
 
         const segment_pointer new_table_last =
@@ -1628,6 +1900,7 @@ private:
     // It does not destroy_a any element.
     // It only deallocates memory.
     //
+    SFL_CONSTEXPR_20
     void shrink_storage()
     {
         // Destroy empty segments at front.
@@ -1704,11 +1977,13 @@ private:
         }
     }
 
+    SFL_CONSTEXPR_20
     void initialize_empty()
     {
         allocate_storage(0);
     }
 
+    SFL_CONSTEXPR_20
     void initialize_default_n(size_type n)
     {
         allocate_storage(n);
@@ -1729,6 +2004,7 @@ private:
         }
     }
 
+    SFL_CONSTEXPR_20
     void initialize_fill_n(size_type n, const T& value)
     {
         allocate_storage(n);
@@ -1751,12 +2027,14 @@ private:
     }
 
     template <typename InputIt>
+    SFL_CONSTEXPR_20
     void initialize_range(InputIt first, InputIt last)
     {
         initialize_range(first, last, typename std::iterator_traits<InputIt>::iterator_category());
     }
 
     template <typename InputIt, typename Sentinel>
+    SFL_CONSTEXPR_20
     void initialize_range(InputIt first, Sentinel last, std::input_iterator_tag)
     {
         allocate_storage(0);
@@ -1778,6 +2056,7 @@ private:
     }
 
     template <typename ForwardIt, typename Sentinel>
+    SFL_CONSTEXPR_20
     void initialize_range(ForwardIt first, Sentinel last, std::forward_iterator_tag)
     {
         allocate_storage(std::distance(first, last));
@@ -1802,6 +2081,7 @@ private:
 #if SFL_CPP_VERSION >= SFL_CPP_20
 
     template <sfl::dtl::container_compatible_range<value_type> Range>
+    SFL_CONSTEXPR_20
     void initialize_range(Range&& range)
     {
         if constexpr (std::ranges::forward_range<Range>)
@@ -1826,6 +2106,7 @@ private:
 
 #endif // before C++20
 
+    SFL_CONSTEXPR_20
     void initialize_copy(const segmented_devector& other)
     {
         allocate_storage(other.size());
@@ -1847,6 +2128,7 @@ private:
         }
     }
 
+    SFL_CONSTEXPR_20
     void initialize_move(segmented_devector& other)
     {
         if (data_.ref_to_alloc() == other.data_.ref_to_alloc())
@@ -1877,6 +2159,7 @@ private:
         }
     }
 
+    SFL_CONSTEXPR_20
     void assign_fill_n(size_type n, const T& value)
     {
         const size_type size = this->size();
@@ -1991,12 +2274,14 @@ private:
     }
 
     template <typename InputIt>
+    SFL_CONSTEXPR_20
     void assign_range(InputIt first, InputIt last)
     {
         assign_range(first, last, typename std::iterator_traits<InputIt>::iterator_category());
     }
 
     template <typename InputIt, typename Sentinel>
+    SFL_CONSTEXPR_20
     void assign_range(InputIt first, Sentinel last, std::input_iterator_tag)
     {
         iterator curr = data_.first_;
@@ -2025,6 +2310,7 @@ private:
     }
 
     template <typename ForwardIt, typename Sentinel>
+    SFL_CONSTEXPR_20
     void assign_range(ForwardIt first, Sentinel last, std::forward_iterator_tag)
     {
         const size_type n = std::distance(first, last);
@@ -2144,11 +2430,12 @@ private:
         }
     }
 
+    SFL_CONSTEXPR_20
     void assign_copy(const segmented_devector& other)
     {
         if (this != &other)
         {
-            if (allocator_traits::propagate_on_container_copy_assignment::value)
+            if (sfl::dtl::allocator_traits<allocator_type>::propagate_on_container_copy_assignment::value)
             {
                 if (data_.ref_to_alloc() != other.data_.ref_to_alloc())
                 {
@@ -2187,6 +2474,7 @@ private:
         }
     }
 
+    SFL_CONSTEXPR_20
     void assign_move(segmented_devector& other)
     {
         using std::swap;
@@ -2231,13 +2519,13 @@ private:
             //    This is OK in this case. Destructor of "temp" has
             //    nothing to do.
 
-            if (allocator_traits::propagate_on_container_move_assignment::value)
+            if (sfl::dtl::allocator_traits<allocator_type>::propagate_on_container_move_assignment::value)
             {
                 // Propagate allocator (noexcept).
                 data_.ref_to_alloc() = std::move(other.data_.ref_to_alloc());
             }
         }
-        else if (allocator_traits::propagate_on_container_move_assignment::value)
+        else if (sfl::dtl::allocator_traits<allocator_type>::propagate_on_container_move_assignment::value)
         {
             // Create temporary container using allocator of "other".
             // There are no effects if allocation fails.
@@ -2297,11 +2585,12 @@ private:
         }
     }
 
+    SFL_CONSTEXPR_20
     iterator insert_fill_n(const_iterator pos, size_type n, const T& value)
     {
         if (n == 0)
         {
-            return begin() + std::distance(cbegin(), pos);
+            return iterator(pos.segment_, pos.local_);
         }
 
         const value_type tmp(value);
@@ -2463,12 +2752,14 @@ private:
     }
 
     template <typename InputIt>
+    SFL_CONSTEXPR_20
     iterator insert_range(const_iterator pos, InputIt first, InputIt last)
     {
         return insert_range(pos, first, last, typename std::iterator_traits<InputIt>::iterator_category());
     }
 
     template <typename InputIt, typename Sentinel>
+    SFL_CONSTEXPR_20
     iterator insert_range(const_iterator pos, InputIt first, Sentinel last, std::input_iterator_tag)
     {
         const size_type offset = std::distance(cbegin(), pos);
@@ -2484,11 +2775,12 @@ private:
     }
 
     template <typename ForwardIt, typename Sentinel>
+    SFL_CONSTEXPR_20
     iterator insert_range(const_iterator pos, ForwardIt first, Sentinel last, std::forward_iterator_tag)
     {
         if (first == last)
         {
-            return begin() + std::distance(cbegin(), pos);
+            return iterator(pos.segment_, pos.local_);
         }
 
         const size_type n = std::distance(first, last);
@@ -2657,6 +2949,7 @@ private:
 
 template <typename T, std::size_t N, typename A>
 SFL_NODISCARD
+SFL_CONSTEXPR_20
 bool operator==
 (
     const segmented_devector<T, N, A>& x,
@@ -2668,6 +2961,7 @@ bool operator==
 
 template <typename T, std::size_t N, typename A>
 SFL_NODISCARD
+SFL_CONSTEXPR_20
 bool operator!=
 (
     const segmented_devector<T, N, A>& x,
@@ -2679,6 +2973,7 @@ bool operator!=
 
 template <typename T, std::size_t N, typename A>
 SFL_NODISCARD
+SFL_CONSTEXPR_20
 bool operator<
 (
     const segmented_devector<T, N, A>& x,
@@ -2690,6 +2985,7 @@ bool operator<
 
 template <typename T, std::size_t N, typename A>
 SFL_NODISCARD
+SFL_CONSTEXPR_20
 bool operator>
 (
     const segmented_devector<T, N, A>& x,
@@ -2701,6 +2997,7 @@ bool operator>
 
 template <typename T, std::size_t N, typename A>
 SFL_NODISCARD
+SFL_CONSTEXPR_20
 bool operator<=
 (
     const segmented_devector<T, N, A>& x,
@@ -2712,6 +3009,7 @@ bool operator<=
 
 template <typename T, std::size_t N, typename A>
 SFL_NODISCARD
+SFL_CONSTEXPR_20
 bool operator>=
 (
     const segmented_devector<T, N, A>& x,
@@ -2722,6 +3020,7 @@ bool operator>=
 }
 
 template <typename T, std::size_t N, typename A>
+SFL_CONSTEXPR_20
 void swap
 (
     segmented_devector<T, N, A>& x,
@@ -2732,6 +3031,7 @@ void swap
 }
 
 template <typename T, std::size_t N, typename A, typename U>
+SFL_CONSTEXPR_20
 typename segmented_devector<T, N, A>::size_type
     erase(segmented_devector<T, N, A>& c, const U& value)
 {
@@ -2742,6 +3042,7 @@ typename segmented_devector<T, N, A>::size_type
 }
 
 template <typename T, std::size_t N, typename A, typename Predicate>
+SFL_CONSTEXPR_20
 typename segmented_devector<T, N, A>::size_type
     erase_if(segmented_devector<T, N, A>& c, Predicate pred)
 {

@@ -1347,5 +1347,8 @@
       <Project>{c453da76-44b3-4ac8-aaa2-2b64a76993a5}</Project>
     </ProjectReference>
   </ItemGroup>
+  <ItemGroup>
+    <Natvis Include="..\thirdparty\sfl\sfl.natvis" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>
