@@ -943,9 +943,7 @@ void TrackDesignMirror(TrackDesign& td)
 
 static void TrackDesignAddSelectedTile(const CoordsXY& coords)
 {
-    const auto& selectedTiles = MapSelection::getSelectedTiles();
-    const auto tileIterator = std::find(selectedTiles.begin(), selectedTiles.end(), coords);
-    if (tileIterator == selectedTiles.end())
+    if (!MapSelection::isTileSelected(coords))
     {
         MapSelection::addSelectedTile(coords);
     }
