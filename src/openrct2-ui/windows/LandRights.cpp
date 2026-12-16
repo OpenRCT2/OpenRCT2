@@ -534,19 +534,7 @@ namespace OpenRCT2::Ui::Windows
             if (!state_changed)
                 return;
 
-            auto& gameState = getGameState();
-            if (IsOwnershipMode())
-            {
-                auto landSetRightsAction = GetLandSetAction();
-                auto res = GameActions::Query(&landSetRightsAction, gameState);
-                _landRightsCost = res.error == GameActions::Status::ok ? res.cost : kMoney64Undefined;
-            }
-            else
-            {
-                auto landBuyRightsAction = GetLandBuyAction();
-                auto res = GameActions::Query(&landBuyRightsAction, gameState);
-                _landRightsCost = res.error == GameActions::Status::ok ? res.cost : kMoney64Undefined;
-            }
+            updateCost();
         }
 
         void onToolAbort(WidgetIndex widgetIndex) override
@@ -574,6 +562,9 @@ namespace OpenRCT2::Ui::Windows
                 auto landBuyRightsAction = GetLandBuyAction();
                 GameActions::Execute(&landBuyRightsAction, gameState);
             }
+
+            // The ownership of the selected tiles has changed, and with it the cost.
+            updateCost();
         }
 
         void onToolDrag(WidgetIndex widgetIndex, const ScreenCoordsXY& screenCoords) override
@@ -582,6 +573,33 @@ namespace OpenRCT2::Ui::Windows
         }
 
     private:
+        // Queries the cost of the selected tiles and redraws the window if it changed.
+        void updateCost()
+        {
+            auto& gameState = getGameState();
+            money64 cost = kMoney64Undefined;
+            if (IsOwnershipMode())
+            {
+                auto landSetRightsAction = GetLandSetAction();
+                auto res = GameActions::Query(&landSetRightsAction, gameState);
+                if (res.error == GameActions::Status::ok)
+                    cost = res.cost;
+            }
+            else
+            {
+                auto landBuyRightsAction = GetLandBuyAction();
+                auto res = GameActions::Query(&landBuyRightsAction, gameState);
+                if (res.error == GameActions::Status::ok)
+                    cost = res.cost;
+            }
+
+            if (_landRightsCost != cost)
+            {
+                _landRightsCost = cost;
+                invalidate();
+            }
+        }
+
         void InputSize()
         {
             Formatter ft;

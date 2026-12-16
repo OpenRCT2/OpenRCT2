@@ -10,8 +10,12 @@
 #include "MapOwnership.h"
 
 #include "Location.hpp"
+#include "Map.h"
 #include "TileElementsView.h"
 #include "tile_element/EntranceElement.h"
+#include "tile_element/SurfaceElement.h"
+
+#include <algorithm>
 
 namespace OpenRCT2
 {
@@ -39,5 +43,12 @@ namespace OpenRCT2
         }
 
         return destOwnership;
+    }
+
+    void invalidateOwnershipIndicator(const CoordsXY& tilePos, const SurfaceElement& surfaceElement)
+    {
+        const int32_t baseZ = surfaceElement.getBaseZ();
+        const int32_t topZ = std::max(baseZ, surfaceElement.getWaterHeight());
+        MapInvalidateTile({ tilePos, baseZ, topZ + 16 });
     }
 } // namespace OpenRCT2

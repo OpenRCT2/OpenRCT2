@@ -803,7 +803,7 @@ namespace OpenRCT2::GameActions
                 {
                     surfaceElement->setOwnership(destOwnership);
                     Park::UpdateFencesAroundTile(coords);
-                    MapInvalidateTile({ coords, baseZ, baseZ + 16 });
+                    invalidateOwnershipIndicator(coords, *surfaceElement);
                 }
             }
         }
@@ -816,8 +816,7 @@ namespace OpenRCT2::GameActions
             {
                 surfaceElement->setOwnership(kUnowned);
                 Park::UpdateFencesAroundTile(spawn);
-                uint16_t baseZ = surfaceElement->getBaseZ();
-                MapInvalidateTile({ spawn, baseZ, baseZ + 16 });
+                invalidateOwnershipIndicator(spawn, *surfaceElement);
             }
         }
 
