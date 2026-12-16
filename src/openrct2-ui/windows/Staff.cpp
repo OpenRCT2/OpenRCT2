@@ -34,6 +34,7 @@
 #include <openrct2/interface/Viewport.h>
 #include <openrct2/interface/WidgetIndexGlobals.h>
 #include <openrct2/localisation/Formatter.h>
+#include <openrct2/localisation/Formatting.h>
 #include <openrct2/network/Network.h>
 #include <openrct2/object/ObjectManager.h>
 #include <openrct2/object/PeepAnimationsObject.h>
@@ -561,6 +562,7 @@ namespace OpenRCT2::Ui::Windows
             {
                 return;
             }
+            // TODO [#27547]: Replace this with FormatStringAny and sfl::small_vector<FormatArg_t, 4> once #27519 is merged
             auto ft = Formatter();
             formatPeepActionTo(*staff, ft);
             const auto& widget = widgets[WIDX_BTM_LABEL];
@@ -929,7 +931,7 @@ namespace OpenRCT2::Ui::Windows
 #pragma region Statistics tab events
         void StatsDraw(Drawing::RenderTarget& rt)
         {
-            auto staff = GetStaff();
+            const Staff* staff = GetStaff();
             if (staff == nullptr)
             {
                 return;
@@ -939,58 +941,39 @@ namespace OpenRCT2::Ui::Windows
 
             if (!getGameState().park.flags.has(ParkFlag::noMoney))
             {
-                auto ft = Formatter();
-                ft.Add<money64>(GetStaffWage(staff->assignedStaffType));
-                drawText(rt, screenCoords, STR_STAFF_STAT_WAGES, ft);
+                drawText(rt, screenCoords, FormatStringID(STR_STAFF_STAT_WAGES, GetStaffWage(staff->assignedStaffType)));
                 screenCoords.y += kListRowHeight;
             }
 
-            auto ft = Formatter();
-            ft.Add<int32_t>(staff->getHireDate());
-            drawText(rt, screenCoords, STR_STAFF_STAT_EMPLOYED_FOR, ft);
+            drawText(rt, screenCoords, FormatStringID(STR_STAFF_STAT_EMPLOYED_FOR, staff->getHireDate()));
             screenCoords.y += kListRowHeight;
 
             switch (staff->assignedStaffType)
             {
                 case StaffType::handyman:
-                    ft = Formatter();
-                    ft.Add<uint32_t>(staff->staffLawnsMown);
-                    drawText(rt, screenCoords, STR_STAFF_STAT_LAWNS_MOWN, ft);
+                    drawText(rt, screenCoords, FormatStringID(STR_STAFF_STAT_LAWNS_MOWN, staff->staffLawnsMown));
                     screenCoords.y += kListRowHeight;
 
-                    ft = Formatter();
-                    ft.Add<uint32_t>(staff->staffGardensWatered);
-                    drawText(rt, screenCoords, STR_STAFF_STAT_GARDENS_WATERED, ft);
+                    drawText(rt, screenCoords, FormatStringID(STR_STAFF_STAT_GARDENS_WATERED, staff->staffGardensWatered));
                     screenCoords.y += kListRowHeight;
 
-                    ft = Formatter();
-                    ft.Add<uint32_t>(staff->staffLitterSwept);
-                    drawText(rt, screenCoords, STR_STAFF_STAT_LITTER_SWEPT, ft);
+                    drawText(rt, screenCoords, FormatStringID(STR_STAFF_STAT_LITTER_SWEPT, staff->staffLitterSwept));
                     screenCoords.y += kListRowHeight;
 
-                    ft = Formatter();
-                    ft.Add<uint32_t>(staff->staffBinsEmptied);
-                    drawText(rt, screenCoords, STR_STAFF_STAT_BINS_EMPTIED, ft);
+                    drawText(rt, screenCoords, FormatStringID(STR_STAFF_STAT_BINS_EMPTIED, staff->staffBinsEmptied));
                     break;
                 case StaffType::mechanic:
-                    ft = Formatter();
-                    ft.Add<uint32_t>(staff->staffRidesInspected);
-                    drawText(rt, screenCoords, STR_STAFF_STAT_RIDES_INSPECTED, ft);
+                    drawText(rt, screenCoords, FormatStringID(STR_STAFF_STAT_RIDES_INSPECTED, staff->staffRidesInspected));
                     screenCoords.y += kListRowHeight;
 
-                    ft = Formatter();
-                    ft.Add<uint32_t>(staff->staffRidesFixed);
-                    drawText(rt, screenCoords, STR_STAFF_STAT_RIDES_FIXED, ft);
+                    drawText(rt, screenCoords, FormatStringID(STR_STAFF_STAT_RIDES_FIXED, staff->staffRidesFixed));
                     break;
                 case StaffType::security:
-                    ft = Formatter();
-                    ft.Add<uint32_t>(staff->staffVandalsStopped);
-                    drawText(rt, screenCoords, STR_STAFF_STAT_VANDALS_STOPPED, ft);
+                    drawText(rt, screenCoords, FormatStringID(STR_STAFF_STAT_VANDALS_STOPPED, staff->staffVandalsStopped));
                     break;
                 case StaffType::entertainer:
-                    ft = Formatter();
-                    ft.Add<uint32_t>(staff->staffGuestsEntertained);
-                    drawText(rt, screenCoords, STR_STAFF_STAT_GUESTS_ENTERTAINED, ft);
+                    drawText(
+                        rt, screenCoords, FormatStringID(STR_STAFF_STAT_GUESTS_ENTERTAINED, staff->staffGuestsEntertained));
                     break;
                 case StaffType::count:
                     break;

@@ -808,6 +808,7 @@ namespace OpenRCT2::Ui::Windows
             auto screenPos = windowPos + ScreenCoordsXY{ actionLabelWidget.midX(), actionLabelWidget.top - 1 };
 
             {
+                // TODO [#27547]: Replace this with FormatStringAny and sfl::small_vector<FormatArg_t, 4> once #27519 is merged
                 auto ft = Formatter();
                 formatPeepActionTo(*peep, ft);
                 int32_t textWidth = actionLabelWidget.width() - 1;
@@ -847,6 +848,7 @@ namespace OpenRCT2::Ui::Windows
 
             screenPos.x = marqueeWidget.width() - 1 - _marqueePosition;
             {
+                // TODO [#27547]: Replace this with FormatStringAny and sfl::small_vector<FormatArg_t, 4> once #27519 is merged
                 auto ft = Formatter();
                 PeepThoughtSetFormatArgs(&peep->thoughts[i], ft);
                 drawText(rtMarquee, { screenPos.x, 0 }, STR_WINDOW_COLOUR_2_STRINGID, ft, { FontStyle::small });
@@ -1155,9 +1157,7 @@ namespace OpenRCT2::Ui::Windows
             if (guestEntryTime != -1)
             {
                 int32_t timeInPark = (getGameState().currentTicks - guestEntryTime) >> 11;
-                auto ft = Formatter();
-                ft.Add<uint16_t>(timeInPark & 0xFFFF);
-                drawText(rt, screenCoords, STR_GUEST_STAT_TIME_IN_PARK, ft);
+                drawText(rt, screenCoords, FormatStringID(STR_GUEST_STAT_TIME_IN_PARK, timeInPark));
             }
 
             screenCoords.y += kListRowHeight + 9;
@@ -1168,6 +1168,7 @@ namespace OpenRCT2::Ui::Windows
 
             // Intensity
             {
+                // TODO [#27547]: Replace this with FormatStringAny and sfl::small_vector<FormatArg_t, 4> once #27519 is merged
                 auto ft = Formatter();
                 auto maxIntensity = peep->intensity.getMaximum();
                 int32_t string_id = STR_GUEST_STAT_PREFERRED_INTESITY_BELOW;
@@ -1197,9 +1198,8 @@ namespace OpenRCT2::Ui::Windows
                 };
                 screenCoords.y += kListRowHeight;
                 auto nausea_tolerance = EnumValue(peep->nauseaTolerance) & 0x3;
-                auto ft = Formatter();
-                ft.Add<StringId>(_nauseaTolerances[nausea_tolerance]);
-                drawText(rt, screenCoords, STR_GUEST_STAT_NAUSEA_TOLERANCE, ft);
+                drawText(
+                    rt, screenCoords, FormatStringID(STR_GUEST_STAT_NAUSEA_TOLERANCE, _nauseaTolerances[nausea_tolerance]));
             }
         }
 
@@ -1344,6 +1344,7 @@ namespace OpenRCT2::Ui::Windows
 
             screenCoords.y = windowPos.y + widgets[WIDX_PAGE_BACKGROUND].bottom - 12;
 
+            // TODO [#27547]: Replace this with FormatStringAny and sfl::small_vector<FormatArg_t, 4> once #27519 is merged
             auto ft = Formatter();
             auto* r = GetRide(peep->favouriteRide);
             if (r != nullptr)
@@ -1376,6 +1377,8 @@ namespace OpenRCT2::Ui::Windows
                 auto* r = GetRide(_riddenRides[listIndex]);
                 if (r != nullptr)
                 {
+                    // TODO [#27547]: Replace this with FormatStringAny and sfl::small_vector<FormatArg_t, 4> once #27519 is
+                    // merged
                     auto ft = Formatter();
                     r->formatNameTo(ft);
                     drawText(rt, { 0, y - 1 }, stringId, ft);
@@ -1433,92 +1436,50 @@ namespace OpenRCT2::Ui::Windows
                 + ScreenCoordsXY{ widgets[WIDX_PAGE_BACKGROUND].left + 4, widgets[WIDX_PAGE_BACKGROUND].top + 4 };
 
             // Cash in pocket
-            {
-                auto ft = Formatter();
-                ft.Add<money64>(peep->cashInPocket);
-                drawText(rt, screenCoords, STR_GUEST_STAT_CASH_IN_POCKET, ft);
-                screenCoords.y += kListRowHeight;
-            }
+            drawText(rt, screenCoords, FormatStringID(STR_GUEST_STAT_CASH_IN_POCKET, peep->cashInPocket));
+            screenCoords.y += kListRowHeight;
 
             // Cash spent
-            {
-                auto ft = Formatter();
-                ft.Add<money64>(peep->cashSpent);
-                drawText(rt, screenCoords, STR_GUEST_STAT_CASH_SPENT, ft);
-                screenCoords.y += kListRowHeight * 2;
-            }
+            drawText(rt, screenCoords, FormatStringID(STR_GUEST_STAT_CASH_SPENT, peep->cashSpent));
+            screenCoords.y += kListRowHeight * 2;
 
             Rectangle::fillInset(
                 rt, { screenCoords - ScreenCoordsXY{ 0, 6 }, screenCoords + ScreenCoordsXY{ 179, -5 } }, colours[1],
                 Rectangle::BorderStyle::inset);
 
             // Paid to enter
-            {
-                auto ft = Formatter();
-                ft.Add<money64>(peep->paidToEnter);
-                drawText(rt, screenCoords, STR_GUEST_EXPENSES_ENTRANCE_FEE, ft);
-                screenCoords.y += kListRowHeight;
-            }
+            drawText(rt, screenCoords, FormatStringID(STR_GUEST_EXPENSES_ENTRANCE_FEE, peep->paidToEnter));
+            screenCoords.y += kListRowHeight;
+
             // Paid on rides
-            {
-                auto ft = Formatter();
-                ft.Add<money64>(peep->paidOnRides);
-                ft.Add<uint16_t>(peep->guestNumRides);
-                if (peep->guestNumRides != 1)
-                {
-                    drawText(rt, screenCoords, STR_GUEST_EXPENSES_RIDE_PLURAL, ft);
-                }
-                else
-                {
-                    drawText(rt, screenCoords, STR_GUEST_EXPENSES_RIDE, ft);
-                }
-                screenCoords.y += kListRowHeight;
-            }
+            drawText(
+                rt, screenCoords,
+                FormatStringID(
+                    peep->guestNumRides != 1 ? STR_GUEST_EXPENSES_RIDE_PLURAL : STR_GUEST_EXPENSES_RIDE, peep->paidOnRides,
+                    peep->guestNumRides));
+            screenCoords.y += kListRowHeight;
+
             // Paid on food
-            {
-                auto ft = Formatter();
-                ft.Add<money64>(peep->paidOnFood);
-                ft.Add<uint16_t>(peep->amountOfFood);
-                if (peep->amountOfFood != 1)
-                {
-                    drawText(rt, screenCoords, STR_GUEST_EXPENSES_FOOD_PLURAL, ft);
-                }
-                else
-                {
-                    drawText(rt, screenCoords, STR_GUEST_EXPENSES_FOOD, ft);
-                }
-                screenCoords.y += kListRowHeight;
-            }
+            drawText(
+                rt, screenCoords,
+                FormatStringID(
+                    peep->amountOfFood != 1 ? STR_GUEST_EXPENSES_FOOD_PLURAL : STR_GUEST_EXPENSES_FOOD, peep->paidOnFood,
+                    peep->amountOfFood));
+            screenCoords.y += kListRowHeight;
 
             // Paid on drinks
-            {
-                auto ft = Formatter();
-                ft.Add<money64>(peep->paidOnDrink);
-                ft.Add<uint16_t>(peep->amountOfDrinks);
-                if (peep->amountOfDrinks != 1)
-                {
-                    drawText(rt, screenCoords, STR_GUEST_EXPENSES_DRINK_PLURAL, ft);
-                }
-                else
-                {
-                    drawText(rt, screenCoords, STR_GUEST_EXPENSES_DRINK, ft);
-                }
-                screenCoords.y += kListRowHeight;
-            }
+            drawText(
+                rt, screenCoords,
+                FormatStringID(
+                    peep->amountOfDrinks != 1 ? STR_GUEST_EXPENSES_DRINK_PLURAL : STR_GUEST_EXPENSES_DRINK, peep->paidOnDrink,
+                    peep->amountOfDrinks));
+
             // Paid on souvenirs
-            {
-                auto ft = Formatter();
-                ft.Add<money64>(peep->paidOnSouvenirs);
-                ft.Add<uint16_t>(peep->amountOfSouvenirs);
-                if (peep->amountOfSouvenirs != 1)
-                {
-                    drawText(rt, screenCoords, STR_GUEST_EXPENSES_SOUVENIR_PLURAL, ft);
-                }
-                else
-                {
-                    drawText(rt, screenCoords, STR_GUEST_EXPENSES_SOUVENIR, ft);
-                }
-            }
+            drawText(
+                rt, screenCoords,
+                FormatStringID(
+                    peep->amountOfSouvenirs != 1 ? STR_GUEST_EXPENSES_SOUVENIR_PLURAL : STR_GUEST_EXPENSES_SOUVENIR,
+                    peep->paidOnSouvenirs, peep->amountOfSouvenirs));
         }
 #pragma endregion
 
@@ -1589,6 +1550,7 @@ namespace OpenRCT2::Ui::Windows
 
                 int32_t widgWidth = widgets[WIDX_PAGE_BACKGROUND].right - widgets[WIDX_PAGE_BACKGROUND].left - 8;
 
+                // TODO [#27547]: Replace this with FormatStringAny and sfl::small_vector<FormatArg_t, 4> once #27519 is merged
                 auto ft = Formatter();
                 PeepThoughtSetFormatArgs(&thought, ft);
                 screenCoords.y += drawTextWrapped(rt, screenCoords, widgWidth, STR_BLACK_STRING, ft, { FontStyle::small });
@@ -1816,9 +1778,6 @@ namespace OpenRCT2::Ui::Windows
 
         void onDrawDebug(RenderTarget& rt)
         {
-            char buffer[512]{};
-            char buffer2[512]{};
-
             drawWidgets(rt);
             OverviewTabDraw(rt);
             StatsTabDraw(rt);
@@ -1828,77 +1787,57 @@ namespace OpenRCT2::Ui::Windows
             InventoryTabDraw(rt);
             DebugTabDraw(rt);
 
-            const auto peep = GetGuest();
+            const Guest* peep = GetGuest();
             if (peep == nullptr)
             {
                 return;
             }
             auto screenCoords = windowPos
                 + ScreenCoordsXY{ widgets[WIDX_PAGE_BACKGROUND].left + 4, widgets[WIDX_PAGE_BACKGROUND].top + 4 };
-            {
-                auto ft = Formatter();
-                ft.Add<uint32_t>(peep->id);
-                drawText(rt, screenCoords, STR_PEEP_DEBUG_SPRITE_INDEX, ft);
-            }
+            drawText(rt, screenCoords, FormatStringID(STR_PEEP_DEBUG_SPRITE_INDEX, peep->id.ToUnderlying()));
             screenCoords.y += kListRowHeight;
-            {
-                auto ft = Formatter();
-                ft.Add<int32_t>(peep->x);
-                ft.Add<int32_t>(peep->y);
-                ft.Add<int32_t>(peep->z);
-                drawText(rt, screenCoords, STR_PEEP_DEBUG_POSITION, ft);
-            }
+
+            drawText(rt, screenCoords, FormatStringID(STR_PEEP_DEBUG_POSITION, peep->x, peep->y, peep->z));
             screenCoords.y += kListRowHeight;
+
             {
-                auto ft = Formatter();
-                ft.Add<int32_t>(peep->nextLoc.x);
-                ft.Add<int32_t>(peep->nextLoc.y);
-                ft.Add<int32_t>(peep->nextLoc.z);
-                FormatStringLegacy(buffer, sizeof(buffer), STR_PEEP_DEBUG_NEXT, ft.Data());
+                std::string debugLine = FormatStringID(STR_PEEP_DEBUG_NEXT, peep->nextLoc.x, peep->nextLoc.y, peep->nextLoc.z);
+
                 if (peep->getNextIsSurface())
                 {
-                    FormatStringLegacy(buffer2, sizeof(buffer2), STR_PEEP_DEBUG_NEXT_SURFACE, nullptr);
-                    String::safeConcat(buffer, buffer2, sizeof(buffer));
+                    debugLine.append(LanguageGetString(STR_PEEP_DEBUG_NEXT_SURFACE));
                 }
+
                 if (peep->getNextIsSloped())
                 {
-                    auto ft2 = Formatter();
-                    ft2.Add<int32_t>(peep->getNextDirection());
-                    FormatStringLegacy(buffer2, sizeof(buffer2), STR_PEEP_DEBUG_NEXT_SLOPE, ft2.Data());
-                    String::safeConcat(buffer, buffer2, sizeof(buffer));
+                    debugLine.append(FormatStringID(STR_PEEP_DEBUG_NEXT_SLOPE, peep->getNextDirection()));
                 }
-                drawText(rt, screenCoords, buffer);
+                drawText(rt, screenCoords, debugLine);
             }
             screenCoords.y += kListRowHeight;
-            {
-                auto ft = Formatter();
-                ft.Add<int32_t>(peep->destinationX);
-                ft.Add<int32_t>(peep->destinationY);
-                ft.Add<int32_t>(peep->destinationTolerance);
-                drawText(rt, screenCoords, STR_PEEP_DEBUG_DEST, ft);
-            }
+
+            drawText(
+                rt, screenCoords,
+                FormatStringID(STR_PEEP_DEBUG_DEST, peep->destinationX, peep->destinationY, peep->destinationTolerance));
             screenCoords.y += kListRowHeight;
-            {
-                auto ft = Formatter();
-                ft.Add<int32_t>(peep->pathfindGoal.x);
-                ft.Add<int32_t>(peep->pathfindGoal.y);
-                ft.Add<int32_t>(peep->pathfindGoal.z);
-                ft.Add<int32_t>(peep->pathfindGoal.direction);
-                drawText(rt, screenCoords, STR_PEEP_DEBUG_PATHFIND_GOAL, ft);
-            }
+
+            drawText(
+                rt, screenCoords,
+                FormatStringID(
+                    STR_PEEP_DEBUG_PATHFIND_GOAL, peep->pathfindGoal.x, peep->pathfindGoal.y, peep->pathfindGoal.z,
+                    peep->pathfindGoal.direction));
+            ;
             screenCoords.y += kListRowHeight;
+
             drawText(rt, screenCoords, STR_PEEP_DEBUG_PATHFIND_HISTORY);
             screenCoords.y += kListRowHeight;
 
             screenCoords.x += 10;
             for (auto& point : peep->pathfindHistory)
             {
-                auto ft = Formatter();
-                ft.Add<int32_t>(point.x);
-                ft.Add<int32_t>(point.y);
-                ft.Add<int32_t>(point.z);
-                ft.Add<int32_t>(point.direction);
-                drawText(rt, screenCoords, STR_PEEP_DEBUG_PATHFIND_HISTORY_ITEM, ft);
+                drawText(
+                    rt, screenCoords,
+                    FormatStringID(STR_PEEP_DEBUG_PATHFIND_HISTORY_ITEM, point.x, point.y, point.z, point.direction));
                 screenCoords.y += kListRowHeight;
             }
             screenCoords.x -= 10;
