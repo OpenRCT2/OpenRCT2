@@ -99,19 +99,21 @@ namespace OpenRCT2::Scripting
 
         static JSValue tiles_set(JSContext* ctx, JSValue thisVal, JSValue value)
         {
-            MapSelection::clearSelectedTiles();
+            std::vector<CoordsXY> tiles;
             if (JS_IsArray(value))
             {
-                JSIterateArray(ctx, value, [](JSContext* ctx2, JSValue v) {
+                JSIterateArray(ctx, value, [&tiles](JSContext* ctx2, JSValue v) {
                     auto coords = GetCoordsXY(ctx2, v);
                     if (coords.has_value())
                     {
-                        MapSelection::addSelectedTile(coords.value());
+                        tiles.push_back(coords.value());
                     }
                 });
             }
 
-            if (MapSelection::getSelectedTiles().empty())
+            MapSelection::setSelectedTiles(tiles);
+
+            if (tiles.empty())
             {
                 gMapSelectFlags.unset(MapSelectFlag::enableConstruct);
                 gMapSelectFlags.unset(MapSelectFlag::green);
