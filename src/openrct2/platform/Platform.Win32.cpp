@@ -216,14 +216,8 @@ namespace OpenRCT2::Platform
         if (hModule != nullptr)
         {
             using RtlGetVersionPtr = long(WINAPI*)(PRTL_OSVERSIONINFOW);
-    #if defined(__GNUC__) && __GNUC__ >= 8
-        #pragma GCC diagnostic push
-        #pragma GCC diagnostic ignored "-Wcast-function-type"
-    #endif
-            auto fn = reinterpret_cast<RtlGetVersionPtr>(GetProcAddress(hModule, "RtlGetVersion"));
-    #if defined(__GNUC__) && __GNUC__ >= 8
-        #pragma GCC diagnostic pop
-    #endif
+            auto fn = reinterpret_cast<RtlGetVersionPtr>(
+                reinterpret_cast<void (*)()>(GetProcAddress(hModule, "RtlGetVersion")));
             if (fn != nullptr)
             {
                 RTL_OSVERSIONINFOW rovi{};
