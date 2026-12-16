@@ -570,7 +570,7 @@ namespace OpenRCT2::Scripting
         if (ride != nullptr)
         {
             size_t numPrices = ride->getNumPrices();
-            if (ride->getClassification() == RideClassification::ride)
+            if (ride->isRide())
             {
                 if (numPrices > 1)
                 {
@@ -579,7 +579,8 @@ namespace OpenRCT2::Scripting
             }
             else
             {
-                if (numPrices > 0)
+                const auto& rtd = ride->getRideTypeDescriptor();
+                if (numPrices > 0 && rtd.specialType != RtdSpecialType::toilet)
                 {
                     JS_SetPropertyUint32(ctx, result, 0, JS_NewUint32(ctx, ride->numPrimaryItemsSold));
                     if (numPrices > 1)
