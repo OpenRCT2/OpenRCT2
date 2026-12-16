@@ -12,6 +12,7 @@
 #include "../Context.h"
 #include "../Diagnostic.h"
 #include "../config/Config.h"
+#include "../core/BigInt.hpp"
 #include "../core/String.hpp"
 #include "../core/UnitConversion.h"
 #include "../drawing/Font.h"
@@ -24,7 +25,10 @@
 #include "Localisation.Date.h"
 #include "StringIds.h"
 
+#include <algorithm>
 #include <cmath>
+#include <ranges>
+#include <type_traits>
 
 namespace OpenRCT2
 {
@@ -62,9 +66,9 @@ namespace OpenRCT2
     }
 
     FmtString::Token::Token(FormatToken k, std::string_view s, uint32_t p)
-        : kind(k)
-        , text(s)
+        : text(s)
         , parameter(p)
+        , kind(k)
     {
     }
 
@@ -170,17 +174,17 @@ namespace OpenRCT2
         current = CreateToken(i - index);
     }
 
-    bool FmtString::iterator::operator==(iterator& rhs)
+    bool FmtString::iterator::operator==(const iterator& rhs) const
     {
         return index == rhs.index;
     }
 
-    bool FmtString::iterator::operator!=(iterator& rhs)
+    bool FmtString::iterator::operator!=(const iterator& rhs) const
     {
         return index != rhs.index;
     }
 
-    FmtString::Token FmtString::iterator::CreateToken(size_t len)
+    FmtString::Token FmtString::iterator::CreateToken(size_t len) const
     {
         std::string_view sztoken = str.substr(index, len);
 
@@ -205,7 +209,7 @@ namespace OpenRCT2
         return &current;
     }
 
-    const FmtString::Token& FmtString::iterator::operator*()
+    const FmtString::Token& FmtString::iterator::operator*() const
     {
         return current;
     }
@@ -231,15 +235,10 @@ namespace OpenRCT2
         return result;
     }
 
-    bool FmtString::iterator::eol() const
-    {
-        return index >= str.size();
-    }
-
     FmtString::FmtString(std::string&& s)
+        : _strOwned(std::move(s))
+        , _str(_strOwned)
     {
-        _strOwned = std::move(s);
-        _str = _strOwned;
     }
 
     FmtString::FmtString(std::string_view s)
@@ -304,41 +303,52 @@ namespace OpenRCT2
         }
     }
 
-    template<size_t TSize, typename TIndex>
-    static void AppendSeparatorReversed(char (&buffer)[TSize], TIndex& i, std::string_view sep)
+    template<size_t TSize>
+    static void AppendSeparatorReversed(char (&buffer)[TSize], size_t& i, std::string_view sep)
     {
         if (i + sep.size() >= TSize)
             return;
 
-        utf8 sepBuffer[32];
-        std::memcpy(&sepBuffer[0], sep.data(), sep.size());
-        for (int32_t j = static_cast<int32_t>(sep.size()) - 1; j >= 0; j--)
+        std::reverse_copy(sep.begin(), sep.end(), buffer + i);
+        i += sep.size();
+    }
+
+    template<uint8_t TBase, typename T>
+    auto NextDigit(T& num)
+    {
+        if constexpr (requires { num.DivMod(TBase); })
         {
-            buffer[i++] = sepBuffer[j];
+            return num.DivMod(TBase);
+        }
+        else
+        {
+            auto rem = num % TBase;
+            num /= TBase;
+            return rem;
         }
     }
 
     template<size_t TDecimalPlace, bool TDigitSep, typename T>
     void FormatNumber(FormatBuffer& ss, T value)
     {
-        char buffer[32];
+        char buffer[96];
         size_t i = 0;
 
-        uint64_t num;
+        std::conditional_t<std::is_integral_v<T>, uint64_t, BigInt128> num;
         if constexpr (std::is_signed<T>::value)
         {
             if (value < 0)
             {
                 ss << '-';
-                if (value == std::numeric_limits<int64_t>::min())
+
+                if constexpr (std::is_integral_v<decltype(num)>)
                 {
-                    // Edge case: int64_t can not store this number so manually assign num to (int64_t::max + 1)
-                    num = static_cast<uint64_t>(std::numeric_limits<int64_t>::max()) + 1;
+                    // Cast negative number to uint64_t and let it underflow
+                    num = 0 - static_cast<uint64_t>(value);
                 }
                 else
                 {
-                    // Cast negative number to int64_t and then reverse sign
-                    num = -static_cast<int64_t>(value);
+                    num = -value;
                 }
             }
             else
@@ -356,13 +366,15 @@ namespace OpenRCT2
         {
             while (num != 0 && i < sizeof(buffer) && i < TDecimalPlace)
             {
-                buffer[i++] = static_cast<char>('0' + (num % 10));
-                num /= 10;
+                buffer[i++] = static_cast<char>('0' + NextDigit<10>(num));
             }
             // handle case where value has fewer sig figs than required decimal places
-            while (num == 0 && i < TDecimalPlace && i < sizeof(buffer))
+            if (num == 0)
             {
-                buffer[i++] = '0';
+                while (i < TDecimalPlace && i < sizeof(buffer))
+                {
+                    buffer[i++] = '0';
+                }
             }
 
             auto decSep = GetDecimalSeparator();
@@ -382,8 +394,7 @@ namespace OpenRCT2
                     AppendSeparatorReversed(buffer, i, digitSep);
                 }
             }
-            buffer[i++] = static_cast<char>('0' + (num % 10));
-            num /= 10;
+            buffer[i++] = static_cast<char>('0' + NextDigit<10>(num));
             if constexpr (TDigitSep)
             {
                 groupLen++;
@@ -391,17 +402,38 @@ namespace OpenRCT2
         } while (num != 0 && i < sizeof(buffer));
 
         // Finally reverse append the string
-        for (int32_t j = static_cast<int32_t>(i - 1); j >= 0; j--)
+        for (const char c : std::span(buffer, i) | std::views::reverse)
         {
-            ss << buffer[j];
+            ss << c;
         }
+    }
+
+    template<size_t TDecimalPlace, bool TDigitSep>
+    void FormatBigInt(FormatBuffer& ss, BigInt128 value)
+    {
+        // Fast paths for when the numbers are small enough (realistically, almost always)
+        const auto smallSigned = value.TryGetInt64();
+        if (smallSigned)
+        {
+            FormatNumber<TDecimalPlace, TDigitSep>(ss, *smallSigned);
+            return;
+        }
+
+        const auto smallUnsigned = value.TryGetUInt64();
+        if (smallUnsigned)
+        {
+            FormatNumber<TDecimalPlace, TDigitSep>(ss, *smallUnsigned);
+            return;
+        }
+
+        FormatNumber<TDecimalPlace, TDigitSep>(ss, value);
     }
 
     template<size_t TDecimalPlace, bool TDigitSep, typename T>
     void FormatCurrency(FormatBuffer& ss, T rawValue)
     {
-        auto currencyDesc = &CurrencyDescriptors[EnumValue(Config::Get().general.currencyFormat)];
-        auto value = static_cast<int64_t>(rawValue) * currencyDesc->rate;
+        const auto& currencyDesc = CurrencyDescriptors[EnumValue(Config::Get().general.currencyFormat)];
+        auto value = static_cast<BigInt128>(rawValue) * currencyDesc.rate;
 
         // Negative sign
         if (value < 0)
@@ -417,12 +449,12 @@ namespace OpenRCT2
         }
 
         // Currency symbol
-        auto symbol = currencyDesc->symbol_unicode;
-        auto affix = currencyDesc->affix_unicode;
+        auto symbol = currencyDesc.symbol_unicode;
+        auto affix = currencyDesc.affix_unicode;
         if (!FontSupportsString(symbol, FontStyle::medium))
         {
-            symbol = currencyDesc->symbol_ascii;
-            affix = currencyDesc->affix_ascii;
+            symbol = currencyDesc.symbol_ascii;
+            affix = currencyDesc.affix_ascii;
         }
 
         // Currency symbol prefix
@@ -435,15 +467,15 @@ namespace OpenRCT2
         auto dropPennies = false;
         if constexpr (TDecimalPlace >= 2)
         {
-            dropPennies = currencyDesc->rate >= 100;
+            dropPennies = currencyDesc.rate >= 100;
         }
         if (dropPennies)
         {
-            FormatNumber<0, TDigitSep>(ss, value / 100);
+            FormatBigInt<0, TDigitSep>(ss, value / 100);
         }
         else
         {
-            FormatNumber<TDecimalPlace, TDigitSep>(ss, value);
+            FormatBigInt<TDecimalPlace, TDigitSep>(ss, value);
         }
 
         // Currency symbol suffix
@@ -499,59 +531,114 @@ namespace OpenRCT2
         }
     }
 
+    static size_t VFormatStringImpl(FormatBuffer& ss, const FmtString& fmt, std::format_args args, size_t argNum)
+    {
+        for (const auto& token : fmt)
+        {
+            if (!FormatTokenTakesArgument(token.kind))
+            {
+                ss << token.text;
+                continue;
+            }
+
+            const auto argument = args.get(argNum);
+            if (!argument)
+            {
+                continue;
+            }
+            argNum = std::visit_format_arg(
+                [&](auto&& arg) {
+                    using Type = std::decay_t<decltype(arg)>;
+
+                    // This visitor can never be executed with a monostate arg, but we need this check so monostate
+                    // specializations don't compile
+                    if constexpr (FormatArgumentType<Type> && !std::is_same_v<Type, std::monostate>)
+                    {
+                        if (token.kind == FormatToken::stringById)
+                        {
+                            if constexpr (std::is_integral_v<Type>)
+                            {
+                                auto stringId = static_cast<StringId>(arg);
+                                if (IsRealNameStringId(stringId))
+                                {
+                                    FormatRealName(ss, stringId);
+                                }
+                                else
+                                {
+                                    return VFormatStringImpl(ss, GetFmtStringById(stringId), args, argNum + 1);
+                                }
+                            }
+                            else
+                            {
+                                ss << token.text;
+                            }
+                        }
+                        else
+                        {
+                            FormatArgument(ss, token.kind, arg);
+                        }
+                    }
+                    return argNum + 1;
+                },
+                argument);
+        }
+
+        return argNum;
+    }
+
     template<typename T>
-    void FormatArgument(FormatBuffer& ss, FormatToken token, T arg)
+    static void FormatArgumentImpl(FormatBuffer& ss, FormatToken token, T arg)
     {
         switch (token)
         {
             case FormatToken::uint16:
             case FormatToken::int32:
-                if constexpr (std::is_integral<T>())
+                if constexpr (std::is_integral_v<T>)
                 {
                     FormatNumber<0, false>(ss, arg);
                 }
                 break;
             case FormatToken::comma16:
             case FormatToken::comma32:
-                if constexpr (std::is_integral<T>())
+                if constexpr (std::is_integral_v<T>)
                 {
                     FormatNumber<0, true>(ss, arg);
                 }
                 break;
             case FormatToken::comma1dp16:
-                if constexpr (std::is_integral<T>())
+                if constexpr (std::is_integral_v<T>)
                 {
                     FormatNumber<1, true>(ss, arg);
                 }
-                else if constexpr (std::is_floating_point<T>())
+                else if constexpr (std::is_floating_point_v<T>)
                 {
-                    FormatNumber<1, true>(ss, std::round(arg * 10));
+                    FormatNumber<1, true>(ss, static_cast<int64_t>(std::round(arg * 10)));
                 }
                 break;
             case FormatToken::comma2dp32:
-                if constexpr (std::is_integral<T>())
+                if constexpr (std::is_integral_v<T>)
                 {
                     FormatNumber<2, true>(ss, arg);
                 }
-                else if constexpr (std::is_floating_point<T>())
+                else if constexpr (std::is_floating_point_v<T>)
                 {
-                    FormatNumber<2, true>(ss, std::round(arg * 100));
+                    FormatNumber<2, true>(ss, static_cast<int64_t>(std::round(arg * 100)));
                 }
                 break;
             case FormatToken::currency2dp:
-                if constexpr (std::is_integral<T>())
+                if constexpr (std::is_integral_v<T>)
                 {
                     FormatCurrency<2, true>(ss, arg);
                 }
                 break;
             case FormatToken::currency:
-                if constexpr (std::is_integral<T>())
+                if constexpr (std::is_integral_v<T>)
                 {
                     FormatCurrency<0, true>(ss, arg);
                 }
                 break;
             case FormatToken::velocity:
-                if constexpr (std::is_integral<T>())
+                if constexpr (std::is_integral_v<T>)
                 {
                     switch (Config::Get().general.measurementFormat)
                     {
@@ -569,19 +656,19 @@ namespace OpenRCT2
                 }
                 break;
             case FormatToken::durationShort:
-                if constexpr (std::is_integral<T>())
+                if constexpr (std::is_integral_v<T>)
                 {
                     FormatMinutesSeconds(ss, arg);
                 }
                 break;
             case FormatToken::durationLong:
-                if constexpr (std::is_integral<T>())
+                if constexpr (std::is_integral_v<T>)
                 {
                     FormatHoursMinutes(ss, arg);
                 }
                 break;
             case FormatToken::length:
-                if constexpr (std::is_integral<T>())
+                if constexpr (std::is_integral_v<T>)
                 {
                     switch (Config::Get().general.measurementFormat)
                     {
@@ -597,7 +684,7 @@ namespace OpenRCT2
                 }
                 break;
             case FormatToken::height:
-                if constexpr (std::is_integral<T>())
+                if constexpr (std::is_integral_v<T>)
                 {
                     auto metres = HeightUnitsToMetres(arg);
                     switch (Config::Get().general.measurementFormat)
@@ -615,7 +702,7 @@ namespace OpenRCT2
                 break;
             case FormatToken::monthYear:
             case FormatToken::monthYearSentence:
-                if constexpr (std::is_integral<T>())
+                if constexpr (std::is_integral_v<T>)
                 {
                     auto month = DateGetMonth(arg);
                     auto year = DateGetYear(arg) + 1;
@@ -623,7 +710,7 @@ namespace OpenRCT2
                 }
                 break;
             case FormatToken::month:
-                if constexpr (std::is_integral<T>())
+                if constexpr (std::is_integral_v<T>)
                 {
                     auto szMonth = LanguageGetString(DateGameMonthNames[DateGetMonth(arg)]);
                     if (szMonth != nullptr)
@@ -636,7 +723,7 @@ namespace OpenRCT2
                 ss << arg;
                 break;
             case FormatToken::sprite:
-                if constexpr (std::is_integral<T>())
+                if constexpr (std::is_integral_v<T>)
                 {
                     auto idx = static_cast<uint32_t>(arg);
                     char inlineBuf[64];
@@ -651,14 +738,20 @@ namespace OpenRCT2
         }
     }
 
-    template void FormatArgument(FormatBuffer&, FormatToken, uint16_t);
-    template void FormatArgument(FormatBuffer&, FormatToken, int16_t);
-    template void FormatArgument(FormatBuffer&, FormatToken, int32_t);
-    template void FormatArgument(FormatBuffer&, FormatToken, int64_t);
-    template void FormatArgument(FormatBuffer&, FormatToken, uint32_t);
-    template void FormatArgument(FormatBuffer&, FormatToken, uint64_t);
-    template void FormatArgument(FormatBuffer&, FormatToken, const char*);
-    template void FormatArgument(FormatBuffer&, FormatToken, std::string_view);
+    void FormatInteger(FormatBuffer& ss, FormatToken token, int64_t arg)
+    {
+        FormatArgumentImpl(ss, token, arg);
+    }
+
+    void FormatInteger(FormatBuffer& ss, FormatToken token, uint64_t arg)
+    {
+        FormatArgumentImpl(ss, token, arg);
+    }
+
+    void FormatArgument(FormatBuffer& ss, FormatToken token, std::string_view arg)
+    {
+        FormatArgumentImpl(ss, token, arg);
+    }
 
     bool IsRealNameStringId(StringId id)
     {
@@ -688,99 +781,74 @@ namespace OpenRCT2
         return ss.size();
     }
 
-    static void FormatArgumentAny(FormatBuffer& ss, FormatToken token, const FormatArg_t& value)
-    {
-        if (std::holds_alternative<uint16_t>(value))
-        {
-            FormatArgument(ss, token, std::get<uint16_t>(value));
-        }
-        else if (std::holds_alternative<int32_t>(value))
-        {
-            FormatArgument(ss, token, std::get<int32_t>(value));
-        }
-        else if (std::holds_alternative<int64_t>(value))
-        {
-            FormatArgument(ss, token, std::get<int64_t>(value));
-        }
-        else if (std::holds_alternative<const char*>(value))
-        {
-            FormatArgument(ss, token, std::get<const char*>(value));
-        }
-        else if (std::holds_alternative<std::string>(value))
-        {
-            FormatArgument(ss, token, std::get<std::string>(value));
-        }
-        else
-        {
-            throw std::runtime_error("No support for format argument type.");
-        }
-    }
-
-    static void FormatStringAny(FormatBuffer& ss, const FmtString& fmt, const std::vector<FormatArg_t>& args, size_t& argIndex)
+    static size_t FormatStringAnyImpl(
+        FormatBuffer& ss, const FmtString& fmt, const std::vector<FormatArg_t>& args, size_t argNum)
     {
         for (const auto& token : fmt)
         {
-            if (token.kind == FormatToken::stringById)
+            if (!FormatTokenTakesArgument(token.kind))
             {
-                if (argIndex < args.size())
+                if (token.kind != FormatToken::push16 && token.kind != FormatToken::pop16)
                 {
-                    const auto& arg = args[argIndex++];
-                    std::optional<StringId> stringId;
-                    if (auto value16 = std::get_if<uint16_t>(&arg))
-                    {
-                        stringId = *value16;
-                    }
-                    else if (auto value32 = std::get_if<int32_t>(&arg))
-                    {
-                        stringId = *value32;
-                    }
-                    if (stringId)
-                    {
-                        if (IsRealNameStringId(*stringId))
+                    ss << token.text;
+                }
+                continue;
+            }
+
+            if (argNum < args.size())
+            {
+                argNum = std::visit(
+                    [&](auto&& arg) {
+                        using Type = std::decay_t<decltype(arg)>;
+
+                        if (token.kind == FormatToken::stringById)
                         {
-                            FormatRealName(ss, *stringId);
+                            if constexpr (std::is_integral_v<Type>)
+                            {
+                                auto stringId = static_cast<StringId>(arg);
+                                if (IsRealNameStringId(stringId))
+                                {
+                                    FormatRealName(ss, stringId);
+                                }
+                                else
+                                {
+                                    return FormatStringAnyImpl(ss, GetFmtStringById(stringId), args, argNum + 1);
+                                }
+                            }
+                            else
+                            {
+                                ss << token.text;
+                            }
                         }
                         else
                         {
-                            auto subfmt = GetFmtStringById(*stringId);
-                            FormatStringAny(ss, subfmt, args, argIndex);
+                            FormatArgument(ss, token.kind, arg);
                         }
-                    }
-                }
-                else
-                {
-                    argIndex++;
-                }
-            }
-            else if (FormatTokenTakesArgument(token.kind))
-            {
-                if (argIndex < args.size())
-                {
-                    FormatArgumentAny(ss, token.kind, args[argIndex]);
-                }
-                argIndex++;
-            }
-            else if (token.kind != FormatToken::push16 && token.kind != FormatToken::pop16)
-            {
-                ss << token.text;
+                        return argNum + 1;
+                    },
+                    args[argNum]);
             }
         }
+        return argNum;
     }
 
     std::string FormatStringAny(const FmtString& fmt, const std::vector<FormatArg_t>& args)
     {
         auto& ss = GetThreadFormatStream();
-        size_t argIndex = 0;
-        FormatStringAny(ss, fmt, args, argIndex);
+        FormatStringAnyImpl(ss, fmt, args, 0);
         return ss.data();
     }
 
     size_t FormatStringAny(char* buffer, size_t bufferLen, const FmtString& fmt, const std::vector<FormatArg_t>& args)
     {
         auto& ss = GetThreadFormatStream();
-        size_t argIndex = 0;
-        FormatStringAny(ss, fmt, args, argIndex);
+        FormatStringAnyImpl(ss, fmt, args, 0);
         return CopyStringStreamToBuffer(buffer, bufferLen, ss);
+    }
+
+    void VFormatString(FormatBuffer& ss, const FmtString& fmt, std::format_args args)
+    {
+        VFormatStringImpl(ss, fmt, std::move(args), 0);
     }
 
     template<typename T>
@@ -860,8 +928,7 @@ namespace OpenRCT2
         ft.Add<uint16_t>(year);
         const void* legacyArgs = ft.Data();
         BuildAnyArgListFromLegacyArgBuffer(fmt, tempArgs, legacyArgs);
-        size_t argIndex = 0;
-        FormatStringAny(ss, fmt, tempArgs, argIndex);
+        FormatStringAnyImpl(ss, fmt, tempArgs, 0);
     }
 
     size_t FormatStringLegacy(char* buffer, size_t bufferLen, StringId id, const void* args)
@@ -897,34 +964,5 @@ namespace OpenRCT2
             }
         }
         return buffer;
-    }
-
-    /**
-     * Writes a formatted string to a buffer and converts it to upper case.
-     *  rct2: 0x006C2538
-     * dest (edi)
-     * format (ax)
-     * args (ecx)
-     */
-    void FormatStringToUpper(utf8* dest, size_t size, StringId format, const void* args)
-    {
-        if (size == 0)
-        {
-            return;
-        }
-
-        FormatStringLegacy(dest, size, format, args);
-
-        std::string upperString = String::toUpper(dest);
-
-        if (upperString.size() + 1 >= size)
-        {
-            upperString.resize(size - 1);
-            dest[size - 1] = '\0';
-            LOG_WARNING("Truncating formatted string \"%s\" to %d bytes.", dest, size);
-        }
-
-        upperString.copy(dest, upperString.size());
-        dest[upperString.size()] = '\0';
     }
 } // namespace OpenRCT2

@@ -82,6 +82,7 @@
     <ClInclude Include="tests_pch.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="BigIntTests.cpp" />
     <ClCompile Include="BitSetTests.cpp" />
     <ClCompile Include="CircularBuffer.cpp" />
     <ClCompile Include="CLITests.cpp" />
