@@ -7,6 +7,7 @@
 - Improved: [#27524] The ‘Custom currency configuration’ window is now themeable, copying the Options window by default.
 - Fix: [#26023] Saving a track design of a ride whose name contains characters not allowed in file names creates an empty file.
 - Fix: [#27165] Progress window keeps showing the previous stage’s progress count.
+- Fix: [#27565] Object Selection tool cannot focus on subtabs when reporting a selection error (e.g. no Stations selected).
 - Fix: [#27575] Track Designs Manager does not allow managing designs for flat rides.
 
 0.5.8 (2026-12-06)

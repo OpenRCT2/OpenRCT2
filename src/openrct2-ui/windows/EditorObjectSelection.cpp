@@ -84,6 +84,7 @@ namespace OpenRCT2::Ui::Windows
             | FILTER_CUSTOM,
         FILTER_ALL = FILTER_RIDES_ALL | FILTER_SOURCES_ALL | FILTER_SELECTED | FILTER_NONSELECTED,
     };
+    static constexpr uint16_t kUserConfigurableFilters = FILTER_ALL & ~FILTER_RIDES_ALL;
 
     enum
     {
@@ -413,22 +414,7 @@ namespace OpenRCT2::Ui::Windows
                 case WIDX_SUB_TAB_5:
                 case WIDX_SUB_TAB_6:
                 {
-                    _selectedSubTab = widgetIndex - WIDX_SUB_TAB_0;
-
-                    auto& currentPage = ObjectSelectionPages[selectedTab];
-                    auto& subTabDef = currentPage.subTabs[_selectedSubTab];
-                    _filterFlags &= ~FILTER_RIDES_ALL;
-                    _filterFlags |= subTabDef.flagFilter;
-
-                    Config::Get().interface.objectSelectionFilterFlags = _filterFlags;
-                    Config::Save();
-
-                    VisibleListRefresh();
-
-                    selectedListItem = -1;
-                    scrolls[0].contentOffsetY = 0;
-                    currentFrame = 0;
-                    invalidate();
+                    setSubTab(selectedTab, widgetIndex - WIDX_SUB_TAB_0);
                     break;
                 }
 
@@ -497,7 +483,7 @@ namespace OpenRCT2::Ui::Windows
                     if (widgetIndex >= WIDX_TAB_1
                         && static_cast<size_t>(widgetIndex) < WIDX_TAB_1 + std::size(ObjectSelectionPages))
                     {
-                        setPage(widgetIndex - WIDX_TAB_1);
+                        setSubTab(widgetIndex - WIDX_TAB_1, 0);
                     }
                     break;
             }
@@ -581,7 +567,7 @@ namespace OpenRCT2::Ui::Windows
                     {
                         _filterFlags ^= (1 << dropdownIndex);
                     }
-                    Config::Get().interface.objectSelectionFilterFlags = _filterFlags;
+                    Config::Get().interface.objectSelectionFilterFlags = (_filterFlags & kUserConfigurableFilters);
                     Config::Save();
 
                     scrolls->contentOffsetY = 0;
@@ -1116,12 +1102,23 @@ namespace OpenRCT2::Ui::Windows
 
         void GoToTab(ObjectType objectType)
         {
-            for (auto offset = 0u; offset < std::size(ObjectSelectionPages); offset++)
+            for (size_t pageIndex = 0; pageIndex < std::size(ObjectSelectionPages); pageIndex++)
             {
-                if (ObjectSelectionPages[offset].mainObjectType == objectType)
+                if (ObjectSelectionPages[pageIndex].mainObjectType == objectType)
                 {
-                    setPage(offset);
+                    // We care about the entire page, switch to the first subtab of it
+                    setSubTab(static_cast<int32_t>(pageIndex), 0);
                     return;
+                }
+
+                // Try subtabs
+                for (size_t subTabIndex = 0; subTabIndex < ObjectSelectionPages[pageIndex].subTabs.size(); subTabIndex++)
+                {
+                    if (ObjectSelectionPages[pageIndex].subTabs[subTabIndex].subObjectType == objectType)
+                    {
+                        setSubTab(static_cast<int32_t>(pageIndex), static_cast<int32_t>(subTabIndex));
+                        return;
+                    }
                 }
             }
         }
@@ -1145,18 +1142,25 @@ namespace OpenRCT2::Ui::Windows
             }
         }
 
-        void setPage(int32_t _page)
+        void setSubTab(int32_t _page, int32_t _subTab)
         {
-            // Skip setting page if we're already on this page, unless we're initialising the window
-            if (selectedTab == _page && !widgets.empty())
+            // Skip setting subtab if we're already on it, unless we're initialising the window
+            if (selectedTab == _page && _selectedSubTab == _subTab && !widgets.empty())
                 return;
 
             selectedTab = _page;
-            _selectedSubTab = 0;
-            _filterFlags |= FILTER_RIDES_ALL;
-            selectedListItem = -1;
-            scrolls[0].contentOffsetY = 0;
-            currentFrame = 0;
+            _selectedSubTab = _subTab;
+
+            const auto& currentPage = ObjectSelectionPages[selectedTab];
+            _filterFlags &= ~FILTER_RIDES_ALL;
+            if (_selectedSubTab < currentPage.subTabs.size())
+            {
+                _filterFlags |= currentPage.subTabs[_selectedSubTab].flagFilter;
+            }
+            else
+            {
+                _filterFlags |= FILTER_RIDES_ALL;
+            }
 
             if (_page == EnumValue(ObjectType::ride))
             {
@@ -1170,6 +1174,10 @@ namespace OpenRCT2::Ui::Windows
             }
 
             VisibleListRefresh();
+
+            selectedListItem = -1;
+            scrolls[0].contentOffsetY = 0;
+            currentFrame = 0;
             invalidate();
         }
 
