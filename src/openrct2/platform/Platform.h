@@ -230,6 +230,9 @@ namespace OpenRCT2::Platform
 
     void Sleep(uint32_t ms);
 
+    // For portability, keep the length under 16 characters
+    void SetThreadName(const char* name);
+
     bool SSE41Available();
     bool AVX2Available();
 

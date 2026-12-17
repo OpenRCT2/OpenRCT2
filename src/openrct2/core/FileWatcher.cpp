@@ -24,6 +24,7 @@
     #include <unistd.h>
 #endif
 
+#include "../platform/Platform.h"
 #include "FileSystem.hpp"
 #include "FileWatcher.h"
 #include "Guard.hpp"
@@ -192,6 +193,8 @@ FileWatcher::~FileWatcher()
 
 void FileWatcher::WatchDirectory()
 {
+    Platform::SetThreadName("File Watcher");
+
 #if defined(_WIN32)
     std::array<char, 1024> eventData;
     DWORD bytesReturned;

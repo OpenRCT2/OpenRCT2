@@ -180,7 +180,7 @@ private:
         const size_t totalCount = scanResult.Files.size();
         if (totalCount > 0)
         {
-            JobPool jobPool;
+            JobPool jobPool("FileIndex");
             std::mutex mtx;
             std::atomic<size_t> processed{ 0 };
 

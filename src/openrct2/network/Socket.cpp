@@ -73,6 +73,7 @@
 #endif
 // clang-format on
 
+    #include "../platform/Platform.h"
     #include "Socket.h"
 
 namespace OpenRCT2::Network
@@ -525,9 +526,10 @@ namespace OpenRCT2::Network
             _connectFuture = barrier.get_future();
             auto thread = std::thread(
                 [this, saddress, port](std::promise<void> barrier2) -> void {
+                    Platform::SetThreadName("Socket Future");
                     try
                     {
-                        Connect(saddress.c_str(), port);
+                        Connect(saddress, port);
                     }
                     catch (const std::exception& ex)
                     {

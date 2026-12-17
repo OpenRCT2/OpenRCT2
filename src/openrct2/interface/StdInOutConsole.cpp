@@ -38,6 +38,7 @@ void StdInOutConsole::Start()
     }
 
     std::thread replThread([this]() -> void {
+        Platform::SetThreadName("Repl Thread");
         linenoise::SetMultiLine(true);
         linenoise::SetHistoryMaxLen(32);
 
