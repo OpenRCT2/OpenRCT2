@@ -102,6 +102,11 @@ namespace OpenRCT2::Scripting
             std::vector<CoordsXY> tiles;
             if (JS_IsArray(value))
             {
+                int64_t length = 0;
+                if (JS_GetLength(ctx, value, &length) == 0 && length > 0)
+                {
+                    tiles.reserve(static_cast<size_t>(length));
+                }
                 JSIterateArray(ctx, value, [&tiles](JSContext* ctx2, JSValue v) {
                     auto coords = GetCoordsXY(ctx2, v);
                     if (coords.has_value())
