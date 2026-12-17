@@ -210,16 +210,9 @@ static void VirtualFloorGetTileProperties(
     }
 
     // See if we are on top of the selection tiles
-    if (gMapSelectFlags.has(MapSelectFlag::enableConstruct))
+    if (gMapSelectFlags.has(MapSelectFlag::enableConstruct) && MapSelection::isTileSelected(loc))
     {
-        for (const auto& tile : MapSelection::getSelectedTiles())
-        {
-            if (tile == loc)
-            {
-                *outLit = true;
-                break;
-            }
-        }
+        *outLit = true;
     }
 
     *tileOwned = MapIsLocationOwned({ loc, height });
