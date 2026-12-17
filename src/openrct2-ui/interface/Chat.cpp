@@ -9,6 +9,7 @@
 
 #include "Chat.h"
 
+#include <deque>
 #include <openrct2/Context.h>
 #include <openrct2/Input.h>
 #include <openrct2/audio/Audio.h>

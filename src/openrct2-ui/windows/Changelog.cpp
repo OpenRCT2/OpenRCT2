@@ -20,6 +20,7 @@
 #include <openrct2/localisation/Formatting.h>
 #include <openrct2/ui/UiContext.h>
 #include <openrct2/ui/WindowManager.h>
+#include <ranges>
 #include <vector>
 
 namespace OpenRCT2::Ui::Windows
@@ -195,12 +196,7 @@ namespace OpenRCT2::Ui::Windows
             _newVersionInfo = GetContext()->GetNewVersionInfo();
             if (_newVersionInfo != nullptr)
             {
-                char versionInfo[256];
-
-                const char* versionInfoPtr = _newVersionInfo->name.c_str();
-                FormatStringLegacy(versionInfo, 256, STR_NEW_RELEASE_VERSION_INFO, &versionInfoPtr);
-
-                _changelogLines.emplace_back(versionInfo);
+                _changelogLines.emplace_back(FormatStringID(STR_NEW_RELEASE_VERSION_INFO, _newVersionInfo->name));
                 _changelogLines.emplace_back("");
 
                 ProcessText(_newVersionInfo->changelog);
@@ -243,23 +239,17 @@ namespace OpenRCT2::Ui::Windows
          *
          * @param text
          */
-        void ProcessText(const std::string& text)
+        void ProcessText(std::string_view text)
         {
-            std::string::size_type pos = 0;
-            std::string::size_type prev = 0;
-            while ((pos = text.find('\n', prev)) != std::string::npos)
+            for (auto part : text | std::views::split('\n'))
             {
-                _changelogLines.push_back(text.substr(prev, pos - prev));
-                prev = pos + 1;
+                _changelogLines.emplace_back(part.begin(), part.end());
             }
-
-            // To get the last substring (or only, if delimiter is not found)
-            _changelogLines.push_back(text.substr(prev));
 
             _changelogLongestLineWidth = 0;
             for (const auto& line : _changelogLines)
             {
-                int32_t linewidth = Drawing::getStringWidth(line.c_str(), FontStyle::medium);
+                int32_t linewidth = Drawing::getStringWidth(line, FontStyle::medium);
                 _changelogLongestLineWidth = std::max(linewidth, _changelogLongestLineWidth);
             }
         }
