@@ -86,7 +86,7 @@ namespace OpenRCT2::MapSelection
         return _mapSelectionTileSet.find(encodeTile(coords)) != _mapSelectionTileSet.end();
     }
 
-    void setSelectedTiles(const std::vector<CoordsXY>& tiles)
+    void setSelectedTiles(std::vector<CoordsXY>&& tiles)
     {
         std::unordered_set<uint64_t> newSet;
         // This creates 2x _buckets_ in an unordered_set, each of which can hold multiple entries before rehashing occurs.
@@ -106,7 +106,7 @@ namespace OpenRCT2::MapSelection
             {
                 MapInvalidateTileFull(coords);
             }
-            _mapSelectionTiles = tiles;
+            _mapSelectionTiles = std::move(tiles);
             _mapSelectionTileSet = std::move(newSet);
             _mapSelectionTilesInvalidate = false;
             return;
@@ -128,7 +128,7 @@ namespace OpenRCT2::MapSelection
             }
         }
 
-        _mapSelectionTiles = tiles;
+        _mapSelectionTiles = std::move(tiles);
         _mapSelectionTileSet = std::move(newSet);
         _mapSelectionTilesInvalidate = false;
     }

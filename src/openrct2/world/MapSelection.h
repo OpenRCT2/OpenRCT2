@@ -79,7 +79,7 @@ namespace OpenRCT2::MapSelection
 
     // Replaces the selected-tile set with `tiles`, invalidating only the tiles
     // whose selection state actually changed
-    void setSelectedTiles(const std::vector<CoordsXY>& tiles);
+    void setSelectedTiles(std::vector<CoordsXY>&& tiles);
 
     void invalidate();
 } // namespace OpenRCT2::MapSelection
