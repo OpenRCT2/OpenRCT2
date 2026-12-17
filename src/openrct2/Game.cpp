@@ -71,7 +71,6 @@ uint8_t gGameSpeed = 1;
 bool gDoSingleUpdate = false;
 float gDayNightCycle = 0;
 bool gInUpdateCode = false;
-bool gInMapInitCode = false;
 std::string gCurrentLoadedPath;
 bool gIsAutosave = false;
 bool gIsAutosaveLoaded = false;
