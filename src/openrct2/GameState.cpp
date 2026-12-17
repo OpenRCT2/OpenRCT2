@@ -58,7 +58,6 @@ namespace OpenRCT2
     {
         PROFILED_FUNCTION();
 
-        gInMapInitCode = true;
         gameState.currentTicks = 0;
 
         MapInit(mapSize, isInTrackDesignerOrManager() ? Drawing::Colour::darkBlue : Drawing::Colour::black);
@@ -71,8 +70,6 @@ namespace OpenRCT2
         ResetDate();
         Weather::reset();
         News::InitQueue(gameState.park);
-
-        gInMapInitCode = false;
 
         gameState.nextGuestNumber = 1;
 

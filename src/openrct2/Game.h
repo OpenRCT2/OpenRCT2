@@ -57,7 +57,6 @@ extern uint8_t gGameSpeed;
 extern bool gDoSingleUpdate;
 extern float gDayNightCycle;
 extern bool gInUpdateCode;
-extern bool gInMapInitCode;
 extern std::string gCurrentLoadedPath;
 extern bool gIsAutosave;
 extern bool gIsAutosaveLoaded;
