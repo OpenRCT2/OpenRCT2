@@ -116,9 +116,10 @@ namespace OpenRCT2::Scripting
                 });
             }
 
-            MapSelection::setSelectedTiles(tiles);
+            const bool isEmpty = tiles.empty();
+            MapSelection::setSelectedTiles(std::move(tiles));
 
-            if (tiles.empty())
+            if (isEmpty)
             {
                 gMapSelectFlags.unset(MapSelectFlag::enableConstruct);
                 gMapSelectFlags.unset(MapSelectFlag::green);
