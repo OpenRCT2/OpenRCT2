@@ -141,19 +141,19 @@ namespace OpenRCT2::Ui::Windows
 
     static constexpr std::array kThemesTabGeneralClasses = std::to_array<WindowClass>({
         WindowClass::topToolbar,
-        WindowClass::gameStatusBar,
-        WindowClass::newsTicker,
         WindowClass::parkInfoPanel,
         WindowClass::dateInfoPanel,
+        WindowClass::gameStatusBar,
+        WindowClass::newsTicker,
         WindowClass::titleMenu,
         WindowClass::titleExit,
         WindowClass::titleOptions,
-        WindowClass::progressWindow,
     });
 
     static constexpr std::array kThemesTabLoadSaveClasses = std::to_array<WindowClass>({
         WindowClass::scenarioSelect,
         WindowClass::loadsave,
+        WindowClass::progressWindow,
         WindowClass::about,
         WindowClass::changelog,
     });
