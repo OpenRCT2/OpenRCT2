@@ -19,12 +19,12 @@ Scene::Scene(IContext& context)
 {
 }
 
-IContext& Scene::GetContext()
+IContext& Scene::GetContext() const
 {
     return _context;
 }
 
-GameState_t& Scene::getGameState()
+GameState_t& Scene::getGameState() const
 {
     return OpenRCT2::getGameState();
 }

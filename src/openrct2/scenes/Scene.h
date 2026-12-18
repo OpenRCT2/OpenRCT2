@@ -19,9 +19,6 @@ namespace OpenRCT2
     public:
         virtual ~IScene() = default;
 
-        virtual GameState_t& getGameState() = 0;
-        virtual IContext& GetContext() = 0;
-
         virtual void Load() = 0;
         virtual void Tick() = 0;
         virtual void Stop() = 0;
@@ -32,10 +29,11 @@ namespace OpenRCT2
     public:
         Scene(IContext& context);
 
-        GameState_t& getGameState() override;
-        IContext& GetContext() override;
-
     protected:
+        GameState_t& getGameState() const;
+        IContext& GetContext() const;
+
+    private:
         IContext& _context;
     };
 
