@@ -146,8 +146,7 @@ namespace OpenRCT2::Scripting
             switch (entity->type)
             {
                 case EntityType::vehicle:
-                    JS_ThrowPlainError(ctx, "Removing a vehicle is currently unsupported.");
-                    return JS_EXCEPTION;
+                    return JS_ThrowPlainError(ctx, "Removing a vehicle is currently unsupported.");
                 case EntityType::guest:
                 case EntityType::staff:
                 {
@@ -156,8 +155,7 @@ namespace OpenRCT2::Scripting
                     // vehicle car having an unsupported peep capacity.
                     if (peep == nullptr || peep->state == PeepState::onRide || peep->state == PeepState::enteringRide)
                     {
-                        JS_ThrowPlainError(ctx, "Removing a peep that is on a ride is currently unsupported.");
-                        return JS_EXCEPTION;
+                        return JS_ThrowPlainError(ctx, "Removing a peep that is on a ride is currently unsupported.");
                     }
                     peep->remove();
                     break;

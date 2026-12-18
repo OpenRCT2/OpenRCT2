@@ -127,8 +127,7 @@ namespace OpenRCT2::Scripting
                 auto zoom = JSToOptionalInt(ctx, options, "zoom");
                 if (!rotation.has_value() || !zoom.has_value())
                 {
-                    JS_ThrowPlainError(ctx, "Invalid options.");
-                    return JS_EXCEPTION;
+                    return JS_ThrowPlainError(ctx, "Invalid options.");
                 }
 
                 CaptureOptions captureOptions;
@@ -148,8 +147,7 @@ namespace OpenRCT2::Scripting
                     if (!width.has_value() || !height.has_value() || !x.has_value() || !y.has_value())
                     {
                         JS_FreeValue(ctx, jsPosition);
-                        JS_ThrowPlainError(ctx, "Invalid options.");
-                        return JS_EXCEPTION;
+                        return JS_ThrowPlainError(ctx, "Invalid options.");
                     }
 
                     CaptureView view;
@@ -165,8 +163,7 @@ namespace OpenRCT2::Scripting
             }
             catch (const std::exception& ex)
             {
-                JS_ThrowPlainError(ctx, "%s", ex.what());
-                return JS_EXCEPTION;
+                return JS_ThrowPlainError(ctx, "%s", ex.what());
             }
 
             return JS_UNDEFINED;
@@ -245,8 +242,7 @@ namespace OpenRCT2::Scripting
                         }
                         else
                         {
-                            JS_ThrowPlainError(ctx, "Invalid format argument.");
-                            return JS_EXCEPTION;
+                            return JS_ThrowPlainError(ctx, "Invalid format argument.");
                         }
                     }
 
@@ -255,12 +251,10 @@ namespace OpenRCT2::Scripting
                 }
                 else
                 {
-                    JS_ThrowPlainError(ctx, "Invalid format string.");
-                    return JS_EXCEPTION;
+                    return JS_ThrowPlainError(ctx, "Invalid format string.");
                 }
             }
-            JS_ThrowPlainError(ctx, "Invalid format string.");
-            return JS_EXCEPTION;
+            return JS_ThrowPlainError(ctx, "Invalid format string.");
         }
 
         static JSValue subscribe(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
@@ -273,22 +267,19 @@ namespace OpenRCT2::Scripting
             auto hookType = GetHookType(hook);
             if (hookType == HookType::notDefined)
             {
-                JS_ThrowPlainError(ctx, "Unknown hook type");
-                return JS_EXCEPTION;
+                return JS_ThrowPlainError(ctx, "Unknown hook type");
             }
 
             auto owner = scriptEngine.GetExecInfo().GetCurrentPlugin();
             if (owner == nullptr)
             {
-                JS_ThrowPlainError(ctx, "Not in a plugin context");
-                return JS_EXCEPTION;
+                return JS_ThrowPlainError(ctx, "Not in a plugin context");
             }
 
             auto& hookEngine = scriptEngine.GetHookEngine();
             if (!hookEngine.IsValidHookForPlugin(hookType, *owner))
             {
-                JS_ThrowPlainError(ctx, "Hook type not available for this plugin type.");
-                return JS_EXCEPTION;
+                return JS_ThrowPlainError(ctx, "Hook type not available for this plugin type.");
             }
 
             auto cookie = hookEngine.Subscribe(hookType, owner, callback);
@@ -367,8 +358,7 @@ namespace OpenRCT2::Scripting
             auto plugin = scriptEngine.GetExecInfo().GetCurrentPlugin();
             if (!scriptEngine.RegisterCustomAction(plugin, action, query, execute))
             {
-                JS_ThrowPlainError(ctx, "action has already been registered.");
-                return JS_EXCEPTION;
+                return JS_ThrowPlainError(ctx, "action has already been registered.");
             }
 
             return JS_UNDEFINED;

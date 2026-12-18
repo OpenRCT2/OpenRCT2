@@ -225,8 +225,7 @@ namespace OpenRCT2::Scripting
 
         if (costume == costumes.end())
         {
-            JS_ThrowPlainError(ctx, "Invalid costume for this staff member");
-            return JS_EXCEPTION;
+            return JS_ThrowPlainError(ctx, "Invalid costume for this staff member");
         }
 
         peep->animationObjectIndex = costume->objectId;
@@ -357,8 +356,7 @@ namespace OpenRCT2::Scripting
         auto newType = animationGroups.TryGet(groupKey);
         if (newType == std::nullopt)
         {
-            JS_ThrowPlainError(ctx, "Invalid animation for this staff member (%s)", groupKey.data());
-            return JS_EXCEPTION;
+            return JS_ThrowPlainError(ctx, "Invalid animation for this staff member (%s)", groupKey.data());
         }
 
         peep->animationType = peep->nextAnimationType = *newType;
