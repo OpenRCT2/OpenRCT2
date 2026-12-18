@@ -266,7 +266,7 @@ namespace OpenRCT2::Ui::Windows
         { WINDOW_THEMES_TAB_PEEPS,        WIDX_THEMES_PEEPS_TAB,       SPR_G2_PEEP_ANIMATIONS,           1,   1,  kThemesTabPeepsClasses       },
 
         { WINDOW_THEMES_TAB_OPTIONS,      WIDX_THEMES_OPTIONS_TAB,     SPR_TAB_GEARS_0,                  8,   2,  kThemesTabOptionsClasses     },
-/*!!!*/ { WINDOW_THEMES_TAB_CHEATSDEBUG,  WIDX_THEMES_CHEATSDEBUG_TAB, SPR_TAB_GEARS_0,                  8,   2,  kThemesTabCheatsDebugClasses },
+        { WINDOW_THEMES_TAB_CHEATSDEBUG,  WIDX_THEMES_CHEATSDEBUG_TAB, SPR_G2_SANDBOX,                   1,   1,  kThemesTabCheatsDebugClasses },
 /*!!!*/ { WINDOW_THEMES_TAB_MULTIPLAYER,  WIDX_THEMES_MULTIPLAYER_TAB, SPR_TAB_GEARS_0,                  8,   2,  kThemesTabMultiplayerClasses },
 
         { WINDOW_THEMES_TAB_EDITORS,      WIDX_THEMES_EDITORS_TAB,     SPR_TAB_WRENCH_0,                 32,  2,  kThemesTabEditorsClasses     },
