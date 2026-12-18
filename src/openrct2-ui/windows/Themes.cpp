@@ -256,22 +256,17 @@ namespace OpenRCT2::Ui::Windows
     // clang-format off
     static constexpr std::array kThemeTabInfo = std::to_array<ThemeTabInfo>({
         { WINDOW_THEMES_TAB_SETTINGS,     WIDX_THEMES_SETTINGS_TAB,    SPR_TAB_PAINT_0,                  32,  4,  {}                           },
-
         { WINDOW_THEMES_TAB_GENERAL,      WIDX_THEMES_GENERAL_TAB,     SPR_TAB_KIOSKS_AND_FACILITIES_0,  32,  4,  kThemesTabGeneralClasses     },
         { WINDOW_THEMES_TAB_LOADSAVE,     WIDX_THEMES_LOADSAVE_TAB,    SPR_G2_LOADSAVE_TAB,              1,   1,  kThemesTabLoadSaveClasses    },
-
         { WINDOW_THEMES_TAB_PARK,         WIDX_THEMES_PARK_TAB,        SPR_TAB_PARK_ENTRANCE,            1,   1,  kThemesTabParkClasses        },
         { WINDOW_THEMES_TAB_TOOLS,        WIDX_THEMES_TOOLS_TAB,       SPR_G2_TAB_LAND,                  1,   1,  kThemesTabToolsClasses       },
         { WINDOW_THEMES_TAB_RIDES,        WIDX_THEMES_RIDES_TAB,       SPR_TAB_RIDE_0,                   64,  4,  kThemesTabRidesClasses       },
         { WINDOW_THEMES_TAB_PEEPS,        WIDX_THEMES_PEEPS_TAB,       SPR_G2_PEEP_ANIMATIONS,           1,   1,  kThemesTabPeepsClasses       },
-
         { WINDOW_THEMES_TAB_OPTIONS,      WIDX_THEMES_OPTIONS_TAB,     SPR_TAB_GEARS_0,                  8,   2,  kThemesTabOptionsClasses     },
         { WINDOW_THEMES_TAB_CHEATSDEBUG,  WIDX_THEMES_CHEATSDEBUG_TAB, SPR_G2_SANDBOX,                   1,   1,  kThemesTabCheatsDebugClasses },
         { WINDOW_THEMES_TAB_MULTIPLAYER,  WIDX_THEMES_MULTIPLAYER_TAB, SPR_G2_MULTIPLAYER_TAB,           1,   1,  kThemesTabMultiplayerClasses },
-
         { WINDOW_THEMES_TAB_EDITORS,      WIDX_THEMES_EDITORS_TAB,     SPR_TAB_WRENCH_0,                 32,  2,  kThemesTabEditorsClasses     },
         { WINDOW_THEMES_TAB_PROMPTS,      WIDX_THEMES_PROMPTS_TAB,     SPR_TAB_STAFF_OPTIONS_0,          14,  2,  kThemesTabPromptsClasses     },
-
         { WINDOW_THEMES_TAB_FEATURES,     WIDX_THEMES_FEATURES_TAB,    SPR_TAB_FINANCES_MARKETING_0,     38,  2,  {}                           },
     });
     // clang-format on
@@ -315,9 +310,7 @@ namespace OpenRCT2::Ui::Windows
                 { WIDX_THEMES_SETTINGS_TAB, WIDX_THEMES_GENERAL_TAB, WIDX_THEMES_LOADSAVE_TAB, WIDX_THEMES_PARK_TAB,
                   WIDX_THEMES_TOOLS_TAB, WIDX_THEMES_RIDES_TAB, WIDX_THEMES_PEEPS_TAB, WIDX_THEMES_OPTIONS_TAB,
                   WIDX_THEMES_CHEATSDEBUG_TAB, WIDX_THEMES_MULTIPLAYER_TAB, WIDX_THEMES_EDITORS_TAB, WIDX_THEMES_PROMPTS_TAB,
-                  WIDX_THEMES_FEATURES_TAB
-
-                },
+                  WIDX_THEMES_FEATURES_TAB },
                 _selectedTab + WIDX_THEMES_SETTINGS_TAB);
         }
 
