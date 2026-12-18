@@ -111,6 +111,11 @@
         "path": "icons/multiplayer.png"
     },
     {
+        "path": "icons/multiplayer_tab.png",
+        "x": 3,
+        "y": 2
+    },
+    {
         "path": "icons/sort.png"
     },
     {
