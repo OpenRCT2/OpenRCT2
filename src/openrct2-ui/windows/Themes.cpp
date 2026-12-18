@@ -258,7 +258,7 @@ namespace OpenRCT2::Ui::Windows
         { WINDOW_THEMES_TAB_SETTINGS,     WIDX_THEMES_SETTINGS_TAB,    SPR_TAB_PAINT_0,                  32,  4,  {}                           },
 
         { WINDOW_THEMES_TAB_GENERAL,      WIDX_THEMES_GENERAL_TAB,     SPR_TAB_KIOSKS_AND_FACILITIES_0,  32,  4,  kThemesTabGeneralClasses     },
-/*!!!*/ { WINDOW_THEMES_TAB_LOADSAVE,     WIDX_THEMES_LOADSAVE_TAB,    SPR_TAB_KIOSKS_AND_FACILITIES_0,  32,  4,  kThemesTabLoadSaveClasses     },
+        { WINDOW_THEMES_TAB_LOADSAVE,     WIDX_THEMES_LOADSAVE_TAB,    SPR_G2_LOADSAVE_TAB,              1,   1,  kThemesTabLoadSaveClasses    },
 
         { WINDOW_THEMES_TAB_PARK,         WIDX_THEMES_PARK_TAB,        SPR_TAB_PARK_ENTRANCE,            1,   1,  kThemesTabParkClasses        },
         { WINDOW_THEMES_TAB_TOOLS,        WIDX_THEMES_TOOLS_TAB,       SPR_G2_TAB_LAND,                  1,   1,  kThemesTabToolsClasses       },

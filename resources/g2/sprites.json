@@ -686,5 +686,10 @@
         "path": "icons/research_button.png",
         "x": 4,
         "y": 1
+    },
+    {
+        "path": "icons/loadsave_tab.png",
+        "x": 5,
+        "y": 2
     }
 ]
