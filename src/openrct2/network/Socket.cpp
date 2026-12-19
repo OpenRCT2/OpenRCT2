@@ -885,8 +885,8 @@ namespace OpenRCT2::Network
     {
         InitialiseWSA();
 
-        int sock = socket(AF_INET, SOCK_DGRAM, 0);
-        if (sock == -1)
+        SOCKET sock = socket(AF_INET, SOCK_DGRAM, 0);
+        if (sock == INVALID_SOCKET)
         {
             return {};
         }
