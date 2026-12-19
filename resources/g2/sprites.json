@@ -111,6 +111,11 @@
         "path": "icons/multiplayer.png"
     },
     {
+        "path": "icons/multiplayer_tab.png",
+        "x": 3,
+        "y": 2
+    },
+    {
         "path": "icons/sort.png"
     },
     {
@@ -681,5 +686,10 @@
         "path": "icons/research_button.png",
         "x": 4,
         "y": 1
+    },
+    {
+        "path": "icons/loadsave_tab.png",
+        "x": 5,
+        "y": 2
     }
 ]

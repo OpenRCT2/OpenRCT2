@@ -7,9 +7,8 @@
  * OpenRCT2 is licensed under the GNU General Public License version 3.
  *****************************************************************************/
 
-#include "../interface/Theme.h"
-
 #include <openrct2-ui/interface/Dropdown.h>
+#include <openrct2-ui/interface/Theme.h>
 #include <openrct2-ui/interface/Widget.h>
 #include <openrct2-ui/interface/Window.h>
 #include <openrct2-ui/widget/CheckboxWidget.h>
@@ -38,12 +37,16 @@ namespace OpenRCT2::Ui::Windows
     enum : uint8_t
     {
         WINDOW_THEMES_TAB_SETTINGS,
-        WINDOW_THEMES_TAB_MAIN_UI,
+        WINDOW_THEMES_TAB_GENERAL,
+        WINDOW_THEMES_TAB_LOADSAVE,
         WINDOW_THEMES_TAB_PARK,
         WINDOW_THEMES_TAB_TOOLS,
-        WINDOW_THEMES_TAB_RIDES_PEEPS,
+        WINDOW_THEMES_TAB_RIDES,
+        WINDOW_THEMES_TAB_PEEPS,
+        WINDOW_THEMES_TAB_OPTIONS,
+        WINDOW_THEMES_TAB_CHEATSDEBUG,
+        WINDOW_THEMES_TAB_MULTIPLAYER,
         WINDOW_THEMES_TAB_EDITORS,
-        WINDOW_THEMES_TAB_MISC,
         WINDOW_THEMES_TAB_PROMPTS,
         WINDOW_THEMES_TAB_FEATURES,
         WINDOW_THEMES_TAB_COUNT
@@ -55,18 +58,25 @@ namespace OpenRCT2::Ui::Windows
         WIDX_THEMES_TITLE,
         WIDX_THEMES_CLOSE,
         WIDX_THEMES_TAB_CONTENT_PANEL,
+
         WIDX_THEMES_SETTINGS_TAB,
-        WIDX_THEMES_MAIN_UI_TAB,
+        WIDX_THEMES_GENERAL_TAB,
+        WIDX_THEMES_LOADSAVE_TAB,
         WIDX_THEMES_PARK_TAB,
         WIDX_THEMES_TOOLS_TAB,
-        WIDX_THEMES_RIDE_PEEPS_TAB,
+        WIDX_THEMES_RIDES_TAB,
+        WIDX_THEMES_PEEPS_TAB,
+        WIDX_THEMES_OPTIONS_TAB,
+        WIDX_THEMES_CHEATSDEBUG_TAB,
+        WIDX_THEMES_MULTIPLAYER_TAB,
         WIDX_THEMES_EDITORS_TAB,
-        WIDX_THEMES_MISC_TAB,
         WIDX_THEMES_PROMPTS_TAB,
         WIDX_THEMES_FEATURES_TAB,
+
         WIDX_THEMES_HEADER_WINDOW,
         WIDX_THEMES_HEADER_PALETTE,
         WIDX_THEMES_HEADER_TRANSPARENCY,
+
         WIDX_THEMES_PRESETS,
         WIDX_THEMES_PRESETS_DROPDOWN,
         WIDX_THEMES_DUPLICATE_BUTTON,
@@ -74,6 +84,7 @@ namespace OpenRCT2::Ui::Windows
         WIDX_THEMES_RENAME_BUTTON,
         WIDX_THEMES_COLOURBTN_MASK,
         WIDX_THEMES_LIST,
+
         WIDX_THEMES_RCT1_RIDE_LIGHTS,
         WIDX_THEMES_RCT1_PARK_LIGHTS,
         WIDX_THEMES_RCT1_SCENARIO_FONT,
@@ -82,33 +93,43 @@ namespace OpenRCT2::Ui::Windows
     };
 
     static constexpr StringId kWindowTitle = STR_THEMES_TITLE;
-    static constexpr ScreenSize kWindowSize = { 320, 107 };
+    static constexpr ScreenSize kWindowSize = { 420, 130 };
 
-    const uint16_t kWindowHeaderWidth = 152;
+    const uint16_t kWindowHeaderWidth = 210;
+    const uint16_t kRowSeparatorPadding = 4;
 
     // clang-format off
     static constexpr auto _themesWidgets = makeWidgets(
         makeWindowShim(kWindowTitle, kWindowSize),
-        makeWidget({  0, 43}, {320,  64},               WidgetType::resize,       WindowColour::secondary                                                                                ), // tab content panel
+        makeWidget({  0, 43}, kWindowSize,               WidgetType::resize,       WindowColour::secondary                                                                                ), // tab content panel
+
         Widgets::Tab({  3, 17}, STR_THEMES_TAB_SETTINGS_TIP        ), // settings tab
-        Widgets::Tab({ 34, 17}, STR_THEMES_TAB_MAIN_TIP            ), // main ui tab
-        Widgets::Tab({ 65, 17}, STR_THEMES_TAB_PARK_TIP            ), // park tab
-        Widgets::Tab({ 96, 17}, STR_THEMES_TAB_TOOLS_TIP           ), // tools tab
-        Widgets::Tab({127, 17}, STR_THEMES_TAB_RIDES_AND_GUESTS_TIP), // rides and peeps tab
-        Widgets::Tab({158, 17}, STR_THEMES_TAB_EDITORS_TIP         ), // editors tab
-        Widgets::Tab({189, 17}, STR_THEMES_TAB_MISC_TIP            ), // misc tab
-        Widgets::Tab({220, 17}, STR_THEMES_TAB_PROMPTS_TIP         ), // prompts tab
-        Widgets::Tab({251, 17}, STR_THEMES_TAB_FEATURES_TIP        ), // features tab
+        Widgets::Tab({ 34, 17}, STR_THEMES_TAB_MAIN_TIP            ), // general tab
+        Widgets::Tab({ 65, 17}, STR_THEMES_TAB_MAIN_TIP            ), // loadsave tab
+        Widgets::Tab({ 96, 17}, STR_THEMES_TAB_PARK_TIP            ), // park tab
+        Widgets::Tab({127, 17}, STR_THEMES_TAB_TOOLS_TIP           ), // tools tab
+        Widgets::Tab({158, 17}, STR_THEMES_TAB_RIDES_AND_GUESTS_TIP), // rides tab
+        Widgets::Tab({189, 17}, STR_THEMES_TAB_RIDES_AND_GUESTS_TIP), // peeps tab
+        Widgets::Tab({220, 17}, STR_THEMES_TAB_FEATURES_TIP        ), // options tab
+        Widgets::Tab({251, 17}, STR_THEMES_TAB_FEATURES_TIP        ), // cheatsdebug tab
+        Widgets::Tab({282, 17}, STR_THEMES_TAB_FEATURES_TIP        ), // multiplayer tab
+        Widgets::Tab({313, 17}, STR_THEMES_TAB_EDITORS_TIP         ), // editors tab
+        Widgets::Tab({344, 17}, STR_THEMES_TAB_PROMPTS_TIP         ), // prompts tab
+        Widgets::Tab({375, 17}, STR_THEMES_TAB_FEATURES_TIP        ), // features tab
+
         makeWidget({  5, 46}, {kWindowHeaderWidth, 15}, WidgetType::tableHeader,  WindowColour::secondary, STR_THEMES_HEADER_WINDOW                                                      ), // Window header
-        makeWidget({157, 46}, { 79,                15}, WidgetType::tableHeader,  WindowColour::secondary, STR_THEMES_HEADER_PALETTE                                                     ), // Palette header
-        makeWidget({236, 46}, { 80,                15}, WidgetType::tableHeader,  WindowColour::secondary, STR_THEMES_HEADER_TRANSPARENCY                                                ), // Transparency header
+        makeWidget({215, 46}, {101,                15}, WidgetType::tableHeader,  WindowColour::secondary, STR_THEMES_HEADER_PALETTE                                                     ), // Palette header
+        makeWidget({316, 46}, {100,                15}, WidgetType::tableHeader,  WindowColour::secondary, STR_THEMES_HEADER_TRANSPARENCY                                                ), // Transparency header
+
         makeWidget({125, 60}, {175,                12}, WidgetType::dropdownMenu, WindowColour::secondary                                                                                ), // Preset colour schemes
         makeWidget({288, 61}, { 11,                10}, WidgetType::button,       WindowColour::secondary, STR_DROPDOWN_GLYPH                                                            ),
         makeWidget({ 10, 82}, { 91,                12}, WidgetType::button,       WindowColour::secondary, STR_THEMES_ACTION_DUPLICATE,                   STR_THEMES_ACTION_DUPLICATE_TIP), // Duplicate button
         makeWidget({110, 82}, { 91,                12}, WidgetType::button,       WindowColour::secondary, STR_TRACK_MANAGE_DELETE,                       STR_THEMES_ACTION_DELETE_TIP   ), // Delete button
         makeWidget({210, 82}, { 91,                12}, WidgetType::button,       WindowColour::secondary, STR_TRACK_MANAGE_RENAME,                       STR_THEMES_ACTION_RENAME_TIP   ), // Rename button
+
         makeWidget({  0,  0}, {  1,                 1}, WidgetType::colourBtn,    WindowColour::secondary                                                                                ), // colour button mask
-        makeWidget({  3, 60}, {314,                44}, WidgetType::scroll,       WindowColour::secondary, SCROLL_VERTICAL                                                               ), // staff list
+        makeWidget({  3, 60}, {314,                44}, WidgetType::scroll,       WindowColour::secondary, SCROLL_VERTICAL                                                               ), // theme/window list
+
         Widgets::Checkbox({ 10, 54}, {290,         12},                           WindowColour::secondary, STR_THEMES_OPTION_RCT1_RIDE_CONTROLS                                          ), // rct1 ride lights
         Widgets::Checkbox({ 10, 69}, {290,         12},                           WindowColour::secondary, STR_THEMES_OPTION_RCT1_PARK_CONTROLS                                          ), // rct1 park lights
         Widgets::Checkbox({ 10, 84}, {290,         12},                           WindowColour::secondary, STR_THEMES_OPTION_RCT1_SCENARIO_SELECTION_FONT                                ), // rct1 scenario font
@@ -119,18 +140,23 @@ namespace OpenRCT2::Ui::Windows
 
 #pragma region Tabs
 
-    static constexpr std::array kThemesTabMainClasses = std::to_array<WindowClass>({
+    static constexpr std::array kThemesTabGeneralClasses = std::to_array<WindowClass>({
         WindowClass::topToolbar,
-        WindowClass::gameStatusBar,
-        WindowClass::newsTicker,
         WindowClass::parkInfoPanel,
         WindowClass::dateInfoPanel,
-        WindowClass::editorStepControlScenario,
-        WindowClass::editorStepControlTrack,
+        WindowClass::gameStatusBar,
+        WindowClass::newsTicker,
         WindowClass::titleMenu,
         WindowClass::titleExit,
         WindowClass::titleOptions,
+    });
+
+    static constexpr std::array kThemesTabLoadSaveClasses = std::to_array<WindowClass>({
         WindowClass::scenarioSelect,
+        WindowClass::loadsave,
+        WindowClass::progressWindow,
+        WindowClass::about,
+        WindowClass::changelog,
     });
 
     static constexpr std::array kThemesTabParkClasses = std::to_array<WindowClass>({
@@ -149,24 +175,52 @@ namespace OpenRCT2::Ui::Windows
         WindowClass::water,
         WindowClass::clearScenery,
         WindowClass::landRights,
+        WindowClass::footpath,
         WindowClass::scenery,
         WindowClass::sceneryScatter,
-        WindowClass::footpath,
+        WindowClass::banner,
+    });
+
+    static constexpr std::array kThemesTabRidesClasses = std::to_array<WindowClass>({
+        WindowClass::ride,
+        WindowClass::rideList,
         WindowClass::rideConstruction,
         WindowClass::trackDesignPlace,
         WindowClass::constructRide,
         WindowClass::trackDesignList,
-        WindowClass::patrolArea,
     });
 
-    static constexpr std::array kThemesTabRidesGuestsClasses = std::to_array<WindowClass>({
-        WindowClass::ride,
-        WindowClass::rideList,
+    static constexpr std::array kThemesTabPeepsClasses = std::to_array<WindowClass>({
         WindowClass::peep,
         WindowClass::guestList,
         WindowClass::staff,
         WindowClass::staffList,
-        WindowClass::banner,
+        WindowClass::patrolArea,
+    });
+
+    static constexpr std::array kThemesTabOptionsClasses = std::to_array<WindowClass>({
+        WindowClass::options,
+        WindowClass::keyboardShortcutList,
+        WindowClass::changeKeyboardShortcut,
+        WindowClass::assetPacks,
+        WindowClass::customCurrencyConfig,
+        WindowClass::themes,
+    });
+
+    static constexpr std::array kThemesTabCheatsDebugClasses = std::to_array<WindowClass>({
+        WindowClass::cheats,
+        WindowClass::tileInspector,
+        WindowClass::viewClipping,
+        WindowClass::transparency,
+        WindowClass::console,
+    });
+
+    static constexpr std::array kThemesTabMultiplayerClasses = std::to_array<WindowClass>({
+        WindowClass::serverList,
+        WindowClass::multiplayer,
+        WindowClass::player,
+        WindowClass::chat,
+        WindowClass::networkStatus,
     });
 
     static constexpr std::array kThemesTabEditorsClasses = std::to_array<WindowClass>({
@@ -174,29 +228,10 @@ namespace OpenRCT2::Ui::Windows
         WindowClass::editorInventionList,
         WindowClass::editorScenarioOptions,
         WindowClass::mapgen,
+        WindowClass::editorStepControlScenario,
+        WindowClass::editorStepControlTrack,
         WindowClass::manageTrackDesign,
         WindowClass::installTrack,
-    });
-
-    static constexpr std::array kThemesTabMiscClasses = std::to_array<WindowClass>({
-        WindowClass::cheats,
-        WindowClass::tileInspector,
-        WindowClass::viewClipping,
-        WindowClass::transparency,
-        WindowClass::themes,
-        WindowClass::options,
-        WindowClass::keyboardShortcutList,
-        WindowClass::changeKeyboardShortcut,
-        WindowClass::assetPacks,
-        WindowClass::customCurrencyConfig,
-        WindowClass::loadsave,
-        WindowClass::about,
-        WindowClass::changelog,
-        WindowClass::serverList,
-        WindowClass::multiplayer,
-        WindowClass::player,
-        WindowClass::chat,
-        WindowClass::console,
     });
 
     static constexpr std::array kThemesTabPromptsClasses = std::to_array<WindowClass>({
@@ -206,8 +241,6 @@ namespace OpenRCT2::Ui::Windows
         WindowClass::firePrompt,
         WindowClass::trackDeletePrompt,
         WindowClass::loadsaveOverwritePrompt,
-        WindowClass::progressWindow,
-        WindowClass::networkStatus,
     });
 
     struct ThemeTabInfo
@@ -223,12 +256,16 @@ namespace OpenRCT2::Ui::Windows
     // clang-format off
     static constexpr std::array kThemeTabInfo = std::to_array<ThemeTabInfo>({
         { WINDOW_THEMES_TAB_SETTINGS,     WIDX_THEMES_SETTINGS_TAB,    SPR_TAB_PAINT_0,                  32,  4,  {}                           },
-        { WINDOW_THEMES_TAB_MAIN_UI,      WIDX_THEMES_MAIN_UI_TAB,     SPR_TAB_KIOSKS_AND_FACILITIES_0,  32,  4,  kThemesTabMainClasses        },
+        { WINDOW_THEMES_TAB_GENERAL,      WIDX_THEMES_GENERAL_TAB,     SPR_TAB_KIOSKS_AND_FACILITIES_0,  32,  4,  kThemesTabGeneralClasses     },
+        { WINDOW_THEMES_TAB_LOADSAVE,     WIDX_THEMES_LOADSAVE_TAB,    SPR_G2_LOADSAVE_TAB,              1,   1,  kThemesTabLoadSaveClasses    },
         { WINDOW_THEMES_TAB_PARK,         WIDX_THEMES_PARK_TAB,        SPR_TAB_PARK_ENTRANCE,            1,   1,  kThemesTabParkClasses        },
         { WINDOW_THEMES_TAB_TOOLS,        WIDX_THEMES_TOOLS_TAB,       SPR_G2_TAB_LAND,                  1,   1,  kThemesTabToolsClasses       },
-        { WINDOW_THEMES_TAB_RIDES_PEEPS,  WIDX_THEMES_RIDE_PEEPS_TAB,  SPR_TAB_RIDE_0,                   64,  4,  kThemesTabRidesGuestsClasses },
+        { WINDOW_THEMES_TAB_RIDES,        WIDX_THEMES_RIDES_TAB,       SPR_TAB_RIDE_0,                   64,  4,  kThemesTabRidesClasses       },
+        { WINDOW_THEMES_TAB_PEEPS,        WIDX_THEMES_PEEPS_TAB,       SPR_G2_PEEP_ANIMATIONS,           1,   1,  kThemesTabPeepsClasses       },
+        { WINDOW_THEMES_TAB_OPTIONS,      WIDX_THEMES_OPTIONS_TAB,     SPR_TAB_GEARS_0,                  8,   2,  kThemesTabOptionsClasses     },
+        { WINDOW_THEMES_TAB_CHEATSDEBUG,  WIDX_THEMES_CHEATSDEBUG_TAB, SPR_G2_SANDBOX,                   1,   1,  kThemesTabCheatsDebugClasses },
+        { WINDOW_THEMES_TAB_MULTIPLAYER,  WIDX_THEMES_MULTIPLAYER_TAB, SPR_G2_MULTIPLAYER_TAB,           1,   1,  kThemesTabMultiplayerClasses },
         { WINDOW_THEMES_TAB_EDITORS,      WIDX_THEMES_EDITORS_TAB,     SPR_TAB_WRENCH_0,                 32,  2,  kThemesTabEditorsClasses     },
-        { WINDOW_THEMES_TAB_MISC,         WIDX_THEMES_MISC_TAB,        SPR_TAB_GEARS_0,                  8,   2,  kThemesTabMiscClasses        },
         { WINDOW_THEMES_TAB_PROMPTS,      WIDX_THEMES_PROMPTS_TAB,     SPR_TAB_STAFF_OPTIONS_0,          14,  2,  kThemesTabPromptsClasses     },
         { WINDOW_THEMES_TAB_FEATURES,     WIDX_THEMES_FEATURES_TAB,    SPR_TAB_FINANCES_MARKETING_0,     38,  2,  {}                           },
     });
@@ -243,11 +280,11 @@ namespace OpenRCT2::Ui::Windows
         int16_t _classIndex = -1;
         int8_t _buttonIndex = -1;
         static constexpr uint8_t kMaxRowHeight = 56;
-        static constexpr uint8_t kButtonOffsetX = 185;
+        static constexpr uint8_t kButtonOffsetX = 215;
         static constexpr uint8_t kButtonOffsetY = 3;
-        static constexpr uint8_t kCheckboxOffsetY = 3;
-        static constexpr uint16_t kCheckboxOffsetX = 265;
         static constexpr uint8_t kButtonSize = 12;
+        static constexpr uint8_t kCheckboxOffsetY = 3;
+        static constexpr uint16_t kCheckboxOffsetX = 315;
 
     public:
 #pragma region Window Override Events
@@ -270,8 +307,9 @@ namespace OpenRCT2::Ui::Windows
         {
             widgetSetPressedExclusive(
                 *this,
-                { WIDX_THEMES_SETTINGS_TAB, WIDX_THEMES_MAIN_UI_TAB, WIDX_THEMES_PARK_TAB, WIDX_THEMES_TOOLS_TAB,
-                  WIDX_THEMES_RIDE_PEEPS_TAB, WIDX_THEMES_EDITORS_TAB, WIDX_THEMES_MISC_TAB, WIDX_THEMES_PROMPTS_TAB,
+                { WIDX_THEMES_SETTINGS_TAB, WIDX_THEMES_GENERAL_TAB, WIDX_THEMES_LOADSAVE_TAB, WIDX_THEMES_PARK_TAB,
+                  WIDX_THEMES_TOOLS_TAB, WIDX_THEMES_RIDES_TAB, WIDX_THEMES_PEEPS_TAB, WIDX_THEMES_OPTIONS_TAB,
+                  WIDX_THEMES_CHEATSDEBUG_TAB, WIDX_THEMES_MULTIPLAYER_TAB, WIDX_THEMES_EDITORS_TAB, WIDX_THEMES_PROMPTS_TAB,
                   WIDX_THEMES_FEATURES_TAB },
                 _selectedTab + WIDX_THEMES_SETTINGS_TAB);
         }
@@ -285,12 +323,12 @@ namespace OpenRCT2::Ui::Windows
             }
             else if (_selectedTab == WINDOW_THEMES_TAB_FEATURES)
             {
-                if (WindowSetResize(*this, { 320, 137 }, { 320, 137 }))
+                if (WindowSetResize(*this, { kWindowSize.width, 137 }, { kWindowSize.width, 137 }))
                     GfxInvalidateScreen();
             }
             else
             {
-                WindowSetResize(*this, { 320, 270 }, { 320, 450 });
+                WindowSetResize(*this, { kWindowSize.width, 270 }, { kWindowSize.width, 450 });
             }
         }
 
@@ -381,12 +419,16 @@ namespace OpenRCT2::Ui::Windows
             switch (widgetIndex)
             {
                 case WIDX_THEMES_SETTINGS_TAB:
-                case WIDX_THEMES_MAIN_UI_TAB:
+                case WIDX_THEMES_GENERAL_TAB:
+                case WIDX_THEMES_LOADSAVE_TAB:
                 case WIDX_THEMES_PARK_TAB:
                 case WIDX_THEMES_TOOLS_TAB:
-                case WIDX_THEMES_RIDE_PEEPS_TAB:
+                case WIDX_THEMES_RIDES_TAB:
+                case WIDX_THEMES_PEEPS_TAB:
+                case WIDX_THEMES_OPTIONS_TAB:
+                case WIDX_THEMES_CHEATSDEBUG_TAB:
+                case WIDX_THEMES_MULTIPLAYER_TAB:
                 case WIDX_THEMES_EDITORS_TAB:
-                case WIDX_THEMES_MISC_TAB:
                 case WIDX_THEMES_PROMPTS_TAB:
                 case WIDX_THEMES_FEATURES_TAB:
                 {
@@ -606,10 +648,16 @@ namespace OpenRCT2::Ui::Windows
             if (_selectedTab == WINDOW_THEMES_TAB_SETTINGS || _selectedTab == WINDOW_THEMES_TAB_FEATURES)
                 return {};
 
-            int32_t scrollHeight = GetTotalColoursUpTo(GetColourSchemeTabCount()) * (kButtonSize + 2);
-            int32_t i = scrollHeight - widgets[WIDX_THEMES_LIST].bottom + widgets[WIDX_THEMES_LIST].top + 21;
+            const auto numColourRows = GetColourSchemeTabCount();
+            const auto heightByWindowClass = numColourRows * kRowSeparatorPadding;
+            const auto heightForAllButtons = GetTotalColoursUpTo(numColourRows) * (kButtonSize + 2);
+            const auto scrollHeight = heightByWindowClass + heightForAllButtons;
+            const auto& list = widgets[WIDX_THEMES_LIST];
+
+            int32_t i = scrollHeight - list.bottom + list.top + 21;
             if (i < 0)
                 i = 0;
+
             if (i < scrolls[0].contentOffsetY)
             {
                 scrolls[0].contentOffsetY = i;
@@ -731,9 +779,8 @@ namespace OpenRCT2::Ui::Windows
 
                         int8_t colorOffset = (kButtonSize + 2) * (4 - numColours);
 
-                        auto leftTop = ScreenCoordsXY{ 0, screenCoords.y + kMaxRowHeight - colorOffset + 1 };
-                        auto rightBottom = ScreenCoordsXY{ widgets[WIDX_THEMES_LIST].right,
-                                                           screenCoords.y + kMaxRowHeight - colorOffset + 1 };
+                        auto leftTop = ScreenCoordsXY{ 0, screenCoords.y + kMaxRowHeight - colorOffset + kRowSeparatorPadding };
+                        auto rightBottom = leftTop + ScreenCoordsXY{ widgets[WIDX_THEMES_LIST].right, 0 };
                         auto yPixelOffset = ScreenCoordsXY{ 0, 1 };
 
                         if (colour.flags.has(ColourFlag::translucent))
@@ -783,7 +830,7 @@ namespace OpenRCT2::Ui::Windows
                     }
                 }
 
-                screenCoords.y += (kButtonSize + 2) * numColours;
+                screenCoords.y += (kButtonSize + 2) * numColours + kRowSeparatorPadding * 2;
             }
         }
 
@@ -888,7 +935,7 @@ namespace OpenRCT2::Ui::Windows
             return window;
 
         window = windowMgr->Create<ThemesWindow>(
-            WindowClass::themes, kWindowSize, { WindowFlag::higherContrastOnPress, WindowFlag::resizable });
+            WindowClass::themes, { 0, 40 }, kWindowSize, { WindowFlag::higherContrastOnPress, WindowFlag::resizable });
 
         return window;
     }
