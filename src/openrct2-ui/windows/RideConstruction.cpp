@@ -61,6 +61,7 @@
 #include <openrct2/world/MapSelection.h>
 #include <openrct2/world/QuarterTile.h>
 #include <openrct2/world/TileElementsView.h>
+#include <openrct2/world/Wall.h>
 #include <openrct2/world/tile_element/EntranceElement.h>
 #include <openrct2/world/tile_element/PathElement.h>
 #include <openrct2/world/tile_element/SurfaceElement.h>
@@ -3469,10 +3470,10 @@ namespace OpenRCT2::Ui::Windows
         {
             PathElement* pathsByDir[kNumOrthogonalDirections];
 
-            bool wallsByDir[kNumOrthogonalDirections] = {};
-            int newOrientation = -1;
+            Direction newOrientation = kInvalidDirection;
             for (Direction i : kAllDirections)
             {
+                bool wallsInThisDir = false;
                 const auto testLoc = CoordsXYZ{ *mapCoords + CoordsDirectionDelta[i], z };
                 if (!MapIsLocationOwned(testLoc))
                 {
@@ -3504,28 +3505,19 @@ namespace OpenRCT2::Ui::Windows
                     pathsByDir[i] = nullptr;
                 }
 
-                // Check current tile for walls
-                for (const auto* wallElement : TileElementsView<WallElement>(*mapCoords))
+                const auto* rideEntry = ride->getRideEntry();
+                auto clearanceHeight = (rideEntry != nullptr) ? rideEntry->Clearance
+                                                              : ride->getRideTypeDescriptor().Heights.ClearanceHeight;
+                if (WallInTheWay({ *mapCoords, z, z + clearanceHeight }, i)
+                    || WallInTheWay({ testLoc, z, z + clearanceHeight }, (i + 2) % 4))
                 {
-                    if (wallElement->getBaseZ() == z && wallElement->getDirection() == i)
-                    {
-                        wallsByDir[i] = true;
-                        break;
-                    }
-                }
-
-                // Check the adjacent tile for walls
-                for (const auto* wallElement : TileElementsView<WallElement>(testLoc))
-                {
-                    if (wallElement->getBaseZ() == z && wallElement->getDirection() == (i + 2) % 4)
-                    {
-                        wallsByDir[i] = true;
-                        break;
-                    }
+                    wallsInThisDir = true;
+                    continue;
                 }
 
                 // If we found a footpath with no wall, set new orientation
-                if (pathsByDir[i] != nullptr && !wallsByDir[i] && (newOrientation == -1 || _currentTrackPieceDirection == i))
+                if (pathsByDir[i] != nullptr && !wallsInThisDir
+                    && (newOrientation == kInvalidDirection || _currentTrackPieceDirection == i))
                 {
                     newOrientation = i;
                     if (_currentTrackPieceDirection == i)
@@ -3533,7 +3525,7 @@ namespace OpenRCT2::Ui::Windows
                 }
             }
 
-            if (newOrientation == -1)
+            if (newOrientation == kInvalidDirection && pathsByDir[_currentTrackPieceDirection] == nullptr)
             {
                 for (Direction i : kAllDirections)
                 {
@@ -3544,7 +3536,7 @@ namespace OpenRCT2::Ui::Windows
                     }
                 }
             }
-            if (newOrientation != -1 && newOrientation != _currentTrackPieceDirection)
+            if (newOrientation != kInvalidDirection && newOrientation != _currentTrackPieceDirection)
             {
                 _currentTrackPieceDirection = newOrientation;
                 CoordsXYZ trackPos{};
