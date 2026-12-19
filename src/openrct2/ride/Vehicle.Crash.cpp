@@ -296,7 +296,8 @@ static void ride_train_crash(Ride& ride, uint16_t numFatalities)
         if (Config::Get().notifications.rideCasualties)
         {
             ride.formatNameTo(ft);
-            News::AddItemToQueue(
+
+            getGameState().park.newsItems.addItemToQueue(
                 News::ItemType::ride, numFatalities == 1 ? STR_X_PERSON_DIED_ON_X : STR_X_PEOPLE_DIED_ON_X,
                 ride.id.ToUnderlying(), ft);
         }

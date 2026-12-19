@@ -300,7 +300,7 @@ namespace OpenRCT2::Scripting
                 ImageImportMeta meta = { { 0, 0 }, palette, flags, importMode };
 
                 ImageImporter importer;
-                auto importResult = importer.Import(image, meta);
+                auto importResult = importer.Import(ImageView(image), meta);
 
                 pixelData.Type = PixelDataKind::rle;
                 pixelData.Width = importResult.Element.width;

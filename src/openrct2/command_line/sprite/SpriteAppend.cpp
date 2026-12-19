@@ -54,7 +54,7 @@ namespace OpenRCT2::CommandLine::Sprite
         if (!image.has_value())
             return ExitCode::fail;
         ImageImporter importer;
-        auto importResult = importer.Import(image.value(), meta);
+        auto importResult = importer.Import(ImageView(image.value()), meta);
 
         auto spriteFile = SpriteFile::Open(spriteFilePath);
         if (!spriteFile.has_value())

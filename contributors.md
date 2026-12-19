@@ -131,6 +131,9 @@ Appreciation for contributors who have provided substantial work, but are no lon
 * Marino Rottier (rinode) - Plugin API & UI
 * Ben Spurlock (BenDaSpur) - Plugin API automation helpers
 * (frozensnowy) - Draggable path slopes, self-intersecting track designs, refactors, bug fixes, misc.
+* Arjan van Dijk (Manticore-007) - Added guests entertained to API.
+* Mark Alliban (MarkAlliban) - Added plugin API fields.
+* Max Mallon (MaxArceus) - Various plugin API fields and other small changes and bugfixes
 
 ## Bug fixes & Refactors
 * Claudio Tiecher (janclod)
@@ -268,6 +271,12 @@ Appreciation for contributors who have provided substantial work, but are no lon
 * Michael Hlas (mhlas7)
 * (byteraidhost)
 * Ray (RayKoopa)
+* (itu-itis24-iyigun24)
+* James Cranston (jcranston)
+* Yoshi Tacke (YoshKoz)
+* (GhostCoder6969)
+* Nazem Aldroubi (nazem-droubi)
+* Kyan Wai (Pi8765ggy)
 
 ## Toolchain
 * (Balletie) - macOS
@@ -311,6 +320,7 @@ Appreciation for contributors who have provided substantial work, but are no lon
 * Galician - (ninjum)
 * German - (danidoedel), (atmaxinger), (Yepoleb), Daniel Kessel (dkessel), Leon (AllGoodNamesAreTaken), (raidcookie), Gilian Rehm (gr33ndev)
 * Hungarian - (anon569)
+* Irish - (jhd)
 * Italian - Luca Andrea Rossi (LucaRed), Precious Ugo Abara (48cfu)
 * Japanese - Aaron van Geffen (AaronVanGeffen), Haruna Chinzei, Nick Hall (nickhall), (jhako), Harry Lam (daihakken)
 * Korean - Willem J. Lee (telk5093), (NeverDruid); small fixes: (kexplo)

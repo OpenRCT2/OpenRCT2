@@ -282,12 +282,12 @@ ResultWithMessage TrackDesign::CreateTrackDesignTrack(TrackDesignState& tds, con
                 location = station.exit;
             }
 
-            if (location.IsNull())
+            if (location.isNull())
             {
                 continue;
             }
 
-            CoordsXY mapLocation = location.ToCoordsXY();
+            CoordsXY mapLocation = location.toCoordsXY();
 
             TileElement* tileElement = MapGetFirstElementAt(mapLocation);
             if (tileElement == nullptr)
@@ -309,7 +309,7 @@ ResultWithMessage TrackDesign::CreateTrackDesignTrack(TrackDesignState& tds, con
 
             mapLocation -= tds.origin;
             // Rotate entrance coordinates backwards to the correct direction
-            auto rotatedMapLocation = TileCoordsXY(mapLocation.Rotate(0 - _saveDirection));
+            auto rotatedMapLocation = TileCoordsXY(mapLocation.rotate(0 - _saveDirection));
 
             z -= tds.origin.z;
             z /= kCoordsZStep;
@@ -391,12 +391,12 @@ ResultWithMessage TrackDesign::CreateTrackDesignMaze(TrackDesignState& tds, cons
     }
 
     auto location = ride.getStation().entrance;
-    if (location.IsNull())
+    if (location.isNull())
     {
         return { false, STR_TRACK_TOO_LARGE_OR_TOO_MUCH_SCENERY };
     }
 
-    CoordsXY entranceLoc = location.ToCoordsXY();
+    CoordsXY entranceLoc = location.toCoordsXY();
     auto tileElement = MapGetFirstElementAt(entranceLoc);
     do
     {
@@ -418,12 +418,12 @@ ResultWithMessage TrackDesign::CreateTrackDesignMaze(TrackDesignState& tds, cons
     entranceElements.push_back(mazeEntrance);
 
     location = ride.getStation().exit;
-    if (location.IsNull())
+    if (location.isNull())
     {
         return { false, STR_TRACK_TOO_LARGE_OR_TOO_MUCH_SCENERY };
     }
 
-    CoordsXY exitLoc = location.ToCoordsXY();
+    CoordsXY exitLoc = location.toCoordsXY();
     tileElement = MapGetFirstElementAt(exitLoc);
     if (tileElement == nullptr)
         return { false, STR_TRACK_TOO_LARGE_OR_TOO_MUCH_SCENERY };
@@ -524,7 +524,7 @@ ResultWithMessage TrackDesign::CreateTrackDesignScenery(TrackDesignState& tds)
         }
 
         const auto relativeMapPosition = scenery.loc - tds.origin;
-        const CoordsXY rotatedRelativeMapPos = relativeMapPosition.Rotate(0 - _saveDirection);
+        const CoordsXY rotatedRelativeMapPos = relativeMapPosition.rotate(0 - _saveDirection);
 
         if (rotatedRelativeMapPos.x > 127 * kCoordsXYStep || rotatedRelativeMapPos.y > 127 * kCoordsXYStep
             || rotatedRelativeMapPos.x < -126 * kCoordsXYStep || rotatedRelativeMapPos.y < -126 * kCoordsXYStep)
@@ -554,7 +554,7 @@ void TrackDesign::Serialise(DataSerialiser& stream)
     stream << DS_TAG(trackAndVehicle.rtdIndex);
     stream << DS_TAG(gameStateData.cost);
     stream << DS_TAG(operation.rideMode);
-    stream << DS_TAG(gameStateData.flags);
+    stream << DS_TAG(gameStateData.flags.holder);
     stream << DS_TAG(appearance.vehicleColourSettings);
     stream << DS_TAG(appearance.vehicleColours);
     stream << DS_TAG(appearance.stationObjectIdentifier);
@@ -1307,7 +1307,7 @@ static GameActions::Result TrackDesignPlaceAllScenery(
 
         for (const auto& scenery : sceneryList)
         {
-            auto mapCoord = CoordsXYZ{ CoordsXY(origin) + scenery.loc.Rotate(rotation), origin.z };
+            auto mapCoord = CoordsXYZ{ CoordsXY(origin) + scenery.loc.rotate(rotation), origin.z };
             TrackDesignUpdatePreviewBounds(tds, mapCoord);
 
             auto placementRes = TrackDesignPlaceSceneryElement(tds, mapCoord, mode, scenery, rotation, origin.z);
@@ -1341,8 +1341,8 @@ static std::optional<GameActions::Result> TrackDesignPlaceEntrances(
     for (const auto& entrance : td.entranceElements)
     {
         auto rotation = _currentTrackPieceDirection & 3;
-        CoordsXY entranceMapPos = entrance.location.ToCoordsXY();
-        auto rotatedEntranceMapPos = entranceMapPos.Rotate(rotation);
+        CoordsXY entranceMapPos = entrance.location.toCoordsXY();
+        auto rotatedEntranceMapPos = entranceMapPos.rotate(rotation);
         newCoords = { rotatedEntranceMapPos + tds.origin, newCoords.z };
 
         TrackDesignUpdatePreviewBounds(tds, newCoords);
@@ -1462,8 +1462,8 @@ static GameActions::Result TrackDesignPlaceMaze(
     for (const auto& maze_element : td.mazeElements)
     {
         uint8_t rotation = _currentTrackPieceDirection & 3;
-        CoordsXY mazeMapPos = maze_element.location.ToCoordsXY();
-        auto mapCoord = mazeMapPos.Rotate(rotation);
+        CoordsXY mazeMapPos = maze_element.location.toCoordsXY();
+        auto mapCoord = mazeMapPos.rotate(rotation);
         mapCoord += origin;
 
         TrackDesignUpdatePreviewBounds(tds, { mapCoord, origin.z });
@@ -1603,7 +1603,7 @@ static GameActions::Result TrackDesignPlaceRide(
                 for (uint8_t i = 0; i < ted.sequenceData.numSequences; i++)
                 {
                     const auto& trackBlock = ted.sequenceData.sequences[i].clearance;
-                    auto tile = CoordsXY{ newCoords } + CoordsXY{ trackBlock.x, trackBlock.y }.Rotate(rotation);
+                    auto tile = CoordsXY{ newCoords } + CoordsXY{ trackBlock.x, trackBlock.y }.rotate(rotation);
                     TrackDesignUpdatePreviewBounds(tds, { tile, newCoords.z });
                     TrackDesignAddSelectedTile(tile);
                 }
@@ -1678,7 +1678,7 @@ static GameActions::Result TrackDesignPlaceRide(
                 for (uint8_t i = 0; i < ted.sequenceData.numSequences; i++)
                 {
                     const auto& trackBlock = ted.sequenceData.sequences[i].clearance;
-                    auto tile = CoordsXY{ newCoords } + CoordsXY{ trackBlock.x, trackBlock.y }.Rotate(rotation);
+                    auto tile = CoordsXY{ newCoords } + CoordsXY{ trackBlock.x, trackBlock.y }.rotate(rotation);
                     if (!MapIsLocationValid(tile))
                     {
                         continue;
@@ -1719,7 +1719,7 @@ static GameActions::Result TrackDesignPlaceRide(
 
         const TrackCoordinates& track_coordinates = ted.coordinates;
         auto offsetAndRotatedTrack = CoordsXY{ newCoords }
-            + CoordsXY{ track_coordinates.x, track_coordinates.y }.Rotate(rotation);
+            + CoordsXY{ track_coordinates.x, track_coordinates.y }.rotate(rotation);
 
         newCoords = { offsetAndRotatedTrack, newCoords.z - track_coordinates.zBegin + track_coordinates.zEnd };
         rotation = (rotation + track_coordinates.rotationEnd - track_coordinates.rotationBegin) & 3;
@@ -1906,7 +1906,7 @@ static bool TrackDesignPlacePreview(
     TrackDesignState& tds, const TrackDesign& td, Ride** outRide, TrackDesignGameStateData& gameStateData, bool placeScenery)
 {
     *outRide = nullptr;
-    gameStateData.flags = 0;
+    gameStateData.flags.clearAll();
 
     auto& gameState = getGameState();
     auto& objManager = GetContext()->GetObjectManager();
@@ -1958,13 +1958,13 @@ static bool TrackDesignPlacePreview(
 
     if (tds.hasScenery)
     {
-        gameStateData.setFlag(TrackDesignGameStateFlag::hasScenery, true);
+        gameStateData.flags.set(TrackDesignGameStateFlag::hasScenery);
     }
 
     if (_trackDesignPlaceStateSceneryUnavailable)
     {
         placeScenery = false;
-        gameStateData.setFlag(TrackDesignGameStateFlag::sceneryUnavailable, true);
+        gameStateData.flags.set(TrackDesignGameStateFlag::sceneryUnavailable);
     }
 
     auto res = TrackDesignPlaceVirtual(
@@ -1976,11 +1976,11 @@ static bool TrackDesignPlacePreview(
     {
         if (entry_index == kObjectEntryIndexNull)
         {
-            gameStateData.setFlag(TrackDesignGameStateFlag::vehicleUnavailable, true);
+            gameStateData.flags.set(TrackDesignGameStateFlag::vehicleUnavailable);
         }
         else if (!RideEntryIsInvented(entry_index) && !getGameState().cheats.ignoreResearchStatus)
         {
-            gameStateData.setFlag(TrackDesignGameStateFlag::vehicleUnavailable, true);
+            gameStateData.flags.set(TrackDesignGameStateFlag::vehicleUnavailable);
         }
 
         _currentTrackPieceDirection = backup_rotation;
@@ -2085,12 +2085,14 @@ bool TrackDesignSceneryElement::operator!=(const TrackDesignSceneryElement& rhs)
  *
  *  rct2: 0x006D1EF0
  */
-void TrackDesignDrawPreview(TrackDesign& td, TrackDesignPreviewBuffer& pixels, bool placeScenery)
+TileCoordsXY TrackDesignDrawPreview(TrackDesign& td, TrackDesignPreviewBuffer& pixels, bool placeScenery, bool autoloadScenery)
 {
+    TileCoordsXY spaceRequired{};
+
     StashMap();
     TrackDesignPreviewClearMap();
 
-    if (gLegacyScene == LegacyScene::trackDesignsManager)
+    if (gLegacyScene == LegacyScene::trackDesignsManager || autoloadScenery)
     {
         TrackDesignLoadSceneryObjects(td);
     }
@@ -2103,7 +2105,8 @@ void TrackDesignDrawPreview(TrackDesign& td, TrackDesignPreviewBuffer& pixels, b
     {
         std::fill(std::begin(pixels), std::end(pixels), PaletteIndex::transparent);
         UnstashMap();
-        return;
+        spaceRequired.setNull();
+        return spaceRequired;
     }
     td.gameStateData = updatedGameStateData;
 
@@ -2113,6 +2116,8 @@ void TrackDesignDrawPreview(TrackDesign& td, TrackDesignPreviewBuffer& pixels, b
     int32_t size_x = tds.previewMax.x - tds.previewMin.x;
     int32_t size_y = tds.previewMax.y - tds.previewMin.y;
     int32_t size_z = tds.previewMax.z - tds.previewMin.z;
+
+    spaceRequired = TileCoordsXY(CoordsXY(size_x + kCoordsXYStep, size_y + kCoordsXYStep));
 
     // Special case for flat rides - Z-axis info is irrelevant
     // and must be zeroed out lest the preview be off-centre
@@ -2138,21 +2143,21 @@ void TrackDesignDrawPreview(TrackDesign& td, TrackDesignPreviewBuffer& pixels, b
         zoom_level = ZoomLevel{ 3 };
     }
 
-    size_x = zoom_level.ApplyTo(370);
-    size_y = zoom_level.ApplyTo(217);
+    size_x = zoom_level.ApplyTo(kTrackPreviewWidth);
+    size_y = zoom_level.ApplyTo(kTrackPreviewHeight);
 
     Viewport view;
-    view.width = 370;
-    view.height = 217;
+    view.width = kTrackPreviewWidth;
+    view.height = kTrackPreviewHeight;
     view.pos = { 0, 0 };
     view.zoom = zoom_level;
-    view.flags = VIEWPORT_FLAG_HIDE_BASE | VIEWPORT_FLAG_HIDE_ENTITIES;
+    view.flags = ViewportFlags(ViewportFlag::hideBase, ViewportFlag::hideEntities);
 
     RenderTarget rt;
     rt.x = 0;
     rt.y = 0;
-    rt.width = 370;
-    rt.height = 217;
+    rt.width = kTrackPreviewWidth;
+    rt.height = kTrackPreviewHeight;
     rt.pitch = 0;
     rt.bits = pixels.data();
 
@@ -2162,7 +2167,7 @@ void TrackDesignDrawPreview(TrackDesign& td, TrackDesignPreviewBuffer& pixels, b
     drawingEngine->BeginDraw();
 
     const ScreenCoordsXY offset = { size_x / 2, size_y / 2 };
-    for (Direction direction = 0; direction < kNumOrthogonalDirections; direction++)
+    for (Direction direction : kAllDirections)
     {
         view.viewPos = Translate3DTo2DWithZ(direction, centre) - offset;
         view.rotation = direction;
@@ -2175,6 +2180,8 @@ void TrackDesignDrawPreview(TrackDesign& td, TrackDesignPreviewBuffer& pixels, b
 
     ride->remove();
     UnstashMap();
+
+    return spaceRequired;
 }
 
 /**
@@ -2215,19 +2222,6 @@ bool TrackDesignAreEntranceAndExitPlaced()
 }
 
 #pragma endregion
-
-bool TrackDesignGameStateData::hasFlag(TrackDesignGameStateFlag flag) const
-{
-    return flags & EnumToFlag(flag);
-}
-
-void TrackDesignGameStateData::setFlag(TrackDesignGameStateFlag flag, bool on)
-{
-    if (on)
-        flags |= EnumToFlag(flag);
-    else
-        flags &= ~EnumToFlag(flag);
-}
 
 u8string trackDesignGetExtension(RCT12::TD46Version version)
 {

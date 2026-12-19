@@ -40,7 +40,7 @@ namespace OpenRCT2
 
     static constexpr uint32_t ComputeSpatialIndex(const CoordsXY& loc)
     {
-        if (loc.IsNull())
+        if (loc.isNull())
             return kSpatialIndexNullBucket;
 
         // NOTE: The input coordinate is rotated and can have negative components.
@@ -80,7 +80,7 @@ namespace OpenRCT2
     // TODO: make part of EntityList unit?
     uint16_t EntityRegistry::getEntityListCount(EntityType type)
     {
-        return static_cast<uint16_t>(gEntityLists[EnumValue(type)].size());
+        return static_cast<uint16_t>(_entityLists[EnumValue(type)].size());
     }
 
     // TODO: make part of EntityList unit?
@@ -112,12 +112,12 @@ namespace OpenRCT2
 
     const std::vector<EntityId>& EntityRegistry::getEntityTileList(const CoordsXY& spritePos)
     {
-        return gEntitySpatialIndex[ComputeSpatialIndex(spritePos)];
+        return _entitySpatialIndex[ComputeSpatialIndex(spritePos)];
     }
 
     void EntityRegistry::resetEntityLists()
     {
-        for (auto& list : gEntityLists)
+        for (auto& list : _entityLists)
         {
             list.clear();
         }
@@ -138,7 +138,7 @@ namespace OpenRCT2
 
     const std::list<EntityId>& EntityRegistry::getEntityList(const EntityType id)
     {
-        return gEntityLists[EnumValue(id)];
+        return _entityLists[EnumValue(id)];
     }
 
     /**
@@ -186,10 +186,11 @@ namespace OpenRCT2
      */
     void EntityRegistry::resetEntitySpatialIndices()
     {
-        for (auto& vec : gEntitySpatialIndex)
+        for (auto& vec : _entitySpatialIndex)
         {
             vec.clear();
         }
+        _entitySpatialDirty.clear();
         for (EntityId::UnderlyingType i = 0; i < kMaxEntities; i++)
         {
             auto* entity = getEntity(EntityId::FromUnderlying(i));
@@ -233,7 +234,7 @@ namespace OpenRCT2
 
     void EntityRegistry::addToEntityList(EntityBase& entity)
     {
-        auto& list = gEntityLists[EnumValue(entity.type)];
+        auto& list = _entityLists[EnumValue(entity.type)];
 
         // Entity list is sorted by id to prevent desyncs.
         Algorithm::sortedInsert(list, entity.id);
@@ -247,7 +248,7 @@ namespace OpenRCT2
 
     void EntityRegistry::removeFromEntityList(EntityBase& entity)
     {
-        auto& list = gEntityLists[EnumValue(entity.type)];
+        auto& list = _entityLists[EnumValue(entity.type)];
         auto ptr = Algorithm::binaryFind(std::begin(list), std::end(list), entity.id);
         if (ptr != std::end(list))
         {
@@ -366,7 +367,7 @@ namespace OpenRCT2
     {
         const auto newIndex = ComputeSpatialIndex(newLoc);
 
-        auto& spatialVector = gEntitySpatialIndex[newIndex];
+        auto& spatialVector = _entitySpatialIndex[newIndex];
 
         Algorithm::sortedInsert(spatialVector, entity.id);
 
@@ -377,7 +378,7 @@ namespace OpenRCT2
     {
         const auto currentIndex = GetSpatialIndex(entity);
 
-        auto& spatialVector = gEntitySpatialIndex[currentIndex];
+        auto& spatialVector = _entitySpatialIndex[currentIndex];
         auto index = Algorithm::binaryFind(std::begin(spatialVector), std::end(spatialVector), entity.id);
         if (index != std::end(spatialVector))
         {
@@ -404,18 +405,33 @@ namespace OpenRCT2
         }
     }
 
+    void EntityRegistry::markEntitySpatialIndexDirty(EntityBase& entity)
+    {
+        entity.spatialIndex |= kSpatialIndexDirtyMask;
+        _entitySpatialDirty.push_back(entity.id);
+    }
+
+    // Only the entities that changed tile since the last update: visiting every entity each tick
+    // reads all of them from memory, which on a large park costs more than the update itself.
     void EntityRegistry::updateEntitiesSpatialIndex()
     {
-        for (auto& entityList : gEntityLists)
+        // Take the list: updating can rebuild the whole index (resetEntitySpatialIndices), which
+        // clears it.
+        std::vector<EntityId> dirty;
+        dirty.swap(_entitySpatialDirty);
+        for (auto entityId : dirty)
         {
-            for (auto& entityId : entityList)
+            auto* entity = tryGetEntity(entityId);
+            if (entity != nullptr && entity->type != EntityType::null)
             {
-                auto* entity = tryGetEntity(entityId);
-                if (entity != nullptr && entity->type != EntityType::null)
-                {
-                    updateEntitySpatialIndex(*entity);
-                }
+                updateEntitySpatialIndex(*entity);
             }
+        }
+        // Keep the allocation for the next tick
+        dirty.clear();
+        if (_entitySpatialDirty.empty())
+        {
+            _entitySpatialDirty.swap(dirty);
         }
     }
 
@@ -530,7 +546,7 @@ void EntityBase::setLocation(const CoordsXYZ& newLocation)
         return;
     }
 
-    spatialIndex |= kSpatialIndexDirtyMask;
+    getGameState().entities.markEntitySpatialIndexDirty(*this);
 }
 
 static void EntitySetCoordinates(const CoordsXYZ& entityPos, EntityBase* entity)

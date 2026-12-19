@@ -58,10 +58,9 @@ namespace OpenRCT2
     {
         PROFILED_FUNCTION();
 
-        gInMapInitCode = true;
         gameState.currentTicks = 0;
 
-        MapInit(mapSize);
+        MapInit(mapSize, isInTrackDesignerOrManager() ? Drawing::Colour::darkBlue : Drawing::Colour::black);
         Park::Initialise(gameState.park, gameState);
         FinanceInit();
         BannerInit(gameState);
@@ -70,9 +69,7 @@ namespace OpenRCT2
         UpdateConsolidatedPatrolAreas();
         ResetDate();
         Weather::reset();
-        News::InitQueue(gameState);
-
-        gInMapInitCode = false;
+        News::InitQueue(gameState.park);
 
         gameState.nextGuestNumber = 1;
 
@@ -322,17 +319,17 @@ namespace OpenRCT2
         VehicleUpdateAll();
         gameState.entities.updateAllMiscEntities();
         Ride::updateAll();
+        auto& park = gameState.park;
 
         if (!isInEditorMode())
         {
-            auto& park = gameState.park;
             Park::Update(park, gameState);
         }
 
         ResearchUpdate();
         RideRating::UpdateAll();
         RideMeasurementsUpdate();
-        News::UpdateCurrentItem();
+        park.newsItems.updateActiveItem();
 
         MapAnimations::InvalidateAndUpdateAll();
         VehicleSoundsUpdate();

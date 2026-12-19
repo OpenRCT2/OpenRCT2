@@ -12,6 +12,8 @@
 #include <openrct2-ui/interface/ViewportQuery.h>
 #include <openrct2-ui/interface/Widget.h>
 #include <openrct2-ui/interface/Window.h>
+#include <openrct2-ui/widget/CheckboxWidget.h>
+#include <openrct2-ui/widget/TabWidget.h>
 #include <openrct2-ui/windows/Windows.h>
 #include <openrct2/Context.h>
 #include <openrct2/GameState.h>
@@ -35,6 +37,7 @@
 #include <openrct2/network/Network.h>
 #include <openrct2/object/ObjectManager.h>
 #include <openrct2/object/PeepAnimationsObject.h>
+#include <openrct2/peep/PeepActionFormat.h>
 #include <openrct2/peep/PeepAnimations.h>
 #include <openrct2/ui/WindowManager.h>
 #include <openrct2/windows/Intent.h>
@@ -87,9 +90,9 @@ namespace OpenRCT2::Ui::Windows
     static constexpr auto kMainStaffWidgets = makeWidgets(
         makeWindowShim(kWindowTitle, kWindowSize),
         makeWidget({ 0, 43 }, { 190, 137 }, WidgetType::resize, WindowColour::secondary),
-        makeTab({ 3, 17 }, STR_STAFF_OVERVIEW_TIP),
-        makeTab({ 34, 17 }, STR_STAFF_OPTIONS_TIP),
-        makeTab({ 65, 17 }, STR_STAFF_STATS_TIP)
+        Widgets::Tab({ 3, 17 }, STR_STAFF_OVERVIEW_TIP),
+        Widgets::Tab({ 34, 17 }, STR_STAFF_OPTIONS_TIP),
+        Widgets::Tab({ 65, 17 }, STR_STAFF_STATS_TIP)
     );
 
     static constexpr auto _staffOverviewWidgets = makeWidgets(
@@ -106,12 +109,12 @@ namespace OpenRCT2::Ui::Windows
     //0x9AF910
     static constexpr auto _staffOptionsWidgets = makeWidgets(
         kMainStaffWidgets,
-        makeWidget     ({      5,  50},                {180,  12}, WidgetType::checkbox,     WindowColour::secondary                                            ), // Checkbox 1
-        makeWidget     ({      5,  67},                {180,  12}, WidgetType::checkbox,     WindowColour::secondary                                            ), // Checkbox 2
-        makeWidget     ({      5,  84},                {180,  12}, WidgetType::checkbox,     WindowColour::secondary                                            ), // Checkbox 3
-        makeWidget     ({      5, 101},                {180,  12}, WidgetType::checkbox,     WindowColour::secondary                                            ), // Checkbox 4
-        makeWidget     ({      5,  50},                {180,  12}, WidgetType::dropdownMenu, WindowColour::secondary                                            ), // Costume Dropdown
-        makeWidget     ({kWindowSize.width - 17,  51}, { 11,  10}, WidgetType::button,       WindowColour::secondary, STR_DROPDOWN_GLYPH, STR_SELECT_COSTUME_TIP) // Costume Dropdown Button
+        Widgets::Checkbox({      5,  50},                {180,  12},                           WindowColour::secondary                                            ), // Checkbox 1
+        Widgets::Checkbox({      5,  67},                {180,  12},                           WindowColour::secondary                                            ), // Checkbox 2
+        Widgets::Checkbox({      5,  84},                {180,  12},                           WindowColour::secondary                                            ), // Checkbox 3
+        Widgets::Checkbox({      5, 101},                {180,  12},                           WindowColour::secondary                                            ), // Checkbox 4
+        makeWidget       ({      5,  50},                {180,  12}, WidgetType::dropdownMenu, WindowColour::secondary                                            ), // Costume Dropdown
+        makeWidget       ({kWindowSize.width - 17,  51}, { 11,  10}, WidgetType::button,       WindowColour::secondary, STR_DROPDOWN_GLYPH, STR_SELECT_COSTUME_TIP) // Costume Dropdown Button
     );
 
     // 0x9AF9F4
@@ -381,7 +384,7 @@ namespace OpenRCT2::Ui::Windows
                 {
                     _pickedPeepOldX = staff->x;
                     CoordsXYZ nullLoc{};
-                    nullLoc.SetNull();
+                    nullLoc.setNull();
                     GameActions::PeepPickupAction pickupAction{ GameActions::PeepPickupType::pickup,
                                                                 EntityId::FromUnderlying(number), nullLoc,
                                                                 Network::GetCurrentPlayerId() };
@@ -546,7 +549,7 @@ namespace OpenRCT2::Ui::Windows
             {
                 WindowDrawViewport(rt, *this);
 
-                if (viewport->flags & VIEWPORT_FLAG_SOUND_ON)
+                if (viewport->flags.has(ViewportFlag::soundOn))
                 {
                     GfxDrawSprite(rt, ImageId(SPR_HEARING_VIEWPORT), WindowGetViewportSoundIconPos(*this));
                 }
@@ -559,7 +562,7 @@ namespace OpenRCT2::Ui::Windows
                 return;
             }
             auto ft = Formatter();
-            staff->formatActionTo(ft);
+            formatPeepActionTo(*staff, ft);
             const auto& widget = widgets[WIDX_BTM_LABEL];
             auto screenPos = windowPos + ScreenCoordsXY{ widget.midX(), widget.top };
             int32_t widgetWidth = widget.width() - 1;
@@ -670,7 +673,7 @@ namespace OpenRCT2::Ui::Windows
             gMapSelectFlags.unset(MapSelectFlag::enable);
 
             auto mapCoords = FootpathGetCoordinatesFromPos({ screenCoords.x, screenCoords.y + 16 }, nullptr, nullptr);
-            if (!mapCoords.IsNull())
+            if (!mapCoords.isNull())
             {
                 gMapSelectFlags.set(MapSelectFlag::enable);
                 gMapSelectType = MapSelectType::full;
@@ -709,7 +712,7 @@ namespace OpenRCT2::Ui::Windows
             TileElement* tileElement;
             auto destCoords = FootpathGetCoordinatesFromPos({ screenCoords.x, screenCoords.y + 16 }, nullptr, &tileElement);
 
-            if (destCoords.IsNull())
+            if (destCoords.isNull())
                 return;
 
             GameActions::PeepPickupAction pickupAction{ GameActions::PeepPickupType::place,
@@ -1010,9 +1013,9 @@ namespace OpenRCT2::Ui::Windows
                 return;
             }
 
-            if (staff->windowInvalidateFlags & PEEP_INVALIDATE_STAFF_STATS)
+            if (staff->windowInvalidateFlags.has(PeepInvalidateFlag::staffStats))
             {
-                staff->windowInvalidateFlags &= ~PEEP_INVALIDATE_STAFF_STATS;
+                staff->windowInvalidateFlags.unset(PeepInvalidateFlag::staffStats);
                 invalidate();
             }
         }
@@ -1063,8 +1066,8 @@ namespace OpenRCT2::Ui::Windows
             bool listen = false;
             if (page == WINDOW_STAFF_OVERVIEW && newPage == WINDOW_STAFF_OVERVIEW && viewport != nullptr)
             {
-                viewport->flags ^= VIEWPORT_FLAG_SOUND_ON;
-                listen = (viewport->flags & VIEWPORT_FLAG_SOUND_ON) != 0;
+                viewport->flags.flip(ViewportFlag::soundOn);
+                listen = viewport->flags.has(ViewportFlag::soundOn);
             }
 
             // Skip setting page if we're already on this page, unless we're initialising the window
@@ -1086,7 +1089,7 @@ namespace OpenRCT2::Ui::Windows
             invalidate();
 
             if (listen && viewport != nullptr)
-                viewport->flags |= VIEWPORT_FLAG_SOUND_ON;
+                viewport->flags.set(ViewportFlag::soundOn);
         }
 
         void SetPressedTab()
@@ -1126,7 +1129,7 @@ namespace OpenRCT2::Ui::Windows
                 tempFocus = Focus(staff->id);
             }
 
-            uint16_t viewport_flags;
+            ViewportFlags viewport_flags;
 
             if (viewport != nullptr)
             {
@@ -1138,9 +1141,9 @@ namespace OpenRCT2::Ui::Windows
             }
             else
             {
-                viewport_flags = 0;
+                viewport_flags.clearAll();
                 if (Config::Get().general.alwaysShowGridlines)
-                    viewport_flags |= VIEWPORT_FLAG_GRIDLINES;
+                    viewport_flags.set(ViewportFlag::gridlines);
             }
 
             onPrepareDraw();

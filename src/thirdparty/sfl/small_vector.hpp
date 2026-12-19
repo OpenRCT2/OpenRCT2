@@ -21,22 +21,38 @@
 #ifndef SFL_SMALL_VECTOR_HPP_INCLUDED
 #define SFL_SMALL_VECTOR_HPP_INCLUDED
 
-#include <sfl/detail/container_compatible_range.hpp>
+#include <sfl/detail/algorithm/copy.hpp>
+#include <sfl/detail/algorithm/fill.hpp>
+#include <sfl/detail/algorithm/move.hpp>
+#include <sfl/detail/algorithm/move_backward.hpp>
+#include <sfl/detail/concepts/container_compatible_range.hpp>
+#include <sfl/detail/memory/allocate.hpp>
+#include <sfl/detail/memory/construct_at_a.hpp>
+#include <sfl/detail/memory/deallocate.hpp>
+#include <sfl/detail/memory/destroy_a.hpp>
+#include <sfl/detail/memory/destroy_at_a.hpp>
+#include <sfl/detail/memory/destroy_n_a.hpp>
+#include <sfl/detail/memory/to_address.hpp>
+#include <sfl/detail/memory/uninitialized_copy_a.hpp>
+#include <sfl/detail/memory/uninitialized_default_construct_n_a.hpp>
+#include <sfl/detail/memory/uninitialized_fill_a.hpp>
+#include <sfl/detail/memory/uninitialized_fill_n_a.hpp>
+#include <sfl/detail/memory/uninitialized_move_a.hpp>
+#include <sfl/detail/memory/uninitialized_move_if_noexcept_a.hpp>
+#include <sfl/detail/tags/from_range_t.hpp>
+#include <sfl/detail/type_traits/enable_if_t.hpp>
+#include <sfl/detail/type_traits/is_input_iterator.hpp>
+#include <sfl/detail/allocator_traits.hpp>
 #include <sfl/detail/cpp.hpp>
 #include <sfl/detail/exceptions.hpp>
-#include <sfl/detail/initialized_memory_algorithms.hpp>
 #include <sfl/detail/normal_iterator.hpp>
-#include <sfl/detail/tags.hpp>
-#include <sfl/detail/to_address.hpp>
-#include <sfl/detail/type_traits.hpp>
-#include <sfl/detail/uninitialized_memory_algorithms.hpp>
 
 #include <algorithm>        // copy, move, swap, swap_ranges
 #include <cstddef>          // size_t
 #include <initializer_list> // initializer_list
 #include <iterator>         // distance, next, reverse_iterator
 #include <limits>           // numeric_limits
-#include <memory>           // allocator, allocator_traits, pointer_traits
+#include <memory>           // allocator, pointer_traits
 #include <type_traits>      // is_same, is_nothrow_xxxxx
 #include <utility>          // forward, move, pair
 
@@ -51,16 +67,15 @@ class small_vector
 public:
 
     using allocator_type         = Allocator;
-    using allocator_traits       = std::allocator_traits<Allocator>;
     using value_type             = T;
-    using size_type              = typename allocator_traits::size_type;
-    using difference_type        = typename allocator_traits::difference_type;
+    using size_type              = typename sfl::dtl::allocator_traits<allocator_type>::size_type;
+    using difference_type        = typename sfl::dtl::allocator_traits<allocator_type>::difference_type;
     using reference              = T&;
     using const_reference        = const T&;
-    using pointer                = typename allocator_traits::pointer;
-    using const_pointer          = typename allocator_traits::const_pointer;
-    using iterator               = sfl::dtl::normal_iterator<pointer, small_vector>;
-    using const_iterator         = sfl::dtl::normal_iterator<const_pointer, small_vector>;
+    using pointer                = typename sfl::dtl::allocator_traits<allocator_type>::pointer;
+    using const_pointer          = typename sfl::dtl::allocator_traits<allocator_type>::const_pointer;
+    using iterator               = sfl::dtl::normal_iterator<pointer, false>;
+    using const_iterator         = sfl::dtl::normal_iterator<pointer, true>;
     using reverse_iterator       = std::reverse_iterator<iterator>;
     using const_reverse_iterator = std::reverse_iterator<const_iterator>;
 
@@ -98,7 +113,7 @@ private:
             , eos_(first_ + N)
         {}
 
-        ~data_base() noexcept
+        ~data_base()
         {}
 
         pointer internal_storage() noexcept
@@ -228,7 +243,7 @@ public:
     small_vector(const small_vector& other)
         : data_
         (
-            allocator_traits::select_on_container_copy_construction
+            sfl::dtl::allocator_traits<allocator_type>::select_on_container_copy_construction
             (
                 other.data_.ref_to_alloc()
             )
@@ -503,7 +518,7 @@ public:
     {
         return std::min<size_type>
         (
-            allocator_traits::max_size(data_.ref_to_alloc()),
+            sfl::dtl::allocator_traits<allocator_type>::max_size(data_.ref_to_alloc()),
             std::numeric_limits<difference_type>::max() / sizeof(value_type)
         );
     }
@@ -823,7 +838,7 @@ public:
 
         if (data_.last_ != data_.eos_)
         {
-            const pointer p1 = data_.first_ + std::distance(cbegin(), pos);
+            const pointer p1 = pos.base();
 
             if (p1 == data_.last_)
             {
@@ -1200,7 +1215,7 @@ public:
     {
         SFL_ASSERT(cbegin() <= pos && pos < cend());
 
-        const pointer p = data_.first_ + std::distance(cbegin(), pos);
+        const pointer p = pos.base();
 
         data_.last_ = sfl::dtl::move(p + 1, data_.last_, p);
 
@@ -1215,11 +1230,11 @@ public:
 
         if (first == last)
         {
-            return begin() + std::distance(cbegin(), first);
+            return iterator(first.base());
         }
 
-        const pointer p1 = data_.first_ + std::distance(cbegin(), first);
-        const pointer p2 = data_.first_ + std::distance(cbegin(), last);
+        const pointer p1 = first.base();
+        const pointer p2 = last.base();
 
         const pointer new_last = sfl::dtl::move(p2, data_.last_, p1);
 
@@ -1503,7 +1518,7 @@ public:
 
         SFL_ASSERT
         (
-            allocator_traits::propagate_on_container_swap::value ||
+            sfl::dtl::allocator_traits<allocator_type>::propagate_on_container_swap::value ||
             this->data_.ref_to_alloc() == other.data_.ref_to_alloc()
         );
 
@@ -1512,7 +1527,7 @@ public:
         // One allocator can safely destroy_a elements constructed by other
         // allocator regardless the two allocators compare equal or not.
 
-        if (allocator_traits::propagate_on_container_swap::value)
+        if (sfl::dtl::allocator_traits<allocator_type>::propagate_on_container_swap::value)
         {
             swap(this->data_.ref_to_alloc(), other.data_.ref_to_alloc());
         }
@@ -2137,7 +2152,7 @@ private:
     {
         if (this != &other)
         {
-            if (allocator_traits::propagate_on_container_copy_assignment::value)
+            if (sfl::dtl::allocator_traits<allocator_type>::propagate_on_container_copy_assignment::value)
             {
                 if (data_.ref_to_alloc() != other.data_.ref_to_alloc())
                 {
@@ -2157,7 +2172,7 @@ private:
 
     void assign_move(small_vector& other)
     {
-        if (allocator_traits::propagate_on_container_move_assignment::value)
+        if (sfl::dtl::allocator_traits<allocator_type>::propagate_on_container_move_assignment::value)
         {
             if (data_.ref_to_alloc() != other.data_.ref_to_alloc())
             {
@@ -2201,14 +2216,14 @@ private:
     {
         if (n == 0)
         {
-            return begin() + std::distance(cbegin(), pos);
+            return iterator(pos.base());
         }
 
         if (available() >= n)
         {
             const value_type tmp(value);
 
-            const pointer p1 = data_.first_ + std::distance(cbegin(), pos);
+            const pointer p1 = pos.base();
             const pointer p2 = p1 + n;
 
             if (p2 <= data_.last_)
@@ -2418,14 +2433,14 @@ private:
     {
         if (first == last)
         {
-            return begin() + std::distance(cbegin(), pos);
+            return iterator(pos.base());
         }
 
         const size_type n = std::distance(first, last);
 
         if (available() >= n)
         {
-            const pointer p1 = data_.first_ + std::distance(cbegin(), pos);
+            const pointer p1 = pos.base();
             const pointer p2 = p1 + n;
 
             if (p2 <= data_.last_)

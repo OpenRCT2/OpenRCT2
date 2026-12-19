@@ -19,10 +19,10 @@ namespace OpenRCT2
     struct ObjectRepositoryItem;
 
     // Current version that is saved.
-    constexpr uint32_t kParkFileCurrentVersion = 61;
+    constexpr uint32_t kParkFileCurrentVersion = 64;
 
     // The minimum version that is forwards compatible with the current version.
-    constexpr uint32_t kParkFileMinVersion = 57;
+    constexpr uint32_t kParkFileMinVersion = 64;
 
     // The minimum version that is backwards compatible with the current version.
     // If this is increased beyond 0, uncomment the checks in ParkFile.cpp and Context.cpp!
@@ -61,6 +61,9 @@ namespace OpenRCT2
     constexpr uint16_t kRevertToVanillaFairRidePriceCalculation = 58;
     constexpr uint16_t kParkFileVersionUprightQuarterHelices = 60;
     constexpr uint16_t kExtendedInvertedRollerCoasterVersion = 61;
+    constexpr uint16_t kColourableTerrainVersion = 62;
+    // Added 18 additional colours, including some removed colours from the RCT1 base game and betas.
+    constexpr uint16_t kExtendedColoursGoldVersion = 63;
 
     class ParkFileExporter
     {

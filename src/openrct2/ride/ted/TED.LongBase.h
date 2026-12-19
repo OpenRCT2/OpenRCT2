@@ -83,171 +83,95 @@ namespace OpenRCT2::TrackMetadata
         .blockedSegments = kFlatStraightBlockedSegments,
     };
 
-    static constexpr SequenceDescriptor kDown60ToFlatLongBaseSeq0 = {
-        .clearance = { 0, 0, 40, 48, { 0b1111, 0 }, {} },
-        .allowedWallEdges = 0b1010,
-        .flags = { SequenceFlag::hasHeightMarker },
-        .woodenSupports = { WoodenSupportSubType::neSw, WoodenSupportTransitionType::flatToUp60DegLongBaseSeq3 },
-        .metalSupports = { MetalSupportPlace::centre, true },
-        .extraSupportRotation = 2,
-        .blockedSegments = kFlatStraightBlockedSegments,
-    };
-
-    static constexpr SequenceDescriptor kDown60ToFlatLongBaseSeq1 = {
-        .clearance = { -32, 0, 16, 24, { 0b1111, 0 }, {} },
-        .allowedWallEdges = 0b1010,
-        .woodenSupports = { WoodenSupportSubType::neSw, WoodenSupportTransitionType::flatToUp60DegLongBaseSeq2 },
-        .metalSupports = { MetalSupportPlace::centre, true },
-        .extraSupportRotation = 2,
-        .blockedSegments = kFlatStraightBlockedSegments,
-    };
-
-    static constexpr SequenceDescriptor kDown60ToFlatLongBaseSeq2 = {
-        .clearance = { -64, 0, 0, 16, { 0b1111, 0 }, {} },
-        .allowedWallEdges = 0b1010,
-        .woodenSupports = { WoodenSupportSubType::neSw, WoodenSupportTransitionType::flatToUp60DegLongBaseSeq1 },
-        .metalSupports = { MetalSupportPlace::centre, true },
-        .extraSupportRotation = 2,
-        .blockedSegments = kFlatStraightBlockedSegments,
-    };
-
-    static constexpr SequenceDescriptor kDown60ToFlatLongBaseSeq3 = {
-        .clearance = { -96, 0, 0, 8, { 0b1111, 0 }, {} },
-        .allowedWallEdges = 0b1010,
-        .flags = { SequenceFlag::hasHeightMarker },
-        .woodenSupports = { WoodenSupportSubType::neSw, WoodenSupportTransitionType::flatToUp60DegLongBaseSeq0 },
-        .metalSupports = { MetalSupportPlace::centre, true },
-        .extraSupportRotation = 2,
-        .blockedSegments = kFlatStraightBlockedSegments,
-    };
-
-    static constexpr SequenceDescriptor kFlatToDown60LongBaseSeq0 = {
-        .clearance = { 0, 0, 80, 8, { 0b1111, 0 }, {} },
-        .allowedWallEdges = 0b1010,
-        .flags = { SequenceFlag::hasHeightMarker },
-        .woodenSupports = { WoodenSupportSubType::neSw, WoodenSupportTransitionType::up60DegToFlatLongBaseSeq3 },
-        .metalSupports = { MetalSupportPlace::centre, true },
-        .extraSupportRotation = 2,
-        .blockedSegments = kFlatStraightBlockedSegments,
-    };
-
-    static constexpr SequenceDescriptor kFlatToDown60LongBaseSeq1 = {
-        .clearance = { -32, 0, 64, 24, { 0b1111, 0 }, {} },
-        .allowedWallEdges = 0b1010,
-        .woodenSupports = { WoodenSupportSubType::neSw, WoodenSupportTransitionType::up60DegToFlatLongBaseSeq2 },
-        .metalSupports = { MetalSupportPlace::centre, true },
-        .extraSupportRotation = 2,
-        .blockedSegments = kFlatStraightBlockedSegments,
-    };
-
-    static constexpr SequenceDescriptor kFlatToDown60LongBaseSeq2 = {
-        .clearance = { -64, 0, 40, 48, { 0b1111, 0 }, {} },
-        .allowedWallEdges = 0b1010,
-        .woodenSupports = { WoodenSupportSubType::neSw, WoodenSupportTransitionType::up60DegToFlatLongBaseSeq1 },
-        .metalSupports = { MetalSupportPlace::centre, true },
-        .extraSupportRotation = 2,
-        .blockedSegments = kFlatStraightBlockedSegments,
-    };
-
-    static constexpr SequenceDescriptor kFlatToDown60LongBaseSeq3 = {
-        .clearance = { -96, 0, 0, 48, { 0b1111, 0 }, {} },
-        .allowedWallEdges = 0b1010,
-        .flags = { SequenceFlag::hasHeightMarker },
-        .woodenSupports = { WoodenSupportSubType::neSw, WoodenSupportTransitionType::up60DegToFlatLongBaseSeq0 },
-        .metalSupports = { MetalSupportPlace::centre, true },
-        .extraSupportRotation = 2,
-        .blockedSegments = kFlatStraightBlockedSegments,
-    };
-
     static constexpr SequenceDescriptor kDiagFlatToUp60LongBaseSeq0 = {
         .clearance = { 0, 0, 0, 0, { 0b1101, 0 }, {} },
         .allowedWallEdges = 0b0000,
         .flags = { SequenceFlag::hasHeightMarker },
         .blockedSegments = { {
-            EnumsToFlags(PS::right, PS::centre, PS::topRight, PS::bottomRight), // narrow
-            kSegmentsUnimplemented,                                             // inverted
-            kSegmentsUnimplemented,                                             // wide
+            { PS::right, PS::centre, PS::topRight, PS::bottomRight }, // narrow
+            kSegmentsUnimplemented,                                   // inverted
+            kSegmentsUnimplemented,                                   // wide
         } },
     };
     static constexpr SequenceDescriptor kDiagFlatToUp60LongBaseSeq1 = {
         .clearance = { 0, 32, 0, 16, { 0b0100, 0 }, {} },
         .allowedWallEdges = 0b0110,
         .blockedSegments = { {
-            EnumsToFlags(PS::top, PS::centre, PS::topLeft, PS::topRight), // narrow
-            kSegmentsUnimplemented,                                       // inverted
-            kSegmentsUnimplemented,                                       // wide
+            { PS::top, PS::centre, PS::topLeft, PS::topRight }, // narrow
+            kSegmentsUnimplemented,                             // inverted
+            kSegmentsUnimplemented,                             // wide
         } },
     };
     static constexpr SequenceDescriptor kDiagFlatToUp60LongBaseSeq2 = {
         .clearance = { -32, 0, 0, 16, { 0b0001, 0 }, {} },
         .allowedWallEdges = 0b1001,
         .blockedSegments = { {
-            EnumsToFlags(PS::bottom, PS::centre, PS::bottomLeft, PS::bottomRight), // narrow
-            kSegmentsUnimplemented,                                                // inverted
-            kSegmentsUnimplemented,                                                // wide
+            { PS::bottom, PS::centre, PS::bottomLeft, PS::bottomRight }, // narrow
+            kSegmentsUnimplemented,                                      // inverted
+            kSegmentsUnimplemented,                                      // wide
         } },
     };
     static constexpr SequenceDescriptor kDiagFlatToUp60LongBaseSeq3 = {
         .clearance = { -32, 32, 0, 32, { 0b1111, 0 }, {} },
         .allowedWallEdges = 0b0000,
         .blockedSegments = { {
-            EnumsToFlags(PS::left, PS::right, PS::centre, PS::topLeft, PS::topRight, PS::bottomLeft, PS::bottomRight), // narrow
-            kSegmentsUnimplemented, // inverted
-            kSegmentsUnimplemented, // wide
+            { PS::left, PS::right, PS::centre, PS::topLeft, PS::topRight, PS::bottomLeft, PS::bottomRight }, // narrow
+            kSegmentsUnimplemented,                                                                          // inverted
+            kSegmentsUnimplemented,                                                                          // wide
         } },
     };
     static constexpr SequenceDescriptor kDiagFlatToUp60LongBaseSeq4 = {
         .clearance = { -32, 64, 8, 40, { 0b0100, 0 }, {} },
         .allowedWallEdges = 0b0110,
         .blockedSegments = { {
-            EnumsToFlags(PS::top, PS::centre, PS::topLeft, PS::topRight), // narrow
-            kSegmentsUnimplemented,                                       // inverted
-            kSegmentsUnimplemented,                                       // wide
+            { PS::top, PS::centre, PS::topLeft, PS::topRight }, // narrow
+            kSegmentsUnimplemented,                             // inverted
+            kSegmentsUnimplemented,                             // wide
         } },
     };
     static constexpr SequenceDescriptor kDiagFlatToUp60LongBaseSeq5 = {
         .clearance = { -64, 32, 8, 40, { 0b0001, 0 }, {} },
         .allowedWallEdges = 0b1001,
         .blockedSegments = { {
-            EnumsToFlags(PS::bottom, PS::centre, PS::bottomLeft, PS::bottomRight), // narrow
-            kSegmentsUnimplemented,                                                // inverted
-            kSegmentsUnimplemented,                                                // wide
+            { PS::bottom, PS::centre, PS::bottomLeft, PS::bottomRight }, // narrow
+            kSegmentsUnimplemented,                                      // inverted
+            kSegmentsUnimplemented,                                      // wide
         } },
     };
     static constexpr SequenceDescriptor kDiagFlatToUp60LongBaseSeq6 = {
         .clearance = { -64, 64, 8, 64, { 0b1111, 0 }, {} },
         .allowedWallEdges = 0b0000,
         .blockedSegments = { {
-            EnumsToFlags(PS::left, PS::right, PS::centre, PS::topLeft, PS::topRight, PS::bottomLeft, PS::bottomRight), // narrow
-            kSegmentsUnimplemented, // inverted
-            kSegmentsUnimplemented, // wide
+            { PS::left, PS::right, PS::centre, PS::topLeft, PS::topRight, PS::bottomLeft, PS::bottomRight }, // narrow
+            kSegmentsUnimplemented,                                                                          // inverted
+            kSegmentsUnimplemented,                                                                          // wide
         } },
     };
     static constexpr SequenceDescriptor kDiagFlatToUp60LongBaseSeq7 = {
         .clearance = { -64, 96, 40, 88, { 0b0100, 0 }, {} },
         .allowedWallEdges = 0b0110,
         .blockedSegments = { {
-            EnumsToFlags(PS::top, PS::centre, PS::topLeft, PS::topRight), // narrow
-            kSegmentsUnimplemented,                                       // inverted
-            kSegmentsUnimplemented,                                       // wide
+            { PS::top, PS::centre, PS::topLeft, PS::topRight }, // narrow
+            kSegmentsUnimplemented,                             // inverted
+            kSegmentsUnimplemented,                             // wide
         } },
     };
     static constexpr SequenceDescriptor kDiagFlatToUp60LongBaseSeq8 = {
         .clearance = { -96, 64, 40, 88, { 0b0001, 0 }, {} },
         .allowedWallEdges = 0b1001,
         .blockedSegments = { {
-            EnumsToFlags(PS::bottom, PS::centre, PS::bottomLeft, PS::bottomRight), // narrow
-            kSegmentsUnimplemented,                                                // inverted
-            kSegmentsUnimplemented,                                                // wide
+            { PS::bottom, PS::centre, PS::bottomLeft, PS::bottomRight }, // narrow
+            kSegmentsUnimplemented,                                      // inverted
+            kSegmentsUnimplemented,                                      // wide
         } },
     };
     static constexpr SequenceDescriptor kDiagFlatToUp60LongBaseSeq9 = {
         .clearance = { -96, 96, 40, 104, { 0b0010, 0 }, {} },
         .allowedWallEdges = 0b0000,
         .blockedSegments = { {
-            EnumsToFlags(PS::left, PS::centre, PS::topLeft, PS::bottomLeft), // narrow
-            kSegmentsUnimplemented,                                          // inverted
-            kSegmentsUnimplemented,                                          // wide
+            { PS::left, PS::centre, PS::topLeft, PS::bottomLeft }, // narrow
+            kSegmentsUnimplemented,                                // inverted
+            kSegmentsUnimplemented,                                // wide
         } },
     };
     static constexpr SequenceDescriptor kDiagUp60ToFlatLongBaseSeq0 = {
@@ -255,90 +179,90 @@ namespace OpenRCT2::TrackMetadata
         .allowedWallEdges = 0b0000,
         .flags = { SequenceFlag::hasHeightMarker },
         .blockedSegments = { {
-            EnumsToFlags(PS::right, PS::centre, PS::topRight, PS::bottomRight), // narrow
-            kSegmentsUnimplemented,                                             // inverted
-            kSegmentsUnimplemented,                                             // wide
+            { PS::right, PS::centre, PS::topRight, PS::bottomRight }, // narrow
+            kSegmentsUnimplemented,                                   // inverted
+            kSegmentsUnimplemented,                                   // wide
         } },
     };
     static constexpr SequenceDescriptor kDiagUp60ToFlatLongBaseSeq1 = {
         .clearance = { 0, 32, 0, 72, { 0b0100, 0 }, {} },
         .allowedWallEdges = 0b0110,
         .blockedSegments = { {
-            EnumsToFlags(PS::top, PS::centre, PS::topLeft, PS::topRight), // narrow
-            kSegmentsUnimplemented,                                       // inverted
-            kSegmentsUnimplemented,                                       // wide
+            { PS::top, PS::centre, PS::topLeft, PS::topRight }, // narrow
+            kSegmentsUnimplemented,                             // inverted
+            kSegmentsUnimplemented,                             // wide
         } },
     };
     static constexpr SequenceDescriptor kDiagUp60ToFlatLongBaseSeq2 = {
         .clearance = { -32, 0, 0, 72, { 0b0001, 0 }, {} },
         .allowedWallEdges = 0b1001,
         .blockedSegments = { {
-            EnumsToFlags(PS::bottom, PS::centre, PS::bottomLeft, PS::bottomRight), // narrow
-            kSegmentsUnimplemented,                                                // inverted
-            kSegmentsUnimplemented,                                                // wide
+            { PS::bottom, PS::centre, PS::bottomLeft, PS::bottomRight }, // narrow
+            kSegmentsUnimplemented,                                      // inverted
+            kSegmentsUnimplemented,                                      // wide
         } },
     };
     static constexpr SequenceDescriptor kDiagUp60ToFlatLongBaseSeq3 = {
         .clearance = { -32, 32, 0, 80, { 0b1111, 0 }, {} },
         .allowedWallEdges = 0b0000,
         .blockedSegments = { {
-            EnumsToFlags(PS::left, PS::right, PS::centre, PS::topLeft, PS::topRight, PS::bottomLeft, PS::bottomRight), // narrow
-            kSegmentsUnimplemented, // inverted
-            kSegmentsUnimplemented, // wide
+            { PS::left, PS::right, PS::centre, PS::topLeft, PS::topRight, PS::bottomLeft, PS::bottomRight }, // narrow
+            kSegmentsUnimplemented,                                                                          // inverted
+            kSegmentsUnimplemented,                                                                          // wide
         } },
     };
     static constexpr SequenceDescriptor kDiagUp60ToFlatLongBaseSeq4 = {
         .clearance = { -32, 64, 56, 32, { 0b0100, 0 }, {} },
         .allowedWallEdges = 0b0110,
         .blockedSegments = { {
-            EnumsToFlags(PS::top, PS::centre, PS::topLeft, PS::topRight), // narrow
-            kSegmentsUnimplemented,                                       // inverted
-            kSegmentsUnimplemented,                                       // wide
+            { PS::top, PS::centre, PS::topLeft, PS::topRight }, // narrow
+            kSegmentsUnimplemented,                             // inverted
+            kSegmentsUnimplemented,                             // wide
         } },
     };
     static constexpr SequenceDescriptor kDiagUp60ToFlatLongBaseSeq5 = {
         .clearance = { -64, 32, 56, 32, { 0b0001, 0 }, {} },
         .allowedWallEdges = 0b1001,
         .blockedSegments = { {
-            EnumsToFlags(PS::bottom, PS::centre, PS::bottomLeft, PS::bottomRight), // narrow
-            kSegmentsUnimplemented,                                                // inverted
-            kSegmentsUnimplemented,                                                // wide
+            { PS::bottom, PS::centre, PS::bottomLeft, PS::bottomRight }, // narrow
+            kSegmentsUnimplemented,                                      // inverted
+            kSegmentsUnimplemented,                                      // wide
         } },
     };
     static constexpr SequenceDescriptor kDiagUp60ToFlatLongBaseSeq6 = {
         .clearance = { -64, 64, 56, 8, { 0b1111, 0 }, {} },
         .allowedWallEdges = 0b0000,
         .blockedSegments = { {
-            EnumsToFlags(PS::left, PS::right, PS::centre, PS::topLeft, PS::topRight, PS::bottomLeft, PS::bottomRight), // narrow
-            kSegmentsUnimplemented, // inverted
-            kSegmentsUnimplemented, // wide
+            { PS::left, PS::right, PS::centre, PS::topLeft, PS::topRight, PS::bottomLeft, PS::bottomRight }, // narrow
+            kSegmentsUnimplemented,                                                                          // inverted
+            kSegmentsUnimplemented,                                                                          // wide
         } },
     };
     static constexpr SequenceDescriptor kDiagUp60ToFlatLongBaseSeq7 = {
         .clearance = { -64, 96, 80, 8, { 0b0100, 0 }, {} },
         .allowedWallEdges = 0b0110,
         .blockedSegments = { {
-            EnumsToFlags(PS::top, PS::centre, PS::topLeft, PS::topRight), // narrow
-            kSegmentsUnimplemented,                                       // inverted
-            kSegmentsUnimplemented,                                       // wide
+            { PS::top, PS::centre, PS::topLeft, PS::topRight }, // narrow
+            kSegmentsUnimplemented,                             // inverted
+            kSegmentsUnimplemented,                             // wide
         } },
     };
     static constexpr SequenceDescriptor kDiagUp60ToFlatLongBaseSeq8 = {
         .clearance = { -96, 64, 80, 8, { 0b0001, 0 }, {} },
         .allowedWallEdges = 0b1001,
         .blockedSegments = { {
-            EnumsToFlags(PS::bottom, PS::centre, PS::bottomLeft, PS::bottomRight), // narrow
-            kSegmentsUnimplemented,                                                // inverted
-            kSegmentsUnimplemented,                                                // wide
+            { PS::bottom, PS::centre, PS::bottomLeft, PS::bottomRight }, // narrow
+            kSegmentsUnimplemented,                                      // inverted
+            kSegmentsUnimplemented,                                      // wide
         } },
     };
     static constexpr SequenceDescriptor kDiagUp60ToFlatLongBaseSeq9 = {
         .clearance = { -96, 96, 80, 8, { 0b0010, 0 }, {} },
         .allowedWallEdges = 0b0000,
         .blockedSegments = { {
-            EnumsToFlags(PS::left, PS::centre, PS::topLeft, PS::bottomLeft), // narrow
-            kSegmentsUnimplemented,                                          // inverted
-            kSegmentsUnimplemented,                                          // wide
+            { PS::left, PS::centre, PS::topLeft, PS::bottomLeft }, // narrow
+            kSegmentsUnimplemented,                                // inverted
+            kSegmentsUnimplemented,                                // wide
         } },
     };
     static constexpr SequenceDescriptor kDiagFlatToDown60LongBaseSeq0 = {
@@ -481,9 +405,7 @@ namespace OpenRCT2::TrackMetadata
         .flags = { TrackElementFlag::down },
         .definition = { TrackGroup::slopeSteepLong, TrackPitch::none, TrackPitch::down60, TrackRoll::none, TrackRoll::none, 0 },
         .verticalFactor = EvaluatorConst<160>,
-        .sequenceData = { 4,
-                          { kDown60ToFlatLongBaseSeq0, kDown60ToFlatLongBaseSeq1, kDown60ToFlatLongBaseSeq2,
-                            kDown60ToFlatLongBaseSeq3 } },
+        .sequenceData = kTEDFlatToUp60LongBase.sequenceData.rotate(2).offset({ -96, 0, 0 }).reverse({ 3, 2, 1, 0 }),
     };
 
     constexpr auto kTEDFlatToDown60LongBase = TrackElementDescriptor{
@@ -495,8 +417,6 @@ namespace OpenRCT2::TrackMetadata
         .flags = { TrackElementFlag::down, TrackElementFlag::startsAtHalfHeight },
         .definition = { TrackGroup::slopeSteepLong, TrackPitch::down60, TrackPitch::none, TrackRoll::none, TrackRoll::none, 0 },
         .verticalFactor = EvaluatorConst<-160>,
-        .sequenceData = { 4,
-                          { kFlatToDown60LongBaseSeq0, kFlatToDown60LongBaseSeq1, kFlatToDown60LongBaseSeq2,
-                            kFlatToDown60LongBaseSeq3 } },
+        .sequenceData = kTEDUp60ToFlatLongBase.sequenceData.rotate(2).offset({ -96, 0, 0 }).reverse({ 3, 2, 1, 0 }),
     };
 } // namespace OpenRCT2::TrackMetadata

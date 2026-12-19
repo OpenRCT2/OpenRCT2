@@ -313,8 +313,7 @@ namespace OpenRCT2::Scripting
                     }
                     catch (const std::exception&)
                     {
-                        JS_ThrowPlainError(ctx, "Unable to load park.");
-                        return JS_EXCEPTION;
+                        return JS_ThrowPlainError(ctx, "Unable to load park.");
                     }
                 }
             }
@@ -483,8 +482,7 @@ namespace OpenRCT2::Scripting
                 JS_FreeValue(ctx, element);
                 if (!command.has_value())
                 {
-                    JS_ThrowPlainError(ctx, "Invalid command");
-                    return JS_EXCEPTION;
+                    return JS_ThrowPlainError(ctx, "Invalid command");
                 }
                 commands.push_back(command.value());
             }
@@ -572,8 +570,7 @@ namespace OpenRCT2::Scripting
             {
                 if (!TitlePreviewSequence(*index))
                 {
-                    JS_ThrowPlainError(ctx, "Failed to load title sequence");
-                    return JS_EXCEPTION;
+                    return JS_ThrowPlainError(ctx, "Failed to load title sequence");
                 }
                 else if (gLegacyScene != LegacyScene::titleSequence)
                 {
@@ -597,8 +594,7 @@ namespace OpenRCT2::Scripting
                 }
                 catch (...)
                 {
-                    JS_ThrowPlainError(ctx, "Failed to seek");
-                    return JS_EXCEPTION;
+                    return JS_ThrowPlainError(ctx, "Failed to seek");
                 }
             }
             return JS_UNDEFINED;

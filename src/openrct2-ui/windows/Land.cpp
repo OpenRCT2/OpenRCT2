@@ -32,14 +32,19 @@
 #include <openrct2/object/TerrainEdgeObject.h>
 #include <openrct2/object/TerrainSurfaceObject.h>
 #include <openrct2/ui/WindowManager.h>
+#include <openrct2/world/Map.h>
 #include <openrct2/world/MapSelection.h>
+#include <openrct2/world/tile_element/SurfaceElement.h>
 
 using OpenRCT2::GameActions::CommandFlag;
 
 namespace OpenRCT2::Ui::Windows
 {
+    static Drawing::Colour _surfaceColour1 = Drawing::Colour::black;
+    static Drawing::Colour _edgeColour1 = Drawing::Colour::black;
+
     static constexpr StringId kWindowTitle = STR_LAND;
-    static constexpr ScreenSize kWindowSize = { 98, 160 };
+    static constexpr ScreenSize kWindowSize = { 98, 180 };
 
     enum WindowLandWidgetIdx : WidgetIndex
     {
@@ -48,11 +53,14 @@ namespace OpenRCT2::Ui::Windows
         WIDX_CLOSE,
         WIDX_MOUNTAINMODE,
         WIDX_PAINTMODE,
+        WIDX_PICKMODE,
         WIDX_PREVIEW,
         WIDX_DECREMENT,
         WIDX_INCREMENT,
         WIDX_FLOOR,
         WIDX_WALL,
+        WIDX_SURFACE_COLOUR_1,
+        WIDX_EDGE_COLOUR_1,
     };
 
     enum class SelectionMode
@@ -64,13 +72,16 @@ namespace OpenRCT2::Ui::Windows
     // clang-format off
     static constexpr auto window_land_widgets = makeWidgets(
         makeWindowShim(kWindowTitle, kWindowSize),
-        makeWidget     ({19,  19}, {24, 24}, WidgetType::flatBtn, WindowColour::secondary, ImageId(SPR_RIDE_CONSTRUCTION_SLOPE_UP), STR_ENABLE_MOUNTAIN_TOOL_TIP), // mountain mode
-        makeWidget     ({55,  19}, {24, 24}, WidgetType::flatBtn, WindowColour::secondary, ImageId(SPR_PAINTBRUSH),                 STR_DISABLE_ELEVATION),        // paint mode
-        makeWidget     ({27,  48}, {44, 32}, WidgetType::imgBtn,  WindowColour::primary  , ImageId(SPR_LAND_TOOL_SIZE_0),           kStringIdNone),                // preview box
-        makeRemapWidget({28,  49}, {16, 16}, WidgetType::trnBtn,  WindowColour::secondary, SPR_LAND_TOOL_DECREASE,                  STR_ADJUST_SMALLER_LAND_TIP),  // decrement size
-        makeRemapWidget({54,  63}, {16, 16}, WidgetType::trnBtn,  WindowColour::secondary, SPR_LAND_TOOL_INCREASE,                  STR_ADJUST_LARGER_LAND_TIP),   // increment size
-        makeWidget     ({ 2, 106}, {47, 36}, WidgetType::flatBtn, WindowColour::secondary, 0xFFFFFFFF,                              STR_CHANGE_BASE_LAND_TIP),     // floor texture
-        makeWidget     ({49, 106}, {47, 36}, WidgetType::flatBtn, WindowColour::secondary, 0xFFFFFFFF,                              STR_CHANGE_VERTICAL_LAND_TIP)  // wall texture
+        makeWidget     ({ 7,  19}, {24, 24}, WidgetType::flatBtn,   WindowColour::secondary, ImageId(SPR_RIDE_CONSTRUCTION_SLOPE_UP), STR_ENABLE_MOUNTAIN_TOOL_TIP), // mountain mode
+        makeWidget     ({37,  19}, {24, 24}, WidgetType::flatBtn,   WindowColour::secondary, ImageId(SPR_PAINTBRUSH),                 STR_DISABLE_ELEVATION),        // paint mode
+        makeWidget     ({67,  19}, {24, 24}, WidgetType::flatBtn,   WindowColour::secondary, ImageId(SPR_G2_EYEDROPPER),              STR_STYLE_EYEDROPPER_TIP),     // picker
+        makeWidget     ({27,  48}, {44, 32}, WidgetType::imgBtn,    WindowColour::primary,   ImageId(SPR_LAND_TOOL_SIZE_0),           kStringIdNone),                // preview box
+        makeRemapWidget({28,  49}, {16, 16}, WidgetType::trnBtn,    WindowColour::secondary, SPR_LAND_TOOL_DECREASE,                  STR_ADJUST_SMALLER_LAND_TIP),  // decrement size
+        makeRemapWidget({54,  63}, {16, 16}, WidgetType::trnBtn,    WindowColour::secondary, SPR_LAND_TOOL_INCREASE,                  STR_ADJUST_LARGER_LAND_TIP),   // increment size
+        makeWidget     ({ 2, 106}, {47, 36}, WidgetType::flatBtn,   WindowColour::secondary, 0xFFFFFFFF,                              STR_CHANGE_BASE_LAND_TIP),     // floor texture
+        makeWidget     ({49, 106}, {47, 36}, WidgetType::flatBtn,   WindowColour::secondary, 0xFFFFFFFF,                              STR_CHANGE_VERTICAL_LAND_TIP), // wall texture
+        makeWidget     ({20, 146}, {12, 12}, WidgetType::colourBtn, WindowColour::secondary, 0xFFFFFFFF,                              STR_SELECT_COLOUR),            // surface colour 1
+        makeWidget     ({67, 146}, {12, 12}, WidgetType::colourBtn, WindowColour::secondary, 0xFFFFFFFF,                              STR_SELECT_COLOUR)             // edge colour 1
     );
     // clang-format on
 
@@ -80,12 +91,16 @@ namespace OpenRCT2::Ui::Windows
         bool _landToolBlocked = false;
         bool _landToolMountainMode = false;
         bool _landToolPaintMode = false;
+        bool _landToolPickMode = false;
 
         money64 _landToolRaiseCost = kMoney64Undefined;
         money64 _landToolLowerCost = kMoney64Undefined;
 
         ObjectEntryIndex _selectedFloorTexture = 0;
         ObjectEntryIndex _selectedWallTexture = 0;
+
+        bool _surfaceColour1Enabled = false;
+        bool _edgeColour1Enabled = false;
 
         void InputSize()
         {
@@ -112,6 +127,9 @@ namespace OpenRCT2::Ui::Windows
 
             _selectedFloorTexture = LandTool::GetSurfaceStyleFromDropdownIndex(0);
             _selectedWallTexture = LandTool::GetEdgeStyleFromDropdownIndex(0);
+
+            LandTool::resetSurfaceColourSelection(_selectedFloorTexture, _surfaceColour1, _surfaceColour1Enabled);
+            LandTool::resetEdgeColourSelection(_selectedWallTexture, _edgeColour1, _edgeColour1Enabled);
         }
 
         void onClose() override
@@ -131,16 +149,30 @@ namespace OpenRCT2::Ui::Windows
                 case WIDX_MOUNTAINMODE:
                     _landToolMountainMode ^= 1;
                     _landToolPaintMode = false;
+                    _landToolPickMode = false;
                     invalidate();
                     break;
                 case WIDX_PAINTMODE:
                     _landToolMountainMode = false;
                     _landToolPaintMode ^= 1;
+                    _landToolPickMode = false;
+                    invalidate();
+                    break;
+                case WIDX_PICKMODE:
+                    _landToolPickMode ^= 1;
+                    gCurrentToolId = _landToolPickMode ? Tool::crosshair : Tool::digDown;
                     invalidate();
                     break;
                 case WIDX_PREVIEW:
                     InputSize();
                     break;
+            }
+
+            // Disable picking when interacting with any other terraforming widget
+            if (widgetIndex != WIDX_PICKMODE)
+            {
+                _landToolPickMode = false;
+                gCurrentToolId = Tool::digDown;
             }
         }
 
@@ -154,6 +186,14 @@ namespace OpenRCT2::Ui::Windows
                     break;
                 case WIDX_WALL:
                     LandTool::ShowEdgeStyleDropdown(this, widget, _selectedWallTexture);
+                    break;
+                case WIDX_SURFACE_COLOUR_1:
+                    WindowDropdownShowColour(
+                        this, widget, colours[1].withFlag(ColourFlag::translucent, true), _surfaceColour1, true);
+                    break;
+                case WIDX_EDGE_COLOUR_1:
+                    WindowDropdownShowColour(
+                        this, widget, colours[1].withFlag(ColourFlag::translucent, true), _edgeColour1, true);
                     break;
                 case WIDX_PREVIEW:
                     InputSize();
@@ -196,7 +236,12 @@ namespace OpenRCT2::Ui::Windows
                     else
                     {
                         gLandToolTerrainSurface = type;
-                        _selectedFloorTexture = type;
+                        if (_selectedFloorTexture != type)
+                        {
+                            _selectedFloorTexture = type;
+                            LandTool::resetSurfaceColourSelection(
+                                gLandToolTerrainSurface, _surfaceColour1, _surfaceColour1Enabled);
+                        }
                     }
                     invalidate();
                     break;
@@ -214,10 +259,32 @@ namespace OpenRCT2::Ui::Windows
                     else
                     {
                         gLandToolTerrainEdge = type;
-                        _selectedWallTexture = type;
+                        if (_selectedWallTexture != type)
+                        {
+                            _selectedWallTexture = type;
+                            LandTool::resetEdgeColourSelection(gLandToolTerrainEdge, _edgeColour1, _edgeColour1Enabled);
+                        }
                     }
                     invalidate();
                     break;
+                case WIDX_SURFACE_COLOUR_1:
+                {
+                    if (dropdownIndex == -1)
+                        break;
+
+                    _surfaceColour1 = ColourDropDownIndexToColour(dropdownIndex);
+                    invalidate();
+                    break;
+                }
+                case WIDX_EDGE_COLOUR_1:
+                {
+                    if (dropdownIndex == -1)
+                        break;
+
+                    _edgeColour1 = ColourDropDownIndexToColour(dropdownIndex);
+                    invalidate();
+                    break;
+                }
             }
         }
 
@@ -247,13 +314,22 @@ namespace OpenRCT2::Ui::Windows
 
         void onPrepareDraw() override
         {
-            setWidgetPressed(WIDX_FLOOR, gLandToolTerrainSurface != kObjectEntryIndexNull);
-            setWidgetPressed(WIDX_WALL, gLandToolTerrainEdge != kObjectEntryIndexNull);
+            auto surfaceButtonSelected = gLandToolTerrainSurface != kObjectEntryIndexNull;
+            auto edgeButtonSelected = gLandToolTerrainEdge != kObjectEntryIndexNull;
+            setWidgetPressed(WIDX_FLOOR, surfaceButtonSelected);
+            setWidgetPressed(WIDX_WALL, edgeButtonSelected);
             setWidgetPressed(WIDX_MOUNTAINMODE, _landToolMountainMode);
             setWidgetPressed(WIDX_PAINTMODE, _landToolPaintMode);
+            setWidgetPressed(WIDX_PICKMODE, _landToolPickMode);
+
+            widgets[WIDX_SURFACE_COLOUR_1].setVisible(_surfaceColour1Enabled && surfaceButtonSelected);
+            widgets[WIDX_EDGE_COLOUR_1].setVisible(_edgeColour1Enabled && edgeButtonSelected);
 
             // Update the preview image (for tool sizes up to 7)
             widgets[WIDX_PREVIEW].image = ImageId(LandTool::SizeToSpriteIndex(gLandToolSize));
+
+            widgets[WIDX_SURFACE_COLOUR_1].image = getColourButtonImage(_surfaceColour1);
+            widgets[WIDX_EDGE_COLOUR_1].image = getColourButtonImage(_edgeColour1);
         }
 
         void onDraw(Drawing::RenderTarget& rt) override
@@ -303,7 +379,6 @@ namespace OpenRCT2::Ui::Windows
                     ft.Add<money64>(_landToolLowerCost);
                     drawText(rt, screenCoords, STR_LOWER_COST_AMOUNT, ft, { TextAlignment::centre });
                 }
-                screenCoords.y += 50;
 
                 // Draw paint price
                 const bool mapCtrlPressed = GetInputManager().isModifierKeyPressed(ModifierKey::ctrl);
@@ -324,6 +399,7 @@ namespace OpenRCT2::Ui::Windows
 
                 if (price != 0)
                 {
+                    screenCoords.y = windowPos.y + height - 16;
                     auto ft = Formatter();
                     ft.Add<money64>(price);
                     drawText(rt, screenCoords, STR_COST_AMOUNT, ft, { TextAlignment::centre });
@@ -483,7 +559,7 @@ namespace OpenRCT2::Ui::Windows
             // Move to tool bottom left
             mapTile->x -= (tool_size - 1) * 16;
             mapTile->y -= (tool_size - 1) * 16;
-            mapTile = mapTile->ToTileStart();
+            mapTile = mapTile->toTileStart();
 
             if (gMapSelectPositionA.x != mapTile->x)
             {
@@ -521,7 +597,9 @@ namespace OpenRCT2::Ui::Windows
             switch (widgetIndex)
             {
                 case WIDX_BACKGROUND:
-                    if (_landToolPaintMode)
+                    if (_landToolPickMode)
+                        ToolUpdateLandPick(screenCoords);
+                    else if (_landToolPaintMode)
                         ToolUpdateLandPaint(screenCoords);
                     else
                         ToolUpdateLand(screenCoords);
@@ -534,11 +612,11 @@ namespace OpenRCT2::Ui::Windows
             switch (widgetIndex)
             {
                 case WIDX_BACKGROUND:
-                    if (gMapSelectFlags.has(MapSelectFlag::enable))
+                    if (!_landToolPickMode && gMapSelectFlags.has(MapSelectFlag::enable))
                     {
                         auto surfaceSetStyleAction = GameActions::SurfaceSetStyleAction(
                             { gMapSelectPositionA.x, gMapSelectPositionA.y, gMapSelectPositionB.x, gMapSelectPositionB.y },
-                            gLandToolTerrainSurface, gLandToolTerrainEdge);
+                            gLandToolTerrainSurface, gLandToolTerrainEdge, _surfaceColour1, _edgeColour1);
 
                         GameActions::Execute(&surfaceSetStyleAction, getGameState());
 
@@ -558,14 +636,45 @@ namespace OpenRCT2::Ui::Windows
             {
                 case WIDX_BACKGROUND:
                 {
+                    if (_landToolPickMode)
+                    {
+                        if (_landToolBlocked && gMapSelectFlags.has(MapSelectFlag::enable))
+                        {
+                            // While holding down mouse and dragging over terrain, continuously pick styles under pointer
+                            const auto surfaceElement = MapGetSurfaceElementAt(gMapSelectPositionA);
+                            if (surfaceElement)
+                            {
+                                // Update surface / floor style
+                                gLandToolTerrainSurface = surfaceElement->getSurfaceObjectIndex();
+                                _selectedFloorTexture = gLandToolTerrainSurface;
+                                LandTool::resetSurfaceColourSelection(
+                                    _selectedFloorTexture, _surfaceColour1, _surfaceColour1Enabled);
+                                if (_surfaceColour1Enabled)
+                                {
+                                    _surfaceColour1 = surfaceElement->getPrimarySurfaceColour();
+                                }
+
+                                // Update edge / wall style
+                                gLandToolTerrainEdge = surfaceElement->getEdgeObjectIndex();
+                                _selectedWallTexture = gLandToolTerrainEdge;
+                                LandTool::resetEdgeColourSelection(_selectedWallTexture, _edgeColour1, _edgeColour1Enabled);
+                                if (_edgeColour1Enabled)
+                                {
+                                    _edgeColour1 = surfaceElement->getPrimaryEdgeColour();
+                                }
+
+                                invalidate();
+                            }
+                        }
+                    }
                     // Custom setting to only change land style instead of raising or lowering land
-                    if (_landToolPaintMode)
+                    else if (_landToolPaintMode)
                     {
                         if (gMapSelectFlags.has(MapSelectFlag::enable))
                         {
                             auto surfaceSetStyleAction = GameActions::SurfaceSetStyleAction(
                                 { gMapSelectPositionA.x, gMapSelectPositionA.y, gMapSelectPositionB.x, gMapSelectPositionB.y },
-                                gLandToolTerrainSurface, gLandToolTerrainEdge);
+                                gLandToolTerrainSurface, gLandToolTerrainEdge, _surfaceColour1, _edgeColour1);
 
                             GameActions::Execute(&surfaceSetStyleAction, getGameState());
 
@@ -592,8 +701,10 @@ namespace OpenRCT2::Ui::Windows
             switch (widgetIndex)
             {
                 case WIDX_BACKGROUND:
+                    _landToolPickMode = false;
                     gMapSelectFlags.unset(MapSelectFlag::enable);
                     gCurrentToolId = Tool::digDown;
+                    invalidate();
                     break;
             }
         }
@@ -772,19 +883,19 @@ namespace OpenRCT2::Ui::Windows
                 case MapSelectType::edge2:
                     // Line
                     mapTile->y -= (tool_size - 1) * 16;
-                    mapTile->y = mapTile->ToTileStart().y;
+                    mapTile->y = mapTile->toTileStart().y;
                     break;
                 case MapSelectType::edge1:
                 case MapSelectType::edge3:
                     // Line
                     mapTile->x -= (tool_size - 1) * 16;
-                    mapTile->x = mapTile->ToTileStart().x;
+                    mapTile->x = mapTile->toTileStart().x;
                     break;
                 default:
                     // Move to tool bottom left
                     mapTile->x -= (tool_size - 1) * 16;
                     mapTile->y -= (tool_size - 1) * 16;
-                    mapTile = mapTile->ToTileStart();
+                    mapTile = mapTile->toTileStart();
                     break;
             }
 
@@ -847,6 +958,22 @@ namespace OpenRCT2::Ui::Windows
             }
         }
 
+        void ToolUpdateLandPick(const ScreenCoordsXY& screenPos)
+        {
+            // Get map coordinates from mouse x,y position
+            std::optional<CoordsXY> mapPos = ScreenPosToMapPos(screenPos, nullptr);
+
+            // Update selection
+            gMapSelectFlags.unset(MapSelectFlag::enable);
+            if (mapPos.has_value())
+            {
+                gMapSelectFlags.set(MapSelectFlag::enable);
+                gMapSelectPositionA = mapPos.value();
+                gMapSelectPositionB = mapPos.value();
+                gMapSelectType = MapSelectType::full;
+            }
+        }
+
         void DrawDropdownButtons(Drawing::RenderTarget& rt)
         {
             auto& objManager = GetContext()->GetObjectManager();
@@ -854,16 +981,14 @@ namespace OpenRCT2::Ui::Windows
             ImageId surfaceImage;
             if (surfaceObj != nullptr)
             {
-                surfaceImage = ImageId(surfaceObj->IconImageId);
-                if (surfaceObj->Colour != Drawing::kColourNull)
-                    surfaceImage = surfaceImage.WithPrimary(surfaceObj->Colour);
+                surfaceImage = ImageId(surfaceObj->IconImageId, surfaceObj->getPrimaryColour(_surfaceColour1));
             }
 
-            const auto edgeObj = objManager.GetLoadedObject<TerrainEdgeObject>(_selectedWallTexture);
+            const auto* edgeObj = objManager.GetLoadedObject<TerrainEdgeObject>(_selectedWallTexture);
             ImageId edgeImage;
             if (edgeObj != nullptr)
             {
-                edgeImage = ImageId(edgeObj->IconImageId);
+                edgeImage = ImageId(edgeObj->IconImageId, _edgeColour1);
             }
 
             DrawDropdownButton(rt, WIDX_FLOOR, surfaceImage);

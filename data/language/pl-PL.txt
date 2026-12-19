@@ -1157,7 +1157,6 @@ STR_1816    :Wybierz typ informacji wyświetlany na liście gości
 STR_1817    :({COMMA32})
 STR_1818    :{WINDOW_COLOUR_2}Wszyscy goście
 STR_1819    :{WINDOW_COLOUR_2}Wszyscy goście (pogrupowani)
-STR_1820    :{WINDOW_COLOUR_2}Goście {STRINGID}
 STR_1821    :{WINDOW_COLOUR_2}Goście którzy myślą {SMALLFONT}{STRINGID}
 STR_1822    :{WINDOW_COLOUR_2}Goście myślący o {POP16}{STRINGID}
 STR_1823    :Pokaż gości myślących o tej atrakcji
@@ -2447,9 +2446,6 @@ STR_5242    :Już istnieje taka nazwa motywu
 STR_5243    :Użyto nieprawidłowego znaku
 STR_5244    :Motywy
 STR_5245    :Górny pasek narzędzi
-STR_5246    :Dolny pasek narzędzi
-STR_5247    :Dolny pasek narzędzi generatora tras
-STR_5248    :Dolny pasek narzędzi generatora scenariuszy
 STR_5249    :Tytuł przycisku menu
 STR_5250    :Tytuł przycisku wyjścia
 STR_5251    :Tytuł przycisku opcji
@@ -2664,7 +2660,6 @@ STR_5561    :Nie udało się załadować języka
 STR_5562    :UWAGA!
 STR_5563    :Ta funkcja jest obecnie niestabilna, zachowaj szczególną ostrożność.
 STR_5566    :Hasło:
-STR_5567    :Rozgłoś
 STR_5568    :Wymagane hasło
 STR_5569    :Ten serwer wymaga hasła
 STR_5570    :Aktualizuj listę
@@ -2734,10 +2729,7 @@ STR_5637    :Nie można tego zrobić…
 STR_5638    :Odmowa dostępu
 STR_5639    :Pokaż listę graczy
 STR_5640    :Zarządzaj grupami
-STR_5641    :Domyślna grupa:
 STR_5642    :Grupa:
-STR_5643    :Dodaj grupę
-STR_5644    :Usuń grupę
 STR_5645    :Czat
 STR_5646    :Terraformuj
 STR_5647    :Przełącz pauzę
@@ -2768,7 +2760,6 @@ STR_5705    :Nie można ustawić tej grupy
 STR_5706    :Nie można usunąć grupy, do której należą gracze
 STR_5707    :Ta grupa nie może być modyfikowana
 STR_5708    :Nie można zmienić grupy do której należy host
-STR_5709    :Zmień nazwę grupy
 STR_5710    :Nazwa grupy
 STR_5711    :Wprowadź nową nazwę dla tej grupy:
 STR_5712    :Nie można edytować uprawnień których nie posiadasz
@@ -2777,7 +2768,7 @@ STR_5714    :Pokaż okno opcji
 STR_5715    :Nowa gra
 STR_5716    :Niedostępne w trybie wieloosobowym
 # Identyfikacja wersji klienta sieciowego w oknie listy serwerów
-STR_5717    :Wersja: {STRING}
+STR_5717    :Wersja: {BLACK}{STRING}
 STR_5718    :Wersja: {STRING}
 STR_5719    :Słonecznie
 STR_5720    :Częśc. pochmurnie
@@ -2841,7 +2832,6 @@ STR_5783    :{WINDOW_COLOUR_2}Scenariusz zablokowany
 STR_5784    :{BLACK}Aby odblokować ten scenariusz ukończ poprzedni.
 STR_5785    :Nie można zmienić nazwy grupy…
 STR_5786    :Nieprawidłowa nazwa grupy
-STR_5787    :{COMMA32} graczy online
 STR_5788    :Domyślny okres inspekcji:
 STR_5789    :Wyłącz efekt błyskawic
 STR_5790    :Mieszany styl płatności RCT1{NEWLINE}(np. jednoczesna odpłatność za wejście i atrakcję)
@@ -3178,7 +3168,6 @@ STR_6137    :OpenRCT2, darmowe i open-source’owe odtworzenie oraz rozszerzenie
 STR_6138    :OpenRCT2 to wynik pracy wielu autorów, pełną listę można znaleźć wybierając opcję „Współautorzy”. Po więcej informacji odwiedź: http://github.com/OpenRCT2/OpenRCT2
 STR_6139    :Wszystkie nazwy produktów i firm należą do ich właścicieli. Użycie ich nie oznacza powiązania z nimi ani ich poparcia.
 STR_6140    :Lista zmian…
-STR_6141    :Dolny pasek narzędziowy z RCT1
 STR_6142    :{WINDOW_COLOUR_2}Nazwa toru: {BLACK}{STRING}
 STR_6143    :{WINDOW_COLOUR_2}Typ przejażdżki: {BLACK}{STRINGID}
 STR_6144    :Pokaż odrysowane kafelki

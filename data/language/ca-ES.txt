@@ -1158,7 +1158,6 @@ STR_1816    :Seleccioneu el tipus d’informació per a mostrar en la llista de 
 STR_1817    :({COMMA32})
 STR_1818    :{WINDOW_COLOUR_2}Tots els visitants
 STR_1819    :{WINDOW_COLOUR_2}Tots els visitants (resum)
-STR_1820    :{WINDOW_COLOUR_2}Visitants {STRINGID}
 STR_1821    :{WINDOW_COLOUR_2}Visitants que pensen {SMALLFONT}{STRINGID}
 STR_1822    :{WINDOW_COLOUR_2}Visitants pensant en {POP16}{STRINGID}
 STR_1823    :Mostra els pensaments dels visitants sobre aquesta atracció
@@ -2452,9 +2451,6 @@ STR_5242    :Ja existeix un tema amb aquest nom.
 STR_5243    :S’empren caràcters no vàlids.
 STR_5244    :Temes
 STR_5245    :Barra d’eines superior
-STR_5246    :Barra d’eines inferior
-STR_5247    :Barra d’eines de l’editor de vies inferior
-STR_5248    :Barra d’eines de l’editor d’escenaris inferior
 STR_5249    :Botons del menú principal
 STR_5250    :Botó del títol de sortida
 STR_5251    :Botó del títol d’opcions
@@ -2669,7 +2665,6 @@ STR_5561    :L’idioma no s’ha pogut carregar.
 STR_5562    :Avís!
 STR_5563    :Aquesta funció actualment és inestable. Useu-la amb cautela.
 STR_5566    :Contrasenya:
-STR_5567    :Fes públic
 STR_5568    :Amb contrasenya
 STR_5569    :Aquest servidor requereix una contrasenya.
 STR_5570    :Busca servidors
@@ -2739,10 +2734,7 @@ STR_5637    :Això no es pot fer…
 STR_5638    :S’ha denegat el permís.
 STR_5639    :Mostra la llista de jugadors
 STR_5640    :Administra grups
-STR_5641    :Grup per defecte:
 STR_5642    :Grup
-STR_5643    :Afegeix grup
-STR_5644    :Treu grup
 STR_5645    :Xat
 STR_5646    :Modifica el terreny
 STR_5647    :Posa en pausa/Reprèn la partida
@@ -2773,7 +2765,6 @@ STR_5705    :No es pot afegir a aquest grup.
 STR_5706    :No es pot esborrar el grup mentre tingui jugadors.
 STR_5707    :Aquest grup no es pot modificar.
 STR_5708    :No es pot canviar el grup de l’amfitrió.
-STR_5709    :Canvia el nom del grup
 STR_5710    :Nom del grup
 STR_5711    :Escriviu el nom del grup:
 STR_5712    :No teniu permís per a modificar els permisos mateixos.
@@ -2782,7 +2773,7 @@ STR_5714    :Mostra la finestra d’opcions
 STR_5715    :Nova partida
 STR_5716    :No està permès en mode multijugador
 # For identifying client network version in server list window
-STR_5717    :Versió en xarxa: {STRING}
+STR_5717    :Versió en xarxa: {BLACK}{STRING}
 STR_5718    :Versió en xarxa: {STRING}
 STR_5719    :Cel descobert
 STR_5720    :Mig ennuvolat
@@ -2846,7 +2837,6 @@ STR_5783    :{WINDOW_COLOUR_2}Escenari blocat
 STR_5784    :{BLACK}Completeu els escenaris anteriors per a desblocar-lo.
 STR_5785    :No es pot canviar el nom del grup…
 STR_5786    :Nom del grup no vàlid
-STR_5787    :{COMMA32} jugadors connectats
 STR_5788    :Interval de revisió per defecte:
 STR_5789    :Desactiva els efectes de llamps
 STR_5790    :Activa l’estil de pagaments del RCT1{NEWLINE}(es podran editar tant els preus d’entrada al parc com el de les entrades a les atraccions).
@@ -3183,7 +3173,6 @@ STR_6137    :OpenRCT2, una recreació lliure i de codi obert d’una expansió d
 STR_6138    :L’OpenRCT2 és obra de molts autors. En trobareu una llista completa amb el botó «Col·laboradors». Per a més informació, visiteu http://github.com/OpenRCT2/OpenRCT2
 STR_6139    :Tots els noms de productes i de noms de companyies pertanyen als seus propietaris. L’ús d’aquests noms no n’implica cap tipus d’afiliació o promoció.
 STR_6140    :Registre de canvis…
-STR_6141    :Barra d’eines inferior del RCT1
 STR_6142    :{WINDOW_COLOUR_2}Nom de la via: {BLACK}{STRING}
 STR_6143    :{WINDOW_COLOUR_2}Tipus d’atracció: {BLACK}{STRINGID}
 STR_6144    :Mostra el redibuixat

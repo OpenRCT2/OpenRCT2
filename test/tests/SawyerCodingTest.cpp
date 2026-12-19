@@ -121,7 +121,7 @@ TEST_F(SawyerCodingTest, invalid1)
 {
     MemoryStream ms(invalid1, sizeof(invalid1));
     SawyerChunkReader reader(&ms);
-    std::shared_ptr<SawyerChunk> ptr;
+    std::unique_ptr<SawyerChunk> ptr;
     EXPECT_THROW(ptr = reader.ReadChunk(), SawyerChunkException);
 }
 
@@ -129,7 +129,7 @@ TEST_F(SawyerCodingTest, invalid2)
 {
     MemoryStream ms(invalid2, sizeof(invalid2));
     SawyerChunkReader reader(&ms);
-    std::shared_ptr<SawyerChunk> ptr;
+    std::unique_ptr<SawyerChunk> ptr;
     EXPECT_THROW(ptr = reader.ReadChunk(), SawyerChunkException);
 }
 
@@ -137,7 +137,7 @@ TEST_F(SawyerCodingTest, invalid3)
 {
     MemoryStream ms(invalid3, sizeof(invalid3));
     SawyerChunkReader reader(&ms);
-    std::shared_ptr<SawyerChunk> ptr;
+    std::unique_ptr<SawyerChunk> ptr;
     EXPECT_THROW(ptr = reader.ReadChunk(), SawyerChunkException);
 }
 
@@ -145,7 +145,7 @@ TEST_F(SawyerCodingTest, invalid4)
 {
     MemoryStream ms(invalid4, sizeof(invalid4));
     SawyerChunkReader reader(&ms);
-    std::shared_ptr<SawyerChunk> ptr;
+    std::unique_ptr<SawyerChunk> ptr;
     EXPECT_THROW(ptr = reader.ReadChunk(), SawyerChunkException);
 }
 
@@ -153,7 +153,7 @@ TEST_F(SawyerCodingTest, invalid5)
 {
     MemoryStream ms(invalid5, sizeof(invalid5));
     SawyerChunkReader reader(&ms);
-    std::shared_ptr<SawyerChunk> ptr;
+    std::unique_ptr<SawyerChunk> ptr;
     EXPECT_THROW(ptr = reader.ReadChunk(), SawyerChunkException);
 }
 
@@ -161,7 +161,7 @@ TEST_F(SawyerCodingTest, invalid6)
 {
     MemoryStream ms(invalid6, sizeof(invalid6));
     SawyerChunkReader reader(&ms);
-    std::shared_ptr<SawyerChunk> ptr;
+    std::unique_ptr<SawyerChunk> ptr;
     EXPECT_THROW(ptr = reader.ReadChunk(), SawyerChunkException);
 }
 
@@ -169,7 +169,7 @@ TEST_F(SawyerCodingTest, invalid7)
 {
     MemoryStream ms(invalid7, sizeof(invalid7));
     SawyerChunkReader reader(&ms);
-    std::shared_ptr<SawyerChunk> ptr;
+    std::unique_ptr<SawyerChunk> ptr;
     EXPECT_THROW(ptr = reader.ReadChunk(), SawyerChunkException);
 }
 
@@ -177,7 +177,7 @@ TEST_F(SawyerCodingTest, empty)
 {
     MemoryStream ms(empty, 0);
     SawyerChunkReader reader(&ms);
-    std::shared_ptr<SawyerChunk> ptr;
+    std::unique_ptr<SawyerChunk> ptr;
     EXPECT_THROW(ptr = reader.ReadChunk(), IOException);
 }
 

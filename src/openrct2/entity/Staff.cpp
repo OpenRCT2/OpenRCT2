@@ -31,6 +31,7 @@
 #include "../world/Footpath.h"
 #include "../world/Map.h"
 #include "../world/Scenery.h"
+#include "../world/TileElementsView.h"
 #include "../world/Wall.h"
 #include "../world/tile_element/EntranceElement.h"
 #include "../world/tile_element/PathElement.h"
@@ -146,24 +147,14 @@ namespace OpenRCT2
             }
 
             /* Search through all adjacent map elements */
-            TileElement* test_element = MapGetFirstElementAt(adjacPos);
-            if (test_element == nullptr)
-                return false;
             bool pathfound = false;
             bool widefound = false;
-            do
+            for (const auto* adjacentPathElement : TileElementsView<PathElement>(adjacPos))
             {
-                if (test_element->getType() != TileElementType::path)
-                {
-                    continue;
-                }
-
-                /* test_element is a path */
-                const auto* adjacentPathElement = test_element->asPath();
                 if (!FootpathIsZAndDirectionValid(*adjacentPathElement, adjacPos.z / kCoordsZStep, adjac_dir))
                     continue;
 
-                /* test_element is a connected path */
+                /* adjacentPathElement is a connected path */
                 if (!pathfound)
                 {
                     pathfound = true;
@@ -178,7 +169,7 @@ namespace OpenRCT2
                         widecount++;
                     }
                 }
-            } while (!(test_element++)->isLastForTile());
+            }
         }
 
         switch (total)
@@ -281,9 +272,9 @@ namespace OpenRCT2
 
     void Staff::setPatrolArea(const MapRange& range, bool value)
     {
-        for (int32_t yy = range.GetY1(); yy <= range.GetY2(); yy += kCoordsXYStep)
+        for (int32_t yy = range.getY1(); yy <= range.getY2(); yy += kCoordsXYStep)
         {
-            for (int32_t xx = range.GetX1(); xx <= range.GetX2(); xx += kCoordsXYStep)
+            for (int32_t xx = range.getX1(); xx <= range.getX2(); xx += kCoordsXYStep)
             {
                 setPatrolArea({ xx, yy }, value);
             }
@@ -339,16 +330,16 @@ namespace OpenRCT2
             return kInvalidDirection;
         }
 
-        auto litterTile = CoordsXY{ nearestLitter->x, nearestLitter->y }.ToTileStart();
+        auto litterTile = CoordsXY{ nearestLitter->x, nearestLitter->y }.toTileStart();
 
         if (!isLocationInPatrol(litterTile))
         {
             return kInvalidDirection;
         }
 
-        Direction nextDirection = DirectionFromTo(CoordsXY(x, y), litterTile.ToTileCentre());
+        Direction nextDirection = DirectionFromTo(CoordsXY(x, y), litterTile.toTileCentre());
 
-        CoordsXY nextTile = litterTile.ToTileStart() - CoordsDirectionDelta[nextDirection];
+        CoordsXY nextTile = litterTile.toTileStart() - CoordsDirectionDelta[nextDirection];
 
         int16_t nextZ = ((z + kCoordsZStep) & 0xFFF0) / kCoordsZStep;
 
@@ -365,7 +356,7 @@ namespace OpenRCT2
             }
         } while (!(tileElement++)->isLastForTile());
 
-        nextTile = CoordsXY(x, y).ToTileStart() + CoordsDirectionDelta[nextDirection];
+        nextTile = CoordsXY(x, y).toTileStart() + CoordsDirectionDelta[nextDirection];
 
         tileElement = MapGetFirstElementAt(nextTile);
         if (tileElement == nullptr)
@@ -635,12 +626,12 @@ namespace OpenRCT2
             && (ScenarioRand() & 1))
         {
             auto location = ride->getStation(currentRideStation).exit;
-            if (location.IsNull())
+            if (location.isNull())
             {
                 location = ride->getStation(currentRideStation).entrance;
             }
 
-            direction = DirectionFromTo(CoordsXY(x, y), location.ToCoordsXY());
+            direction = DirectionFromTo(CoordsXY(x, y), location.toCoordsXY());
         }
 
         return directionSurface(direction);
@@ -716,12 +707,12 @@ namespace OpenRCT2
             /* Find location of the exit for the target ride station
              * or if the ride has no exit, the entrance. */
             TileCoordsXYZD location = ride->getStation(currentRideStation).exit;
-            if (location.IsNull())
+            if (location.isNull())
             {
                 location = ride->getStation(currentRideStation).entrance;
 
                 // If no entrance is present either. This is an incorrect state.
-                if (location.IsNull())
+                if (location.isNull())
                 {
                     return mechanicDirectionPathRand(pathDirections);
                 }
@@ -918,14 +909,14 @@ namespace OpenRCT2
                     {
                         guest->happinessTarget = std::min(guest->happinessTarget + 4, kPeepMaxHappiness);
                         staffGuestsEntertained = AddClamp(staffGuestsEntertained, 1u);
-                        windowInvalidateFlags |= PEEP_INVALIDATE_STAFF_STATS;
+                        windowInvalidateFlags.set(PeepInvalidateFlag::staffStats);
                     }
                     else if (guest->state == PeepState::queuing)
                     {
                         guest->timeInQueue = std::max(0, guest->timeInQueue - 200);
                         guest->happinessTarget = std::min(guest->happinessTarget + 3, kPeepMaxHappiness);
                         staffGuestsEntertained = AddClamp(staffGuestsEntertained, 1u);
-                        windowInvalidateFlags |= PEEP_INVALIDATE_STAFF_STATS;
+                        windowInvalidateFlags.set(PeepInvalidateFlag::staffStats);
                     }
                 }
             }
@@ -1074,7 +1065,7 @@ namespace OpenRCT2
                 MapInvalidateTileZoom0({ nextLoc, surfaceElement->getBaseZ(), surfaceElement->getBaseZ() + 16 });
             }
             staffLawnsMown = AddClamp(staffLawnsMown, 1u);
-            windowInvalidateFlags |= PEEP_INVALIDATE_STAFF_STATS;
+            windowInvalidateFlags.set(PeepInvalidateFlag::staffStats);
         }
     }
 
@@ -1133,7 +1124,7 @@ namespace OpenRCT2
                 tile_element->asSmallScenery()->setAge(0);
                 MapInvalidateTileZoom0({ actionLoc, tile_element->getBaseZ(), tile_element->getClearanceZ() });
                 staffGardensWatered = AddClamp(staffGardensWatered, 1u);
-                windowInvalidateFlags |= PEEP_INVALIDATE_STAFF_STATS;
+                windowInvalidateFlags.set(PeepInvalidateFlag::staffStats);
             } while (!(tile_element++)->isLastForTile());
 
             stateReset();
@@ -1204,8 +1195,8 @@ namespace OpenRCT2
             }
 
             auto* pathAddEntry = tile_element->asPath()->getAdditionEntry();
-            if (!(pathAddEntry->flags & PATH_ADDITION_FLAG_IS_BIN) || tile_element->asPath()->isBroken()
-                || tile_element->asPath()->additionIsGhost())
+            if (pathAddEntry == nullptr || !pathAddEntry->flags.has(PathAdditionFlag::isBin)
+                || tile_element->asPath()->isBroken() || tile_element->asPath()->additionIsGhost())
             {
                 stateReset();
                 return;
@@ -1216,7 +1207,7 @@ namespace OpenRCT2
 
             MapInvalidateTileZoom0({ nextLoc, tile_element->getBaseZ(), tile_element->getClearanceZ() });
             staffBinsEmptied = AddClamp(staffBinsEmptied, 1u);
-            windowInvalidateFlags |= PEEP_INVALIDATE_STAFF_STATS;
+            windowInvalidateFlags.set(PeepInvalidateFlag::staffStats);
         }
     }
 
@@ -1235,7 +1226,7 @@ namespace OpenRCT2
             // Remove sick at this location
             Litter::removeAt(getLocation());
             staffLitterSwept = AddClamp(staffLitterSwept, 1u);
-            windowInvalidateFlags |= PEEP_INVALIDATE_STAFF_STATS;
+            windowInvalidateFlags.set(PeepInvalidateFlag::staffStats);
         }
         if (auto loc = updateAction(); loc.has_value())
         {
@@ -1269,7 +1260,7 @@ namespace OpenRCT2
             return;
         }
 
-        if (ride->getStation(currentRideStation).exit.IsNull())
+        if (ride->getStation(currentRideStation).exit.isNull())
         {
             ride->flags.unset(RideFlag::dueInspection);
             setState(PeepState::falling);
@@ -1323,7 +1314,7 @@ namespace OpenRCT2
 
             if (pathingResult & PATHING_RIDE_ENTRANCE)
             {
-                if (!ride->getStation(exitIndex).exit.IsNull())
+                if (!ride->getStation(exitIndex).exit.isNull())
                 {
                     return;
                 }
@@ -1428,7 +1419,7 @@ namespace OpenRCT2
 
             if (pathingResult & PATHING_RIDE_ENTRANCE)
             {
-                if (!ride->getStation(exitIndex).exit.IsNull())
+                if (!ride->getStation(exitIndex).exit.isNull())
                 {
                     return;
                 }
@@ -1485,43 +1476,30 @@ namespace OpenRCT2
 
             auto chosenLoc = CoordsXY{ nextLoc } + CoordsDirectionDelta[chosen_position];
 
-            TileElement* tile_element = MapGetFirstElementAt(chosenLoc);
-
-            // This seems to happen in some SV4 files.
-            if (tile_element == nullptr)
+            for (const auto* smallSceneryElement : TileElementsView<SmallSceneryElement>(chosenLoc))
             {
-                continue;
-            }
-
-            do
-            {
-                if (tile_element->getType() != TileElementType::smallScenery)
-                {
-                    continue;
-                }
-
-                auto z_diff = abs(nextLoc.z - tile_element->getBaseZ());
+                auto z_diff = abs(nextLoc.z - smallSceneryElement->getBaseZ());
 
                 if (z_diff >= 4 * kCoordsZStep)
                 {
                     continue;
                 }
 
-                auto* sceneryEntry = tile_element->asSmallScenery()->getEntry();
+                auto* sceneryEntry = smallSceneryElement->getEntry();
 
                 if (sceneryEntry == nullptr || !sceneryEntry->flags.has(SmallSceneryFlag::canBeWatered))
                 {
                     continue;
                 }
 
-                if (tile_element->asSmallScenery()->getAge() < kSceneryWitherAgeThreshold2)
+                if (smallSceneryElement->getAge() < kSceneryWitherAgeThreshold2)
                 {
                     if (chosen_position >= 4)
                     {
                         continue;
                     }
 
-                    if (tile_element->asSmallScenery()->getAge() < kSceneryWitherAgeThreshold1)
+                    if (smallSceneryElement->getAge() < kSceneryWitherAgeThreshold1)
                     {
                         continue;
                     }
@@ -1534,11 +1512,11 @@ namespace OpenRCT2
                 var37 = chosen_position;
 
                 subState = 0;
-                auto destination = kWateringUseOffsets[chosen_position] + getLocation().ToTileStart();
+                auto destination = kWateringUseOffsets[chosen_position] + getLocation().toTileStart();
                 setDestination(destination, 3);
 
                 return true;
-            } while (!(tile_element++)->isLastForTile());
+            }
         }
         return false;
     }
@@ -1574,7 +1552,7 @@ namespace OpenRCT2
         if (pathAddEntry == nullptr)
             return false;
 
-        if (!(pathAddEntry->flags & PATH_ADDITION_FLAG_IS_BIN))
+        if (!pathAddEntry->flags.has(PathAdditionFlag::isBin))
             return false;
 
         if (tileElement->asPath()->isBroken())
@@ -1605,7 +1583,7 @@ namespace OpenRCT2
         setState(PeepState::emptyingBin);
 
         subState = 0;
-        auto destination = BinUseOffsets[chosen_position] + getLocation().ToTileStart();
+        auto destination = BinUseOffsets[chosen_position] + getLocation().toTileStart();
         setDestination(destination, 3);
         return true;
     }
@@ -2024,7 +2002,7 @@ namespace OpenRCT2
             switch (subState)
             {
                 case PEEP_FIXING_ENTER_STATION:
-                    nextFlags &= ~PEEP_NEXT_FLAG_IS_SLOPED;
+                    nextFlags.unset(PeepNextFlag::isSloped);
                     progressToNextSubstate = updateFixingEnterStation(*ride);
                     break;
 
@@ -2277,7 +2255,7 @@ namespace OpenRCT2
             }
 
             auto stationPos = ride.getStation(currentRideStation).getStart();
-            if (stationPos.IsNull())
+            if (stationPos.isNull())
             {
                 return true;
             }
@@ -2364,7 +2342,7 @@ namespace OpenRCT2
             }
 
             auto stationPosition = ride.getStation(currentRideStation).getStart();
-            if (stationPosition.IsNull())
+            if (stationPosition.isNull())
             {
                 return true;
             }
@@ -2509,18 +2487,18 @@ namespace OpenRCT2
     {
         if (!firstRun)
         {
-            auto stationPosition = ride.getStation(currentRideStation).exit.ToCoordsXY();
-            if (stationPosition.IsNull())
+            auto stationPosition = ride.getStation(currentRideStation).exit.toCoordsXY();
+            if (stationPosition.isNull())
             {
-                stationPosition = ride.getStation(currentRideStation).entrance.ToCoordsXY();
+                stationPosition = ride.getStation(currentRideStation).entrance.toCoordsXY();
 
-                if (stationPosition.IsNull())
+                if (stationPosition.isNull())
                 {
                     return true;
                 }
             }
 
-            stationPosition = stationPosition.ToTileCentre();
+            stationPosition = stationPosition.toTileCentre();
 
             CoordsXY stationPlatformDirection = DirectionOffsets[peepDirection];
             stationPosition.x += stationPlatformDirection.x * 20;
@@ -2552,13 +2530,13 @@ namespace OpenRCT2
                 updateRideInspected(currentRide);
 
                 staffRidesInspected = AddClamp(staffRidesInspected, 1u);
-                windowInvalidateFlags |= PEEP_INVALIDATE_STAFF_STATS;
+                windowInvalidateFlags.set(PeepInvalidateFlag::staffStats);
                 ride.mechanicStatus = MechanicStatus::undefined;
                 return true;
             }
 
             staffRidesFixed = AddClamp(staffRidesFixed, 1u);
-            windowInvalidateFlags |= PEEP_INVALIDATE_STAFF_STATS;
+            windowInvalidateFlags.set(PeepInvalidateFlag::staffStats);
 
             orientation = peepDirection << 3;
             action = PeepActionType::staffAnswerCall2;
@@ -2589,19 +2567,19 @@ namespace OpenRCT2
     {
         if (!firstRun)
         {
-            auto exitPosition = ride.getStation(currentRideStation).exit.ToCoordsXY();
-            if (exitPosition.IsNull())
+            auto exitPosition = ride.getStation(currentRideStation).exit.toCoordsXY();
+            if (exitPosition.isNull())
             {
-                exitPosition = ride.getStation(currentRideStation).entrance.ToCoordsXY();
+                exitPosition = ride.getStation(currentRideStation).entrance.toCoordsXY();
 
-                if (exitPosition.IsNull())
+                if (exitPosition.isNull())
                 {
                     setState(PeepState::falling);
                     return false;
                 }
             }
 
-            exitPosition = exitPosition.ToTileCentre();
+            exitPosition = exitPosition.toTileCentre();
 
             CoordsXY ebx_direction = DirectionOffsets[peepDirection];
             exitPosition.x -= ebx_direction.x * 19;

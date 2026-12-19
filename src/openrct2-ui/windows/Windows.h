@@ -131,9 +131,8 @@ namespace OpenRCT2::Ui::Windows
     void WindowFootpathKeyboardShortcutDemolishCurrent();
     bool WindowFootpathSelectDefault();
 
-    // GameBottomToolbar
-    WindowBase* GameBottomToolbarOpen();
-    void WindowGameBottomToolbarInvalidateNewsItem();
+    // GameStatusBar
+    WindowBase* gameStatusBarOpen();
 
     // Guest
     WindowBase* GuestOpen(Peep* peep);
@@ -188,12 +187,15 @@ namespace OpenRCT2::Ui::Windows
 
     // NewRide
     WindowBase* NewRideOpen();
-    WindowBase* NewRideOpenResearch();
     void WindowNewRideInitVars();
     void WindowNewRideFocus(RideSelection rideItem);
 
     // News
     WindowBase* NewsOpen();
+
+    // NewsTicker
+    WindowBase* newsTickerOpen();
+    void newsTickerInvalidateNewsItem();
 
     // NetworkStatus
     WindowBase* NetworkStatusOpen(const std::string& text, CloseCallback onClose);
@@ -238,14 +240,6 @@ namespace OpenRCT2::Ui::Windows
 
     // Research
     WindowBase* ResearchOpen();
-    void WindowResearchDevelopmentMouseUp(WidgetIndex widgetIndex, WidgetIndex baseWidgetIndex);
-    void WindowResearchDevelopmentPrepareDraw(WindowBase* w, WidgetIndex baseWidgetIndex);
-    void WindowResearchDevelopmentDraw(WindowBase* w, Drawing::RenderTarget& rt, WidgetIndex baseWidgetIndex);
-    void WindowResearchFundingMouseDown(WindowBase* w, WidgetIndex widgetIndex, WidgetIndex baseWidgetIndex);
-    void WindowResearchFundingMouseUp(WidgetIndex widgetIndex, WidgetIndex baseWidgetIndex);
-    void WindowResearchFundingDropdown(WidgetIndex widgetIndex, int32_t selectedIndex, WidgetIndex baseWidgetIndex);
-    void WindowResearchFundingPrepareDraw(WindowBase* w, WidgetIndex baseWidgetIndex);
-    void WindowResearchFundingDraw(WindowBase* w, Drawing::RenderTarget& rt);
 
     // Ride
     WindowBase* RideMainOpen(const Ride& ride);

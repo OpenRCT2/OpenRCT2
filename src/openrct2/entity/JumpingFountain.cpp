@@ -15,6 +15,7 @@
 #include "../scenario/Scenario.h"
 #include "../world/Location.hpp"
 #include "../world/Map.h"
+#include "../world/TileElementsView.h"
 #include "../world/tile_element/PathElement.h"
 #include "EntityRegistry.h"
 
@@ -98,7 +99,7 @@ namespace OpenRCT2
         {
             case Pattern::cyclicSquares:
                 // 0, 1, 2, 3
-                for (int32_t i = 0; i < kNumOrthogonalDirections; i++)
+                for (Direction i : kAllDirections)
                 {
                     create(
                         newType, { newLoc + _fountainDirectionsPositive[i], newZ }, _fountainDirections[i],
@@ -252,29 +253,25 @@ namespace OpenRCT2
 
     bool JumpingFountain::isJumpingFountain(const JumpingFountainType newType, const CoordsXYZ& newLoc)
     {
-        const int32_t pathAdditionFlagMask = newType == JumpingFountainType::snow ? PATH_ADDITION_FLAG_JUMPING_FOUNTAIN_SNOW
-                                                                                  : PATH_ADDITION_FLAG_JUMPING_FOUNTAIN_WATER;
+        const PathAdditionFlag jumpingFountainFlag = newType == JumpingFountainType::snow
+            ? PathAdditionFlag::jumpingFountainSnow
+            : PathAdditionFlag::jumpingFountainWater;
 
-        TileElement* tileElement = MapGetFirstElementAt(newLoc);
-        if (tileElement == nullptr)
-            return false;
-        do
+        for (const auto* pathElement : TileElementsView<PathElement>(newLoc))
         {
-            if (tileElement->getType() != TileElementType::path)
+            if (pathElement->getBaseZ() != newLoc.z)
                 continue;
-            if (tileElement->getBaseZ() != newLoc.z)
+            if (pathElement->additionIsGhost())
                 continue;
-            if (tileElement->asPath()->additionIsGhost())
-                continue;
-            if (!tileElement->asPath()->hasAddition())
+            if (!pathElement->asPath()->hasAddition())
                 continue;
 
-            auto* pathAdditionEntry = tileElement->asPath()->getAdditionEntry();
-            if (pathAdditionEntry != nullptr && pathAdditionEntry->flags & pathAdditionFlagMask)
+            auto* pathAdditionEntry = pathElement->getAdditionEntry();
+            if (pathAdditionEntry != nullptr && pathAdditionEntry->flags.has(jumpingFountainFlag))
             {
                 return true;
             }
-        } while (!(tileElement++)->isLastForTile());
+        }
 
         return false;
     }

@@ -12,6 +12,8 @@
 #include <openrct2-ui/interface/LandTool.h>
 #include <openrct2-ui/interface/Widget.h>
 #include <openrct2-ui/interface/Window.h>
+#include <openrct2-ui/widget/CheckboxWidget.h>
+#include <openrct2-ui/widget/TabWidget.h>
 #include <openrct2-ui/windows/Windows.h>
 #include <openrct2/Context.h>
 #include <openrct2/SpriteIds.h>
@@ -19,6 +21,7 @@
 #include <openrct2/core/FileSystem.hpp>
 #include <openrct2/core/UnitConversion.h>
 #include <openrct2/drawing/ColourMap.h>
+#include <openrct2/drawing/Drawing.Screen.h>
 #include <openrct2/drawing/Drawing.h>
 #include <openrct2/drawing/Text.h>
 #include <openrct2/localisation/Formatter.h>
@@ -92,6 +95,8 @@ namespace OpenRCT2::Ui::Windows
         WIDX_HEIGHTMAP_HIGH_DOWN,
         WIDX_FLOOR_TEXTURE,
         WIDX_WALL_TEXTURE,
+        WIDX_SURFACE_COLOUR_1,
+        WIDX_EDGE_COLOUR_1,
         WIDX_RANDOM_TERRAIN,
         WIDX_HEIGHTMAP_SMOOTH_TILE_EDGES,
 
@@ -121,10 +126,10 @@ namespace OpenRCT2::Ui::Windows
         return makeWidgets(
             makeWindowShim(title, kWindowSize),
             makeWidget({   0, 43 }, { kWindowSize.width, 177 }, WidgetType::resize, WindowColour::secondary),
-            makeTab   ({   3, 17 }),
-            makeTab   ({  34, 17 }),
-            makeTab   ({  65, 17 }),
-            makeTab   ({  96, 17 }),
+            Widgets::Tab({  3, 17 }),
+            Widgets::Tab({ 34, 17 }),
+            Widgets::Tab({ 65, 17 }),
+            Widgets::Tab({ 96, 17 }),
             makeWidget({ 185, 200 }, { 109, 14 }, WidgetType::button, WindowColour::secondary, STR_MAPGEN_ACTION_GENERATE)
         );
     };
@@ -142,8 +147,8 @@ namespace OpenRCT2::Ui::Windows
 
         makeWidget                ({  5,  90+8}, {290, 88}, WidgetType::groupbox, WindowColour::secondary, STR_MAPGEN_SELECT_HEIGHTMAP), // WIDX_HEIGHTMAP_GROUP
         makeWidget                ({223, 107+8}, { 65, 14}, WidgetType::button,   WindowColour::secondary, STR_BROWSE                 ), // WIDX_HEIGHTMAP_BROWSE
-        makeWidget                ({ 10, 125+8}, {150, 12}, WidgetType::checkbox, WindowColour::secondary, STR_MAPGEN_NORMALIZE       ), // WIDX_HEIGHTMAP_NORMALIZE
-        makeWidget                ({ 10, 141+8}, {150, 12}, WidgetType::checkbox, WindowColour::secondary, STR_MAPGEN_SMOOTH_HEIGHTMAP), // WIDX_HEIGHTMAP_SMOOTH_HEIGHTMAP
+        Widgets::Checkbox         ({ 10, 125+8}, {150, 12},                       WindowColour::secondary, STR_MAPGEN_NORMALIZE       ), // WIDX_HEIGHTMAP_NORMALIZE
+        Widgets::Checkbox         ({ 10, 141+8}, {150, 12},                       WindowColour::secondary, STR_MAPGEN_SMOOTH_HEIGHTMAP), // WIDX_HEIGHTMAP_SMOOTH_HEIGHTMAP
         makeHoldableSpinnerWidgets({179, 157+8}, {109, 14}, WidgetType::spinner,  WindowColour::secondary                             )  // WIDX_HEIGHTMAP_STRENGTH{,_UP,_DOWN}
     );
 
@@ -153,19 +158,21 @@ namespace OpenRCT2::Ui::Windows
         makeHoldableSpinnerWidgets({179,  70}, {109, 14}, WidgetType::spinner,  WindowColour::secondary                                  ), // WIDX_HEIGHTMAP_HIGH{,_UP,_DOWN}
         makeWidget        ({179,  88}, { 47, 36}, WidgetType::flatBtn,  WindowColour::secondary, 0xFFFFFFFF, STR_CHANGE_BASE_LAND_TIP    ),
         makeWidget        ({236,  88}, { 47, 36}, WidgetType::flatBtn,  WindowColour::secondary, 0xFFFFFFFF, STR_CHANGE_VERTICAL_LAND_TIP),
-        makeWidget        ({ 10, 106}, {150, 12}, WidgetType::checkbox, WindowColour::secondary, STR_MAPGEN_OPTION_RANDOM_TERRAIN        ),
-        makeWidget        ({ 10, 122}, {150, 12}, WidgetType::checkbox, WindowColour::secondary, STR_MAPGEN_SMOOTH_TILE                  )  // WIDX_HEIGHTMAP_SMOOTH_TILE_EDGES
+        makeWidget        ({197, 128}, {12, 12}, WidgetType::colourBtn, WindowColour::secondary, 0xFFFFFFFF,                              STR_SELECT_COLOUR), // surface colour 1
+        makeWidget        ({254, 128}, {12, 12}, WidgetType::colourBtn, WindowColour::secondary, 0xFFFFFFFF,                              STR_SELECT_COLOUR), // edge colour 1
+        Widgets::Checkbox ({ 10, 106}, {150, 12},                       WindowColour::secondary, STR_MAPGEN_OPTION_RANDOM_TERRAIN        ),
+        Widgets::Checkbox ({ 10, 122}, {150, 12},                       WindowColour::secondary, STR_MAPGEN_SMOOTH_TILE                  )  // WIDX_HEIGHTMAP_SMOOTH_TILE_EDGES
     );
 
     static constexpr auto kWaterWidgets = makeWidgets(
         makeMapGenWidgets(STR_MAPGEN_CAPTION_WATER),
         makeHoldableSpinnerWidgets({179,  52}, {109, 14}, WidgetType::spinner,  WindowColour::secondary                          ), // NB: 3 widgets
-        makeWidget                ({ 10,  70}, {255, 12}, WidgetType::checkbox, WindowColour::secondary, STR_BEACHES_WATER_BODIES)
+        Widgets::Checkbox         ({ 10,  70}, {255, 12},                       WindowColour::secondary, STR_BEACHES_WATER_BODIES)
     );
 
     static constexpr auto kForestsWidgets = makeWidgets(
         makeMapGenWidgets(STR_MAPGEN_CAPTION_FORESTS),
-        makeWidget                ({ 10,  52}, {255, 12}, WidgetType::checkbox, WindowColour::secondary, STR_MAPGEN_OPTION_PLACE_TREES),
+        Widgets::Checkbox         ({ 10,  52}, {255, 12},                       WindowColour::secondary, STR_MAPGEN_OPTION_PLACE_TREES),
         makeHoldableSpinnerWidgets({179,  70}, {109, 14}, WidgetType::spinner,  WindowColour::secondary                               ), // WIDX_TREE_LAND_RATIO{,_UP,_DOWN}
         makeHoldableSpinnerWidgets({179,  88}, {109, 14}, WidgetType::spinner,  WindowColour::secondary                               ), // WIDX_TREE_ALTITUDE_MIN{,_UP,_DOWN}
         makeHoldableSpinnerWidgets({179, 106}, {109, 14}, WidgetType::spinner,  WindowColour::secondary                               )  // WIDX_TREE_ALTITUDE_MAX{,_UP,_DOWN}
@@ -223,6 +230,9 @@ namespace OpenRCT2::Ui::Windows
 
         u8string _xSpinnerCaption{};
         u8string _ySpinnerCaption{};
+
+        bool _surfaceColour1Enabled = false;
+        bool _edgeColour1Enabled = false;
 
         void setPage(int32_t newPage)
         {
@@ -330,7 +340,7 @@ namespace OpenRCT2::Ui::Windows
             }
 
             MapGenerator::generate(&mapgenSettings);
-            GfxInvalidateScreen();
+            Drawing::GfxInvalidateScreen();
         }
 
 #pragma region Base page
@@ -1017,6 +1027,14 @@ namespace OpenRCT2::Ui::Windows
                     _settings.heightmapLow = std::min(_settings.heightmapLow, _settings.heightmapHigh - 2);
                     invalidateWidget(WIDX_HEIGHTMAP_HIGH);
                     break;
+                case WIDX_SURFACE_COLOUR_1:
+                    WindowDropdownShowColour(
+                        this, widget, colours[1].withFlag(ColourFlag::translucent, true), _settings.surfaceColour1, true);
+                    break;
+                case WIDX_EDGE_COLOUR_1:
+                    WindowDropdownShowColour(
+                        this, widget, colours[1].withFlag(ColourFlag::translucent, true), _settings.edgeColour1, true);
+                    break;
             }
         }
 
@@ -1058,14 +1076,10 @@ namespace OpenRCT2::Ui::Windows
 
                     type = (dropdownIndex == -1) ? _settings.landTexture : dropdownIndex;
 
-                    if (gLandToolTerrainSurface == type)
+                    if (_settings.landTexture != type)
                     {
-                        gLandToolTerrainSurface = kObjectEntryIndexNull;
-                    }
-                    else
-                    {
-                        gLandToolTerrainSurface = type;
                         _settings.landTexture = type;
+                        LandTool::resetSurfaceColourSelection(type, _settings.surfaceColour1, _surfaceColour1Enabled);
                     }
                     invalidate();
                     break;
@@ -1075,17 +1089,31 @@ namespace OpenRCT2::Ui::Windows
 
                     type = (dropdownIndex == -1) ? _settings.edgeTexture : dropdownIndex;
 
-                    if (gLandToolTerrainEdge == type)
+                    if (_settings.edgeTexture != type)
                     {
-                        gLandToolTerrainEdge = kObjectEntryIndexNull;
-                    }
-                    else
-                    {
-                        gLandToolTerrainEdge = type;
                         _settings.edgeTexture = type;
+                        LandTool::resetEdgeColourSelection(type, _settings.edgeColour1, _edgeColour1Enabled);
                     }
                     invalidate();
                     break;
+                case WIDX_SURFACE_COLOUR_1:
+                {
+                    if (dropdownIndex == -1)
+                        break;
+
+                    _settings.surfaceColour1 = ColourDropDownIndexToColour(dropdownIndex);
+                    invalidate();
+                    break;
+                }
+                case WIDX_EDGE_COLOUR_1:
+                {
+                    if (dropdownIndex == -1)
+                        break;
+
+                    _settings.edgeColour1 = ColourDropDownIndexToColour(dropdownIndex);
+                    invalidate();
+                    break;
+                }
             }
         }
 
@@ -1118,18 +1146,18 @@ namespace OpenRCT2::Ui::Windows
             ImageId surfaceImage;
             if (surfaceObj != nullptr)
             {
-                surfaceImage = ImageId(surfaceObj->IconImageId);
-                if (surfaceObj->Colour != kColourNull)
-                {
-                    surfaceImage = surfaceImage.WithPrimary(surfaceObj->Colour);
-                }
+                auto colour = widgets[WIDX_SURFACE_COLOUR_1].isVisible()
+                    ? surfaceObj->getPrimaryColour(_settings.surfaceColour1)
+                    : surfaceObj->getPreviewColour();
+                surfaceImage = ImageId(surfaceObj->IconImageId, colour);
             }
 
             ImageId edgeImage;
             const auto* edgeObj = objManager.GetLoadedObject<TerrainEdgeObject>(_settings.edgeTexture);
             if (edgeObj != nullptr)
             {
-                edgeImage = ImageId(edgeObj->IconImageId);
+                auto colour = widgets[WIDX_EDGE_COLOUR_1].isVisible() ? _settings.edgeColour1 : edgeObj->getPreviewColour();
+                edgeImage = ImageId(edgeObj->IconImageId, colour);
             }
 
             DrawDropdownButton(rt, floorWidgetIndex, surfaceImage);
@@ -1150,6 +1178,12 @@ namespace OpenRCT2::Ui::Windows
 
             // only offer terrain edge smoothing if we don't use flatland terrain
             setWidgetEnabled(WIDX_HEIGHTMAP_SMOOTH_TILE_EDGES, _settings.algorithm != MapGenerator::Algorithm::blank);
+
+            widgets[WIDX_SURFACE_COLOUR_1].setVisible(_surfaceColour1Enabled && !_randomTerrain);
+            widgets[WIDX_EDGE_COLOUR_1].setVisible(_edgeColour1Enabled && !_randomTerrain);
+
+            widgets[WIDX_SURFACE_COLOUR_1].image = getColourButtonImage(_settings.surfaceColour1);
+            widgets[WIDX_EDGE_COLOUR_1].image = getColourButtonImage(_settings.edgeColour1);
         }
 
         void TerrainDraw(RenderTarget& rt)
@@ -1290,6 +1324,9 @@ namespace OpenRCT2::Ui::Windows
             initScrollWidgets();
 
             _heightmapLoaded = false;
+
+            LandTool::resetSurfaceColourSelection(_settings.landTexture, _settings.surfaceColour1, _surfaceColour1Enabled);
+            LandTool::resetEdgeColourSelection(_settings.edgeTexture, _settings.edgeColour1, _edgeColour1Enabled);
         }
 
         void onClose() override

@@ -10,6 +10,7 @@
 #include <openrct2-ui/interface/ViewportInteraction.h>
 #include <openrct2-ui/interface/Widget.h>
 #include <openrct2-ui/interface/Window.h>
+#include <openrct2-ui/widget/TabWidget.h>
 #include <openrct2-ui/windows/Windows.h>
 #include <openrct2/Context.h>
 #include <openrct2/GameState.h>
@@ -74,7 +75,7 @@ namespace OpenRCT2::Ui::Windows
     static constexpr auto _widgets = makeWidgets(
         makeWindowShim(kWindowTitle, kWindowSize),
         makeWidget     ({                      0, 43 }, { kWindowSize.width, kWindowSize.height - 43 }, WidgetType::resize,  WindowColour::secondary                                                   ),
-        makeTab        ({                      3, 17 },                                                                                               kStringIdNone                                    ),
+        Widgets::Tab({ 3, 17 }),
         makeWidget     ({                      2, 45 }, {      kScrollWidth,           kScrollHeight }, WidgetType::scroll,  WindowColour::secondary, SCROLL_VERTICAL                                  ),
         makeWidget     ({ kWindowSize.width - 26, 59 }, {                24,                      24 }, WidgetType::flatBtn, WindowColour::secondary, ImageId(SPR_ROTATE_ARROW), STR_ROTATE_OBJECTS_90 )
     );
@@ -145,13 +146,13 @@ namespace OpenRCT2::Ui::Windows
             CoordsXYZD parkEntranceMapPosition{ 0, 0, 0, kInvalidDirection };
             const CoordsXY mapCoords = ViewportInteractionGetTileStartAtCursor(screenCoords);
             parkEntranceMapPosition = { mapCoords.x, mapCoords.y, 0, kInvalidDirection };
-            if (parkEntranceMapPosition.IsNull())
+            if (parkEntranceMapPosition.isNull())
                 return parkEntranceMapPosition;
 
             auto surfaceElement = MapGetSurfaceElementAt(mapCoords);
             if (surfaceElement == nullptr)
             {
-                parkEntranceMapPosition.SetNull();
+                parkEntranceMapPosition.setNull();
                 return parkEntranceMapPosition;
             }
 
@@ -181,7 +182,7 @@ namespace OpenRCT2::Ui::Windows
 
             gMapSelectFlags.unset(MapSelectFlag::enable, MapSelectFlag::enableArrow, MapSelectFlag::enableConstruct);
             CoordsXYZD parkEntrancePosition = PlaceParkEntranceGetMapPosition(screenCoords);
-            if (parkEntrancePosition.IsNull())
+            if (parkEntrancePosition.isNull())
             {
                 ParkEntranceRemoveGhost();
                 return;
@@ -229,7 +230,7 @@ namespace OpenRCT2::Ui::Windows
             ParkEntranceRemoveGhost();
 
             CoordsXYZD parkEntrancePosition = PlaceParkEntranceGetMapPosition(screenCoords);
-            if (!parkEntrancePosition.IsNull())
+            if (!parkEntrancePosition.isNull())
             {
                 bool isLegacyPath = (gFootpathSelection.legacyPath != kObjectEntryIndexNull);
                 auto pathIndex = isLegacyPath ? gFootpathSelection.legacyPath : gFootpathSelection.normalSurface;

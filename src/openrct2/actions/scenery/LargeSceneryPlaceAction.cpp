@@ -18,6 +18,7 @@
 #include "../../object/LargeSceneryEntry.h"
 #include "../../object/ObjectEntryManager.h"
 #include "../../object/ObjectLimits.h"
+#include "../../rct12/Limits.h"
 #include "../../ride/RideConstruction.h"
 #include "../../world/Banner.h"
 #include "../../world/ConstructionClearance.h"
@@ -128,13 +129,18 @@ namespace OpenRCT2::GameActions
 
         for (auto& tile : sceneryEntry->tiles)
         {
-            auto curTile = CoordsXY{ tile.offset }.Rotate(_loc.direction);
+            auto curTile = CoordsXY{ tile.offset }.rotate(_loc.direction);
 
             curTile.x += _loc.x;
             curTile.y += _loc.y;
 
             int32_t zLow = tile.offset.z + maxHeight;
             int32_t zHigh = tile.zClearance + zLow;
+
+            if (zHigh > RCT12::Limits::kMaxElementHeight * kCoordsZStep)
+            {
+                return Result(Status::invalidParameters, STR_CANT_BUILD_THIS_HERE, STR_TOO_HIGH);
+            }
 
             QuarterTile quarterTile = QuarterTile{ tile.corners, 0 }.Rotate(_loc.direction);
             const auto isTree = sceneryEntry->flags.has(LargeSceneryFlag::isTree);
@@ -259,7 +265,7 @@ namespace OpenRCT2::GameActions
 
         for (auto& tile : sceneryEntry->tiles)
         {
-            auto curTile = CoordsXY{ tile.offset }.Rotate(_loc.direction);
+            auto curTile = CoordsXY{ tile.offset }.rotate(_loc.direction);
 
             curTile.x += _loc.x;
             curTile.y += _loc.y;
@@ -328,7 +334,7 @@ namespace OpenRCT2::GameActions
     {
         for (auto& tile : tiles)
         {
-            auto curTile = CoordsXY{ tile.offset }.Rotate(_loc.direction);
+            auto curTile = CoordsXY{ tile.offset }.rotate(_loc.direction);
 
             curTile.x += _loc.x;
             curTile.y += _loc.y;
@@ -345,7 +351,7 @@ namespace OpenRCT2::GameActions
         int16_t maxHeight = -1;
         for (auto& tile : tiles)
         {
-            auto curTile = CoordsXY{ tile.offset }.Rotate(_loc.direction);
+            auto curTile = CoordsXY{ tile.offset }.rotate(_loc.direction);
 
             curTile.x += _loc.x;
             curTile.y += _loc.y;

@@ -19,9 +19,26 @@
 
 namespace OpenRCT2::Drawing
 {
+    static consteval auto populateStandardPaletteIndices()
+    {
+        const GamePalette& palette = kStandardPalette;
+
+        std::array<std::pair<uint32_t, uint8_t>, kStandardPalette.size()> result;
+
+        for (size_t i = 0; i < palette.size(); ++i)
+        {
+            const auto& colour = palette[i];
+            result[i] = { colour.blue << 16 | colour.green << 8 | colour.red, static_cast<uint8_t>(i) };
+        }
+
+        std::sort(result.begin(), result.end());
+
+        return result;
+    }
+
     static constexpr int32_t kPaletteTransparent = -1;
 
-    ImageImportResult ImageImporter::Import(const Image& image, ImageImportMeta& meta) const
+    ImageImportResult ImageImporter::Import(const ImageView& image, ImageImportMeta& meta) const
     {
         if (meta.srcSize.width == 0)
             meta.srcSize.width = image.Width;
@@ -111,61 +128,48 @@ namespace OpenRCT2::Drawing
         return { b, g, r };
     }
 
-    std::vector<int32_t> ImageImporter::GetPixels(const Image& image, const ImageImportMeta& meta)
+    std::vector<int32_t> ImageImporter::GetPixels(const ImageView& image, const ImageImportMeta& meta)
     {
         const uint8_t* pixels = image.Pixels.data();
         std::vector<int32_t> buffer;
-        buffer.reserve(meta.srcSize.width * meta.srcSize.height);
-
-        // A larger range is needed for proper dithering
-        auto palettedSrc = pixels;
-        std::unique_ptr<int16_t[]> rgbaSrcBuffer;
-        if (meta.palette != Palette::keepIndices)
-        {
-            rgbaSrcBuffer = std::make_unique<int16_t[]>(meta.srcSize.height * meta.srcSize.width * 4);
-        }
-
-        auto rgbaSrc = rgbaSrcBuffer.get();
-        if (meta.palette != Palette::keepIndices)
-        {
-            auto src = pixels + (meta.srcOffset.y * image.Stride) + (meta.srcOffset.x * 4);
-            auto dst = rgbaSrc;
-            for (auto y = 0; y < meta.srcSize.height; y++)
-            {
-                for (auto x = 0; x < meta.srcSize.width * 4; x++)
-                {
-                    *dst = static_cast<int16_t>(*src);
-                    src++;
-                    dst++;
-                }
-                src += (image.Stride - (meta.srcSize.width * 4));
-            }
-        }
+        buffer.reserve(static_cast<size_t>(meta.srcSize.width) * meta.srcSize.height);
 
         if (meta.palette == Palette::keepIndices)
         {
-            palettedSrc += meta.srcOffset.x + meta.srcOffset.y * image.Stride;
-            for (auto y = 0; y < meta.srcSize.height; y++)
+            const uint8_t* palettedSrc = pixels + meta.srcOffset.x + meta.srcOffset.y * static_cast<size_t>(image.Stride);
+            for (int32_t y = 0; y < meta.srcSize.height; y++)
             {
-                for (auto x = 0; x < meta.srcSize.width; x++)
+                for (int32_t x = 0; x < meta.srcSize.width; x++)
                 {
-                    int32_t paletteIndex = *palettedSrc;
+                    int32_t paletteIndex = palettedSrc[x];
                     // The 1st index is always transparent
                     if (paletteIndex == 0)
                     {
                         paletteIndex = kPaletteTransparent;
                     }
-                    palettedSrc += 1;
                     buffer.push_back(paletteIndex);
                 }
-                palettedSrc += (image.Stride - meta.srcSize.width);
+                palettedSrc += image.Stride;
             }
         }
         else
         {
-            for (auto y = 0; y < meta.srcSize.height; y++)
+            // A larger range is needed for proper dithering
+            const size_t paletteWidth = static_cast<size_t>(meta.srcSize.width) * 4;
+            std::unique_ptr<int16_t[]> rgbaSrcBuffer = std::make_unique_for_overwrite<int16_t[]>(
+                meta.srcSize.height * paletteWidth);
+            const uint8_t* src = pixels + (meta.srcOffset.y * static_cast<size_t>(image.Stride)) + (meta.srcOffset.x * 4);
+            auto dst = rgbaSrcBuffer.get();
+            for (int32_t y = 0; y < meta.srcSize.height; y++)
             {
-                for (auto x = 0; x < meta.srcSize.width; x++)
+                dst = std::copy_n(src, paletteWidth, dst);
+                src += image.Stride;
+            }
+
+            auto rgbaSrc = rgbaSrcBuffer.get();
+            for (int32_t y = 0; y < meta.srcSize.height; y++)
+            {
+                for (int32_t x = 0; x < meta.srcSize.width; x++)
                 {
                     auto paletteIndex = CalculatePaletteIndex(
                         meta.importMode, rgbaSrc, x, y, meta.srcSize.width, meta.srcSize.height);
@@ -180,12 +184,14 @@ namespace OpenRCT2::Drawing
 
     std::vector<uint8_t> ImageImporter::EncodeRaw(const int32_t* pixels, ScreenSize size)
     {
-        auto bufferLength = size.width * size.height;
-        std::vector<uint8_t> buffer(bufferLength);
-        for (auto i = 0; i < bufferLength; i++)
+        const size_t bufferLength = static_cast<size_t>(size.width) * size.height;
+        std::vector<uint8_t> buffer;
+        buffer.reserve(bufferLength);
+
+        for (size_t i = 0; i < bufferLength; i++)
         {
             auto p = pixels[i];
-            buffer[i] = (p == kPaletteTransparent ? 0 : static_cast<uint8_t>(p));
+            buffer.emplace_back(p == kPaletteTransparent ? 0 : static_cast<uint8_t>(p));
         }
         return buffer;
     }
@@ -199,11 +205,11 @@ namespace OpenRCT2::Drawing
         };
 
         auto src = pixels;
-        std::vector<uint8_t> buffer((size.height * 2) + (size.width * size.height * 16));
+        const size_t sizeOfOffsets = static_cast<size_t>(size.height) * 2;
+        std::vector<uint8_t> buffer(sizeOfOffsets + (static_cast<size_t>(size.width) * size.height * 16));
 
-        std::fill_n(buffer.data(), (size.height * 2) + (size.width * size.height * 16), 0x00);
         auto yOffsets = reinterpret_cast<uint16_t*>(buffer.data());
-        auto dst = buffer.data() + (size.height * 2);
+        auto dst = buffer.data() + sizeOfOffsets;
         for (auto y = 0; y < size.height; y++)
         {
             yOffsets[y] = static_cast<uint16_t>(dst - buffer.data());
@@ -289,23 +295,24 @@ namespace OpenRCT2::Drawing
     int32_t ImageImporter::CalculatePaletteIndex(
         ImportMode mode, int16_t* rgbaSrc, int32_t x, int32_t y, int32_t width, int32_t height)
     {
-        auto& palette = StandardPalette;
-        auto paletteIndex = GetPaletteIndex(palette, rgbaSrc);
-        if ((mode == ImportMode::closest || mode == ImportMode::dithering) && !IsInPalette(palette, rgbaSrc))
+        auto paletteIndex = TryGetStandardPaletteIndex(rgbaSrc);
+        if ((mode == ImportMode::closest || mode == ImportMode::dithering) && !paletteIndex)
         {
+            const auto& palette = kStandardPalette;
             paletteIndex = GetClosestPaletteIndex(palette, rgbaSrc);
             if (mode == ImportMode::dithering)
             {
-                auto dr = rgbaSrc[0] - static_cast<int16_t>(palette[paletteIndex].red);
-                auto dg = rgbaSrc[1] - static_cast<int16_t>(palette[paletteIndex].green);
-                auto db = rgbaSrc[2] - static_cast<int16_t>(palette[paletteIndex].blue);
+                const int32_t index = *paletteIndex;
+                const auto dr = rgbaSrc[0] - static_cast<int16_t>(palette[index].red);
+                const auto dg = rgbaSrc[1] - static_cast<int16_t>(palette[index].green);
+                const auto db = rgbaSrc[2] - static_cast<int16_t>(palette[index].blue);
 
                 // We don't want to dither remappable colours with nonremappable colours, etc
-                PaletteIndexType thisIndexType = GetPaletteIndexType(paletteIndex);
+                const PaletteIndexType thisIndexType = GetPaletteIndexType(index);
 
                 if (x + 1 < width)
                 {
-                    if (!IsInPalette(palette, rgbaSrc + 4)
+                    if (!TryGetStandardPaletteIndex(rgbaSrc + 4)
                         && thisIndexType == GetPaletteIndexType(GetClosestPaletteIndex(palette, rgbaSrc + 4)))
                     {
                         // Right
@@ -319,7 +326,7 @@ namespace OpenRCT2::Drawing
                 {
                     if (x > 0)
                     {
-                        if (!IsInPalette(palette, rgbaSrc + 4 * (width - 1))
+                        if (!TryGetStandardPaletteIndex(rgbaSrc + 4 * (width - 1))
                             && thisIndexType == GetPaletteIndexType(GetClosestPaletteIndex(palette, rgbaSrc + 4 * (width - 1))))
                         {
                             // Bottom left
@@ -330,7 +337,7 @@ namespace OpenRCT2::Drawing
                     }
 
                     // Bottom
-                    if (!IsInPalette(palette, rgbaSrc + 4 * width)
+                    if (!TryGetStandardPaletteIndex(rgbaSrc + 4 * width)
                         && thisIndexType == GetPaletteIndexType(GetClosestPaletteIndex(palette, rgbaSrc + 4 * width)))
                     {
                         rgbaSrc[4 * width] += dr * 5 / 16;
@@ -340,7 +347,7 @@ namespace OpenRCT2::Drawing
 
                     if (x + 1 < width)
                     {
-                        if (!IsInPalette(palette, rgbaSrc + 4 * (width + 1))
+                        if (!TryGetStandardPaletteIndex(rgbaSrc + 4 * (width + 1))
                             && thisIndexType == GetPaletteIndexType(GetClosestPaletteIndex(palette, rgbaSrc + 4 * (width + 1))))
                         {
                             // Bottom right
@@ -353,36 +360,40 @@ namespace OpenRCT2::Drawing
             }
         }
 
-        return paletteIndex;
+        return paletteIndex.value_or(kPaletteTransparent);
     }
 
-    int32_t ImageImporter::GetPaletteIndex(const GamePalette& palette, int16_t* colour)
+    std::optional<int32_t> ImageImporter::TryGetStandardPaletteIndex(const int16_t* colour)
     {
-        if (!IsTransparentPixel(colour))
+        if (IsTransparentPixel(colour))
         {
-            for (uint32_t i = 0; i < kGamePaletteSize; i++)
+            return kPaletteTransparent;
+        }
+        else
+        {
+            const int16_t red = colour[0];
+            const int16_t green = colour[1];
+            const int16_t blue = colour[2];
+            // Ensure the colors are in range, so dithered colors don't get false positives
+            if (red >= 0 && red <= 255 && green >= 0 && green <= 255 && blue >= 0 && blue <= 255)
             {
-                if (static_cast<int16_t>(palette[i].red) == colour[0] && static_cast<int16_t>(palette[i].green) == colour[1]
-                    && static_cast<int16_t>(palette[i].blue) == colour[2])
+                static constexpr auto kIndices = populateStandardPaletteIndices();
+                const uint32_t col = blue << 16 | green << 8 | red;
+
+                auto iter = std::lower_bound(
+                    kIndices.begin(), kIndices.end(), col, [](const auto& left, uint32_t right) { return left.first < right; });
+                if (iter != kIndices.end() && iter->first == col)
                 {
-                    return i;
+                    return iter->second;
                 }
             }
         }
-        return kPaletteTransparent;
+        return std::nullopt;
     }
 
     bool ImageImporter::IsTransparentPixel(const int16_t* colour)
     {
         return colour[3] < 128;
-    }
-
-    /**
-     * @returns true if this colour is in the standard palette.
-     */
-    bool ImageImporter::IsInPalette(const GamePalette& palette, int16_t* colour)
-    {
-        return !(GetPaletteIndex(palette, colour) == kPaletteTransparent && !IsTransparentPixel(colour));
     }
 
     /**

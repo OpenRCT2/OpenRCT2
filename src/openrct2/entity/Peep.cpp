@@ -21,7 +21,7 @@
 #include "../core/EnumUtils.hpp"
 #include "../core/Guard.hpp"
 #include "../core/String.hpp"
-#include "../drawing/Drawing.h"
+#include "../drawing/Drawing.Screen.h"
 #include "../drawing/PickupPeep.h"
 #include "../entity/Balloon.h"
 #include "../entity/EntityList.h"
@@ -37,6 +37,7 @@
 #include "../object/ObjectManager.h"
 #include "../object/PeepAnimationsObject.h"
 #include "../peep/GuestPathfinding.h"
+#include "../peep/PeepActionFormat.h"
 #include "../profiling/Profiling.h"
 #include "../ride/Ride.h"
 #include "../ride/RideData.h"
@@ -50,6 +51,7 @@
 #include "../world/Map.h"
 #include "../world/Park.h"
 #include "../world/QuarterTile.h"
+#include "../world/TileElementsView.h"
 #include "../world/tile_element/EntranceElement.h"
 #include "../world/tile_element/PathElement.h"
 #include "../world/tile_element/SurfaceElement.h"
@@ -70,7 +72,6 @@ namespace OpenRCT2
     using namespace OpenRCT2::Drawing;
 
     static uint8_t _backupAnimationImageIdOffset;
-    static TileElement* _peepRideEntranceExitElement;
 
     static std::shared_ptr<IAudioChannel> _crowdSoundChannel = nullptr;
 
@@ -124,24 +125,25 @@ namespace OpenRCT2
 
     uint8_t Peep::getNextDirection() const
     {
-        return nextFlags & PEEP_NEXT_FLAG_DIRECTION_MASK;
+        return nextFlags.getDirection();
     }
 
     bool Peep::getNextIsSloped() const
     {
-        return nextFlags & PEEP_NEXT_FLAG_IS_SLOPED;
+        return nextFlags.has(PeepNextFlag::isSloped);
     }
 
     bool Peep::getNextIsSurface() const
     {
-        return nextFlags & PEEP_NEXT_FLAG_IS_SURFACE;
+        return nextFlags.has(PeepNextFlag::isSurface);
     }
 
     void Peep::setNextFlags(uint8_t next_direction, bool is_sloped, bool is_surface)
     {
-        nextFlags = next_direction & PEEP_NEXT_FLAG_DIRECTION_MASK;
-        nextFlags |= is_sloped ? PEEP_NEXT_FLAG_IS_SLOPED : 0;
-        nextFlags |= is_surface ? PEEP_NEXT_FLAG_IS_SURFACE : 0;
+        nextFlags = {};
+        nextFlags.setDirection(next_direction);
+        nextFlags.set(PeepNextFlag::isSloped, is_sloped);
+        nextFlags.set(PeepNextFlag::isSurface, is_surface);
     }
 
     bool Peep::canBePickedUp() const
@@ -297,27 +299,23 @@ namespace OpenRCT2
             return true;
         }
 
-        TileElement* tile_element = MapGetFirstElementAt(nextLoc);
-
         auto mapType = TileElementType::path;
         if (getNextIsSurface())
         {
             mapType = TileElementType::surface;
         }
 
-        do
+        for (const auto* tileElement : TileElementsView(nextLoc))
         {
-            if (tile_element == nullptr)
-                break;
-            if (tile_element->getType() == mapType)
+            if (tileElement->getType() == mapType)
             {
-                if (nextLoc.z == tile_element->getBaseZ())
+                if (nextLoc.z == tileElement->getBaseZ())
                 {
                     // Found a suitable path or surface
                     return true;
                 }
             }
-        } while (!(tile_element++)->isLastForTile());
+        }
 
         // Found no suitable path
         setState(PeepState::falling);
@@ -667,7 +665,7 @@ namespace OpenRCT2
 
         // Set the coordinate of destination to be exactly
         // in the middle of a tile.
-        CoordsXYZ destination = { location.ToCoordsXY().ToTileCentre(), tileElement->getBaseZ() + 16 };
+        CoordsXYZ destination = { location.toCoordsXY().toTileCentre(), tileElement->getBaseZ() + 16 };
 
         if (!MapIsLocationOwned(destination))
         {
@@ -729,14 +727,14 @@ namespace OpenRCT2
         bool wasGuest = staff == nullptr;
         if (wasGuest)
         {
-            News::DisableNewsItems(News::ItemType::peepOnRide, peep->id.ToUnderlying());
+            News::DisableNewsItems(getGameState().park.newsItems, News::ItemType::peepOnRide, peep->id.ToUnderlying());
         }
         else
         {
             staff->clearPatrolArea();
             UpdateConsolidatedPatrolAreas();
 
-            News::DisableNewsItems(News::ItemType::peep, staff->id.ToUnderlying());
+            News::DisableNewsItems(getGameState().park.newsItems, News::ItemType::peep, staff->id.ToUnderlying());
         }
         getGameState().entities.entityRemove(peep);
 
@@ -780,78 +778,75 @@ namespace OpenRCT2
             if (action == PeepActionType::drowning)
                 return;
 
+            auto& park = getGameState().park;
+
             if (Config::Get().notifications.guestDied)
             {
                 auto ft = Formatter();
                 formatNameTo(ft);
-                News::AddItemToQueue(News::ItemType::blank, STR_NEWS_ITEM_GUEST_DROWNED, x | (y << 16), ft);
+                park.newsItems.addItemToQueue(News::ItemType::blank, STR_NEWS_ITEM_GUEST_DROWNED, x | (y << 16), ft);
             }
 
-            auto& gameState = getGameState();
-            gameState.park.ratingCasualtyPenalty = std::min(gameState.park.ratingCasualtyPenalty + 25, 1000);
+            park.ratingCasualtyPenalty = std::min(park.ratingCasualtyPenalty + 25, 1000);
             remove();
             return;
         }
 
         // If not drowning then falling. Note: peeps 'fall' after leaving a ride/enter the park.
-        TileElement* tile_element = MapGetFirstElementAt(CoordsXY{ x, y });
         TileElement* saved_map = nullptr;
         int32_t saved_height = 0;
 
-        if (tile_element != nullptr)
+        for (auto* tileElement : TileElementsView(CoordsXY{ x, y }))
         {
-            do
+            // If a path check if we are on it
+            if (tileElement->getType() == TileElementType::path)
             {
-                // If a path check if we are on it
-                if (tile_element->getType() == TileElementType::path)
-                {
-                    int32_t height = MapHeightFromSlope(
-                                         { x, y }, tile_element->asPath()->getSlopeDirection(),
-                                         tile_element->asPath()->isSloped())
-                        + tile_element->getBaseZ();
+                int32_t height = MapHeightFromSlope(
+                                     { x, y }, tileElement->asPath()->getSlopeDirection(), tileElement->asPath()->isSloped())
+                    + tileElement->getBaseZ();
 
-                    if (height < z - 1 || height > z + 8)
-                        continue;
+                if (height < z - 1 || height > z + 8)
+                    continue;
 
-                    saved_height = height;
-                    saved_map = tile_element;
-                    break;
-                } // If a surface get the height and see if we are on it
-                else if (tile_element->getType() == TileElementType::surface)
+                saved_height = height;
+                saved_map = tileElement;
+                break;
+            } // If a surface get the height and see if we are on it
+            else if (tileElement->getType() == TileElementType::surface)
+            {
+                // If the surface is water check to see if we could be drowning
+                if (tileElement->asSurface()->getWaterHeight() > 0)
                 {
-                    // If the surface is water check to see if we could be drowning
-                    if (tile_element->asSurface()->getWaterHeight() > 0)
+                    int32_t height = tileElement->asSurface()->getWaterHeight();
+
+                    if (height - 4 >= z && height < z + 20)
                     {
-                        int32_t height = tile_element->asSurface()->getWaterHeight();
+                        // Looks like we are drowning!
+                        moveTo({ x, y, height });
 
-                        if (height - 4 >= z && height < z + 20)
+                        if (auto* guest = as<Guest>(); guest != nullptr)
                         {
-                            // Looks like we are drowning!
-                            moveTo({ x, y, height });
-
-                            if (auto* guest = as<Guest>(); guest != nullptr)
-                            {
-                                // Drop balloon if held
-                                GuestReleaseBalloon(guest, height);
-                                guest->insertNewThought(PeepThoughtType::drowning);
-                            }
-
-                            action = PeepActionType::drowning;
-                            animationFrameNum = 0;
-                            animationImageIdOffset = 0;
-
-                            updateCurrentAnimationType();
-                            PeepWindowStateUpdate(this);
-                            return;
+                            // Drop balloon if held
+                            GuestReleaseBalloon(guest, height);
+                            guest->insertNewThought(PeepThoughtType::drowning);
                         }
+
+                        action = PeepActionType::drowning;
+                        animationFrameNum = 0;
+                        animationImageIdOffset = 0;
+
+                        updateCurrentAnimationType();
+                        PeepWindowStateUpdate(this);
+                        return;
                     }
-                    int32_t map_height = TileElementHeight({ x, y });
-                    if (map_height < z || map_height - 4 > z)
-                        continue;
-                    saved_height = map_height;
-                    saved_map = tile_element;
-                } // If not a path or surface go see next element
-            } while (!(tile_element++)->isLastForTile());
+                }
+                int32_t map_height = TileElementHeight({ x, y });
+                if (map_height < z || map_height - 4 > z)
+                    continue;
+                saved_height = map_height;
+                saved_map = tileElement;
+            }
+            // If not a path or surface go see next element
         }
 
         // This will be null if peep is falling
@@ -869,7 +864,7 @@ namespace OpenRCT2
 
         moveTo({ x, y, saved_height });
 
-        nextLoc = { CoordsXY{ x, y }.ToTileStart(), saved_map->getBaseZ() };
+        nextLoc = { CoordsXY{ x, y }.toTileStart(), saved_map->getBaseZ() };
 
         if (saved_map->getType() != TileElementType::path)
         {
@@ -954,12 +949,14 @@ namespace OpenRCT2
      */
     void PeepProblemWarningsUpdate()
     {
-        auto& gameState = getGameState();
+        // TODO: pass ParkData& as a parameter, rename to GuestProblemWarningsUpdate() and move to Guest.cpp
+        auto& park = getGameState().park;
+        auto& newsItems = park.newsItems;
 
         Ride* ride;
         uint32_t hungerCounter = 0, lostCounter = 0, noexitCounter = 0, thirstCounter = 0, litterCounter = 0,
                  disgustCounter = 0, toiletCounter = 0, vandalismCounter = 0;
-        uint8_t* warningThrottle = gameState.park.peepWarningThrottle;
+        uint8_t* warningThrottle = park.peepWarningThrottle;
 
         int32_t inQueueCounter = 0;
         int32_t tooLongQueueCounter = 0;
@@ -1039,73 +1036,73 @@ namespace OpenRCT2
         // could maybe be packed into a loop, would lose a lot of clarity though
         if (warningThrottle[0])
             --warningThrottle[0];
-        else if (hungerCounter >= kPeepHungerWarningThreshold && hungerCounter >= gameState.park.numGuestsInPark / 16)
+        else if (hungerCounter >= kPeepHungerWarningThreshold && hungerCounter >= park.numGuestsInPark / 16)
         {
             warningThrottle[0] = 4;
             if (Config::Get().notifications.guestWarnings)
             {
                 constexpr auto kThoughtId = static_cast<uint32_t>(PeepThoughtType::hungry);
-                News::AddItemToQueue(News::ItemType::peeps, STR_PEEPS_ARE_HUNGRY, kThoughtId, {});
+                newsItems.addItemToQueue(News::ItemType::peeps, STR_PEEPS_ARE_HUNGRY, kThoughtId, {});
             }
         }
 
         if (warningThrottle[1])
             --warningThrottle[1];
-        else if (thirstCounter >= kPeepThirstWarningThreshold && thirstCounter >= gameState.park.numGuestsInPark / 16)
+        else if (thirstCounter >= kPeepThirstWarningThreshold && thirstCounter >= park.numGuestsInPark / 16)
         {
             warningThrottle[1] = 4;
             if (Config::Get().notifications.guestWarnings)
             {
                 constexpr auto kThoughtId = static_cast<uint32_t>(PeepThoughtType::thirsty);
-                News::AddItemToQueue(News::ItemType::peeps, STR_PEEPS_ARE_THIRSTY, kThoughtId, {});
+                newsItems.addItemToQueue(News::ItemType::peeps, STR_PEEPS_ARE_THIRSTY, kThoughtId, {});
             }
         }
 
         if (warningThrottle[2])
             --warningThrottle[2];
-        else if (toiletCounter >= kPeepToiletWarningThreshold && toiletCounter >= gameState.park.numGuestsInPark / 16)
+        else if (toiletCounter >= kPeepToiletWarningThreshold && toiletCounter >= park.numGuestsInPark / 16)
         {
             warningThrottle[2] = 4;
             if (Config::Get().notifications.guestWarnings)
             {
                 constexpr auto kThoughtId = static_cast<uint32_t>(PeepThoughtType::toilet);
-                News::AddItemToQueue(News::ItemType::peeps, STR_PEEPS_CANT_FIND_TOILET, kThoughtId, {});
+                newsItems.addItemToQueue(News::ItemType::peeps, STR_PEEPS_CANT_FIND_TOILET, kThoughtId, {});
             }
         }
 
         if (warningThrottle[3])
             --warningThrottle[3];
-        else if (litterCounter >= kPeepLitterWarningThreshold && litterCounter >= gameState.park.numGuestsInPark / 32)
+        else if (litterCounter >= kPeepLitterWarningThreshold && litterCounter >= park.numGuestsInPark / 32)
         {
             warningThrottle[3] = 4;
             if (Config::Get().notifications.guestWarnings)
             {
                 constexpr auto kThoughtId = static_cast<uint32_t>(PeepThoughtType::badLitter);
-                News::AddItemToQueue(News::ItemType::peeps, STR_PEEPS_DISLIKE_LITTER, kThoughtId, {});
+                newsItems.addItemToQueue(News::ItemType::peeps, STR_PEEPS_DISLIKE_LITTER, kThoughtId, {});
             }
         }
 
         if (warningThrottle[4])
             --warningThrottle[4];
-        else if (disgustCounter >= kPeepDisgustWarningThreshold && disgustCounter >= gameState.park.numGuestsInPark / 32)
+        else if (disgustCounter >= kPeepDisgustWarningThreshold && disgustCounter >= park.numGuestsInPark / 32)
         {
             warningThrottle[4] = 4;
             if (Config::Get().notifications.guestWarnings)
             {
                 constexpr auto kThoughtId = static_cast<uint32_t>(PeepThoughtType::pathDisgusting);
-                News::AddItemToQueue(News::ItemType::peeps, STR_PEEPS_DISGUSTED_BY_PATHS, kThoughtId, {});
+                newsItems.addItemToQueue(News::ItemType::peeps, STR_PEEPS_DISGUSTED_BY_PATHS, kThoughtId, {});
             }
         }
 
         if (warningThrottle[5])
             --warningThrottle[5];
-        else if (vandalismCounter >= kPeepVandalismWarningThreshold && vandalismCounter >= gameState.park.numGuestsInPark / 32)
+        else if (vandalismCounter >= kPeepVandalismWarningThreshold && vandalismCounter >= park.numGuestsInPark / 32)
         {
             warningThrottle[5] = 4;
             if (Config::Get().notifications.guestWarnings)
             {
                 constexpr auto kThoughtId = static_cast<uint32_t>(PeepThoughtType::vandalism);
-                News::AddItemToQueue(News::ItemType::peeps, STR_PEEPS_DISLIKE_VANDALISM, kThoughtId, {});
+                newsItems.addItemToQueue(News::ItemType::peeps, STR_PEEPS_DISLIKE_VANDALISM, kThoughtId, {});
             }
         }
 
@@ -1117,7 +1114,7 @@ namespace OpenRCT2
             if (Config::Get().notifications.guestWarnings)
             {
                 constexpr auto kThoughtId = static_cast<uint32_t>(PeepThoughtType::cantFindExit);
-                News::AddItemToQueue(News::ItemType::peeps, STR_PEEPS_GETTING_LOST_OR_STUCK, kThoughtId, {});
+                newsItems.addItemToQueue(News::ItemType::peeps, STR_PEEPS_GETTING_LOST_OR_STUCK, kThoughtId, {});
             }
         }
         else if (lostCounter >= kPeepLostWarningThreshold)
@@ -1126,7 +1123,7 @@ namespace OpenRCT2
             if (Config::Get().notifications.guestWarnings)
             {
                 constexpr auto kThoughtId = static_cast<uint32_t>(PeepThoughtType::lost);
-                News::AddItemToQueue(News::ItemType::peeps, STR_PEEPS_GETTING_LOST_OR_STUCK, kThoughtId, {});
+                newsItems.addItemToQueue(News::ItemType::peeps, STR_PEEPS_GETTING_LOST_OR_STUCK, kThoughtId, {});
             }
         }
 
@@ -1142,7 +1139,8 @@ namespace OpenRCT2
                     queueComplainingGuestsMap.begin(), queueComplainingGuestsMap.end(),
                     [](auto& lhs, auto& rhs) { return lhs.second < rhs.second; });
                 auto rideId = rideWithMostQueueComplaints->first.ToUnderlying();
-                News::AddItemToQueue(News::ItemType::ride, STR_PEEPS_COMPLAINING_ABOUT_QUEUE_LENGTH_WARNING, rideId, {});
+
+                newsItems.addItemToQueue(News::ItemType::ride, STR_PEEPS_COMPLAINING_ABOUT_QUEUE_LENGTH_WARNING, rideId, {});
             }
         }
     }
@@ -1184,13 +1182,13 @@ namespace OpenRCT2
         {
             if (peep->x == kLocationNull)
                 continue;
-            if (viewport->viewPos.x > peep->spriteData.spriteRect.GetRight())
+            if (viewport->viewPos.x > peep->spriteData.spriteRect.getRight())
                 continue;
-            if (viewport->viewPos.x + viewport->ViewWidth() < peep->spriteData.spriteRect.GetLeft())
+            if (viewport->viewPos.x + viewport->ViewWidth() < peep->spriteData.spriteRect.getLeft())
                 continue;
-            if (viewport->viewPos.y > peep->spriteData.spriteRect.GetBottom())
+            if (viewport->viewPos.y > peep->spriteData.spriteRect.getBottom())
                 continue;
-            if (viewport->viewPos.y + viewport->ViewHeight() < peep->spriteData.spriteRect.GetTop())
+            if (viewport->viewPos.y + viewport->ViewHeight() < peep->spriteData.spriteRect.getTop())
                 continue;
 
             visiblePeeps += peep->state == PeepState::queuing ? 1 : 2;
@@ -1278,47 +1276,31 @@ namespace OpenRCT2
         }
     }
 
-    void Peep::formatActionTo(Formatter& ft) const
+    PeepActionDescription Peep::getActionDescription() const
     {
         switch (state)
         {
             case PeepState::falling:
-                ft.Add<StringId>(action == PeepActionType::drowning ? STR_DROWNING : STR_WALKING);
-                break;
+                if (action == PeepActionType::drowning)
+                    return { PeepActionDescriptionType::drowning };
+
+                return { PeepActionDescriptionType::walking };
             case PeepState::one:
-                ft.Add<StringId>(STR_WALKING);
-                break;
+                return { PeepActionDescriptionType::walking };
             case PeepState::onRide:
             case PeepState::leavingRide:
             case PeepState::enteringRide:
             {
-                auto ride = GetRide(currentRide);
-                if (ride != nullptr)
+                const auto ride = GetRide(currentRide);
+                if (ride != nullptr && ride->getRideTypeDescriptor().flags.has(RtdFlag::describeAsInside))
                 {
-                    ft.Add<StringId>(
-                        ride->getRideTypeDescriptor().flags.has(RtdFlag::describeAsInside) ? STR_IN_RIDE : STR_ON_RIDE);
-                    ride->formatNameTo(ft);
+                    return { PeepActionDescriptionType::inRide, currentRide };
                 }
-                else
-                {
-                    ft.Add<StringId>(STR_ON_RIDE).Add<StringId>(kStringIdNone);
-                }
-                break;
+
+                return { PeepActionDescriptionType::onRide, currentRide };
             }
             case PeepState::buying:
-            {
-                ft.Add<StringId>(STR_AT_RIDE);
-                auto ride = GetRide(currentRide);
-                if (ride != nullptr)
-                {
-                    ride->formatNameTo(ft);
-                }
-                else
-                {
-                    ft.Add<StringId>(kStringIdNone);
-                }
-                break;
-            }
+                return { PeepActionDescriptionType::atShop, currentRide };
             case PeepState::walking:
             case PeepState::usingBin:
             {
@@ -1326,135 +1308,68 @@ namespace OpenRCT2
                 {
                     if (!guest->guestHeadingToRideId.IsNull())
                     {
-                        auto ride = GetRide(guest->guestHeadingToRideId);
-                        if (ride != nullptr)
-                        {
-                            ft.Add<StringId>(STR_HEADING_FOR);
-                            ride->formatNameTo(ft);
-                        }
-                    }
-                    else
-                    {
-                        ft.Add<StringId>(peepFlags.has(PeepFlag::leavingPark) ? STR_LEAVING_PARK : STR_WALKING);
+                        return { PeepActionDescriptionType::headingFor, guest->guestHeadingToRideId };
                     }
                 }
-                break;
+
+                if (peepFlags.has(PeepFlag::leavingPark))
+                    return { PeepActionDescriptionType::leavingPark };
+
+                return { PeepActionDescriptionType::walking };
             }
             case PeepState::queuingFront:
             case PeepState::queuing:
-            {
-                auto ride = GetRide(currentRide);
-                if (ride != nullptr)
-                {
-                    ft.Add<StringId>(STR_QUEUING_FOR);
-                    ride->formatNameTo(ft);
-                }
-                break;
-            }
+                return { PeepActionDescriptionType::queuingFor, currentRide };
             case PeepState::sitting:
-                ft.Add<StringId>(STR_SITTING);
-                break;
+                return { PeepActionDescriptionType::sitting };
             case PeepState::watching:
                 if (!currentRide.IsNull())
                 {
                     auto ride = GetRide(currentRide);
                     if (ride != nullptr)
                     {
-                        ft.Add<StringId>((standingFlags & 0x1) ? STR_WATCHING_CONSTRUCTION_OF : STR_WATCHING_RIDE);
-                        ride->formatNameTo(ft);
+                        auto baseType = (standingFlags & 0x1) ? PeepActionDescriptionType::watchingRideConstruction
+                                                              : PeepActionDescriptionType::watchingRide;
+                        return { baseType, currentRide };
                     }
                 }
-                else
-                {
-                    ft.Add<StringId>((standingFlags & 0x1) ? STR_WATCHING_NEW_RIDE_BEING_CONSTRUCTED : STR_LOOKING_AT_SCENERY);
-                }
-                break;
+
+                return { (standingFlags & 0x1) ? PeepActionDescriptionType::watchingRideConstructionUnspecific
+                                               : PeepActionDescriptionType::watchingScenery };
             case PeepState::picked:
-                ft.Add<StringId>(STR_SELECT_LOCATION);
-                break;
+                return { PeepActionDescriptionType::pickedUp };
             case PeepState::patrolling:
             case PeepState::enteringPark:
             case PeepState::leavingPark:
-                ft.Add<StringId>(STR_WALKING);
-                break;
+                return { PeepActionDescriptionType::walking };
             case PeepState::mowing:
-                ft.Add<StringId>(STR_MOWING_GRASS);
-                break;
+                return { PeepActionDescriptionType::mowingGrass };
             case PeepState::sweeping:
-                ft.Add<StringId>(STR_SWEEPING_FOOTPATH);
-                break;
+                return { PeepActionDescriptionType::sweepingFootpath };
             case PeepState::watering:
-                ft.Add<StringId>(STR_WATERING_GARDENS);
-                break;
+                return { PeepActionDescriptionType::wateringGardens };
             case PeepState::emptyingBin:
-                ft.Add<StringId>(STR_EMPTYING_LITTER_BIN);
-                break;
+                return { PeepActionDescriptionType::emptyingBin };
             case PeepState::answering:
                 if (subState == 0)
                 {
-                    ft.Add<StringId>(STR_WALKING);
+                    return { PeepActionDescriptionType::walking };
                 }
-                else if (subState == 1)
+                if (subState == 1)
                 {
-                    ft.Add<StringId>(STR_ANSWERING_RADIO_CALL);
+                    return { PeepActionDescriptionType::answeringRadioCall };
                 }
-                else
-                {
-                    ft.Add<StringId>(STR_RESPONDING_TO_RIDE_BREAKDOWN_CALL);
-                    auto ride = GetRide(currentRide);
-                    if (ride != nullptr)
-                    {
-                        ride->formatNameTo(ft);
-                    }
-                    else
-                    {
-                        ft.Add<StringId>(kStringIdNone);
-                    }
-                }
-                break;
+
+                return { PeepActionDescriptionType::respondingToBreakdownCall, currentRide };
             case PeepState::fixing:
-            {
-                ft.Add<StringId>(STR_FIXING_RIDE);
-                auto ride = GetRide(currentRide);
-                if (ride != nullptr)
-                {
-                    ride->formatNameTo(ft);
-                }
-                else
-                {
-                    ft.Add<StringId>(kStringIdNone);
-                }
-                break;
-            }
+                return { PeepActionDescriptionType::fixingRide, currentRide };
             case PeepState::headingToInspection:
-            {
-                ft.Add<StringId>(STR_HEADING_TO_RIDE_FOR_INSPECTION);
-                auto ride = GetRide(currentRide);
-                if (ride != nullptr)
-                {
-                    ride->formatNameTo(ft);
-                }
-                else
-                {
-                    ft.Add<StringId>(kStringIdNone);
-                }
-                break;
-            }
+                return { PeepActionDescriptionType::headingToInspectRide, currentRide };
             case PeepState::inspecting:
-            {
-                ft.Add<StringId>(STR_INSPECTING_RIDE);
-                auto ride = GetRide(currentRide);
-                if (ride != nullptr)
-                {
-                    ride->formatNameTo(ft);
-                }
-                else
-                {
-                    ft.Add<StringId>(kStringIdNone);
-                }
-                break;
-            }
+                return { PeepActionDescriptionType::inspectingRide, currentRide };
         }
+
+        return { PeepActionDescriptionType::walking };
     }
 
     static constexpr StringId kStaffNames[] = {
@@ -1569,13 +1484,13 @@ namespace OpenRCT2
             ft.Add<StringId>(peep->peepFlags.has(PeepFlag::tracking) ? STR_TRACKED_GUEST_MAP_TIP : STR_GUEST_MAP_TIP);
             ft.Add<uint32_t>(GetPeepFaceSpriteSmall(guest));
             guest->formatNameTo(ft);
-            guest->formatActionTo(ft);
+            formatPeepActionTo(*peep, ft);
         }
         else
         {
             ft.Add<StringId>(STR_STAFF_MAP_TIP);
             peep->formatNameTo(ft);
-            peep->formatActionTo(ft);
+            formatPeepActionTo(*peep, ft);
         }
 
         auto intent = Intent(INTENT_ACTION_SET_MAP_TOOLTIP);
@@ -1612,7 +1527,7 @@ namespace OpenRCT2
     static void PeepReturnToCentreOfTile(Peep* peep)
     {
         peep->peepDirection = DirectionReverse(peep->peepDirection);
-        auto destination = peep->getLocation().ToTileCentre();
+        auto destination = peep->getLocation().toTileCentre();
         peep->setDestination(destination, 5);
     }
 
@@ -1641,12 +1556,10 @@ namespace OpenRCT2
         if (entranceType == EntranceType::rideExit)
         {
             pathing_result |= PATHING_RIDE_EXIT;
-            _peepRideEntranceExitElement = tile_element;
         }
         else if (entranceType == EntranceType::rideEntrance)
         {
             pathing_result |= PATHING_RIDE_ENTRANCE;
-            _peepRideEntranceExitElement = tile_element;
         }
 
         if (entranceType == EntranceType::rideExit)
@@ -1730,7 +1643,8 @@ namespace OpenRCT2
                 ride->formatNameTo(ft);
                 if (Config::Get().notifications.guestQueuingForRide)
                 {
-                    News::AddItemToQueue(News::ItemType::peepOnRide, STR_PEEP_TRACKING_PEEP_JOINED_QUEUE_FOR_X, guest->id, ft);
+                    getGameState().park.newsItems.addItemToQueue(
+                        News::ItemType::peepOnRide, STR_PEEP_TRACKING_PEEP_JOINED_QUEUE_FOR_X, guest->id, ft);
                 }
             }
         }
@@ -1790,7 +1704,8 @@ namespace OpenRCT2
                     guest->formatNameTo(ft);
                     if (Config::Get().notifications.guestLeftPark)
                     {
-                        News::AddItemToQueue(News::ItemType::peepOnRide, STR_PEEP_TRACKING_LEFT_PARK, guest->id, ft);
+                        getGameState().park.newsItems.addItemToQueue(
+                            News::ItemType::peepOnRide, STR_PEEP_TRACKING_LEFT_PARK, guest->id, ft);
                     }
                 }
                 return true;
@@ -1817,31 +1732,25 @@ namespace OpenRCT2
             bool found = false;
             auto entrance = std::find_if(
                 gameState.park.entrances.begin(), gameState.park.entrances.end(),
-                [coords](const auto& e) { return coords.ToTileStart() == e; });
+                [coords](const auto& e) { return coords.toTileStart() == e; });
             if (entrance != gameState.park.entrances.end())
             {
                 int16_t z = entrance->z / 8;
                 entranceDirection = entrance->direction;
-                auto nextLoc = coords.ToTileStart() + CoordsDirectionDelta[entranceDirection];
+                auto nextLoc = coords.toTileStart() + CoordsDirectionDelta[entranceDirection];
 
                 // Make sure there is a path right behind the entrance, otherwise turn around
-                TileElement* nextTileElement = MapGetFirstElementAt(nextLoc);
-                do
+                for (auto const* pathElement : TileElementsView<PathElement>(nextLoc))
                 {
-                    if (nextTileElement == nullptr)
-                        break;
-                    if (nextTileElement->getType() != TileElementType::path)
+                    if (pathElement->isQueue())
                         continue;
 
-                    if (nextTileElement->asPath()->isQueue())
-                        continue;
-
-                    if (nextTileElement->asPath()->isSloped())
+                    if (pathElement->isSloped())
                     {
-                        uint8_t slopeDirection = nextTileElement->asPath()->getSlopeDirection();
+                        uint8_t slopeDirection = pathElement->getSlopeDirection();
                         if (slopeDirection == entranceDirection)
                         {
-                            if (z != nextTileElement->baseHeight)
+                            if (z != pathElement->baseHeight)
                             {
                                 continue;
                             }
@@ -1852,19 +1761,19 @@ namespace OpenRCT2
                         if (DirectionReverse(slopeDirection) != entranceDirection)
                             continue;
 
-                        if (z - 2 != nextTileElement->baseHeight)
+                        if (z - 2 != pathElement->baseHeight)
                             continue;
                         found = true;
                         break;
                     }
 
-                    if (z != nextTileElement->baseHeight)
+                    if (z != pathElement->baseHeight)
                     {
                         continue;
                     }
                     found = true;
                     break;
-                } while (!(nextTileElement++)->isLastForTile());
+                }
             }
 
             if (!found)
@@ -1886,13 +1795,13 @@ namespace OpenRCT2
                     {
                         entranceFee /= 2;
                         guest->removeItem(ShopItem::voucher);
-                        guest->windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_INVENTORY;
+                        guest->windowInvalidateFlags.set(PeepInvalidateFlag::inventory);
                     }
                     else if (guest->voucherType == VOUCHER_TYPE_PARK_ENTRY_FREE)
                     {
                         entranceFee = 0;
                         guest->removeItem(ShopItem::voucher);
-                        guest->windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_INVENTORY;
+                        guest->windowInvalidateFlags.set(PeepInvalidateFlag::inventory);
                     }
                 }
                 if (entranceFee > guest->cashInPocket)
@@ -1934,7 +1843,7 @@ namespace OpenRCT2
         const auto* pathElement = coords.element->asPath();
         assert(pathElement != nullptr);
 
-        peep->nextLoc = { coords.ToTileStart(), pathElement->getBaseZ() };
+        peep->nextLoc = { coords.toTileStart(), pathElement->getBaseZ() };
         peep->setNextFlags(pathElement->getSlopeDirection(), pathElement->isSloped(), false);
 
         int16_t z = peep->getZOnSlope(coords.x, coords.y);
@@ -2182,7 +2091,7 @@ namespace OpenRCT2
                             ride->formatNameTo(ft);
                             if (Config::Get().notifications.guestQueuingForRide)
                             {
-                                News::AddItemToQueue(
+                                getGameState().park.newsItems.addItemToQueue(
                                     News::ItemType::peepOnRide, STR_PEEP_TRACKING_PEEP_JOINED_QUEUE_FOR_X, guest->id, ft);
                             }
                         }
@@ -2190,7 +2099,7 @@ namespace OpenRCT2
                         // Force set centre of tile to prevent issues with guests accidentally skipping the queue
                         auto queueTileCentre = CoordsXY{ CoordsXY{ guest->nextLoc }
                                                          + CoordsDirectionDelta[guest->peepDirection] }
-                                                   .ToTileCentre();
+                                                   .toTileCentre();
                         guest->setDestination(queueTileCentre);
 
                         PeepFootpathMoveForward(guest, coords, vandalismPresent);
@@ -2283,7 +2192,7 @@ namespace OpenRCT2
                 guest->spendMoney(cost, ExpenditureType::shopSales);
             }
 
-            auto coordsCentre = coords.ToTileCentre();
+            auto coordsCentre = coords.toTileCentre();
             guest->setDestination(coordsCentre, 3);
             guest->currentRide = rideIndex;
             guest->setState(PeepState::enteringRide);
@@ -2301,7 +2210,7 @@ namespace OpenRCT2
                     : STR_PEEP_TRACKING_PEEP_IS_ON_X;
                 if (Config::Get().notifications.guestUsedFacility)
                 {
-                    News::AddItemToQueue(News::ItemType::peepOnRide, string_id, guest->id, ft);
+                    getGameState().park.newsItems.addItemToQueue(News::ItemType::peepOnRide, string_id, guest->id, ft);
                 }
             }
         }
@@ -2365,7 +2274,7 @@ namespace OpenRCT2
         }
 
         auto newLoc = *loc;
-        CoordsXY truncatedNewLoc = newLoc.ToTileStart();
+        CoordsXY truncatedNewLoc = newLoc.toTileStart();
         if (truncatedNewLoc == CoordsXY{ nextLoc })
         {
             int16_t height = getZOnSlope(newLoc.x, newLoc.y);
@@ -2581,7 +2490,7 @@ namespace OpenRCT2
 
         auto intent = Intent(INTENT_ACTION_REFRESH_GUEST_LIST);
         ContextBroadcastIntent(&intent);
-        GfxInvalidateScreen();
+        Drawing::GfxInvalidateScreen();
     }
 
     void IncrementGuestsInPark()
@@ -2646,7 +2555,7 @@ namespace OpenRCT2
             if (peep->animationGroup == PeepAnimationGroup::balloon && peep->x != kLocationNull)
             {
                 Balloon::create({ peep->x, peep->y, spawn_height }, peep->balloonColour, false);
-                peep->windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_INVENTORY;
+                peep->windowInvalidateFlags.set(PeepInvalidateFlag::inventory);
                 peep->updateAnimationGroup();
             }
         }
@@ -2691,7 +2600,7 @@ namespace OpenRCT2
             name = nullptr;
         }
         stream << nextLoc;
-        stream << nextFlags;
+        stream << nextFlags.holder;
         stream << state;
         stream << subState;
         stream << animationGroup;
@@ -2733,7 +2642,7 @@ namespace OpenRCT2
      */
     void Peep::resetPathfindGoal()
     {
-        pathfindGoal.SetNull();
+        pathfindGoal.setNull();
         pathfindGoal.direction = kInvalidDirection;
     }
 } // namespace OpenRCT2

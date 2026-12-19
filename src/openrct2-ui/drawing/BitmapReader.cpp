@@ -49,15 +49,13 @@ namespace OpenRCT2::Ui
             // Copy pixels over, then discard the surface
             if (SDL_LockSurface(bitmap) == 0)
             {
+                // Clear image with 0xFF
                 Image image;
                 image.Width = bitmap->w;
                 image.Height = bitmap->h;
                 image.Depth = 32;
-                image.Pixels.resize(bitmap->w * bitmap->h * 4);
+                image.Pixels.assign(static_cast<size_t>(bitmap->w) * bitmap->h * 4, 0xFFu);
                 image.Stride = bitmap->w * 4;
-
-                // Clear image with 0xFF
-                std::fill(image.Pixels.begin(), image.Pixels.end(), 0xFF);
 
                 // Copy pixels over
                 auto src = static_cast<const uint8_t*>(bitmap->pixels);

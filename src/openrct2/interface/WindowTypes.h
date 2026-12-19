@@ -31,7 +31,6 @@ namespace OpenRCT2
         parkRating,
         parkObjective,
         parkGuests,
-        financesResearch,
         rideResearch,
         mazeConstruction,
         networkPassword,

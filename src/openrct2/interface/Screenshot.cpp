@@ -40,6 +40,7 @@
 
 #include <cstdlib>
 #include <memory>
+#include <new>
 #include <optional>
 #include <string>
 
@@ -56,16 +57,16 @@ uint8_t gScreenshotCountdown = 0;
 static bool WriteRTToFile(std::string_view path, const RenderTarget& rt, const GamePalette& palette)
 {
     auto const pixels8 = reinterpret_cast<uint8_t*>(rt.bits);
-    auto const pixelsLen = rt.LineStride() * rt.height;
+    const size_t pixelsLen = static_cast<size_t>(rt.LineStride()) * rt.height;
     try
     {
-        Image image;
+        ImageView image;
         image.Width = rt.width;
         image.Height = rt.height;
         image.Depth = 8;
         image.Stride = rt.LineStride();
-        image.Palette = palette;
-        image.Pixels = std::vector<uint8_t>(pixels8, pixels8 + pixelsLen);
+        image.Palette = &palette;
+        image.Pixels = std::span(pixels8, pixelsLen);
         Imaging::WriteToFile(path, image, ImageFormat::png);
         return true;
     }
@@ -216,9 +217,9 @@ static int32_t GetTallestVisibleTileTop(
     {
         for (int32_t x = startCoords.x; x <= endCoords.x; x++)
         {
-            auto location = TileCoordsXY(x, y).ToCoordsXY();
+            auto location = TileCoordsXY(x, y).toCoordsXY();
             int32_t z = GetHighestBaseClearanceZ(location, useViewClipping);
-            int32_t viewY = Translate3DTo2DWithZ(rotation, CoordsXYZ(location.ToTileCentre(), z)).y;
+            int32_t viewY = Translate3DTo2DWithZ(rotation, CoordsXYZ(location.toTileCentre(), z)).y;
             minViewY = std::min(minViewY, viewY);
         }
     }
@@ -231,18 +232,17 @@ static RenderTarget CreateRT(const Viewport& viewport)
     RenderTarget rt;
     rt.width = viewport.width;
     rt.height = viewport.height;
-    try
-    {
-        rt.bits = new PaletteIndex[rt.width * rt.height];
-    }
-    catch (...)
+
+    const size_t rtSize = static_cast<size_t>(rt.width) * rt.height;
+    rt.bits = new (std::nothrow) PaletteIndex[rtSize];
+    if (rt.bits == nullptr)
     {
         throw std::runtime_error("Giant screenshot failed, unable to allocate memory for image.");
     }
 
-    if (viewport.flags & VIEWPORT_FLAG_TRANSPARENT_BACKGROUND)
+    if (viewport.flags.has(ViewportFlag::transparentBackground))
     {
-        std::memset(rt.bits, EnumValue(PaletteIndex::transparent), static_cast<size_t>(rt.width) * rt.height);
+        std::memset(rt.bits, EnumValue(PaletteIndex::transparent), rtSize);
     }
 
     return rt;
@@ -250,8 +250,7 @@ static RenderTarget CreateRT(const Viewport& viewport)
 
 static void ReleaseRT(RenderTarget& rt)
 {
-    if (rt.bits != nullptr)
-        delete[] rt.bits;
+    delete[] rt.bits;
     rt.bits = nullptr;
     rt.width = 0;
     rt.height = 0;
@@ -283,14 +282,14 @@ static Viewport GetGiantViewport(int32_t rotation, ZoomLevel zoom)
 
     auto* const mainWindow = WindowGetMain();
     const auto* const mainViewport = WindowGetViewport(mainWindow);
-    const bool useViewClipping = (mainViewport != nullptr && mainViewport->flags & VIEWPORT_FLAG_CLIP_VIEW);
+    const bool useViewClipping = (mainViewport != nullptr && mainViewport->flags.has(ViewportFlag::clipView));
 
     // Calculate the viewport bounds
     auto corners = cornerCoords[useViewClipping ? 1 : 0];
-    auto screenCoords1 = Translate3DTo2DWithZ(rotation, { corners[0].ToCoordsXY().ToTileCentre(), 0 });
-    auto screenCoords2 = Translate3DTo2DWithZ(rotation, { corners[1].ToCoordsXY().ToTileCentre(), 0 });
-    auto screenCoords3 = Translate3DTo2DWithZ(rotation, { corners[2].ToCoordsXY().ToTileCentre(), 0 });
-    auto screenCoords4 = Translate3DTo2DWithZ(rotation, { corners[3].ToCoordsXY().ToTileCentre(), 0 });
+    auto screenCoords1 = Translate3DTo2DWithZ(rotation, { corners[0].toCoordsXY().toTileCentre(), 0 });
+    auto screenCoords2 = Translate3DTo2DWithZ(rotation, { corners[1].toCoordsXY().toTileCentre(), 0 });
+    auto screenCoords3 = Translate3DTo2DWithZ(rotation, { corners[2].toCoordsXY().toTileCentre(), 0 });
+    auto screenCoords4 = Translate3DTo2DWithZ(rotation, { corners[3].toCoordsXY().toTileCentre(), 0 });
 
     auto left = std::min({ screenCoords1.x, screenCoords2.x, screenCoords3.x, screenCoords4.x }) - 32;
     auto top = GetTallestVisibleTileTop(rotation, corners[0], corners[1], useViewClipping);
@@ -354,7 +353,7 @@ void ScreenshotGiant()
         }
         if (Config::Get().general.transparentScreenshot)
         {
-            viewport.flags |= VIEWPORT_FLAG_TRANSPARENT_BACKGROUND;
+            viewport.flags.set(ViewportFlag::transparentBackground);
         }
 
         rt = CreateRT(viewport);
@@ -371,7 +370,7 @@ void ScreenshotGiant()
     }
     catch (const std::exception& e)
     {
-        LOG_ERROR("%s", e.what());
+        LOG_ERROR(e.what());
         ContextShowError(STR_SCREENSHOT_FAILED, kStringIdNone, {}, true);
     }
 
@@ -387,12 +386,12 @@ static void ApplyOptions(const ScreenshotOptions* options, Viewport& viewport)
 
     if (options->hide_guests)
     {
-        viewport.flags |= VIEWPORT_FLAG_HIDE_GUESTS | VIEWPORT_FLAG_HIDE_STAFF;
+        viewport.flags.set(ViewportFlag::hideGuests, ViewportFlag::hideStaff);
     }
 
     if (options->hide_sprites)
     {
-        viewport.flags |= VIEWPORT_FLAG_HIDE_ENTITIES;
+        viewport.flags.set(ViewportFlag::hideEntities);
     }
 
     if (options->mowed_grass)
@@ -422,7 +421,7 @@ static void ApplyOptions(const ScreenshotOptions* options, Viewport& viewport)
 
     if (options->transparent || Config::Get().general.transparentScreenshot)
     {
-        viewport.flags |= VIEWPORT_FLAG_TRANSPARENT_BACKGROUND;
+        viewport.flags.set(ViewportFlag::transparentBackground);
     }
 
     if (options->draw_bounding_boxes)
@@ -563,6 +562,7 @@ int32_t CommandLineForScreenshot(const char** argv, int32_t argc, ScreenshotOpti
 
         rt = CreateRT(viewport);
 
+        UpdatePaletteEffects();
         RenderViewport(nullptr, viewport, rt);
         WriteRTToFile(outputPath, rt, gPalette);
     }
@@ -650,7 +650,7 @@ void CaptureImage(const CaptureOptions& options)
 
     if (options.Transparent)
     {
-        viewport.flags |= VIEWPORT_FLAG_TRANSPARENT_BACKGROUND;
+        viewport.flags.set(ViewportFlag::transparentBackground);
     }
 
     auto outputPath = ResolveFilenameForCapture(options.Filename);

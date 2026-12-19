@@ -9,24 +9,19 @@
 
 #include "Drawing.h"
 
-#include "../Context.h"
 #include "../Game.h"
 #include "../GameState.h"
 #include "../SpriteIds.h"
-#include "../config/Config.h"
 #include "../interface/ScreenCoords.hpp"
 #include "Drawing.Sprite.h"
 #include "FilterPaletteIds.h"
 #include "Font.h"
-#include "NewDrawing.h"
-#include "Palette.h"
+#include "Line.h"
 #include "Rectangle.h"
 #include "RenderTarget.h"
 #include "Text.h"
 
-#include <array>
 #include <cassert>
-#include <cstring>
 
 using namespace OpenRCT2;
 using namespace OpenRCT2::Drawing;
@@ -90,6 +85,24 @@ static constexpr FilterPaletteID kGlassPaletteIds[kColourNumTotal] = {
     FilterPaletteID::paletteGlassDullBrownLight,
     FilterPaletteID::paletteGlassInvisible,
     FilterPaletteID::paletteGlassVoid,
+    FilterPaletteID::paletteGlassGold,
+    FilterPaletteID::paletteGlassAmber,
+    FilterPaletteID::paletteGlassAmethyst,
+    FilterPaletteID::paletteGlassAsparagus,
+    FilterPaletteID::paletteGlassBrown,
+    FilterPaletteID::paletteGlassBurntPink,
+    FilterPaletteID::paletteGlassCactus,
+    FilterPaletteID::paletteGlassCaramel,
+    FilterPaletteID::paletteGlassCopper,
+    FilterPaletteID::paletteGlassCrimson,
+    FilterPaletteID::paletteGlassDarkerWater,
+    FilterPaletteID::paletteGlassEmerald,
+    FilterPaletteID::paletteGlassIndigo,
+    FilterPaletteID::paletteGlassPesto,
+    FilterPaletteID::paletteGlassPineGreen,
+    FilterPaletteID::paletteGlassRuby,
+    FilterPaletteID::paletteGlassDeepBlue,
+    FilterPaletteID::paletteGlassSilver,
 };
 
 // Previously 0x97FCBC use it to get the correct palette from g1_elements
@@ -154,6 +167,24 @@ static constexpr uint16_t kPaletteToG1Offset[kPaletteTotalOffsets] = {
     SPR_PALETTE_DULL_BROWN_LIGHT,
     SPR_PALETTE_INVISIBLE,
     SPR_PALETTE_VOID,
+    SPR_PALETTE_GOLD,
+    SPR_PALETTE_AMBER,
+    SPR_PALETTE_AMETHYST,
+    SPR_PALETTE_ASPARAGUS,
+    SPR_PALETTE_BROWN,
+    SPR_PALETTE_BURNT_PINK,
+    SPR_PALETTE_CACTUS,
+    SPR_PALETTE_CARAMEL,
+    SPR_PALETTE_COPPER,
+    SPR_PALETTE_CRIMSON,
+    SPR_PALETTE_DARKER_WATER,
+    SPR_PALETTE_EMERALD,
+    SPR_PALETTE_INDIGO,
+    SPR_PALETTE_PESTO,
+    SPR_PALETTE_PINE_GREEN,
+    SPR_PALETTE_RUBY,
+    SPR_PALETTE_DEEP_BLUE,
+    SPR_PALETTE_SILVER,
 
     // Additional palettes
     SPR_PALETTE_WATER,
@@ -298,6 +329,24 @@ static constexpr uint16_t kPaletteToG1Offset[kPaletteTotalOffsets] = {
     SPR_PALETTE_GLASS_DULL_BROWN_LIGHT,
     SPR_PALETTE_GLASS_INVISIBLE,
     SPR_PALETTE_GLASS_VOID,
+    SPR_PALETTE_GLASS_GOLD,
+    SPR_PALETTE_GLASS_AMBER,
+    SPR_PALETTE_GLASS_AMETHYST,
+    SPR_PALETTE_GLASS_ASPARAGUS,
+    SPR_PALETTE_GLASS_BROWN,
+    SPR_PALETTE_GLASS_BURNT_PINK,
+    SPR_PALETTE_GLASS_CACTUS,
+    SPR_PALETTE_GLASS_CARAMEL,
+    SPR_PALETTE_GLASS_COPPER,
+    SPR_PALETTE_GLASS_CRIMSON,
+    SPR_PALETTE_GLASS_DARKER_WATER,
+    SPR_PALETTE_GLASS_EMERALD,
+    SPR_PALETTE_GLASS_INDIGO,
+    SPR_PALETTE_GLASS_PESTO,
+    SPR_PALETTE_GLASS_PINE_GREEN,
+    SPR_PALETTE_GLASS_RUBY,
+    SPR_PALETTE_GLASS_DEEP_BLUE,
+    SPR_PALETTE_GLASS_SILVER,
 };
 
 static constexpr TranslucentWindowPalette kWindowPaletteGrey = { FilterPaletteID::paletteTranslucentGrey,                  FilterPaletteID::paletteTranslucentGreyHighlight,             FilterPaletteID::paletteTranslucentGreyShadow };
@@ -376,48 +425,26 @@ const TranslucentWindowPalette kTranslucentWindowPalettes[kColourNumTotal] = {
     kWindowPaletteDarkBrown,              // Colour::beige
     { FilterPaletteID::paletteDarken1,           FilterPaletteID::paletteDarken1,      FilterPaletteID::paletteDarken1 },
     { FilterPaletteID::paletteDarken2,           FilterPaletteID::paletteDarken2,      FilterPaletteID::paletteDarken2 },
+    kWindowPaletteYellow,                 // Colour::gold
+    kWindowPaletteLightOrange,            // Colour::amber
+    kWindowPaletteBrightPurple,           // Colour::amethyst
+    kWindowPaletteOliveGreen,             // Colour::asparagus
+    kWindowPaletteDarkBrown,              // Colour::brown
+    kWindowPaletteBrightPink,             // Colour::burntPink
+    kWindowPaletteMossGreen,              // Colour::cactus
+    kWindowPaletteLightBrown,             // Colour::caramel
+    kWindowPaletteSalmonPink,             // Colour::copper
+    kWindowPaletteBordeauxRed,            // Colour::crimson
+    kWindowPaletteTeal,                   // Colour::darkerWater
+    kWindowPaletteBrightGreen,            // Colour::emerald
+    kWindowPaletteLightPurple,            // Colour::indigo
+    kWindowPaletteDarkOliveGreen,         // Colour::pesto
+    kWindowPaletteDarkGreen,              // Colour::pineGreen
+    kWindowPaletteBrightRed,              // Colour::ruby
+    kWindowPaletteLightBlue,              // Colour::deepBlue
+    kWindowPaletteGrey,                   // Colour::silver
 };
 // clang-format on
-
-ImageCatalogue ImageId::GetCatalogue() const
-{
-    auto index = GetIndex();
-    if (index >= SPR_TEMP_BEGIN && index < SPR_TEMP_END)
-    {
-        return ImageCatalogue::temporary;
-    }
-    if (index < SPR_RCTC_G1_END)
-    {
-        return ImageCatalogue::g1;
-    }
-    if (index < SPR_G2_END)
-    {
-        return ImageCatalogue::g2;
-    }
-    if (index < SPR_CSG_END)
-    {
-        return ImageCatalogue::csg;
-    }
-    if (index < SPR_IMAGE_LIST_END)
-    {
-        return ImageCatalogue::object;
-    }
-    return ImageCatalogue::unknown;
-}
-
-void GfxFilterPixel(RenderTarget& rt, const ScreenCoordsXY& coords, FilterPaletteID palette)
-{
-    Rectangle::filter(rt, { coords, coords }, palette);
-}
-
-/**
- *
- *  rct2: 0x006ED7E5
- */
-void GfxInvalidateScreen()
-{
-    GfxSetDirtyBlocks({ { 0, 0 }, { ContextGetWidth(), ContextGetHeight() } });
-}
 
 /*
  *
@@ -458,7 +485,7 @@ bool ClipRenderTarget(RenderTarget& dst, RenderTarget& src, const ScreenCoordsXY
         uint16_t clippedFromTop = coords.y - dst.y;
         dst.height -= clippedFromTop;
         dst.y = coords.y;
-        uint32_t bitsPlus = dst.LineStride() * clippedFromTop;
+        const size_t bitsPlus = static_cast<size_t>(dst.LineStride()) * clippedFromTop;
         dst.bits += bitsPlus;
     }
 
@@ -504,21 +531,6 @@ std::optional<PaletteMap> GetPaletteMapForColour(FilterPaletteID paletteId)
 FilterPaletteID GetGlassPaletteId(Colour c)
 {
     return kGlassPaletteIds[EnumValue(c)];
-}
-
-void RefreshVideo()
-{
-    ContextRecreateWindow();
-    DrawingEngineSetPalette(Drawing::gPalette);
-    GfxInvalidateScreen();
-}
-
-void ToggleWindowedMode()
-{
-    int32_t rt = Config::Get().general.fullscreenMode == 0 ? 2 : 0;
-    ContextSetFullscreenMode(rt);
-    Config::Get().general.fullscreenMode = rt;
-    Config::Save();
 }
 
 void DebugRT(RenderTarget& rt)

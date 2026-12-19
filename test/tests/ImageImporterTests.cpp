@@ -20,17 +20,17 @@ using namespace OpenRCT2::Drawing;
 class ImageImporterTests : public testing::Test
 {
 public:
-    static std::string GetImagePath(const std::string& name)
+    static std::string GetImagePath(std::string_view name)
     {
-        return Path::Combine(TestData::GetBasePath(), u8"images", name.c_str());
+        return Path::Combine(TestData::GetBasePath(), u8"images", name);
     }
 
-    static uint32_t GetHash(void* buffer, size_t bufferLength)
+    static uint32_t GetHash(const void* buffer, size_t bufferLength)
     {
         uint32_t hash = 27;
         for (size_t i = 0; i < bufferLength; i++)
         {
-            hash = (13 * hash) + (reinterpret_cast<uint8_t*>(buffer))[i];
+            hash = (13 * hash) + (static_cast<const uint8_t*>(buffer))[i];
         }
         return hash;
     }
@@ -43,7 +43,7 @@ TEST_F(ImageImporterTests, Import_Logo)
     ImageImporter importer;
     auto image = Imaging::ReadFromFile(logoPath, ImageFormat::png32);
     auto meta = ImageImportMeta{ .offset = { 3, 5 } };
-    auto result = importer.Import(image, meta);
+    auto result = importer.Import(ImageView(image), meta);
 
     ASSERT_EQ(result.Buffer.data(), result.Element.offset);
     ASSERT_EQ(128, result.Element.width);

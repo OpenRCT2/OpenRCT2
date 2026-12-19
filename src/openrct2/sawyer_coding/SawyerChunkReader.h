@@ -51,12 +51,12 @@ namespace OpenRCT2::SawyerCoding
         /**
          * Reads the next chunk from the stream.
          */
-        [[nodiscard]] std::shared_ptr<SawyerChunk> ReadChunk();
+        [[nodiscard]] std::unique_ptr<SawyerChunk> ReadChunk();
 
         /**
          * As above but for chunks without a header
          */
-        [[nodiscard]] std::shared_ptr<SawyerChunk> ReadChunkTrack();
+        [[nodiscard]] std::unique_ptr<SawyerChunk> ReadChunkTrack();
 
         /**
          * Reads the next chunk from the stream and copies it directly to the

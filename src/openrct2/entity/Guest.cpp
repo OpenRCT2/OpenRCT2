@@ -745,7 +745,7 @@ namespace OpenRCT2
 
             if (timeToConsume == 0)
             {
-                int32_t chosen_food = Numerics::bitScanForward(getFoodOrDrinkFlags());
+                int32_t chosen_food = Numerics::bitScanForward(getFoodOrDrinkFlags().holder);
                 if (chosen_food != -1)
                 {
                     ShopItem food = ShopItem(chosen_food);
@@ -757,7 +757,7 @@ namespace OpenRCT2
                         giveItem(discardContainer);
                     }
 
-                    windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_INVENTORY;
+                    windowInvalidateFlags.set(PeepInvalidateFlag::inventory);
                     updateAnimationGroup();
                 }
             }
@@ -784,7 +784,7 @@ namespace OpenRCT2
         if (newEnergy != energy)
         {
             energy = newEnergy;
-            windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_2;
+            windowInvalidateFlags.set(PeepInvalidateFlag::flag2);
         }
 
         uint8_t newHappiness = happiness;
@@ -805,7 +805,7 @@ namespace OpenRCT2
         if (newHappiness != happiness)
         {
             happiness = newHappiness;
-            windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_2;
+            windowInvalidateFlags.set(PeepInvalidateFlag::flag2);
         }
 
         uint8_t newNausea = nausea;
@@ -826,7 +826,7 @@ namespace OpenRCT2
         if (newNausea != nausea)
         {
             nausea = newNausea;
-            windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_2;
+            windowInvalidateFlags.set(PeepInvalidateFlag::flag2);
         }
     }
 
@@ -1120,7 +1120,7 @@ namespace OpenRCT2
                         if (pathElement->hasAddition() && !pathElement->additionIsGhost())
                         {
                             auto* pathAddEntry = pathElement->getAdditionEntry();
-                            if (pathAddEntry != nullptr && (pathAddEntry->flags & PATH_ADDITION_FLAG_IS_QUEUE_SCREEN))
+                            if (pathAddEntry != nullptr && pathAddEntry->flags.has(PathAdditionFlag::isQueueScreen))
                             {
                                 found = true;
                             }
@@ -1183,7 +1183,7 @@ namespace OpenRCT2
         guest.setState(PeepState::walking);
 
         // Set destination to the centre of the tile.
-        const auto destination = guest.getLocation().ToTileCentre();
+        const auto destination = guest.getLocation().toTileCentre();
         guest.setDestination(destination, 5);
         guest.updateCurrentAnimationType();
     }
@@ -1204,7 +1204,7 @@ namespace OpenRCT2
             if (!(pathingResult & PATHING_DESTINATION_REACHED))
                 return;
 
-            auto loc = getLocation().ToTileStart() + CoordsXYZ{ BenchUseOffsets[var37 & 0x7], 0 };
+            auto loc = getLocation().toTileStart() + CoordsXYZ{ BenchUseOffsets[var37 & 0x7], 0 };
 
             moveTo(loc);
 
@@ -1236,7 +1236,7 @@ namespace OpenRCT2
                 setState(PeepState::walking);
 
                 // Set destination to the centre of the tile
-                auto destination = getLocation().ToTileCentre();
+                auto destination = getLocation().toTileCentre();
                 setDestination(destination, 5);
                 updateCurrentAnimationType();
                 return;
@@ -1294,19 +1294,19 @@ namespace OpenRCT2
      * To simplify check of 0x36BA3E0 and 0x11FF78
      * returns false on no food.
      */
-    uint64_t Guest::getFoodOrDrinkFlags() const
+    ShopItems Guest::getFoodOrDrinkFlags() const
     {
-        return getItemFlags() & (ShopItemsGetAllFoods() | ShopItemsGetAllDrinks());
+        return getItemFlags().intersect(ShopItemsGetAllFoods() | ShopItemsGetAllDrinks());
     }
 
-    uint64_t Guest::getEmptyContainerFlags() const
+    ShopItems Guest::getEmptyContainerFlags() const
     {
-        return getItemFlags() & ShopItemsGetAllContainers();
+        return getItemFlags().intersect(ShopItemsGetAllContainers());
     }
 
     bool Guest::hasFoodOrDrink() const
     {
-        return getFoodOrDrinkFlags() != 0;
+        return !getFoodOrDrinkFlags().isEmpty();
     }
 
     /**
@@ -1315,12 +1315,12 @@ namespace OpenRCT2
      */
     bool Guest::hasDrink() const
     {
-        return getItemFlags() & ShopItemsGetAllDrinks();
+        return getItemFlags().hasAny(ShopItemsGetAllDrinks());
     }
 
     bool Guest::hasEmptyContainer() const
     {
-        return getEmptyContainerFlags() != 0;
+        return !getEmptyContainerFlags().isEmpty();
     }
 
     /**
@@ -1332,7 +1332,7 @@ namespace OpenRCT2
     {
         if (!peepFlags.has(PeepFlag::lost))
         {
-            if (RideGetCount() < 2)
+            if (rideCountIsBelow(2))
                 return;
             peepFlags.flip(PeepFlag::unknown21);
 
@@ -1456,7 +1456,7 @@ namespace OpenRCT2
         const auto& shopItemDescriptor = GetShopItemDescriptor(shopItem);
         if (shopItemDescriptor.IsFoodOrDrink())
         {
-            int32_t food = Numerics::bitScanForward(guest.getFoodOrDrinkFlags());
+            int32_t food = Numerics::bitScanForward(guest.getFoodOrDrinkFlags().holder);
             if (food != -1)
             {
                 guest.insertNewThought(PeepThoughtType::haventFinished, static_cast<ShopItem>(food));
@@ -1610,7 +1610,7 @@ namespace OpenRCT2
                 break;
         }
 
-        guest.windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_INVENTORY;
+        guest.windowInvalidateFlags.set(PeepInvalidateFlag::inventory);
         guest.updateAnimationGroup();
         if (guest.peepFlags.has(PeepFlag::tracking))
         {
@@ -1619,7 +1619,8 @@ namespace OpenRCT2
             ft.Add<StringId>(shopItemDescriptor.Naming.Indefinite);
             if (Config::Get().notifications.guestBoughtItem)
             {
-                News::AddItemToQueue(News::ItemType::peepOnRide, STR_PEEP_TRACKING_NOTIFICATION_BOUGHT_X, guest.id, ft);
+                getGameState().park.newsItems.addItemToQueue(
+                    News::ItemType::peepOnRide, STR_PEEP_TRACKING_NOTIFICATION_BOUGHT_X, guest.id, ft);
             }
         }
 
@@ -1628,19 +1629,19 @@ namespace OpenRCT2
 
         if (shopItemDescriptor.IsFood())
         {
-            guest.amountOfFood++;
+            guest.amountOfFood = AddClamp<uint8_t>(guest.amountOfFood, 1);
             expend_type = &guest.paidOnFood;
             expenditure = ExpenditureType::foodDrinkStock;
         }
         else if (shopItemDescriptor.IsDrink())
         {
-            guest.amountOfDrinks++;
+            guest.amountOfDrinks = AddClamp<uint8_t>(guest.amountOfDrinks, 1);
             expend_type = &guest.paidOnDrink;
             expenditure = ExpenditureType::foodDrinkStock;
         }
         else if (shopItemDescriptor.IsSouvenir())
         {
-            guest.amountOfSouvenirs++;
+            guest.amountOfSouvenirs = AddClamp<uint8_t>(guest.amountOfSouvenirs, 1);
         }
 
         if (!gameState.park.flags.has(ParkFlag::noMoney))
@@ -1651,7 +1652,7 @@ namespace OpenRCT2
         if (hasVoucher)
         {
             guest.removeItem(ShopItem::voucher);
-            guest.windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_INVENTORY;
+            guest.windowInvalidateFlags.set(PeepInvalidateFlag::inventory);
         }
         else if (!gameState.park.flags.has(ParkFlag::noMoney))
         {
@@ -1707,12 +1708,11 @@ namespace OpenRCT2
         {
             peepFlags.unset(PeepFlag::rideShouldBeMarkedAsFavourite);
             favouriteRide = ride.id;
-            // TODO fix this flag name or add another one
-            windowInvalidateFlags |= PEEP_INVALIDATE_STAFF_STATS;
+            windowInvalidateFlags.set(PeepInvalidateFlag::favouriteRide);
         }
         happiness = happinessTarget;
         nausea = nauseaTarget;
-        windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_STATS;
+        windowInvalidateFlags.set(PeepInvalidateFlag::stats);
 
         if (peepFlags.has(PeepFlag::leavingPark))
             peepFlags.unset(PeepFlag::parkEntranceChosen);
@@ -1722,7 +1722,7 @@ namespace OpenRCT2
             guestHeadingToRideId = ride.id;
             guestIsLostCountdown = 200;
             resetPathfindGoal();
-            windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_ACTION;
+            windowInvalidateFlags.set(PeepInvalidateFlag::action);
         }
 
         if (GuestShouldPreferredIntensityIncrease(*this))
@@ -1777,7 +1777,7 @@ namespace OpenRCT2
             guest.guestHeadingToRideId = ride->id;
             guest.guestIsLostCountdown = 200;
             guest.resetPathfindGoal();
-            guest.windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_ACTION;
+            guest.windowInvalidateFlags.set(PeepInvalidateFlag::action);
 
             // Make peep look at their map if they have one
             if (guest.hasItem(ShopItem::map))
@@ -2375,7 +2375,7 @@ namespace OpenRCT2
     static void GuestResetRideHeading(Guest& guest)
     {
         guest.guestHeadingToRideId = RideId::GetNull();
-        guest.windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_ACTION;
+        guest.windowInvalidateFlags.set(PeepInvalidateFlag::action);
     }
 
     static void GuestRideIsTooIntense(Guest& guest, Ride& ride, bool peepAtRide)
@@ -2452,13 +2452,13 @@ namespace OpenRCT2
     void Guest::goToRideEntrance(const Ride& ride)
     {
         const auto& station = ride.getStation(currentRideStation);
-        if (station.entrance.IsNull())
+        if (station.entrance.isNull())
         {
             removeFromQueue();
             return;
         }
 
-        auto location = station.entrance.ToCoordsXYZD().ToTileCentre();
+        auto location = station.entrance.toCoordsXYZD().toTileCentre();
         int16_t x_shift = DirectionOffsets[location.direction].x;
         int16_t y_shift = DirectionOffsets[location.direction].y;
 
@@ -2909,8 +2909,8 @@ namespace OpenRCT2
                             if (tileElement->asPath()->additionIsGhost())
                                 break;
 
-                            if (pathAddEntry->flags
-                                & (PATH_ADDITION_FLAG_JUMPING_FOUNTAIN_WATER | PATH_ADDITION_FLAG_JUMPING_FOUNTAIN_SNOW))
+                            if (pathAddEntry->flags.hasAny(
+                                    PathAdditionFlag::jumpingFountainWater, PathAdditionFlag::jumpingFountainSnow))
                             {
                                 num_fountains++;
                                 break;
@@ -3188,7 +3188,7 @@ namespace OpenRCT2
             guest.guestHeadingToRideId = closestRide->id;
             guest.guestIsLostCountdown = 200;
             guest.resetPathfindGoal();
-            guest.windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_ACTION;
+            guest.windowInvalidateFlags.set(PeepInvalidateFlag::action);
             guest.timeLost = 0;
         }
     }
@@ -3258,7 +3258,7 @@ namespace OpenRCT2
 
             guest.thoughts[kPeepMaxThoughts - 1].type = PeepThoughtType::none;
 
-            guest.windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_THOUGHTS;
+            guest.windowInvalidateFlags.set(PeepInvalidateFlag::thoughts);
             i--;
         }
     }
@@ -3429,7 +3429,7 @@ namespace OpenRCT2
                 if (xy_distance < 16)
                 {
                     const auto& station = ride->getStation(currentRideStation);
-                    auto entrance = station.entrance.ToCoordsXYZ();
+                    auto entrance = station.entrance.toCoordsXYZ();
                     actionZ = entrance.z + 2;
                 }
                 moveTo({ loc.value(), actionZ });
@@ -3551,7 +3551,7 @@ namespace OpenRCT2
             ride.formatNameTo(ft);
             if (Config::Get().notifications.rideWarnings)
             {
-                News::AddItemToQueue(
+                getGameState().park.newsItems.addItemToQueue(
                     News::ItemType::ride, STR_GUESTS_GETTING_STUCK_ON_RIDE, guest.currentRide.ToUnderlying(), ft);
             }
         }
@@ -3585,7 +3585,7 @@ namespace OpenRCT2
     void Guest::updateRideLeaveEntranceWaypoints(const Ride& ride)
     {
         const auto& station = ride.getStation(currentRideStation);
-        if (station.entrance.IsNull())
+        if (station.entrance.isNull())
         {
             return;
         }
@@ -3674,8 +3674,8 @@ namespace OpenRCT2
         if (ride->getRideTypeDescriptor().flags.has(RtdFlag::noVehicles))
         {
             const auto& station = ride->getStation(currentRideStation);
-            auto entranceLocation = station.entrance.ToCoordsXYZD();
-            if (entranceLocation.IsNull())
+            auto entranceLocation = station.entrance.toCoordsXYZD();
+            if (entranceLocation.isNull())
             {
                 return;
             }
@@ -3819,7 +3819,7 @@ namespace OpenRCT2
             if ((hasItem(ShopItem::voucher)) && (voucherType == VOUCHER_TYPE_RIDE_FREE) && (voucherRideId == currentRide))
             {
                 removeItem(ShopItem::voucher);
-                windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_INVENTORY;
+                windowInvalidateFlags.set(PeepInvalidateFlag::inventory);
             }
             else
             {
@@ -3857,7 +3857,7 @@ namespace OpenRCT2
 
             if (Config::Get().notifications.guestOnRide)
             {
-                News::AddItemToQueue(News::ItemType::peepOnRide, msg_string, id, ft);
+                getGameState().park.newsItems.addItemToQueue(News::ItemType::peepOnRide, msg_string, id, ft);
             }
         }
 
@@ -4256,8 +4256,8 @@ namespace OpenRCT2
             return;
         }
 
-        auto exitLocation = station.exit.ToCoordsXYZD();
-        if (exitLocation.IsNull())
+        auto exitLocation = station.exit.toCoordsXYZD();
+        if (exitLocation.isNull())
         {
             return;
         }
@@ -4318,7 +4318,7 @@ namespace OpenRCT2
             return;
 
         auto exit = ride->getStation(currentRideStation).exit;
-        auto newDestination = exit.ToCoordsXY().ToTileCentre();
+        auto newDestination = exit.toCoordsXY().toTileCentre();
 
         auto [xShift, yShift] = [exit]() {
             if (exit.direction < DirectionOffsets.size())
@@ -4409,7 +4409,7 @@ namespace OpenRCT2
 
     CoordsXY GetGuestWaypointLocationDefault(const Vehicle& vehicle, const Ride& ride, const StationIndex& CurrentRideStation)
     {
-        return ride.getStation(CurrentRideStation).start.ToTileCentre();
+        return ride.getStation(CurrentRideStation).start.toTileCentre();
     }
 
     CoordsXY GetGuestWaypointLocationEnterprise(
@@ -4577,7 +4577,7 @@ namespace OpenRCT2
 
         var37 |= 3;
 
-        auto targetLoc = ride->getStation(currentRideStation).exit.ToCoordsXYZD().ToTileCentre();
+        auto targetLoc = ride->getStation(currentRideStation).exit.toCoordsXYZD().toTileCentre();
         uint8_t exit_direction = DirectionReverse(targetLoc.direction);
 
         int16_t x_shift = DirectionOffsets[exit_direction].x;
@@ -4823,7 +4823,7 @@ namespace OpenRCT2
         // Actually force the final waypoint
         var37 |= 3;
 
-        auto targetLoc = ride->getStation(currentRideStation).exit.ToCoordsXYZD().ToTileCentre();
+        auto targetLoc = ride->getStation(currentRideStation).exit.toCoordsXYZD().toTileCentre();
 
         int16_t xShift = DirectionOffsets[DirectionReverse(targetLoc.direction)].x;
         int16_t yShift = DirectionOffsets[DirectionReverse(targetLoc.direction)].y;
@@ -4889,7 +4889,7 @@ namespace OpenRCT2
             }
         }
 
-        auto targetLoc = getDestination().ToTileStart();
+        auto targetLoc = getDestination().toTileStart();
 
         auto stationBaseZ = ride->getStation().getBaseZ();
 
@@ -4905,7 +4905,7 @@ namespace OpenRCT2
         uint8_t hedges[4]{ 0xFF, 0xFF, 0xFF, 0xFF };
         uint8_t openCount = 0;
         uint8_t mazeReverseLastEdge = DirectionReverse(mazeLastEdge);
-        for (uint8_t i = 0; i < kNumOrthogonalDirections; ++i)
+        for (Direction i : kAllDirections)
         {
             if (!(mazeEntry & (1 << kMazeCurrentDirectionToOpenHedge[var37 / 4][i])) && i != mazeReverseLastEdge)
             {
@@ -4969,11 +4969,11 @@ namespace OpenRCT2
                 targetLoc = getDestination();
                 if (chosenEdge & 1)
                 {
-                    targetLoc.x = targetLoc.ToTileCentre().x;
+                    targetLoc.x = targetLoc.toTileCentre().x;
                 }
                 else
                 {
-                    targetLoc.y = targetLoc.ToTileCentre().y;
+                    targetLoc.y = targetLoc.toTileCentre().y;
                 }
                 setDestination(targetLoc);
                 var37 = 16;
@@ -5016,7 +5016,8 @@ namespace OpenRCT2
 
                 if (Config::Get().notifications.guestLeftRide)
                 {
-                    News::AddItemToQueue(News::ItemType::peepOnRide, STR_PEEP_TRACKING_LEFT_RIDE_X, id, ft);
+                    getGameState().park.newsItems.addItemToQueue(
+                        News::ItemType::peepOnRide, STR_PEEP_TRACKING_LEFT_RIDE_X, id, ft);
                 }
             }
         }
@@ -5120,7 +5121,7 @@ namespace OpenRCT2
             const auto curLoc = getLocation();
             moveTo({ loc.value(), curLoc.z });
 
-            const auto newLoc = getLocation().ToTileStart();
+            const auto newLoc = getLocation().toTileStart();
             if (newLoc.x != nextLoc.x)
                 return;
             if (newLoc.y != nextLoc.y)
@@ -5173,7 +5174,7 @@ namespace OpenRCT2
                     // When thought is older than ~6900 ticks remove it
                     if (++guest.thoughts[i].freshness >= 28)
                     {
-                        guest.windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_THOUGHTS;
+                        guest.windowInvalidateFlags.set(PeepInvalidateFlag::thoughts);
 
                         // Clear top thought, push others up
                         if (i < kPeepMaxThoughts - 2)
@@ -5196,7 +5197,7 @@ namespace OpenRCT2
         if (add_fresh && fresh_thought != -1)
         {
             guest.thoughts[fresh_thought].freshness = 1;
-            guest.windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_THOUGHTS;
+            guest.windowInvalidateFlags.set(PeepInvalidateFlag::thoughts);
         }
     }
 
@@ -5309,7 +5310,7 @@ namespace OpenRCT2
      * Used by entering_ride and queueing_front */
     void Guest::updateRide()
     {
-        nextFlags &= ~PEEP_NEXT_FLAG_IS_SLOPED;
+        nextFlags.unset(PeepNextFlag::isSloped);
 
         switch (rideSubState)
         {
@@ -5438,7 +5439,7 @@ namespace OpenRCT2
             if ((!getNextIsSurface()) && (static_cast<uint32_t>(id.ToUnderlying() & 0x1FF) == (currentTicks & 0x1FF))
                 && ((0xFFFF & ScenarioRand()) <= 4096))
             {
-                int32_t container = Numerics::bitScanForward(getEmptyContainerFlags());
+                int32_t container = Numerics::bitScanForward(getEmptyContainerFlags().holder);
                 auto litterType = Litter::Type::vomit;
 
                 if (container != -1)
@@ -5448,7 +5449,7 @@ namespace OpenRCT2
                     litterType = Litter::Type(GetShopItemDescriptor(item).Type);
                 }
 
-                windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_INVENTORY;
+                windowInvalidateFlags.set(PeepInvalidateFlag::inventory);
                 updateAnimationGroup();
 
                 const auto loc = getLocation();
@@ -5556,7 +5557,7 @@ namespace OpenRCT2
                     return;
                 }
 
-                if ((pathAddEntry->flags & PATH_ADDITION_FLAG_IS_BENCH))
+                if (pathAddEntry->flags.has(PathAdditionFlag::isBench))
                     positions_free = 9;
             }
         }
@@ -5894,7 +5895,7 @@ namespace OpenRCT2
             updateAnimationGroup();
             // Send peep to the centre of current tile.
 
-            auto destination = getLocation().ToTileCentre();
+            auto destination = getLocation().toTileCentre();
             setDestination(destination, 5);
             updateCurrentAnimationType();
         }
@@ -5939,7 +5940,7 @@ namespace OpenRCT2
                         break;
 
                     auto* pathAddEntry = pathElement->getAdditionEntry();
-                    if (!(pathAddEntry->flags & PATH_ADDITION_FLAG_IS_BIN))
+                    if (pathAddEntry == nullptr || !pathAddEntry->flags.has(PathAdditionFlag::isBin))
                         break;
 
                     if (pathElement->isBroken())
@@ -5963,14 +5964,14 @@ namespace OpenRCT2
 
                 // This counts down 2 = No rubbish, 0 = full
                 uint8_t spaceLeftInBin = 0x3 & (foundElement->getAdditionStatus() >> selectedBin);
-                uint64_t emptyContainers = getEmptyContainerFlags();
+                const auto emptyContainers = getEmptyContainerFlags();
 
                 for (uint8_t curContainer = 0; curContainer < 64; curContainer++)
                 {
-                    if (!(emptyContainers & (1uLL << curContainer)))
+                    auto item = ShopItem(curContainer);
+                    if (!emptyContainers.has(item))
                         continue;
 
-                    auto item = ShopItem(curContainer);
                     if (spaceLeftInBin != 0)
                     {
                         // OpenRCT2 modification: This previously used
@@ -5979,7 +5980,7 @@ namespace OpenRCT2
                         if ((ScenarioRand() & 7) == 0)
                             spaceLeftInBin--;
                         removeItem(item);
-                        windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_INVENTORY;
+                        windowInvalidateFlags.set(PeepInvalidateFlag::inventory);
                         updateAnimationGroup();
                         continue;
                     }
@@ -5991,7 +5992,7 @@ namespace OpenRCT2
 
                     Litter::create({ litterX, litterY, z, static_cast<Direction>(ScenarioRand() & 3) }, litterType);
                     removeItem(item);
-                    windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_INVENTORY;
+                    windowInvalidateFlags.set(PeepInvalidateFlag::inventory);
 
                     updateAnimationGroup();
                 }
@@ -6051,7 +6052,7 @@ namespace OpenRCT2
                 continue;
 
             auto* pathAddEntry = pathElement->getAdditionEntry();
-            if (pathAddEntry == nullptr || !(pathAddEntry->flags & PATH_ADDITION_FLAG_IS_BENCH))
+            if (pathAddEntry == nullptr || !pathAddEntry->flags.has(PathAdditionFlag::isBench))
                 continue;
 
             if (pathElement->isBroken())
@@ -6140,7 +6141,7 @@ namespace OpenRCT2
                 continue;
 
             auto* pathAddEntry = pathElement->getAdditionEntry();
-            if (pathAddEntry == nullptr || !(pathAddEntry->flags & PATH_ADDITION_FLAG_IS_BIN))
+            if (pathAddEntry == nullptr || !pathAddEntry->flags.has(PathAdditionFlag::isBin))
                 continue;
 
             if (pathElement->isBroken())
@@ -6218,7 +6219,7 @@ namespace OpenRCT2
                 continue;
 
             auto* pathAddEntry = pathElement->getAdditionEntry();
-            if (pathAddEntry == nullptr || !(pathAddEntry->flags & PATH_ADDITION_FLAG_BREAKABLE))
+            if (pathAddEntry == nullptr || !pathAddEntry->flags.has(PathAdditionFlag::breakable))
                 continue;
 
             if (pathElement->isBroken())
@@ -6291,7 +6292,7 @@ namespace OpenRCT2
             if (std::max(xDist, yDist) < 224)
             {
                 innerPeep->staffVandalsStopped = AddClamp(innerPeep->staffVandalsStopped, 1u);
-                innerPeep->windowInvalidateFlags |= PEEP_INVALIDATE_STAFF_STATS;
+                innerPeep->windowInvalidateFlags.set(PeepInvalidateFlag::staffStats);
                 return;
             }
         }
@@ -6863,28 +6864,26 @@ namespace OpenRCT2
                 Balloon::create({ x, y, z + 9 }, balloonColour, isBalloonPopped);
             }
             removeItem(ShopItem::balloon);
-            windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_INVENTORY;
+            windowInvalidateFlags.set(PeepInvalidateFlag::inventory);
         }
 
         if (Weather::isPrecipitating() && (hasItem(ShopItem::umbrella)) && x != kLocationNull)
         {
             CoordsXY loc = { x, y };
-            if (MapIsLocationValid(loc.ToTileStart()))
+            if (MapIsLocationValid(loc.toTileStart()))
             {
-                TileElement* tileElement = MapGetFirstElementAt(loc);
-                while (true)
+                for (const auto* tileElement : TileElementsView(loc))
                 {
-                    if (tileElement == nullptr)
-                        break;
                     if (z < tileElement->getBaseZ())
+                    {
                         break;
+                    }
 
                     if (tileElement->isLastForTile())
                     {
                         setAnimationGroup(PeepAnimationGroup::umbrella);
                         return;
                     }
-                    tileElement++;
                 }
             }
         }
@@ -7036,7 +7035,7 @@ namespace OpenRCT2
         thought.freshness = 0;
         thought.fresh_timeout = 0;
 
-        windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_THOUGHTS;
+        windowInvalidateFlags.set(PeepInvalidateFlag::thoughts);
     }
 
     // clang-format off
@@ -7052,70 +7051,36 @@ namespace OpenRCT2
     static constexpr Drawing::Colour kTrouserColours[] = {
         Drawing::Colour::black,
         Drawing::Colour::grey,
-        Drawing::Colour::lightBrown,
-        Drawing::Colour::saturatedBrown,
-        Drawing::Colour::darkBrown,
-        Drawing::Colour::salmonPink,
-        Drawing::Colour::black,
-        Drawing::Colour::grey,
-        Drawing::Colour::lightBrown,
-        Drawing::Colour::saturatedBrown,
-        Drawing::Colour::darkBrown,
-        Drawing::Colour::salmonPink,
-        Drawing::Colour::black,
-        Drawing::Colour::grey,
-        Drawing::Colour::lightBrown,
-        Drawing::Colour::saturatedBrown,
-        Drawing::Colour::darkBrown,
-        Drawing::Colour::salmonPink,
-        Drawing::Colour::darkPurple,
-        Drawing::Colour::lightPurple,
-        Drawing::Colour::darkBlue,
-        Drawing::Colour::saturatedGreen,
-        Drawing::Colour::saturatedRed,
-        Drawing::Colour::darkOrange,
-        Drawing::Colour::bordeauxRed,
-        Drawing::Colour::armyGreen,
-        Drawing::Colour::hunterGreen,
-        Drawing::Colour::deepWater,
-        Drawing::Colour::umber,
-    };
-
-    /** rct2: 0x009823D5 */
-    static constexpr Drawing::Colour kTshirtColours[] = {
-        Drawing::Colour::black,
-        Drawing::Colour::grey,
-        Drawing::Colour::lightBrown,
-        Drawing::Colour::saturatedBrown,
-        Drawing::Colour::darkBrown,
-        Drawing::Colour::salmonPink,
-        Drawing::Colour::black,
-        Drawing::Colour::grey,
-        Drawing::Colour::lightBrown,
-        Drawing::Colour::saturatedBrown,
-        Drawing::Colour::darkBrown,
-        Drawing::Colour::salmonPink,
-        Drawing::Colour::darkPurple,
-        Drawing::Colour::lightPurple,
-        Drawing::Colour::darkBlue,
-        Drawing::Colour::saturatedGreen,
-        Drawing::Colour::saturatedRed,
-        Drawing::Colour::darkOrange,
-        Drawing::Colour::bordeauxRed,
         Drawing::Colour::white,
+        Drawing::Colour::darkPurple,
+        Drawing::Colour::lightPurple,
         Drawing::Colour::brightPurple,
+        Drawing::Colour::darkBlue,
         Drawing::Colour::lightBlue,
+        Drawing::Colour::icyBlue,
         Drawing::Colour::darkWater,
+        Drawing::Colour::lightWater,
+        Drawing::Colour::saturatedGreen,
         Drawing::Colour::darkGreen,
         Drawing::Colour::mossGreen,
         Drawing::Colour::brightGreen,
         Drawing::Colour::oliveGreen,
         Drawing::Colour::darkOliveGreen,
+        Drawing::Colour::brightYellow,
         Drawing::Colour::yellow,
+        Drawing::Colour::darkYellow,
         Drawing::Colour::lightOrange,
+        Drawing::Colour::darkOrange,
+        Drawing::Colour::lightBrown,
+        Drawing::Colour::saturatedBrown,
+        Drawing::Colour::darkBrown,
+        Drawing::Colour::salmonPink,
+        Drawing::Colour::bordeauxRed,
+        Drawing::Colour::saturatedRed,
         Drawing::Colour::brightRed,
         Drawing::Colour::darkPink,
         Drawing::Colour::brightPink,
+        Drawing::Colour::lightPink,
         Drawing::Colour::armyGreen,
         Drawing::Colour::honeyDew,
         Drawing::Colour::tan,
@@ -7138,6 +7103,100 @@ namespace OpenRCT2
         Drawing::Colour::pastelPink,
         Drawing::Colour::umber,
         Drawing::Colour::beige,
+        Drawing::Colour::gold,
+        Drawing::Colour::amber,
+        Drawing::Colour::amethyst,
+        Drawing::Colour::asparagus,
+        Drawing::Colour::brown,
+        Drawing::Colour::burntPink,
+        Drawing::Colour::cactus,
+        Drawing::Colour::caramel,
+        Drawing::Colour::copper,
+        Drawing::Colour::crimson,
+        Drawing::Colour::darkerWater,
+        Drawing::Colour::emerald,
+        Drawing::Colour::indigo,
+        Drawing::Colour::pesto,
+        Drawing::Colour::pineGreen,
+        Drawing::Colour::ruby,
+        Drawing::Colour::deepBlue,
+        Drawing::Colour::silver,
+    };
+
+    /** rct2: 0x009823D5 */
+    static constexpr Drawing::Colour kTshirtColours[] = {
+        Drawing::Colour::black,
+        Drawing::Colour::grey,
+        Drawing::Colour::white,
+        Drawing::Colour::darkPurple,
+        Drawing::Colour::lightPurple,
+        Drawing::Colour::brightPurple,
+        Drawing::Colour::darkBlue,
+        Drawing::Colour::lightBlue,
+        Drawing::Colour::icyBlue,
+        Drawing::Colour::darkWater,
+        Drawing::Colour::lightWater,
+        Drawing::Colour::saturatedGreen,
+        Drawing::Colour::darkGreen,
+        Drawing::Colour::mossGreen,
+        Drawing::Colour::brightGreen,
+        Drawing::Colour::oliveGreen,
+        Drawing::Colour::darkOliveGreen,
+        Drawing::Colour::brightYellow,
+        Drawing::Colour::yellow,
+        Drawing::Colour::darkYellow,
+        Drawing::Colour::lightOrange,
+        Drawing::Colour::darkOrange,
+        Drawing::Colour::lightBrown,
+        Drawing::Colour::saturatedBrown,
+        Drawing::Colour::darkBrown,
+        Drawing::Colour::salmonPink,
+        Drawing::Colour::bordeauxRed,
+        Drawing::Colour::saturatedRed,
+        Drawing::Colour::brightRed,
+        Drawing::Colour::darkPink,
+        Drawing::Colour::brightPink,
+        Drawing::Colour::lightPink,
+        Drawing::Colour::armyGreen,
+        Drawing::Colour::honeyDew,
+        Drawing::Colour::tan,
+        Drawing::Colour::maroon,
+        Drawing::Colour::coralPink,
+        Drawing::Colour::forestGreen,
+        Drawing::Colour::chartreuse,
+        Drawing::Colour::hunterGreen,
+        Drawing::Colour::celadon,
+        Drawing::Colour::limeGreen,
+        Drawing::Colour::sepia,
+        Drawing::Colour::peach,
+        Drawing::Colour::periwinkle,
+        Drawing::Colour::viridian,
+        Drawing::Colour::seafoamGreen,
+        Drawing::Colour::violet,
+        Drawing::Colour::lavender,
+        Drawing::Colour::pastelOrange,
+        Drawing::Colour::deepWater,
+        Drawing::Colour::pastelPink,
+        Drawing::Colour::umber,
+        Drawing::Colour::beige,
+        Drawing::Colour::gold,
+        Drawing::Colour::amber,
+        Drawing::Colour::amethyst,
+        Drawing::Colour::asparagus,
+        Drawing::Colour::brown,
+        Drawing::Colour::burntPink,
+        Drawing::Colour::cactus,
+        Drawing::Colour::caramel,
+        Drawing::Colour::copper,
+        Drawing::Colour::crimson,
+        Drawing::Colour::darkerWater,
+        Drawing::Colour::emerald,
+        Drawing::Colour::indigo,
+        Drawing::Colour::pesto,
+        Drawing::Colour::pineGreen,
+        Drawing::Colour::ruby,
+        Drawing::Colour::deepBlue,
+        Drawing::Colour::silver,
     };
     // clang-format on
 
@@ -7181,7 +7240,7 @@ namespace OpenRCT2
         peep->interactionRideIndex = RideId::GetNull();
         peep->previousRide = RideId::GetNull();
         std::get<0>(peep->thoughts).type = PeepThoughtType::none;
-        peep->windowInvalidateFlags = 0;
+        peep->windowInvalidateFlags = {};
 
         uint8_t intensityHighest = (ScenarioRand() & 0x7) + 3;
         uint8_t intensityLowest = std::min(intensityHighest, static_cast<uint8_t>(7)) - 3;
@@ -7545,31 +7604,31 @@ namespace OpenRCT2
         }
     }
 
-    uint64_t Guest::getItemFlags() const
+    ShopItems Guest::getItemFlags() const
     {
         return itemFlags;
     }
 
     void Guest::setItemFlags(uint64_t value)
     {
-        itemFlags = value;
+        itemFlags = ShopItems(value);
     }
 
     void Guest::removeAllItems()
     {
-        itemFlags = 0;
+        itemFlags.clearAll();
         timeToConsume = 0;
     }
 
     void Guest::removeItem(ShopItem item)
     {
-        itemFlags &= ~EnumToFlag(item);
+        itemFlags.unset(item);
         timeToConsume = 0;
     }
 
     void Guest::giveItem(ShopItem item)
     {
-        itemFlags |= EnumToFlag(item);
+        itemFlags.set(item);
 
         const auto& shopItemDescriptor = GetShopItemDescriptor(item);
         uint16_t consumptionTime = shopItemDescriptor.ConsumptionTime;
@@ -7578,7 +7637,7 @@ namespace OpenRCT2
 
     bool Guest::hasItem(ShopItem peepItem) const
     {
-        return getItemFlags() & EnumToFlag(peepItem);
+        return getItemFlags().has(peepItem);
     }
 
     static bool IsThoughtShopItemRelated(const PeepThoughtType type)
@@ -7695,7 +7754,7 @@ namespace OpenRCT2
         else
             nausea -= 30;
 
-        windowInvalidateFlags |= PEEP_INVALIDATE_PEEP_2;
+        windowInvalidateFlags.set(PeepInvalidateFlag::flag2);
 
         const auto curLoc = getLocation();
         Litter::create({ curLoc, orientation }, (id.ToUnderlying() & 1) ? Litter::Type::vomitAlt : Litter::Type::vomit);
@@ -7763,6 +7822,6 @@ namespace OpenRCT2
         stream << hatColour;
         stream << favouriteRide;
         stream << favouriteRideRating;
-        stream << itemFlags;
+        stream << itemFlags.holder;
     }
 } // namespace OpenRCT2

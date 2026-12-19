@@ -15,6 +15,9 @@
 #include "../interface/ScreenCoords.hpp"
 #include "G1Element.h"
 
+#include <optional>
+#include <vector>
+
 namespace OpenRCT2::Drawing
 {
     enum class ImportMode : uint8_t
@@ -65,7 +68,7 @@ namespace OpenRCT2::Drawing
     class ImageImporter
     {
     public:
-        ImageImportResult Import(const Image& image, ImageImportMeta& meta) const;
+        ImageImportResult Import(const ImageView& image, ImageImportMeta& meta) const;
         PaletteImportResult importJSONPalette(json_t& jPalette) const;
 
     private:
@@ -78,15 +81,14 @@ namespace OpenRCT2::Drawing
             special,
         };
 
-        static std::vector<int32_t> GetPixels(const Image& image, const ImageImportMeta& meta);
+        static std::vector<int32_t> GetPixels(const ImageView& image, const ImageImportMeta& meta);
         static std::vector<uint8_t> EncodeRaw(const int32_t* pixels, ScreenSize size);
         static std::vector<uint8_t> EncodeRLE(const int32_t* pixels, ScreenSize size);
 
         static int32_t CalculatePaletteIndex(
             ImportMode mode, int16_t* rgbaSrc, int32_t x, int32_t y, int32_t width, int32_t height);
-        static int32_t GetPaletteIndex(const GamePalette& palette, int16_t* colour);
+        static std::optional<int32_t> TryGetStandardPaletteIndex(const int16_t* colour);
         static bool IsTransparentPixel(const int16_t* colour);
-        static bool IsInPalette(const GamePalette& palette, int16_t* colour);
         static bool IsChangablePixel(int32_t paletteIndex);
         static PaletteIndexType GetPaletteIndexType(int32_t paletteIndex);
         static int32_t GetClosestPaletteIndex(const GamePalette& palette, const int16_t* colour);
@@ -97,7 +99,7 @@ namespace OpenRCT2::Drawing
     ImageImportMeta createImageImportMetaFromJson(json_t& input);
 } // namespace OpenRCT2::Drawing
 
-constexpr OpenRCT2::Drawing::GamePalette StandardPalette = { {
+constexpr OpenRCT2::Drawing::GamePalette kStandardPalette = { {
     // 0 (Unused/Transparent)
     { 0, 0, 0, 255 },
 

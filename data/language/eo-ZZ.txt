@@ -1157,7 +1157,6 @@ STR_1816    :Elekti tipon de informoj por montri en gastlisto
 STR_1817    :({COMMA32})
 STR_1818    :{WINDOW_COLOUR_2}Ĉiuj gastoj
 STR_1819    :{WINDOW_COLOUR_2}Ĉiuj gastoj (resumitaj)
-STR_1820    :{WINDOW_COLOUR_2}Gastoj {STRINGID}
 STR_1821    :{WINDOW_COLOUR_2}Gastoj, kiuj pensas {SMALLFONT}{STRINGID}
 STR_1822    :{WINDOW_COLOUR_2}Gastoj pensantaj pri {POP16}{STRINGID}
 STR_1823    :Montri pensojn de gastoj pri ĉi tiu atrakcio
@@ -2447,9 +2446,6 @@ STR_5242    :Ĉi tiu nomo de temo jam ekzistas
 STR_5243    :Nevalidaj signoj estis uzitaj
 STR_5244    :Temoj
 STR_5245    :Supra ilobreto
-STR_5246    :Malsupra ilobreto
-STR_5247    :Malsupra ilobreto de trakredaktilo
-STR_5248    :Malsupra ilobreto de scenaroredaktilo
 STR_5249    :Menuo-butonoj de titolozono
 STR_5250    :Eliri-butono de titolozono
 STR_5251    :Agordoj-butono de titolozono
@@ -2664,7 +2660,6 @@ STR_5561    :Malsukcesis ŝargi lingvon
 STR_5562    :AVERTO!
 STR_5563    :Ĉi tiu funkcio estas nune nestabila. Estu singarda.
 STR_5566    :Pasvorto:
-STR_5567    :Anonci
 STR_5568    :Pasvorto bezonata
 STR_5569    :Ĉi tiu servilo bezonas pasvorton
 STR_5570    :Venigi servilojn
@@ -2683,8 +2678,8 @@ STR_5582    :Kapti musmontrilon en fenestro
 STR_5583    :{COMMA1DP16} m/s
 STR_5584    :SI
 STR_5585    :Malŝlosas limojn de funkciado de atrakcioj por permesi aferojn kiel {VELOCITY} liftmontetoj
-STR_5586    :Malfermi aŭtomate vendejojn kaj budojn
-STR_5587    :Vendejoj kaj budoj estos aŭtomate malfermitaj post iliaj konstruoj
+STR_5586    :Malfermi kaj fermi aŭtomate vendejojn kaj budojn
+STR_5587    :Vendejoj kaj budoj estos aŭtomate malfermitaj post iliaj konstruoj, kaj aŭtomate fermitaj antaŭ ol konstruado.
 STR_5588    :Ludi kun aliaj ludantoj
 STR_5589    :Agordoj de sciigoj
 STR_5590    :Premioj de parko
@@ -2734,10 +2729,7 @@ STR_5637    :Ne eblas fari ĉi tion…
 STR_5638    :Permeso negita
 STR_5639    :Montri liston da ludantoj
 STR_5640    :Administri grupojn
-STR_5641    :Defaŭlta grupo:
 STR_5642    :Grupo
-STR_5643    :Aldoni grupon
-STR_5644    :Forigi grupon
 STR_5645    :Babili
 STR_5646    :Terecigi
 STR_5647    :Baskuligi paŭzon
@@ -2768,7 +2760,6 @@ STR_5705    :Ne eblas agordi al ĉi tiu grupo
 STR_5706    :Ne eblas forigi grupon, al kiu ludantoj apartenas
 STR_5707    :Ne eblas modifi ĉi tiun grupon
 STR_5708    :Ne eblas ŝanĝi la grupon, al kiu la gastiganto apartenas
-STR_5709    :Renomi grupon
 STR_5710    :Nomo de grupo
 STR_5711    :Entajpu novan nomon de ĉi tiu grupo:
 STR_5712    :Ne eblas modifi permeson, kiun vi ne havas mem
@@ -2777,7 +2768,7 @@ STR_5714    :Montri fenestron de agordoj
 STR_5715    :Nova ludo
 STR_5716    :Ne permesita en plurludanta reĝimo
 # For identifying client network version in server list window
-STR_5717    :Reta versio: {STRING}
+STR_5717    :Reta versio: {BLACK}{STRING}
 STR_5718    :Reta versio: {STRING}
 STR_5719    :Suna
 STR_5720    :Parte nuba
@@ -2841,7 +2832,6 @@ STR_5783    :{WINDOW_COLOUR_2}Scenaro Ŝlosita
 STR_5784    :{BLACK}Finfaru antaŭajn scenarojn por malŝlosi ĉi tiun scenaron.
 STR_5785    :Ne eblas renomi grupon…
 STR_5786    :Nevalida nomo de grupo
-STR_5787    :{COMMA32} ludantoj enretaj
 STR_5788    :Defaŭlta intervalo de inspekto:
 STR_5789    :Malŝalti fulmo-efekton
 STR_5790    :Baskuligas RCT1-stilan prezon{NEWLINE}(ekz. kaj atrakcioprezo kaj eniroprezo)
@@ -3178,7 +3168,6 @@ STR_6137    :OpenRCT2 estas libera kaj malfermitkoda aliformigo kaj kompletigo d
 STR_6138    :OpenRCT2 estas la verko de multaj aŭtoroj, kompleta listo troviĝas ene de la “Kontribuantoj” butono. Por pli da informaĵoj, vizitu http://github.com/OpenRCT2/OpenRCT2
 STR_6139    :Ĉiuj produktonomoj kaj firmnomoj apartenas al siaj respektivaj posedantoj. Uzo de ili ne signifas iun ajn filion kun aŭ endosaĵon de ili.
 STR_6140    :Ŝanĝoprotokolo…
-STR_6141    :RCT1-stila malsupra ilobreto
 STR_6142    :{WINDOW_COLOUR_2}Trakonomo: {BLACK}{STRING}
 STR_6143    :{WINDOW_COLOUR_2}Atrakciotipo: {BLACK}{STRINGID}
 STR_6144    :Montri senpolurajn bildojn
@@ -3829,3 +3818,44 @@ STR_7040    :Adicioj de trotuaro
 STR_7041    :Panelo de parkinformoj
 STR_7042    :Panelo de datoinformoj
 STR_7043    :Ne eblas ŝanĝi altecon de tero ĉi tie…
+STR_7044    :Novaĵa rulbendo
+STR_7045    :RCT1-stila stata breto
+STR_7046    :Stata breto (RCT1-stila)
+STR_7047    :Etapa regilo (Trakdesegnilo)
+STR_7048    :Etapa regilo (Scenaroredaktilo)
+STR_7049    :OpenRCT2
+STR_7050    :Gastoj marŝas
+STR_7051    :Gastoj iras al {STRINGID}
+STR_7052    :Gastoj vicatendas je {STRINGID}
+STR_7053    :Gastoj dronas
+STR_7054    :Gastoj sur {STRINGID}
+STR_7055    :Gastoj en {STRINGID}
+STR_7056    :Gastoj ĉe {STRINGID}
+STR_7057    :Gastoj sidas
+STR_7058    :Gastoj prenitaj
+STR_7059    :Gastoj spektas je {STRINGID}
+STR_7060    :Gastoj spektas konstruadon de {STRINGID}
+STR_7061    :Gastoj rigardas pejzaĵon
+STR_7062    :Gastoj foriras la parkon
+STR_7063    :Gastoj spektas novan atrakcion konstruatan
+STR_7064    :Oro
+STR_7065    :Sukceno
+STR_7066    :Ametisto
+STR_7067    :Asparago
+STR_7068    :Bruno
+STR_7069    :Bruligita rozkoloro
+STR_7070    :Kakto
+STR_7071    :Karamelo
+STR_7072    :Kupro
+STR_7073    :Karmezino
+STR_7074    :Pli malhela akvo
+STR_7075    :Smeraldo
+STR_7076    :Indigokoloro
+STR_7077    :Pestokoloro
+STR_7078    :Pina verdo
+STR_7079    :Rubeno
+STR_7080    :Profunda bluo
+STR_7081    :Arĝento
+STR_7082    :Instalado de trakdesegnaĵo sukcesis
+STR_7083    :Trakdesegnaĵo jam estis instalita
+STR_7084    :Terostilo-elektilo. Alklaku iun ajn blokon sur la mapo por elekti la saman stilon por terecigi.

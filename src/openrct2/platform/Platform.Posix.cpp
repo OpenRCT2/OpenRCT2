@@ -26,11 +26,20 @@
     #include <fcntl.h>
     #include <fnmatch.h>
     #include <locale>
+    #include <pthread.h>
     #include <pwd.h>
     #include <sys/stat.h>
     #include <sys/time.h>
     #include <sys/wait.h>
     #include <unistd.h>
+
+    #if defined(__linux__)
+        #include <sys/prctl.h>
+    #elif defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__DragonFly__)
+        #include <pthread_np.h>
+    #elif defined(__HAIKU__)
+        #include <OS.h>
+    #endif
 
 // The name of the mutex used to prevent multiple instances of the game from running
 static constexpr const utf8* kSingleInstanceMutexName = u8"openrct2.lock";
@@ -432,6 +441,21 @@ namespace OpenRCT2::Platform
         uint64_t utcEpochTicks = static_cast<uint64_t>(tv.tv_sec) * 10000000uLL + tv.tv_usec * 10;
         datetime64 utcNow = epochAsTicks + utcEpochTicks;
         return utcNow;
+    }
+
+    void SetThreadName([[maybe_unused]] const char* name)
+    {
+    #if defined(__linux__)
+        prctl(PR_SET_NAME, name, 0, 0, 0);
+    #elif defined(__APPLE__)
+        pthread_setname_np(name);
+    #elif defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__DragonFly__)
+        pthread_set_name_np(pthread_self(), name);
+    #elif defined(__NetBSD__)
+        pthread_setname_np(pthread_self(), name, "");
+    #elif defined(__HAIKU__)
+        rename_thread(find_thread(nullptr), name);
+    #endif
     }
 } // namespace OpenRCT2::Platform
 

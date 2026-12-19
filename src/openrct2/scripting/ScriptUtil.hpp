@@ -363,7 +363,7 @@ namespace OpenRCT2::Scripting
         return output;
     }
 
-    inline CoordsXY JSToCoordsXY(JSContext* ctx, JSValue obj)
+    inline CoordsXY JStoCoordsXY(JSContext* ctx, JSValue obj)
     {
         return { AsOrDefault(ctx, obj, "x", 0), AsOrDefault(ctx, obj, "y", 0) };
     }
@@ -371,12 +371,12 @@ namespace OpenRCT2::Scripting
     inline CoordsXY JSToCoordXY(JSContext* ctx, JSValue obj, const char* property)
     {
         JSValue val = JS_GetPropertyStr(ctx, obj, property);
-        CoordsXY output = JSToCoordsXY(ctx, val);
+        CoordsXY output = JStoCoordsXY(ctx, val);
         JS_FreeValue(ctx, val);
         return output;
     }
 
-    inline CoordsXYZ JSToCoordsXYZ(JSContext* ctx, JSValue obj)
+    inline CoordsXYZ JStoCoordsXYZ(JSContext* ctx, JSValue obj)
     {
         CoordsXYZ result;
         if (JS_IsObject(obj))
@@ -387,21 +387,21 @@ namespace OpenRCT2::Scripting
         }
         else
         {
-            result.SetNull();
+            result.setNull();
         }
         return result;
     }
 
-    inline CoordsXYZD JSToCoordsXYZD(JSContext* ctx, JSValue obj)
+    inline CoordsXYZD JStoCoordsXYZD(JSContext* ctx, JSValue obj)
     {
         CoordsXYZD result;
         if (JS_IsObject(obj))
         {
-            result = CoordsXYZD(JSToCoordsXYZ(ctx, obj), AsOrDefault(ctx, obj, "direction", 0));
+            result = CoordsXYZD(JStoCoordsXYZ(ctx, obj), AsOrDefault(ctx, obj, "direction", 0));
         }
         else
         {
-            result.SetNull();
+            result.setNull();
         }
         return result;
     }
@@ -445,7 +445,7 @@ namespace OpenRCT2::Scripting
 
     inline JSValue ToJSValue(JSContext* ctx, const CoordsXYZ& value)
     {
-        if (value.IsNull())
+        if (value.isNull())
         {
             return JS_NULL;
         }
@@ -459,7 +459,7 @@ namespace OpenRCT2::Scripting
 
     inline JSValue ToJSValue(JSContext* ctx, const CoordsXYZD& value)
     {
-        if (value.IsNull())
+        if (value.isNull())
         {
             return JS_NULL;
         }
@@ -478,16 +478,14 @@ namespace OpenRCT2::Scripting
     #define JS_THROW_IF_GAME_STATE_NOT_MUTABLE()                                                                               \
         if (!Scripting::IsGameStateMutable())                                                                                  \
         {                                                                                                                      \
-            JS_ThrowPlainError(ctx, "Game state is not mutable in this context.");                                             \
-            return JS_EXCEPTION;                                                                                               \
+            return JS_ThrowPlainError(ctx, "Game state is not mutable in this context.");                                      \
         }
 
     #define JS_UNPACK_INT32(var, ctx, val)                                                                                     \
         int32_t var;                                                                                                           \
         if (!JS_IsNumber(val))                                                                                                 \
         {                                                                                                                      \
-            JS_ThrowTypeError(ctx, "Expected number");                                                                         \
-            return JS_EXCEPTION;                                                                                               \
+            return JS_ThrowTypeError(ctx, "Expected number");                                                                  \
         }                                                                                                                      \
         if (JS_ToInt32(ctx, &var, val) < 0)                                                                                    \
         {                                                                                                                      \
@@ -498,8 +496,7 @@ namespace OpenRCT2::Scripting
         int64_t var;                                                                                                           \
         if (!JS_IsNumber(val))                                                                                                 \
         {                                                                                                                      \
-            JS_ThrowTypeError(ctx, "Expected number");                                                                         \
-            return JS_EXCEPTION;                                                                                               \
+            return JS_ThrowTypeError(ctx, "Expected number");                                                                  \
         }                                                                                                                      \
         if (JS_ToInt64(ctx, &var, val) < 0)                                                                                    \
         {                                                                                                                      \
@@ -510,8 +507,7 @@ namespace OpenRCT2::Scripting
         uint32_t var;                                                                                                          \
         if (!JS_IsNumber(val))                                                                                                 \
         {                                                                                                                      \
-            JS_ThrowTypeError(ctx, "Expected number");                                                                         \
-            return JS_EXCEPTION;                                                                                               \
+            return JS_ThrowTypeError(ctx, "Expected number");                                                                  \
         }                                                                                                                      \
         if (JS_ToUint32(ctx, &var, val) < 0)                                                                                   \
         {                                                                                                                      \
@@ -522,8 +518,7 @@ namespace OpenRCT2::Scripting
         money64 var;                                                                                                           \
         if (!JS_IsNumber(val))                                                                                                 \
         {                                                                                                                      \
-            JS_ThrowTypeError(ctx, "Expected number");                                                                         \
-            return JS_EXCEPTION;                                                                                               \
+            return JS_ThrowTypeError(ctx, "Expected number");                                                                  \
         }                                                                                                                      \
         if (JS_ToInt64(ctx, &var, val) < 0)                                                                                    \
         {                                                                                                                      \
@@ -534,8 +529,7 @@ namespace OpenRCT2::Scripting
         std::string var;                                                                                                       \
         if (!JS_IsString(val))                                                                                                 \
         {                                                                                                                      \
-            JS_ThrowTypeError(ctx, "Expected string");                                                                         \
-            return JS_EXCEPTION;                                                                                               \
+            return JS_ThrowTypeError(ctx, "Expected string");                                                                  \
         }                                                                                                                      \
         {                                                                                                                      \
             size_t len;                                                                                                        \
@@ -554,8 +548,7 @@ namespace OpenRCT2::Scripting
         bool var;                                                                                                              \
         if (!JS_IsBool(val))                                                                                                   \
         {                                                                                                                      \
-            JS_ThrowTypeError(ctx, "Expected boolean");                                                                        \
-            return JS_EXCEPTION;                                                                                               \
+            return JS_ThrowTypeError(ctx, "Expected boolean");                                                                 \
         }                                                                                                                      \
         {                                                                                                                      \
             const int result = JS_ToBool(ctx, val);                                                                            \
@@ -570,24 +563,21 @@ namespace OpenRCT2::Scripting
         JSValue var = val;                                                                                                     \
         if (!JS_IsArray(val))                                                                                                  \
         {                                                                                                                      \
-            JS_ThrowTypeError(ctx, "Expected array");                                                                          \
-            return JS_EXCEPTION;                                                                                               \
+            return JS_ThrowTypeError(ctx, "Expected array");                                                                   \
         }
 
     #define JS_UNPACK_CALLBACK(var, ctx, val)                                                                                  \
         JSCallback var(ctx, val);                                                                                              \
         if (!var.IsValid())                                                                                                    \
         {                                                                                                                      \
-            JS_ThrowTypeError(ctx, "Expected function");                                                                       \
-            return JS_EXCEPTION;                                                                                               \
+            return JS_ThrowTypeError(ctx, "Expected function");                                                                \
         }
 
     #define JS_UNPACK_OBJECT(var, ctx, val)                                                                                    \
         JSValue var = val;                                                                                                     \
         if (!JS_IsObject(var))                                                                                                 \
         {                                                                                                                      \
-            JS_ThrowTypeError(ctx, "Expected object");                                                                         \
-            return JS_EXCEPTION;                                                                                               \
+            return JS_ThrowTypeError(ctx, "Expected object");                                                                  \
         }
 } // namespace OpenRCT2::Scripting
 

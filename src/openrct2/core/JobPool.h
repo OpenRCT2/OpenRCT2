@@ -37,7 +37,7 @@ private:
     std::mutex _mutex;
 
 public:
-    JobPool(size_t maxThreads = 255);
+    JobPool(const char* poolName, size_t maxThreads = 255);
     ~JobPool();
 
     void AddTask(std::function<void()> workFn, std::function<void()> completionFn = nullptr);
@@ -45,5 +45,5 @@ public:
     bool IsBusy();
 
 private:
-    void ProcessQueue();
+    void ProcessQueue(const char* poolName, size_t threadIndex);
 };

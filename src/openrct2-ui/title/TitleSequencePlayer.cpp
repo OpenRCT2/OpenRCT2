@@ -308,7 +308,7 @@ namespace OpenRCT2::Title
                 else
                 {
                     // Inhibit viewport rendering while we're loading
-                    WindowSetFlagForAllViewports(VIEWPORT_FLAG_RENDERING_INHIBITED, true);
+                    WindowSetFlagForAllViewports(ViewportFlag::renderingInhibited, true);
 
                     ReportProgress(0);
                     auto parkImporter = ParkImporter::Create(path);
@@ -341,7 +341,7 @@ namespace OpenRCT2::Title
             }
 
             // Reset viewport rendering inhibition
-            WindowSetFlagForAllViewports(VIEWPORT_FLAG_RENDERING_INHIBITED, false);
+            WindowSetFlagForAllViewports(ViewportFlag::renderingInhibited, false);
 
             gLoadKeepWindowsOpen = false;
             return success;
@@ -366,7 +366,7 @@ namespace OpenRCT2::Title
                 else
                 {
                     // Inhibit viewport rendering while we're loading
-                    WindowSetFlagForAllViewports(VIEWPORT_FLAG_RENDERING_INHIBITED, true);
+                    WindowSetFlagForAllViewports(ViewportFlag::renderingInhibited, true);
 
                     ReportProgress(0);
                     bool isScenario = ParkImporter::ExtensionIsScenario(hintPath);
@@ -397,7 +397,7 @@ namespace OpenRCT2::Title
             }
 
             // Reset viewport rendering inhibition
-            WindowSetFlagForAllViewports(VIEWPORT_FLAG_RENDERING_INHIBITED, false);
+            WindowSetFlagForAllViewports(ViewportFlag::renderingInhibited, false);
 
             gLoadKeepWindowsOpen = false;
             return success;
@@ -441,7 +441,7 @@ namespace OpenRCT2::Title
             auto intent = Intent(INTENT_ACTION_REFRESH_NEW_RIDES);
             ContextBroadcastIntent(&intent);
             Ui::Windows::WindowScenerySetDefaultPlacementConfiguration();
-            News::InitQueue(gameState);
+            News::InitQueue(gameState.park);
             Drawing::LoadPalette();
             gScreenAge = 0;
             gGamePaused = false;

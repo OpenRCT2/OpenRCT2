@@ -20,11 +20,11 @@ namespace OpenRCT2
 {
     void FootpathObject::ReadLegacy(IReadObjectContext* context, IStream* stream)
     {
-        stream->Seek(10, STREAM_SEEK_CURRENT);
+        stream->Seek(10, StreamSeekOrigin::current);
         _legacyType.support_type = static_cast<RailingEntrySupportType>(stream->ReadValue<uint8_t>());
         _legacyType.flags = stream->ReadValue<uint8_t>();
         _legacyType.scrolling_mode = stream->ReadValue<uint8_t>();
-        stream->Seek(1, STREAM_SEEK_CURRENT);
+        stream->Seek(1, StreamSeekOrigin::current);
 
         GetStringTable().Read(context, stream, ObjectStringID::name);
         GetImageTable().Read(context, stream);
@@ -56,7 +56,7 @@ namespace OpenRCT2
         _pathRailingsDescriptor.name = _legacyType.string_idx;
         _pathRailingsDescriptor.bridgeImage = _legacyType.bridge_image;
         _pathRailingsDescriptor.previewImage = _legacyType.GetPreviewImage();
-        _pathRailingsDescriptor.flags = _legacyType.flags;
+        _pathRailingsDescriptor.flags.holder = _legacyType.flags;
         _pathRailingsDescriptor.scrollingMode = _legacyType.scrolling_mode;
         _pathRailingsDescriptor.supportType = _legacyType.support_type;
         _pathRailingsDescriptor.railingsImage = _legacyType.GetRailingsImage();

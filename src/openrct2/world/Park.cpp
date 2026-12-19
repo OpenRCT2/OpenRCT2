@@ -287,9 +287,10 @@ namespace OpenRCT2::Park
         gameState.peepSpawns.clear();
         ParkEntranceReset();
 
-        gameState.researchPriorities = EnumsToFlags(
-            ResearchCategory::transport, ResearchCategory::gentle, ResearchCategory::rollercoaster, ResearchCategory::thrill,
-            ResearchCategory::water, ResearchCategory::shop, ResearchCategory::sceneryGroup);
+        gameState.researchPriorities = { ResearchCategory::transport,     ResearchCategory::gentle,
+                                         ResearchCategory::rollercoaster, ResearchCategory::thrill,
+                                         ResearchCategory::water,         ResearchCategory::shop,
+                                         ResearchCategory::sceneryGroup };
         gameState.researchFundingLevel = RESEARCH_FUNDING_NORMAL;
 
         gameState.scenarioOptions.guestInitialCash = 50.00_GBP;
@@ -311,6 +312,12 @@ namespace OpenRCT2::Park
         gameState.scenarioOptions.details = String::toStd(LanguageGetString(STR_NO_DETAILS_YET));
     }
 
+    void updateValuations(ParkData& park, const GameState_t& gameState)
+    {
+        park.value = CalculateParkValue(park, gameState);
+        park.companyValue = CalculateCompanyValue(park);
+    }
+
     void Update(ParkData& park, GameState_t& gameState)
     {
         PROFILED_FUNCTION();
@@ -328,8 +335,7 @@ namespace OpenRCT2::Park
         if (currentTicks % 512 == 0)
         {
             park.rating = CalculateParkRating(park, gameState);
-            park.value = CalculateParkValue(park, gameState);
-            park.companyValue = CalculateCompanyValue(park);
+            updateValuations(park, gameState);
             park.totalRideValueForMoney = calculateTotalRideValueForMoney(park, gameState);
             park.suggestedGuestMaximum = calculateSuggestedMaxGuests(park, gameState);
             park.guestGenerationProbability = calculateGuestGenerationProbability(park);
@@ -542,7 +548,7 @@ namespace OpenRCT2::Park
             {
                 peep->orientation = direction << 3;
 
-                auto destination = peep->getLocation().ToTileCentre();
+                auto destination = peep->getLocation().toTileCentre();
                 peep->setDestination(destination, 5);
                 peep->peepDirection = direction;
                 peep->var37 = 0;

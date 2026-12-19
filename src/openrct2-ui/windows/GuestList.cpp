@@ -10,6 +10,7 @@
 #include <openrct2-ui/interface/Dropdown.h>
 #include <openrct2-ui/interface/Widget.h>
 #include <openrct2-ui/interface/Window.h>
+#include <openrct2-ui/widget/TabWidget.h>
 #include <openrct2-ui/windows/Windows.h>
 #include <openrct2/Context.h>
 #include <openrct2/GameState.h>
@@ -26,6 +27,7 @@
 #include <openrct2/localisation/Formatter.h>
 #include <openrct2/localisation/Formatting.h>
 #include <openrct2/object/PeepAnimationsObject.h>
+#include <openrct2/peep/PeepActionFormat.h>
 #include <openrct2/peep/PeepThoughts.h>
 #include <openrct2/ride/RideData.h>
 #include <openrct2/ui/WindowManager.h>
@@ -68,8 +70,8 @@ namespace OpenRCT2::Ui::Windows
         makeWidget({273, 46}, { 24,  24}, WidgetType::flatBtn,      WindowColour::secondary, ImageId(SPR_MAP),        STR_SHOW_GUESTS_ON_MAP_TIP   ), // map
         makeWidget({297, 46}, { 24,  24}, WidgetType::flatBtn,      WindowColour::secondary, ImageId(SPR_G2_SEARCH),  STR_GUESTS_FILTER_BY_NAME_TIP), // filter by name
         makeWidget({321, 46}, { 24,  24}, WidgetType::flatBtn,      WindowColour::secondary, ImageId(SPR_TRACK_PEEP), STR_TRACKED_GUESTS_ONLY_TIP  ), // tracking
-        makeTab   ({  3, 17},                                                                                         STR_INDIVIDUAL_GUESTS_TIP    ), // tab 1
-        makeTab   ({ 34, 17},                                                                                         STR_SUMMARISED_GUESTS_TIP    ), // tab 2
+        Widgets::Tab({  3, 17},                                                                                       STR_INDIVIDUAL_GUESTS_TIP    ), // tab 1
+        Widgets::Tab({ 34, 17},                                                                                       STR_SUMMARISED_GUESTS_TIP    ), // tab 2
         makeWidget({  3, 72}, {344, 255}, WidgetType::scroll,       WindowColour::secondary, SCROLL_BOTH                                           ) // guest list
     );
     // clang-format on
@@ -194,8 +196,8 @@ namespace OpenRCT2::Ui::Windows
                     if (guestRide != nullptr)
                     {
                         ft.Add<StringId>(
-                            guestRide->getRideTypeDescriptor().flags.has(RtdFlag::describeAsInside) ? STR_IN_RIDE
-                                                                                                    : STR_ON_RIDE);
+                            guestRide->getRideTypeDescriptor().flags.has(RtdFlag::describeAsInside) ? STR_GUESTS_IN_RIDE
+                                                                                                    : STR_GUESTS_ON_RIDE);
                         guestRide->formatNameTo(ft);
 
                         _selectedFilter = GuestFilterType::guests;
@@ -210,7 +212,7 @@ namespace OpenRCT2::Ui::Windows
                     auto guestRide = GetRide(RideId::FromUnderlying(index));
                     if (guestRide != nullptr)
                     {
-                        ft.Add<StringId>(STR_QUEUING_FOR);
+                        ft.Add<StringId>(STR_GUESTS_QUEUING_FOR);
                         guestRide->formatNameTo(ft);
 
                         _selectedFilter = GuestFilterType::guests;
@@ -677,7 +679,7 @@ namespace OpenRCT2::Ui::Windows
 
                             // Action
                             ft = Formatter();
-                            peep->formatActionTo(ft);
+                            formatPeepActionTo(*peep, ft);
                             drawTextEllipsised(rt, { 133, y }, 314, format, ft);
                             break;
                         case GuestViewType::thoughts:
@@ -867,7 +869,7 @@ namespace OpenRCT2::Ui::Windows
             switch (type)
             {
                 case GuestViewType::actions:
-                    peep.formatActionTo(ft);
+                    formatPeepActionTo(peep, ft, true);
                     break;
                 case GuestViewType::thoughts:
                 {

@@ -186,8 +186,7 @@ namespace OpenRCT2::Scripting
             }
             else if (!JS_IsUndefined(jsNamespace))
             {
-                JS_ThrowPlainError(ctx, "Namespace was invalid.");
-                return JS_EXCEPTION;
+                return JS_ThrowPlainError(ctx, "Namespace was invalid.");
             }
 
             if (IsValidNamespace(ns, data->_kind))
@@ -217,8 +216,7 @@ namespace OpenRCT2::Scripting
             }
             else
             {
-                JS_ThrowPlainError(ctx, "Namespace was invalid.");
-                return JS_EXCEPTION;
+                return JS_ThrowPlainError(ctx, "Namespace was invalid.");
             }
         }
 
@@ -246,13 +244,11 @@ namespace OpenRCT2::Scripting
                 auto [ns, n] = GetNamespaceAndKey(key);
                 if (!IsValidNamespace(ns, data->_kind))
                 {
-                    JS_ThrowPlainError(ctx, "Namespace was invalid.");
-                    return JS_EXCEPTION;
+                    return JS_ThrowPlainError(ctx, "Namespace was invalid.");
                 }
                 else if (!IsValidKey(n))
                 {
-                    JS_ThrowPlainError(ctx, "Key was invalid.");
-                    return JS_EXCEPTION;
+                    return JS_ThrowPlainError(ctx, "Key was invalid.");
                 }
                 else
                 {
@@ -292,14 +288,12 @@ namespace OpenRCT2::Scripting
                     }
                     else
                     {
-                        JS_ThrowPlainError(ctx, "Invalid value for this property.");
-                        return JS_EXCEPTION;
+                        return JS_ThrowPlainError(ctx, "Invalid value for this property.");
                     }
                 }
                 else
                 {
-                    JS_ThrowPlainError(ctx, "Property does not exist.");
-                    return JS_EXCEPTION;
+                    return JS_ThrowPlainError(ctx, "Property does not exist.");
                 }
             }
             else
@@ -307,13 +301,11 @@ namespace OpenRCT2::Scripting
                 auto [ns, n] = GetNamespaceAndKey(key);
                 if (!IsValidNamespace(ns, data->_kind))
                 {
-                    JS_ThrowPlainError(ctx, "Namespace was invalid.");
-                    return JS_EXCEPTION;
+                    return JS_ThrowPlainError(ctx, "Namespace was invalid.");
                 }
                 else if (!IsValidKey(n))
                 {
-                    JS_ThrowPlainError(ctx, "Key was invalid.");
-                    return JS_EXCEPTION;
+                    return JS_ThrowPlainError(ctx, "Key was invalid.");
                 }
                 else
                 {

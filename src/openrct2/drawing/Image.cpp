@@ -18,15 +18,15 @@
 
 #include <algorithm>
 #include <list>
+#include <vector>
 
 using namespace OpenRCT2;
 
-constexpr uint32_t kBaseImageID = SPR_IMAGE_LIST_BEGIN;
-constexpr uint32_t kMaxImages = SPR_IMAGE_LIST_END - kBaseImageID;
+static constexpr ImageIndex kBaseImageID = SPR_IMAGE_LIST_BEGIN;
+static constexpr uint32_t kMaxImages = SPR_IMAGE_LIST_END - kBaseImageID;
 
-static bool _initialised = false;
-static std::list<ImageList> _freeLists;
-static uint32_t _allocatedImageCount;
+static std::vector<ImageList> _freeLists{ { kBaseImageID, kMaxImages } };
+static uint32_t _allocatedImageCount = 0;
 
 #ifdef DEBUG_LEVEL_1
 static std::list<ImageList> _allocatedLists;
@@ -60,66 +60,31 @@ static uint32_t GetNumFreeImagesRemaining()
     return kMaxImages - _allocatedImageCount;
 }
 
-static void InitialiseImageList()
+static ImageIndex TryAllocateImageList(uint32_t count)
 {
-    Guard::Assert(!_initialised, GUARD_LINE);
-
-    _freeLists.clear();
-    _freeLists.push_back({ kBaseImageID, kMaxImages });
-#ifdef DEBUG_LEVEL_1
-    _allocatedLists.clear();
-#endif
-    _allocatedImageCount = 0;
-    _initialised = true;
-}
-
-/**
- * Merges all the free lists into one, a process of defragmentation.
- */
-static void MergeFreeLists()
-{
-    _freeLists.sort([](const ImageList& a, const ImageList& b) -> bool { return a.BaseId < b.BaseId; });
-    for (auto it = _freeLists.begin(); it != _freeLists.end(); it++)
+    for (auto it = _freeLists.begin(); it != _freeLists.end(); ++it)
     {
-        bool mergeHappened;
-        do
+        if (it->Count < count)
         {
-            mergeHappened = false;
-            auto nextIt = std::next(it);
-            if (nextIt != _freeLists.end())
-            {
-                if (it->BaseId + it->Count == nextIt->BaseId)
-                {
-                    // Merge next list into this list
-                    it->Count += nextIt->Count;
-                    _freeLists.erase(nextIt);
-                    mergeHappened = true;
-                }
-            }
-        } while (mergeHappened);
-    }
-}
+            continue;
+        }
 
-static uint32_t TryAllocateImageList(uint32_t count)
-{
-    for (auto it = _freeLists.begin(); it != _freeLists.end(); it++)
-    {
-        ImageList imageList = *it;
-        if (imageList.Count >= count)
+        const ImageIndex foundBlock = it->BaseId;
+        if (it->Count > count)
+        {
+            it->BaseId += count;
+            it->Count -= count;
+        }
+        else
         {
             _freeLists.erase(it);
-            if (imageList.Count > count)
-            {
-                ImageList remainder = { imageList.BaseId + count, imageList.Count - count };
-                _freeLists.push_back(remainder);
-            }
+        }
 
 #ifdef DEBUG_LEVEL_1
-            _allocatedLists.push_back({ imageList.BaseId, count });
+        _allocatedLists.push_back({ foundBlock, count });
 #endif
-            _allocatedImageCount += count;
-            return imageList.BaseId;
-        }
+        _allocatedImageCount += count;
+        return foundBlock;
     }
     return kImageIndexUndefined;
 }
@@ -128,29 +93,16 @@ static uint32_t AllocateImageList(uint32_t count)
 {
     Guard::Assert(count != 0, GUARD_LINE);
 
-    if (!_initialised)
-    {
-        InitialiseImageList();
-    }
-
-    uint32_t baseImageId = kImageIndexUndefined;
-    uint32_t freeImagesRemaining = GetNumFreeImagesRemaining();
+    const uint32_t freeImagesRemaining = GetNumFreeImagesRemaining();
     if (freeImagesRemaining >= count)
     {
-        baseImageId = TryAllocateImageList(count);
-        if (baseImageId == kImageIndexUndefined)
-        {
-            // Defragment and try again
-            MergeFreeLists();
-            baseImageId = TryAllocateImageList(count);
-        }
+        return TryAllocateImageList(count);
     }
-    return baseImageId;
+    return kImageIndexUndefined;
 }
 
-static void FreeImageList(uint32_t baseImageId, uint32_t count)
+static void FreeImageList(ImageIndex baseImageId, uint32_t count)
 {
-    Guard::Assert(_initialised, GUARD_LINE);
     Guard::Assert(baseImageId >= kBaseImageID, GUARD_LINE);
 
 #ifdef DEBUG_LEVEL_1
@@ -161,23 +113,36 @@ static void FreeImageList(uint32_t baseImageId, uint32_t count)
 #endif
     _allocatedImageCount -= count;
 
-    for (auto it = _freeLists.begin(); it != _freeLists.end(); it++)
-    {
-        if (it->BaseId + it->Count == baseImageId)
-        {
-            it->Count += count;
-            return;
-        }
+    // Find a free block next to the one we're freeing, and try to merge in both directions
+    auto next = std::ranges::lower_bound(_freeLists, baseImageId, {}, &ImageList::BaseId);
+    const bool touchesNext = next != _freeLists.end() && baseImageId + count == next->BaseId;
 
-        if (baseImageId + count == it->BaseId)
+    // Enlarge the previous block if applicable
+    if (next != _freeLists.begin())
+    {
+        auto previous = std::prev(next);
+        if (previous->BaseId + previous->Count == baseImageId)
         {
-            it->BaseId = baseImageId;
-            it->Count += count;
+            previous->Count += count;
+            if (touchesNext)
+            {
+                previous->Count += next->Count;
+                _freeLists.erase(next);
+            }
             return;
         }
     }
 
-    _freeLists.push_back({ baseImageId, count });
+    // Enlarge the next block
+    if (touchesNext)
+    {
+        next->BaseId = baseImageId;
+        next->Count += count;
+        return;
+    }
+
+    // No merge candidates
+    _freeLists.emplace(next, baseImageId, count);
 }
 
 uint32_t GfxObjectAllocateImages(const G1Element* images, uint32_t count)
@@ -245,7 +210,7 @@ size_t ImageListGetMaximum()
     return kMaxImages;
 }
 
-const std::list<ImageList>& GetAvailableAllocationRanges()
+std::span<const ImageList> GetAvailableAllocationRanges()
 {
     return _freeLists;
 }

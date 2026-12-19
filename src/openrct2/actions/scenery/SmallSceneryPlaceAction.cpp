@@ -17,6 +17,7 @@
 #include "../../management/Finance.h"
 #include "../../object/ObjectEntryManager.h"
 #include "../../object/SmallSceneryEntry.h"
+#include "../../rct12/Limits.h"
 #include "../../ride/TrackDesign.h"
 #include "../../world/ConstructionClearance.h"
 #include "../../world/Footpath.h"
@@ -92,7 +93,7 @@ namespace OpenRCT2::GameActions
             surfaceHeight = waterHeight;
         }
         auto res = Result();
-        auto centre = _loc.ToTileCentre();
+        auto centre = _loc.toTileCentre();
         res.position.x = centre.x;
         res.position.y = centre.y;
         res.position.z = surfaceHeight;
@@ -139,7 +140,7 @@ namespace OpenRCT2::GameActions
         auto loc2 = _loc;
         if (sceneryEntry->flags.has(SmallSceneryFlag::occupiesFullTile))
         {
-            loc2 = loc2.ToTileCentre();
+            loc2 = loc2.toTileCentre();
         }
         else
         {
@@ -165,6 +166,11 @@ namespace OpenRCT2::GameActions
         {
             targetHeight = surfaceHeight;
             res.position.z = targetHeight;
+        }
+
+        if (targetHeight + ceil2(sceneryEntry->height, kCoordsZStep) > RCT12::Limits::kMaxElementHeight * kCoordsZStep)
+        {
+            return Result(Status::invalidParameters, STR_CANT_BUILD_THIS_HERE, STR_TOO_HIGH);
         }
 
         if (gLegacyScene != LegacyScene::scenarioEditor && !gameState.cheats.sandboxMode
@@ -299,7 +305,7 @@ namespace OpenRCT2::GameActions
             surfaceHeight = waterHeight;
         }
         auto res = Result();
-        auto centre = _loc.ToTileCentre();
+        auto centre = _loc.toTileCentre();
         res.position.x = centre.x;
         res.position.y = centre.y;
         res.position.z = surfaceHeight;

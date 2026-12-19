@@ -73,6 +73,7 @@
 #endif
 // clang-format on
 
+    #include "../platform/Platform.h"
     #include "Socket.h"
 
 namespace OpenRCT2::Network
@@ -488,11 +489,13 @@ namespace OpenRCT2::Network
                         {
                             throw SocketException("getsockopt failed with error: " + std::to_string(LAST_SOCKET_ERROR()));
                         }
-                        if (error == 0)
+                        // Reading SO_ERROR clears it, so a failed connect has to be reported now.
+                        if (error != 0)
                         {
-                            _status = SocketStatus::connected;
-                            return;
+                            throw SocketException("Connection failed: " + std::to_string(error));
                         }
+                        _status = SocketStatus::connected;
+                        return;
                     }
                 } while ((std::chrono::system_clock::now() - connectStartTime) < kConnectTimeout);
 
@@ -523,9 +526,10 @@ namespace OpenRCT2::Network
             _connectFuture = barrier.get_future();
             auto thread = std::thread(
                 [this, saddress, port](std::promise<void> barrier2) -> void {
+                    Platform::SetThreadName("Socket Future");
                     try
                     {
-                        Connect(saddress.c_str(), port);
+                        Connect(saddress, port);
                     }
                     catch (const std::exception& ex)
                     {

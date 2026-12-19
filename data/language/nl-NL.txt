@@ -1156,7 +1156,6 @@ STR_1816    :Selecteer het type informatie dat je in de bezoekerslijst wilt zien
 STR_1817    :({COMMA32})
 STR_1818    :{WINDOW_COLOUR_2}Alle bezoekers
 STR_1819    :{WINDOW_COLOUR_2}Alle bezoekers (samengevat)
-STR_1820    :{WINDOW_COLOUR_2}Bezoekers met status: {STRINGID}
 STR_1821    :{WINDOW_COLOUR_2}Bezoekers met gedachte: {SMALLFONT}{STRINGID}
 STR_1822    :{WINDOW_COLOUR_2}Bezoekers met gedachten over {POP16}{STRINGID}
 STR_1823    :Toon de gedachten van bezoekers over deze attractie
@@ -2448,9 +2447,6 @@ STR_5242    :Themanaam bestaat al.
 STR_5243    :Er zijn ongeldige tekens gebruikt.
 STR_5244    :Thema’s
 STR_5245    :Bovenste werkbalk
-STR_5246    :Onderste werkbalk
-STR_5247    :Onderste werkbalk baanontwerper/beheerder
-STR_5248    :Onderste werkbalk scenariobewerker
 STR_5249    :Menuknoppen titelscherm
 STR_5250    :Afsluitknop titelscherm
 STR_5251    :Optiesknop titelscherm
@@ -2665,7 +2661,6 @@ STR_5561    :Kon taal niet laden
 STR_5562    :WAARSCHUWING:
 STR_5563    :Deze functie is momenteel niet helemaal stabiel, wees voorzichtig.
 STR_5566    :Wachtwoord:
-STR_5567    :Bekendmaken
 STR_5568    :Wachtwoord vereist
 STR_5569    :Deze server vereist een wachtwoord.
 STR_5570    :Lijst verversen
@@ -2684,8 +2679,8 @@ STR_5582    :Aanwijzer in venster vasthouden
 STR_5583    :{COMMA1DP16} m/s
 STR_5584    :SI
 STR_5585    :Heft de limieten op het tabblad Bedrijfsopties van een attractie op, waardoor je bijvoorbeeld kettingsheuvels met snelheden tot {VELOCITY} kunt hebben.
-STR_5586    :Winkels en kraampjes automatisch openen
-STR_5587    :Als deze optie is ingeschakeld zullen winkels en kraampjes na plaatsing automatisch worden geopend.
+STR_5586    :Winkels en kraampjes automatisch openen en sluiten
+STR_5587    :Als deze optie is ingeschakeld zullen winkels en kraampjes na plaatsing automatisch worden geopend, en automatisch worden gesloten als je het bouwvenster ingaat.
 STR_5588    :Multiplayer
 STR_5589    :Berichtinstellingen
 STR_5590    :Als het park een prijs heeft gekregen
@@ -2735,10 +2730,7 @@ STR_5637    :Kan dit niet uitvoeren…
 STR_5638    :Geen toestemming
 STR_5639    :Spelerslijst tonen
 STR_5640    :Groepen beheren
-STR_5641    :Standaardgroep:
 STR_5642    :Groep
-STR_5643    :Groep toevoegen
-STR_5644    :Groep verwijderen
 STR_5645    :Chatten
 STR_5646    :Landschap wijzigen
 STR_5647    :Spel (de)pauzeren
@@ -2769,7 +2761,6 @@ STR_5705    :Kan de speler niet aan deze groep toewijzen
 STR_5706    :Kan geen groepen verwijderen waarin spelers zijn toegewezen
 STR_5707    :Deze groep kan niet worden aangepast
 STR_5708    :Kan de groep waartoe de host behoort niet aanpassen
-STR_5709    :Groep hernoemen
 STR_5710    :Groepnaam
 STR_5711    :Voer een nieuwe naam voor deze groep in:
 STR_5712    :Kan geen rechten aanpassen die je zelf niet hebt
@@ -2778,7 +2769,7 @@ STR_5714    :Optiesvenster tonen
 STR_5715    :Nieuw spel
 STR_5716    :Niet toegestaan in multiplayer
 # For identifying client network version in server list window
-STR_5717    :Netwerkversie: {STRING}
+STR_5717    :Netwerkversie: {BLACK}{STRING}
 STR_5718    :Netwerkversie: {STRING}
 STR_5719    :Zon
 STR_5720    :Lichte bewolking
@@ -2842,7 +2833,6 @@ STR_5783    :{WINDOW_COLOUR_2}Scenario is vergrendeld
 STR_5784    :{BLACK}Dit scenario is pas beschikbaar als je eerdere scenario’s hebt voltooid.
 STR_5785    :Kan de groep niet hernoemen…
 STR_5786    :Ongeldige groepsnaam
-STR_5787    :{COMMA32} spelers online
 STR_5788    :Standaard inspectie-interval:
 STR_5789    :Bliksemeffect uitschakelen
 STR_5790    :Maakt geld vragen voor zowel het park als de attracties mogelijk,{NEWLINE}zoals in RCT1.
@@ -3177,7 +3167,6 @@ STR_6137    :OpenRCT2, een gratis en open source remake van Roller Coaster Tycoo
 STR_6138    :OpenRCT2 is het werk van velen, de volledige lijst kun je zien door op de knop ‘Deelnemers’ te klikken. Ga naar http://github.com/OpenRCT2/OpenRCT2 voor meer informatie.
 STR_6139    :Alle product- en bedrijfsnamen zijn eigendom van hun respectieve eigenaren. Het gebruik ervan impliceert geen overeenkomst of goedkeuring.
 STR_6140    :Wijzigingsoverzicht…
-STR_6141    :Onderste werkbalk in RCT1-stijl
 STR_6142    :{WINDOW_COLOUR_2}Naam ontwerp: {BLACK}{STRING}
 STR_6143    :{WINDOW_COLOUR_2}Attractietype: {BLACK}{STRINGID}
 STR_6144    :Markeer opnieuw te tekenen blokken
@@ -3828,3 +3817,59 @@ STR_7040    :Padmeubilair
 STR_7041    :Parkinfovak
 STR_7042    :Datum- en weerinfovak
 STR_7043    :Kan de hoogte van het landschap niet veranderen…
+STR_7044    :Nieuwsberichten
+STR_7045    :Statusbalk in RCT1-stijl
+STR_7046    :Statusbalk (RCT1-stijl)
+STR_7047    :Vorige/volgende (Baanontwerper)
+STR_7048    :Vorige/volgende (Scenariobewerker)
+STR_7049    :OpenRCT2
+STR_7050    :Bezoekers die rondlopen
+STR_7051    :Bezoekers op weg naar {STRINGID}
+STR_7052    :Bezoekers in de rij voor {STRINGID}
+STR_7053    :Bezoekers die verdrinken
+STR_7054    :Bezoekers in {STRINGID}
+STR_7055    :Bezoekers in {STRINGID}
+STR_7056    :Bezoekers bij {STRINGID}
+STR_7057    :Bezoekers die zitten
+STR_7058    :Bezoekers die zijn opgepakt
+STR_7059    :Bezoekers die naar {STRINGID} kijken
+STR_7060    :Bezoekers die naar de bouw van {STRINGID} kijken
+STR_7061    :Bezoekers die naar het decor kijken
+STR_7062    :Bezoekers op weg naar de uitgang
+STR_7063    :Bezoekers die naar de bouw van een nieuwe attractie kijken
+STR_7064    :Goud
+STR_7065    :Amber
+STR_7066    :Amethist
+STR_7067    :Asperge
+STR_7068    :Bruin
+STR_7069    :Vurig roze
+STR_7070    :Cactus
+STR_7071    :Karamel
+STR_7072    :Koper
+STR_7073    :Karmozijn
+STR_7074    :Donkerder water
+STR_7075    :Smaragd
+STR_7076    :Indigo
+STR_7077    :Pesto
+STR_7078    :Dennengroen
+STR_7079    :Robijn
+STR_7080    :Diepblauw
+STR_7081    :Zilver
+STR_7082    :Baanontwerp geïnstalleerd.
+STR_7083    :Baanontwerp was al geïnstalleerd.
+STR_7084    :Stijlpipet. Hiermee kun je op een vakje in het landschap klikken om het type land te kopiëren.
+STR_7085    :Meedoen op een server
+STR_7086    :Zelf een server hosten
+STR_7087    :Starten vanaf scenario…
+STR_7088    :Starten vanaf opgeslagen spel…
+STR_7089    :Server bekendmaken op de publieke serverlijst van OpenRCT2
+STR_7090    :Spelers online: {BLACK}{COMMA32}
+STR_7091    :Nieuw
+STR_7092    :Verwijderen
+STR_7093    :Hernoemen
+STR_7094    :Permissies van deze groep aanpassen:
+STR_7095    :Groepen beheren:
+STR_7096    :Standaardgroep voor nieuwe spelers:
+STR_7097    :Opent het venster voor Onderzoek & Ontwikkeling, waarmee je meer attracties en decor kunt uitvinden, prioriteiten kunt aanpassen en het onderzoeksbudget kunt veranderen.
+STR_7098    :Onderzoeksprioriteiten instellen
+STR_7099    :Onderzoeksbudget instellen

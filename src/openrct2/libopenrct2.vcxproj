@@ -180,6 +180,7 @@
     <ClInclude Include="Cheats.h" />
     <ClInclude Include="command_line\sprite\SpriteCommands.h" />
     <ClInclude Include="command_line\sprite\SpriteFile.h" />
+    <ClInclude Include="command_line\track\TrackCommands.h" />
     <ClInclude Include="command_line\CommandLine.hpp" />
     <ClInclude Include="command_line\ExitCode.h" />
     <ClInclude Include="config\Config.h" />
@@ -253,6 +254,7 @@
     <ClInclude Include="drawing\Colour.h" />
     <ClInclude Include="drawing\ColourMap.h" />
     <ClInclude Include="drawing\Drawing.h" />
+    <ClInclude Include="drawing\Drawing.Screen.h" />
     <ClInclude Include="drawing\Drawing.String.h" />
     <ClInclude Include="drawing\FilterPaletteIds.h" />
     <ClInclude Include="drawing\Font.h" />
@@ -264,6 +266,7 @@
     <ClInclude Include="drawing\ImageImporter.h" />
     <ClInclude Include="drawing\InvalidationGrid.h" />
     <ClInclude Include="drawing\LightFX.h" />
+    <ClInclude Include="drawing\Line.h" />
     <ClInclude Include="drawing\NewDrawing.h" />
     <ClInclude Include="drawing\PaletteIndex.h" />
     <ClInclude Include="drawing\Palette.h" />
@@ -299,7 +302,6 @@
     <ClInclude Include="GameStateSnapshots.h" />
     <ClInclude Include="Identifiers.h" />
     <ClInclude Include="Input.h" />
-    <ClInclude Include="interface\Chat.h" />
     <ClInclude Include="interface\ColourWithFlags.h" />
     <ClInclude Include="interface\Cursors.h" />
     <ClInclude Include="interface\FontFamilies.h" />
@@ -398,7 +400,7 @@
     <ClInclude Include="object\WaterEntry.h" />
     <ClInclude Include="object\WaterObject.h" />
     <ClInclude Include="OpenRCT2.h" />
-    <ClInclude Include="openrct2_pch.h"/>
+    <ClInclude Include="openrct2_pch.h" />
     <ClInclude Include="paint\Boundbox.h" />
     <ClInclude Include="paint\Paint.Entity.h" />
     <ClInclude Include="paint\Paint.h" />
@@ -432,6 +434,7 @@
     <ClInclude Include="paint\tile_element\Paint.Tunnel.h" />
     <ClInclude Include="paint\tile_element\Paint.Wall.h" />
     <ClInclude Include="paint\tile_element\Segment.h" />
+    <ClInclude Include="paint\track\coaster\FlyingRollerCoasterInverted.h" />
     <ClInclude Include="paint\track\coaster\WoodenRollerCoaster.hpp" />
     <ClInclude Include="paint\track\Segment.h" />
     <ClInclude Include="paint\track\Support.h" />
@@ -446,6 +449,7 @@
     <ClInclude Include="park\ParkPreview.h" />
     <ClInclude Include="peep\Guest.h" />
     <ClInclude Include="peep\GuestPathfinding.h" />
+    <ClInclude Include="peep\PeepActionFormat.h" />
     <ClInclude Include="peep\PeepAnimations.h" />
     <ClInclude Include="peep\PeepSpriteIds.h" />
     <ClInclude Include="peep\PeepThoughts.h" />
@@ -465,6 +469,7 @@
     <ClInclude Include="rct1\Csg.h" />
     <ClInclude Include="rct1\Limits.h" />
     <ClInclude Include="rct1\RCT1.h" />
+    <ClInclude Include="rct1\RCT1File.h" />
     <ClInclude Include="rct1\Tables.h" />
     <ClInclude Include="rct2\DATLimits.h" />
     <ClInclude Include="rct2\Limits.h" />
@@ -646,6 +651,7 @@
     <ClInclude Include="scenes\title\TitleSequenceManager.h" />
     <ClInclude Include="scenes\title\TitleSequencePlayer.h" />
     <ClInclude Include="scripting\bindings\entity\ScBalloon.hpp" />
+    <ClInclude Include="scripting\bindings\entity\ScDuck.hpp" />
     <ClInclude Include="scripting\bindings\entity\ScEntity.hpp" />
     <ClInclude Include="scripting\bindings\entity\ScGuest.hpp" />
     <ClInclude Include="scripting\bindings\entity\ScLitter.hpp" />
@@ -654,6 +660,7 @@
     <ClInclude Include="scripting\bindings\entity\ScPeep.hpp" />
     <ClInclude Include="scripting\bindings\entity\ScStaff.hpp" />
     <ClInclude Include="scripting\bindings\entity\ScVehicle.hpp" />
+    <ClInclude Include="scripting\bindings\game\ScAudio.hpp" />
     <ClInclude Include="scripting\bindings\game\ScCheats.hpp" />
     <ClInclude Include="scripting\bindings\game\ScConfiguration.hpp" />
     <ClInclude Include="scripting\bindings\game\ScConsole.hpp" />
@@ -691,6 +698,7 @@
     <ClInclude Include="scripting\ScriptUtil.hpp" />
     <ClInclude Include="scripting\SoundNames.hpp" />
     <ClInclude Include="SpriteIds.h" />
+    <ClInclude Include="StartupHelpers.h" />
     <ClInclude Include="System.hpp" />
     <ClInclude Include="TrackImporter.h" />
     <ClInclude Include="ui\UiContext.h" />
@@ -853,6 +861,8 @@
     <ClCompile Include="command_line\sprite\SpriteExportAll.cpp" />
     <ClCompile Include="command_line\sprite\SpriteExportObject.cpp" />
     <ClCompile Include="command_line\sprite\SpriteFile.cpp" />
+    <ClCompile Include="command_line\track\TrackCommands.cpp" />
+    <ClCompile Include="command_line\track\TrackScreenshot.cpp" />
     <ClCompile Include="command_line\CommandLine.cpp" />
     <ClCompile Include="command_line\ConvertCommand.cpp" />
     <ClCompile Include="command_line\ParkInfoCommands.cpp" />
@@ -901,12 +911,14 @@
     <ClCompile Include="drawing\Colour.cpp" />
     <ClCompile Include="drawing\ColourMap.cpp" />
     <ClCompile Include="drawing\Drawing.cpp" />
+    <ClCompile Include="drawing\Drawing.Screen.cpp" />
     <ClCompile Include="drawing\Drawing.Sprite.BMP.cpp" />
     <ClCompile Include="drawing\Drawing.Sprite.cpp" />
     <ClCompile Include="drawing\Drawing.Sprite.RLE.cpp" />
     <ClCompile Include="drawing\Drawing.String.cpp" />
     <ClCompile Include="drawing\Font.cpp" />
     <ClCompile Include="drawing\Image.cpp" />
+    <ClCompile Include="drawing\ImageId.cpp" />
     <ClCompile Include="drawing\ImageImporter.cpp" />
     <ClCompile Include="drawing\InvalidationGrid.cpp" />
     <ClCompile Include="drawing\LightFX.cpp" />
@@ -943,7 +955,6 @@
     <ClCompile Include="GameState.cpp" />
     <ClCompile Include="GameStateSnapshots.cpp" />
     <ClCompile Include="Input.cpp" />
-    <ClCompile Include="interface\Chat.cpp" />
     <ClCompile Include="interface\ColourWithFlags.cpp" />
     <ClCompile Include="interface\Cursors.cpp" />
     <ClCompile Include="interface\FontFamilies.cpp" />
@@ -995,6 +1006,7 @@
     <ClCompile Include="object\LargeSceneryObject.cpp" />
     <ClCompile Include="object\MusicObject.cpp" />
     <ClCompile Include="object\Object.cpp" />
+    <ClCompile Include="object\ObjectAsset.cpp" />
     <ClCompile Include="object\ObjectEntryManager.cpp" />
     <ClCompile Include="object\ObjectFactory.cpp" />
     <ClCompile Include="object\ObjectList.cpp" />
@@ -1149,6 +1161,7 @@
     <ClCompile Include="park\ParkFile.cpp" />
     <ClCompile Include="park\ParkPreview.cpp" />
     <ClCompile Include="peep\GuestPathfinding.cpp" />
+    <ClCompile Include="peep\PeepActionFormat.cpp" />
     <ClCompile Include="peep\PeepAnimations.cpp" />
     <ClCompile Include="peep\PeepThoughts.cpp" />
     <ClCompile Include="peep\RideUseSystem.cpp" />
@@ -1165,6 +1178,7 @@
     <ClCompile Include="rct12\ScenarioPatcher.cpp" />
     <ClCompile Include="rct12\TD46.cpp" />
     <ClCompile Include="rct1\Csg.cpp" />
+    <ClCompile Include="rct1\RCT1File.cpp" />
     <ClCompile Include="rct1\S4Importer.cpp" />
     <ClCompile Include="rct1\T4Importer.cpp" />
     <ClCompile Include="rct1\Tables.cpp" />
@@ -1245,6 +1259,7 @@
     <ClCompile Include="scenes\title\TitleSequence.cpp" />
     <ClCompile Include="scenes\title\TitleSequenceManager.cpp" />
     <ClCompile Include="scripting\bindings\entity\ScBalloon.cpp" />
+    <ClCompile Include="scripting\bindings\entity\ScDuck.cpp" />
     <ClCompile Include="scripting\bindings\entity\ScEntity.cpp" />
     <ClCompile Include="scripting\bindings\entity\ScGuest.cpp" />
     <ClCompile Include="scripting\bindings\entity\ScLitter.cpp" />
@@ -1253,6 +1268,7 @@
     <ClCompile Include="scripting\bindings\entity\ScPeep.cpp" />
     <ClCompile Include="scripting\bindings\entity\ScStaff.cpp" />
     <ClCompile Include="scripting\bindings\entity\ScVehicle.cpp" />
+    <ClCompile Include="scripting\bindings\game\ScAudio.cpp" />
     <ClCompile Include="scripting\bindings\network\ScNetwork.cpp" />
     <ClCompile Include="scripting\bindings\network\ScPlayer.cpp" />
     <ClCompile Include="scripting\bindings\network\ScPlayerGroup.cpp" />
@@ -1274,6 +1290,7 @@
     <ClCompile Include="scripting\HookEngine.cpp" />
     <ClCompile Include="scripting\Plugin.cpp" />
     <ClCompile Include="scripting\ScriptEngine.cpp" />
+    <ClCompile Include="StartupHelpers.cpp" />
     <ClCompile Include="TrackImporter.cpp" />
     <ClCompile Include="ui\DummyUiContext.cpp" />
     <ClCompile Include="ui\DummyWindowManager.cpp" />
@@ -1329,6 +1346,9 @@
     <ProjectReference Include="..\openrct2-deps\openrct2-deps.vcxproj">
       <Project>{c453da76-44b3-4ac8-aaa2-2b64a76993a5}</Project>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Natvis Include="..\thirdparty\sfl\sfl.natvis" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

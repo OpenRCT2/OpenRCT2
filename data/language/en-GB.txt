@@ -1157,7 +1157,7 @@ STR_1816    :Select information type to show in guest list
 STR_1817    :({COMMA32})
 STR_1818    :{WINDOW_COLOUR_2}All guests
 STR_1819    :{WINDOW_COLOUR_2}All guests (summarised)
-STR_1820    :{WINDOW_COLOUR_2}Guests {STRINGID}
+STR_1820    :{WINDOW_COLOUR_2}{STRINGID}
 STR_1821    :{WINDOW_COLOUR_2}Guests thinking {SMALLFONT}{STRINGID}
 STR_1822    :{WINDOW_COLOUR_2}Guests thinking about {POP16}{STRINGID}
 STR_1823    :Show guests’ thoughts about this ride/attraction
@@ -1283,7 +1283,6 @@ STR_1950    :Financial Graph
 STR_1951    :Park Value Graph
 STR_1952    :Profit Graph
 STR_1953    :Marketing
-STR_1954    :Research Funding
 STR_1955    :{WINDOW_COLOUR_2}Number of circuits:
 STR_1956    :Number of circuits of track per ride
 STR_1958    :{COMMA16}
@@ -1577,9 +1576,7 @@ STR_2260    :No funding
 STR_2261    :Minimum funding
 STR_2262    :Normal funding
 STR_2263    :Maximum funding
-STR_2264    :Research funding
 STR_2265    :{WINDOW_COLOUR_2}Cost: {BLACK}{CURRENCY} per month
-STR_2266    :Research priorities
 STR_2267    :Currently in development
 STR_2268    :Last development
 STR_2269    :{WINDOW_COLOUR_2}Type: {BLACK}{STRINGID}
@@ -2448,9 +2445,6 @@ STR_5242    :Theme name already exists
 STR_5243    :Invalid characters used
 STR_5244    :Themes
 STR_5245    :Top Toolbar
-STR_5246    :Bottom Toolbar
-STR_5247    :Track Editor Bottom Toolbar
-STR_5248    :Scenario Editor Bottom Toolbar
 STR_5249    :Title Menu Buttons
 STR_5250    :Title Exit Button
 STR_5251    :Title Options Button
@@ -2665,7 +2659,6 @@ STR_5561    :Failed to load language
 STR_5562    :WARNING!
 STR_5563    :This feature is currently unstable, take extra caution.
 STR_5566    :Password:
-STR_5567    :Advertise
 STR_5568    :Password Required
 STR_5569    :This server requires a password
 STR_5570    :Fetch Servers
@@ -2684,8 +2677,8 @@ STR_5582    :Trap mouse cursor in window
 STR_5583    :{COMMA1DP16} m/s
 STR_5584    :SI
 STR_5585    :Unlocks ride operation limits, allowing for things like {VELOCITY} lift hills
-STR_5586    :Automatically open shops and stalls
-STR_5587    :Shops and stalls will be automatically opened after building them
+STR_5586    :Automatically open and close shops and stalls
+STR_5587    :Shops and stalls will be automatically opened after building them, and automatically closed before construction.
 STR_5588    :Play with other players
 STR_5589    :Notification Settings
 STR_5590    :Park awards
@@ -2735,10 +2728,7 @@ STR_5637    :Can’t do this…
 STR_5638    :Permission denied
 STR_5639    :Show list of players
 STR_5640    :Manage groups
-STR_5641    :Default Group:
 STR_5642    :Group
-STR_5643    :Add Group
-STR_5644    :Remove Group
 STR_5645    :Chat
 STR_5646    :Terraform
 STR_5647    :Toggle Pause
@@ -2769,7 +2759,6 @@ STR_5705    :Can’t set to this group
 STR_5706    :Can’t remove group that players belong to
 STR_5707    :This group cannot be modified
 STR_5708    :Can’t change the group that the host belongs to
-STR_5709    :Rename Group
 STR_5710    :Group name
 STR_5711    :Enter new name for this group:
 STR_5712    :Can’t modify permission that you do not have yourself
@@ -2778,7 +2767,8 @@ STR_5714    :Show options window
 STR_5715    :New Game
 STR_5716    :Not allowed in multiplayer mode
 # For identifying client network version in server list window
-STR_5717    :Network version: {STRING}
+STR_5717    :Network version: {BLACK}{STRING}
+# Tooltip counterpart of the above
 STR_5718    :Network version: {STRING}
 STR_5719    :Sunny
 STR_5720    :Partially Cloudy
@@ -2842,7 +2832,6 @@ STR_5783    :{WINDOW_COLOUR_2}Scenario Locked
 STR_5784    :{BLACK}Complete earlier scenarios to unlock this scenario.
 STR_5785    :Can’t rename group…
 STR_5786    :Invalid group name
-STR_5787    :{COMMA32} players online
 STR_5788    :Default inspection interval:
 STR_5789    :Disable lightning effect
 STR_5790    :Toggles RCT1-style pricing{NEWLINE}(e.g. both ride price and entrance price)
@@ -3179,7 +3168,6 @@ STR_6137    :OpenRCT2, a free and open source recreation of and expansion to Rol
 STR_6138    :OpenRCT2 is the work of many authors, a full list can be found under the “Contributors” button. For more information, visit http://github.com/OpenRCT2/OpenRCT2
 STR_6139    :All product and company names belong to their respective holders. Use of them does not imply any affiliation with or endorsement by them.
 STR_6140    :Changelog…
-STR_6141    :RCT1 Bottom Toolbar
 STR_6142    :{WINDOW_COLOUR_2}Track name: {BLACK}{STRING}
 STR_6143    :{WINDOW_COLOUR_2}Ride type: {BLACK}{STRINGID}
 STR_6144    :Show dirty visuals
@@ -3838,3 +3826,60 @@ STR_7040    :Footpath additions
 STR_7041    :Park info panel
 STR_7042    :Date info panel
 STR_7043    :Can’t change land height here…
+STR_7044    :News ticker
+STR_7045    :RCT1 style status bar
+STR_7046    :Status bar (RCT1 style)
+STR_7047    :Step control (Track Designer)
+STR_7048    :Step control (Scenario Editor)
+STR_7049    :OpenRCT2
+STR_7050    :Guests walking
+STR_7051    :Guests heading for {STRINGID}
+STR_7052    :Guests queuing for {STRINGID}
+STR_7053    :Guests drowning
+STR_7054    :Guests on {STRINGID}
+STR_7055    :Guests in {STRINGID}
+STR_7056    :Guests at {STRINGID}
+STR_7057    :Guests sitting
+STR_7058    :Guests picked up
+STR_7059    :Guests watching {STRINGID}
+STR_7060    :Guests watching construction of {STRINGID}
+STR_7061    :Guests looking at scenery
+STR_7062    :Guests leaving the park
+STR_7063    :Guests watching new ride being constructed
+STR_7064    :Gold
+STR_7065    :Amber
+STR_7066    :Amethyst
+STR_7067    :Asparagus
+STR_7068    :Brown
+STR_7069    :Burnt pink
+STR_7070    :Cactus
+STR_7071    :Caramel
+STR_7072    :Copper
+STR_7073    :Crimson
+STR_7074    :Darker water
+STR_7075    :Emerald
+STR_7076    :Indigo
+STR_7077    :Pesto
+STR_7078    :Pine green
+STR_7079    :Ruby
+STR_7080    :Deep blue
+STR_7081    :Silver
+STR_7082    :Track design installed successfully
+STR_7083    :Track design was already installed
+STR_7084    :Land style picker. Click any tile on the map to select the same style for terraforming.
+STR_7085    :Join multiplayer server
+STR_7086    :Host new server
+STR_7087    :Start from scenario…
+STR_7088    :Start from saved game…
+STR_7089    :Publicly advertise server on the OpenRCT2 server list
+STR_7090    :Players online: {BLACK}{COMMA32}
+STR_7091    :New
+STR_7092    :Remove
+STR_7093    :Rename
+STR_7094    :Edit permissions for group:
+STR_7095    :Manage groups:
+STR_7096    :Default group for new players:
+STR_7097    :Open the research window to research more rides and scenery, set priorities and set funding.
+STR_7098    :Set priorities for research & development
+STR_7099    :Set funding for research & development
+STR_7100    :Cannot save this file…

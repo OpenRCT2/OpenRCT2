@@ -1160,7 +1160,6 @@ STR_1816    :Vyberte informaci k zobrazení v seznamu návštěvníků
 STR_1817    :({COMMA32})
 STR_1818    :{WINDOW_COLOUR_2}Všichni návštěvníci
 STR_1819    :{WINDOW_COLOUR_2}Všichni návštěvníci (sumarizace)
-STR_1820    :{WINDOW_COLOUR_2}Návštěvníci {STRINGID}
 STR_1821    :{WINDOW_COLOUR_2}Návštěvníci myslící si {SMALLFONT}{STRINGID}
 STR_1822    :{WINDOW_COLOUR_2}Návštěvníci myslící na {POP16}{STRINGID}
 STR_1823    :Zobrazit myšlenky návštěvníků o této atrakci
@@ -2452,9 +2451,6 @@ STR_5242    :Jméno motivu již existuje
 STR_5243    :Použity neplatné znaky
 STR_5244    :Motivy
 STR_5245    :Vrchní nástrojová lišta
-STR_5246    :Dolní nástrojová lišta
-STR_5247    :Dolní nástrojová lišta editoru tratě
-STR_5248    :Dolní nástrojová lišta editoru scénářů
 STR_5249    :Tlačítka titulního menu
 STR_5250    :Tlačítko titulního menu pro odchod
 STR_5251    :Tlačítko titulního menu pro nastavení
@@ -2669,7 +2665,6 @@ STR_5561    :Nahrání souborů jazyka selhalo
 STR_5562    :POZOR!
 STR_5563    :Tato funkce není stabilní, postupujte opatrně.
 STR_5566    :Heslo:
-STR_5567    :Propagovat
 STR_5568    :Vyžadovat heslo
 STR_5569    :Tento server vyžaduje heslo
 STR_5570    :Hledat servery
@@ -2739,10 +2734,7 @@ STR_5637    :Toto nelze provést…
 STR_5638    :Přístup zamítnut
 STR_5639    :Zobrazit seznam hráčů
 STR_5640    :Spravovat skupiny
-STR_5641    :Výchozí skupina:
 STR_5642    :Skupina
-STR_5643    :Přidat skupinu
-STR_5644    :Odebrat skupinu
 STR_5645    :Chat
 STR_5646    :Terénní úpravy
 STR_5647    :Pozastavení hry
@@ -2773,7 +2765,6 @@ STR_5705    :Nelze nastavit tuto skupinu
 STR_5706    :Nelze odebrat skupinu, ke které hráč patří
 STR_5707    :Tato skupina nemůže být upravena
 STR_5708    :Nelze odebrat skupinu, ke které patří zakladatel hry
-STR_5709    :Přejmen. skup.
 STR_5710    :Název skupiny
 STR_5711    :Zadejte nový název skupiny:
 STR_5712    :Nelze upravit oprávnění, které nemáte
@@ -2782,7 +2773,7 @@ STR_5714    :Zobrazit nastavení
 STR_5715    :Nová hra
 STR_5716    :Není povoleno ve hře více hráčů
 # For identifying client network version in server list window
-STR_5717    :Verze síťové hry: {STRING}
+STR_5717    :Verze síťové hry: {BLACK}{STRING}
 STR_5718    :Verze síťové hry: {STRING}
 STR_5719    :Slunečno
 STR_5720    :Polojasno
@@ -2845,7 +2836,6 @@ STR_5783    :{WINDOW_COLOUR_2}Neodemčený scénář
 STR_5784    :{BLACK}Pro odemčení tohoto scénáře dokončete předcházející scénáře
 STR_5785    :Nelze přejmenovat skupinu…
 STR_5786    :Neplatný název skupiny.
-STR_5787    :{COMMA32} hráčů online
 STR_5788    :Výchozí interval inspekcí:
 STR_5789    :Vypnout blesky během bouřky
 STR_5790    :Přepíná ceny ve stylu RCT1{NEWLINE}(např. cenu vstupu i atrakce)
@@ -3181,7 +3171,6 @@ STR_6137    :OpenRCT2, zdarma dostupný software s otevřeným zdrojovým kódem
 STR_6138    :OpenRCT2 je dílem mnoha lidí, úplný seznam zobrazíte tlačítkem „Přispěvatelé“. Pro více informací navštivte http://github.com/OpenRCT2/OpenRCT2
 STR_6139    :Všechny názvy produktů a společností jsou vlastnictvím jejich příslušných vlastníků. Jejich užití neimplikuje vazbu ani podporu příslušných vlastníků a tohoto projektu.
 STR_6140    :Seznam změn…
-STR_6141    :RCT1 dolní nástrojová lišta
 STR_6142    :{WINDOW_COLOUR_2}Název trati: {BLACK}{STRING}
 STR_6143    :{WINDOW_COLOUR_2}Název atrakce: {BLACK}{STRINGID}
 STR_6144    :Zvýraznit znevalidované bloky pro vykreslení

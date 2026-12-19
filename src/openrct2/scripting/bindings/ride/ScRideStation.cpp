@@ -11,6 +11,7 @@
 
     #include "ScRideStation.hpp"
 
+    #include "../../../core/UnitConversion.h"
     #include "../../../ride/Ride.h"
 
 namespace OpenRCT2::Scripting
@@ -23,6 +24,7 @@ namespace OpenRCT2::Scripting
             JS_CGETSET_DEF("entrance", ScRideStation::entrance_get, ScRideStation::entrance_set),
             JS_CGETSET_DEF("exit", ScRideStation::exit_get, ScRideStation::exit_set),
             JS_CGETSET_DEF("queueTime", ScRideStation::queueTime_get, nullptr),
+            JS_CGETSET_DEF("segmentLength", ScRideStation::segmentLength_get, nullptr),
         };
         RegisterBase(ctx, "RideStation", Finalize, funcs);
     }
@@ -76,7 +78,7 @@ namespace OpenRCT2::Scripting
         auto station = GetRideStation(thisVal);
         if (station != nullptr)
         {
-            auto start = JSToCoordsXYZ(ctx, value);
+            auto start = JStoCoordsXYZ(ctx, value);
             station->start = { start.x, start.y };
             station->setBaseZ(start.z);
         }
@@ -102,12 +104,18 @@ namespace OpenRCT2::Scripting
         return JS_UNDEFINED;
     }
 
+    JSValue ScRideStation::segmentLength_get(JSContext* ctx, JSValue thisVal)
+    {
+        auto station = GetRideStation(thisVal);
+        return JS_NewInt32(ctx, station != nullptr ? ToHumanReadableRideLength(station->segmentLength) : 0);
+    }
+
     JSValue ScRideStation::entrance_get(JSContext* ctx, JSValue thisVal)
     {
         auto station = GetRideStation(thisVal);
         if (station != nullptr)
         {
-            return ToJSValue(ctx, station->entrance.ToCoordsXYZD());
+            return ToJSValue(ctx, station->entrance.toCoordsXYZD());
         }
         return JS_NULL;
     }
@@ -119,7 +127,7 @@ namespace OpenRCT2::Scripting
         auto station = GetRideStation(thisVal);
         if (station != nullptr)
         {
-            station->entrance = JSToCoordsXYZD(ctx, value);
+            station->entrance = JStoCoordsXYZD(ctx, value);
         }
         return JS_UNDEFINED;
     }
@@ -129,7 +137,7 @@ namespace OpenRCT2::Scripting
         auto station = GetRideStation(thisVal);
         if (station != nullptr)
         {
-            return ToJSValue(ctx, station->exit.ToCoordsXYZD());
+            return ToJSValue(ctx, station->exit.toCoordsXYZD());
         }
         return JS_NULL;
     }
@@ -141,7 +149,7 @@ namespace OpenRCT2::Scripting
         auto station = GetRideStation(thisVal);
         if (station != nullptr)
         {
-            station->exit = JSToCoordsXYZD(ctx, value);
+            station->exit = JStoCoordsXYZD(ctx, value);
         }
         return JS_UNDEFINED;
     }

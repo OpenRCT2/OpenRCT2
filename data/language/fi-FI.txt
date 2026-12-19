@@ -1157,7 +1157,6 @@ STR_1816    :Valitse kävijälistan näyttämä tietotyyppi
 STR_1817    :({COMMA32})
 STR_1818    :{WINDOW_COLOUR_2}Kaikki kävijät
 STR_1819    :{WINDOW_COLOUR_2}Kaikki kävijät (yhteenvetona)
-STR_1820    :{WINDOW_COLOUR_2}Kävijät: {STRINGID}
 STR_1821    :{WINDOW_COLOUR_2}Kävijät, jotka ajattelevat {SMALLFONT}{STRINGID}
 STR_1822    :{WINDOW_COLOUR_2}Kävijöiden ajatukset kohteesta {POP16}{STRINGID}
 STR_1823    :Näytä kävijöiden ajatukset tästä laitteesta/kohteesta
@@ -2450,9 +2449,6 @@ STR_5242    :Teeman nimi on jo olemassa
 STR_5243    :Virheellisiä merkkejä käytetty
 STR_5244    :Teemat
 STR_5245    :Yläreunan työkalupalkki
-STR_5246    :Alareunan työkalupalkki
-STR_5247    :Ratamuokkaimen työkalupalkki
-STR_5248    :Skenaariomuokkaimen työkalupalkki
 STR_5249    :Päävalikon painikkeet
 STR_5250    :Päävalikon lopetuspainike
 STR_5251    :Päävalikon asetukset-painike
@@ -2668,7 +2664,6 @@ STR_5561    :Kielen lataus epäonnistui
 STR_5562    :VAROITUS!
 STR_5563    :Tämä ominaisuus on epävakaa, olethan varovainen
 STR_5566    :Salasana:
-STR_5567    :Mainosta
 STR_5568    :Salasana vaaditaan
 STR_5569    :Tämä palvelin vaatii salasanan
 STR_5570    :Hae palvelimet
@@ -2738,10 +2733,7 @@ STR_5637    :Tätä ei voi tehdä…
 STR_5638    :Ei lupaa
 STR_5639    :Näytä pelaajalista
 STR_5640    :Hallitse ryhmiä
-STR_5641    :Oletusryhmä:
 STR_5642    :Ryhmä
-STR_5643    :Lisää ryhmä
-STR_5644    :Poista ryhmä
 STR_5645    :Keskustelu
 STR_5646    :Maansiirto
 STR_5647    :Pelin pysäytys
@@ -2772,7 +2764,6 @@ STR_5705    :Tätä ei voida asettaa ryhmään
 STR_5706    :Ryhmää johon kuuluu pelaajia ei voi poistaa
 STR_5707    :Tätä ryhmää ei voi muokata
 STR_5708    :Ryhmää johon isäntä kuuluu ei voi muokata
-STR_5709    :Nimeä ryhmä
 STR_5710    :Ryhmän nimi
 STR_5711    :Anna uusi nimi ryhmälle:
 STR_5712    :Et voi muokata lupaa jota sinulla ei ole
@@ -2781,7 +2772,7 @@ STR_5714    :Näytä asetukset
 STR_5715    :Uusi peli
 STR_5716    :Ei sallittu moninpelissä
 # For identifying client network version in server list window
-STR_5717    :Verkon versio: {STRING}
+STR_5717    :Verkon versio: {BLACK}{STRING}
 STR_5718    :Verkon versio: {STRING}
 STR_5719    :Aurinkoista
 STR_5720    :Puolipilvistä
@@ -2845,7 +2836,6 @@ STR_5783    :{WINDOW_COLOUR_2}Skenaario lukittu
 STR_5784    :{BLACK}Läpäise aiemmat skenaariot avataksesi tämän skenaarion.
 STR_5785    :Ryhmää ei voi uudelleennimetä…
 STR_5786    :Epäkelpo nimi ryhmälle
-STR_5787    :{COMMA32} pelaajaa linjoilla
 STR_5788    :Tarkastusvälin oletusarvo:
 STR_5789    :Poista salamatehoste
 STR_5790    :RCT1-tyylinen hinnoittelu päälle/pois{NEWLINE}(sekä laitteiden että sisäänpääsyn hinnat)
@@ -3182,7 +3172,6 @@ STR_6137    :OpenRCT2: ilmainen, avoimen lähdekoodin Roller Coaster Tycoon 2:n 
 STR_6138    :OpenRCT2 on monen eri tekijän yhteistyötä. Lista heidän nimistään löytyy “Osallistujat” -painikkeen takaa. Lisätietoja osoitteessa http://github.com/OpenRCT2/OpenRCT2
 STR_6139    :Kaikki tuote- ja yritysnimet kuuluvat kullekin oikeudenomistajalleen. Niiden käyttö ei tarkoita minkäänlaista yhteistyötä tai hyväksyntää.
 STR_6140    :Muutosloki…
-STR_6141    :RCT1:n alapalkkityyli
 STR_6142    :{WINDOW_COLOUR_2}Radan nimi: {BLACK}{STRING}
 STR_6143    :{WINDOW_COLOUR_2}Laitteen tyyppi: {BLACK}{STRINGID}
 STR_6144    :Näytä likaiset grafiikat

@@ -53,6 +53,7 @@
 #include "world/Map.h"
 #include "world/tile_element/SurfaceElement.h"
 
+#include <format>
 #include <memory>
 
 using namespace OpenRCT2;
@@ -70,7 +71,6 @@ uint8_t gGameSpeed = 1;
 bool gDoSingleUpdate = false;
 float gDayNightCycle = 0;
 bool gInUpdateCode = false;
-bool gInMapInitCode = false;
 std::string gCurrentLoadedPath;
 bool gIsAutosave = false;
 bool gIsAutosaveLoaded = false;
@@ -119,7 +119,7 @@ void GameCreateWindows()
 {
     ContextOpenWindow(WindowClass::mainWindow);
     ContextOpenWindow(WindowClass::topToolbar);
-    ContextOpenWindow(WindowClass::bottomToolbar);
+    ContextOpenWindow(WindowClass::gameStatusBar);
     ContextOpenWindow(WindowClass::parkInfoPanel);
     ContextOpenWindow(WindowClass::dateInfoPanel);
     WindowResizeGui(ContextGetWidth(), ContextGetHeight());
@@ -280,7 +280,7 @@ static void FixInvalidSurfaces()
             if (surfaceElement == nullptr)
             {
                 LOG_ERROR("Null map element at x = %d and y = %d. Fixing...", x, y);
-                surfaceElement = TileElementInsert<SurfaceElement>(TileCoordsXYZ{ x, y, 14 }.ToCoordsXYZ(), 0b0000);
+                surfaceElement = TileElementInsert<SurfaceElement>(TileCoordsXYZ{ x, y, 14 }.toCoordsXYZ(), 0b0000);
                 if (surfaceElement == nullptr)
                 {
                     LOG_ERROR("Unable to fix: Map element limit reached.");
@@ -349,6 +349,7 @@ void GameLoadInit()
     // being displayed due to pointer value reuse in the cache matching logic
     Drawing::ScrollingText::invalidate();
 
+    // TODO: move relevant UI calls to UI subproject
     if (!gLoadKeepWindowsOpen)
     {
         ContextResetSubsystems();
@@ -481,7 +482,7 @@ void SaveGameCmd(u8string_view name /* = {} */)
         }
 
         auto& env = GetContext()->GetPlatformEnvironment();
-        auto savesDir = fs::canonical(env.GetDirectoryPath(DirBase::user, DirId::saves));
+        auto savesDir = fs::weakly_canonical(env.GetDirectoryPath(DirBase::user, DirId::saves));
         auto savePath = savesDir / fs::u8path(u8string(name) + u8".park");
 
         if (!fs::weakly_canonical(savePath).u8string().starts_with(savesDir.u8string()))
@@ -496,12 +497,14 @@ void SaveGameCmd(u8string_view name /* = {} */)
 
 void SaveGameWithName(u8string_view name)
 {
-    LOG_VERBOSE("Saving to %s", u8string(name).c_str());
+    LOG_VERBOSE_FMT("Saving to {}", name);
 
     auto& gameState = getGameState();
-    if (ScenarioSave(gameState, name, Config::Get().general.savePluginData ? 1 : 0))
+    SaveFlags saveFlags{};
+    saveFlags.set(SaveFlag::exportObjects, Config::Get().general.savePluginData);
+    if (ScenarioSave(gameState, name, saveFlags))
     {
-        LOG_VERBOSE("Saved to %s", u8string(name).c_str());
+        LOG_VERBOSE_FMT("Saved to {}", name);
         gCurrentLoadedPath = name;
         gIsAutosaveLoaded = false;
         gScreenAge = 0;
@@ -584,7 +587,7 @@ static void LimitAutosaveCount(const size_t numberOfFilesToKeep, bool processLan
     {
         if (!File::Delete(autosaveFiles[i]))
         {
-            LOG_WARNING("Failed to delete autosave file: %s", autosaveFiles[i].data());
+            LOG_WARNING_FMT("Failed to delete autosave file: {}", autosaveFiles[i]);
         }
     }
 }
@@ -593,22 +596,21 @@ void GameAutosave()
 {
     auto subDirectory = DirId::saves;
     const char* fileExtension = ".park";
-    uint32_t saveFlags = 0x80000000;
+    SaveFlags saveFlags = { SaveFlag::automatic };
     if (isInEditorMode())
     {
         subDirectory = DirId::landscapes;
         fileExtension = ".park";
-        saveFlags |= 2;
+        saveFlags.set(SaveFlag::scenario);
     }
 
     // Retrieve current time
     auto currentDate = Platform::GetDateLocal();
     auto currentTime = Platform::GetTimeLocal();
 
-    utf8 timeName[44];
-    snprintf(
-        timeName, sizeof(timeName), "autosave_%04u-%02u-%02u_%02u-%02u-%02u%s", currentDate.year, currentDate.month,
-        currentDate.day, currentTime.hour, currentTime.minute, currentTime.second, fileExtension);
+    auto fileName = std::format(
+        "autosave_{0:04}-{1:02}-{2:02}_{3:02}-{4:02}-{5:02}{6}", currentDate.year, currentDate.month, currentDate.day,
+        currentTime.hour, currentTime.minute, currentTime.second, fileExtension);
 
     int32_t autosavesToKeep = Config::Get().general.autosaveAmount;
     LimitAutosaveCount(autosavesToKeep - 1, isInEditorMode());
@@ -617,7 +619,7 @@ void GameAutosave()
     auto autosaveDir = Path::Combine(env.GetDirectoryPath(DirBase::user, subDirectory), u8"autosave");
     Path::CreateDirectory(autosaveDir);
 
-    auto path = Path::Combine(autosaveDir, timeName);
+    auto path = Path::Combine(autosaveDir, fileName);
     auto backupFileName = u8string(u8"autosave") + fileExtension + u8".bak";
     auto backupPath = Path::Combine(autosaveDir, backupFileName);
 

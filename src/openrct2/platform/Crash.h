@@ -13,7 +13,6 @@
 
 using CExceptionHandler = void*;
 
-extern bool gOpenRCT2SilentBreakpad;
 CExceptionHandler CrashInit();
 void CrashRegisterAdditionalFile(const std::string& key, const std::string& path);
 void CrashUnregisterAdditionalFile(const std::string& key);

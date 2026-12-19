@@ -17,7 +17,7 @@
 #include "../../core/EnumUtils.hpp"
 #include "../../core/Guard.hpp"
 #include "../../drawing/Colour.h"
-#include "../../drawing/Drawing.h"
+#include "../../drawing/Drawing.Screen.h"
 #include "../../entity/Duck.h"
 #include "../../entity/EntityList.h"
 #include "../../entity/EntityRegistry.h"
@@ -234,6 +234,7 @@ namespace OpenRCT2::GameActions
                 break;
             case CheatType::haveFun:
                 gameState.scenarioOptions.objective.Type = Scenario::ObjectiveType::haveFun;
+                gameState.scenarioCompletedCompanyValue = kMoney64Undefined;
                 break;
             case CheatType::setForcedParkRating:
                 Park::SetForcedRating(park, _param1);
@@ -457,7 +458,7 @@ namespace OpenRCT2::GameActions
             }
         }
 
-        GfxInvalidateScreen();
+        Drawing::GfxInvalidateScreen();
     }
 
     void CheatSetAction::WaterPlants() const
@@ -473,7 +474,7 @@ namespace OpenRCT2::GameActions
             }
         } while (TileElementIteratorNext(&it));
 
-        GfxInvalidateScreen();
+        Drawing::GfxInvalidateScreen();
     }
 
     void CheatSetAction::FixVandalism() const
@@ -492,7 +493,7 @@ namespace OpenRCT2::GameActions
             it.element->asPath()->setIsBroken(false);
         } while (TileElementIteratorNext(&it));
 
-        GfxInvalidateScreen();
+        Drawing::GfxInvalidateScreen();
     }
 
     void CheatSetAction::RemoveLitter(GameState_t& gameState) const
@@ -514,12 +515,12 @@ namespace OpenRCT2::GameActions
                 continue;
 
             auto* pathAdditionEntry = path->getAdditionEntry();
-            if (pathAdditionEntry != nullptr && pathAdditionEntry->flags & PATH_ADDITION_FLAG_IS_BIN)
+            if (pathAdditionEntry != nullptr && pathAdditionEntry->flags.has(PathAdditionFlag::isBin))
                 path->setAdditionStatus(0xFF);
 
         } while (TileElementIteratorNext(&it));
 
-        GfxInvalidateScreen();
+        Drawing::GfxInvalidateScreen();
     }
 
     void CheatSetAction::FixBrokenRides(GameState_t& gameState) const
@@ -766,7 +767,7 @@ namespace OpenRCT2::GameActions
 
         auto* windowMgr = Ui::GetWindowManager();
         windowMgr->InvalidateByClass(WindowClass::ride);
-        GfxInvalidateScreen();
+        Drawing::GfxInvalidateScreen();
     }
 
     void CheatSetAction::SetStaffSpeed(uint8_t value) const
@@ -855,6 +856,6 @@ namespace OpenRCT2::GameActions
             }
         } while (TileElementIteratorNext(&it));
 
-        GfxInvalidateScreen();
+        Drawing::GfxInvalidateScreen();
     }
 } // namespace OpenRCT2::GameActions

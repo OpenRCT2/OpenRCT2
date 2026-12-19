@@ -24,7 +24,7 @@
 #include "../core/File.h"
 #include "../core/Guard.hpp"
 #include "../core/Json.hpp"
-#include "../drawing/Drawing.h"
+#include "../drawing/Drawing.Screen.h"
 #include "../entity/EntityRegistry.h"
 #include "../entity/EntityTweener.h"
 #include "../localisation/Formatter.h"
@@ -73,7 +73,6 @@ static constexpr uint32_t kMaxPacketsPerTick = 100;
     #include "../core/MemoryStream.h"
     #include "../core/Path.hpp"
     #include "../core/String.hpp"
-    #include "../interface/Chat.h"
     #include "../object/ObjectManager.h"
     #include "../object/ObjectRepository.h"
     #include "../scenario/Scenario.h"
@@ -103,6 +102,15 @@ namespace OpenRCT2::Network
     static u8string GetKeysDirectory();
     static u8string GetPrivateKeyPath(u8string_view playerName);
     static u8string GetPublicKeyPath(u8string_view playerName, u8string_view hash);
+
+    static void ChatAddHistory(const u8string& text)
+    {
+        AppendChatLog(text);
+
+        auto intent = Intent(INTENT_ACTION_CHAT_ADD_HISTORY);
+        intent.PutExtra(INTENT_EXTRA_MESSAGE, text);
+        ContextBroadcastIntent(&intent);
+    }
 
     NetworkBase::NetworkBase(IContext& context)
         : System(context)
@@ -204,7 +212,7 @@ namespace OpenRCT2::Network
             scriptEngine.RemoveNetworkPlugins();
     #endif
 
-            GfxInvalidateScreen();
+            Drawing::GfxInvalidateScreen();
 
             _requireClose = false;
         }
@@ -1149,6 +1157,12 @@ namespace OpenRCT2::Network
             {
                 default_group = 0;
             }
+        }
+
+        // The host group below must exist, so a config without any groups gets the defaults.
+        if (group_list.empty())
+        {
+            SetupDefaultGroups();
         }
 
         // Host group should always contain all permissions.

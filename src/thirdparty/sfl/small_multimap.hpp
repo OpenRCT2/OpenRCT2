@@ -21,14 +21,16 @@
 #ifndef SFL_SMALL_MULTIMAP_HPP_INCLUDED
 #define SFL_SMALL_MULTIMAP_HPP_INCLUDED
 
+#include <sfl/detail/concepts/container_compatible_range.hpp>
+#include <sfl/detail/functional/first.hpp>
+#include <sfl/detail/tags/from_range_t.hpp>
+#include <sfl/detail/type_traits/enable_if_t.hpp>
+#include <sfl/detail/type_traits/has_is_transparent.hpp>
+#include <sfl/detail/type_traits/is_input_iterator.hpp>
 #include <sfl/detail/allocator_traits.hpp>
-#include <sfl/detail/container_compatible_range.hpp>
 #include <sfl/detail/cpp.hpp>
-#include <sfl/detail/functional.hpp>
-#include <sfl/detail/node_small_allocator.hpp>
 #include <sfl/detail/rb_tree.hpp>
-#include <sfl/detail/tags.hpp>
-#include <sfl/detail/type_traits.hpp>
+#include <sfl/detail/small_node_allocator.hpp>
 
 #include <cstddef>          // size_t
 #include <functional>       // equal_to, less
@@ -86,13 +88,12 @@ private:
         value_type,
         sfl::dtl::first,
         key_compare,
-        sfl::dtl::node_small_allocator
+        sfl::dtl::small_node_allocator
         <
             value_type,
             N,
             typename sfl::dtl::allocator_traits<allocator_type>::template rebind_alloc<value_type>
-        >,
-        small_multimap
+        >
     >;
 
     tree_type tree_;
@@ -287,13 +288,13 @@ public:
 
     small_multimap& operator=(const small_multimap& other)
     {
-        tree_.operator=(other.tree_);
+        tree_.assign_copy(other.tree_);
         return *this;
     }
 
     small_multimap& operator=(small_multimap&& other)
     {
-        tree_.operator=(std::move(other.tree_));
+        tree_.assign_move(other.tree_);
         return *this;
     }
 
@@ -320,7 +321,7 @@ public:
     SFL_NODISCARD
     key_compare key_comp() const
     {
-        return key_compare(tree_.ref_to_comp());
+        return key_compare(tree_.ref_to_key_compare());
     }
 
     //
@@ -330,7 +331,7 @@ public:
     SFL_NODISCARD
     value_compare value_comp() const
     {
-        return value_compare(tree_.ref_to_comp());
+        return value_compare(tree_.ref_to_key_compare());
     }
 
     //
@@ -535,14 +536,14 @@ public:
 
     size_type erase(const Key& key)
     {
-        return tree_.erase(key);
+        return tree_.erase_key_equal(key);
     }
 
     template <typename K,
               sfl::dtl::enable_if_t<sfl::dtl::has_is_transparent<Compare, K>::value>* = nullptr>
     size_type erase(K&& x)
     {
-        return tree_.erase(x);
+        return tree_.erase_key_equal(x);
     }
 
     void swap(small_multimap& other)
@@ -669,7 +670,7 @@ public:
     SFL_NODISCARD
     size_type count(const Key& key) const
     {
-        return tree_.count(key);
+        return tree_.count_equal(key);
     }
 
     template <typename K,
@@ -677,7 +678,7 @@ public:
     SFL_NODISCARD
     size_type count(const K& x) const
     {
-        return tree_.count(x);
+        return tree_.count_equal(x);
     }
 
     SFL_NODISCARD
@@ -705,6 +706,24 @@ private:
             ++first;
         }
     }
+
+    template <typename K2, typename T2, std::size_t N2, typename C2, typename A2>
+    friend bool operator==(const small_multimap<K2, T2, N2, C2, A2>& x, const small_multimap<K2, T2, N2, C2, A2>& y);
+
+    template <typename K2, typename T2, std::size_t N2, typename C2, typename A2>
+    friend bool operator!=(const small_multimap<K2, T2, N2, C2, A2>& x, const small_multimap<K2, T2, N2, C2, A2>& y);
+
+    template <typename K2, typename T2, std::size_t N2, typename C2, typename A2>
+    friend bool operator<(const small_multimap<K2, T2, N2, C2, A2>& x, const small_multimap<K2, T2, N2, C2, A2>& y);
+
+    template <typename K2, typename T2, std::size_t N2, typename C2, typename A2>
+    friend bool operator>(const small_multimap<K2, T2, N2, C2, A2>& x, const small_multimap<K2, T2, N2, C2, A2>& y);
+
+    template <typename K2, typename T2, std::size_t N2, typename C2, typename A2>
+    friend bool operator<=(const small_multimap<K2, T2, N2, C2, A2>& x, const small_multimap<K2, T2, N2, C2, A2>& y);
+
+    template <typename K2, typename T2, std::size_t N2, typename C2, typename A2>
+    friend bool operator>=(const small_multimap<K2, T2, N2, C2, A2>& x, const small_multimap<K2, T2, N2, C2, A2>& y);
 };
 
 //
@@ -719,7 +738,7 @@ bool operator==
     const small_multimap<K, T, N, C, A>& y
 )
 {
-    return x.size() == y.size() && std::equal(x.begin(), x.end(), y.begin());
+    return x.tree_ == y.tree_;
 }
 
 template <typename K, typename T, std::size_t N, typename C, typename A>
@@ -730,7 +749,7 @@ bool operator!=
     const small_multimap<K, T, N, C, A>& y
 )
 {
-    return !(x == y);
+    return x.tree_ != y.tree_;
 }
 
 template <typename K, typename T, std::size_t N, typename C, typename A>
@@ -741,7 +760,7 @@ bool operator<
     const small_multimap<K, T, N, C, A>& y
 )
 {
-    return std::lexicographical_compare(x.begin(), x.end(), y.begin(), y.end());
+    return x.tree_ < y.tree_;
 }
 
 template <typename K, typename T, std::size_t N, typename C, typename A>
@@ -752,7 +771,7 @@ bool operator>
     const small_multimap<K, T, N, C, A>& y
 )
 {
-    return y < x;
+    return x.tree_ > y.tree_;
 }
 
 template <typename K, typename T, std::size_t N, typename C, typename A>
@@ -763,7 +782,7 @@ bool operator<=
     const small_multimap<K, T, N, C, A>& y
 )
 {
-    return !(y < x);
+    return x.tree_ <= y.tree_;
 }
 
 template <typename K, typename T, std::size_t N, typename C, typename A>
@@ -774,7 +793,7 @@ bool operator>=
     const small_multimap<K, T, N, C, A>& y
 )
 {
-    return !(x < y);
+    return x.tree_ >= y.tree_;
 }
 
 template <typename K, typename T, std::size_t N, typename C, typename A>

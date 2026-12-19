@@ -11,7 +11,7 @@
 
 #include "../../Context.h"
 #include "../../Diagnostic.h"
-#include "../../drawing/Drawing.h"
+#include "../../drawing/Drawing.Screen.h"
 #include "../../drawing/ScrollingText.h"
 #include "../../localisation/StringIdType.h"
 #include "../../management/Finance.h"
@@ -66,7 +66,7 @@ namespace OpenRCT2::GameActions
         }
 
         res.expenditure = ExpenditureType::landscaping;
-        auto location = banner->position.ToCoordsXY().ToTileCentre();
+        auto location = banner->position.toCoordsXY().toTileCentre();
         res.position = { location, TileElementHeight(location) };
 
         TileElement* tileElement = BannerGetTileElement(_bannerIndex);
@@ -78,7 +78,13 @@ namespace OpenRCT2::GameActions
         }
 
         BannerElement* bannerElement = tileElement->asBanner();
-        CoordsXYZ loc = { banner->position.ToCoordsXY(), bannerElement->getBaseZ() };
+        if (bannerElement == nullptr)
+        {
+            LOG_ERROR("Tile element was not a banner.");
+            return Result(Status::unknown, errorTitle, STR_ERR_BANNER_ELEMENT_NOT_FOUND);
+        }
+
+        CoordsXYZ loc = { banner->position.toCoordsXY(), bannerElement->getBaseZ() };
 
         if (!LocationValid(loc))
         {
@@ -107,11 +113,6 @@ namespace OpenRCT2::GameActions
                 }
                 break;
             case BannerSetStyleType::noEntry:
-                if (tileElement->asBanner() == nullptr)
-                {
-                    LOG_ERROR("Tile element was not a banner.");
-                    return Result(Status::unknown, STR_CANT_RENAME_BANNER, kStringIdNone);
-                }
                 break;
             default:
                 LOG_ERROR("Invalid banner style type %u", _type);
@@ -132,7 +133,7 @@ namespace OpenRCT2::GameActions
         }
 
         res.expenditure = ExpenditureType::landscaping;
-        auto location = banner->position.ToCoordsXY().ToTileCentre();
+        auto location = banner->position.toCoordsXY().toTileCentre();
         res.position = { location, TileElementHeight(location) };
 
         TileElement* tileElement = BannerGetTileElement(_bannerIndex);
@@ -179,7 +180,7 @@ namespace OpenRCT2::GameActions
         ContextBroadcastIntent(&intent);
 
         Drawing::ScrollingText::invalidate();
-        GfxInvalidateScreen();
+        Drawing::GfxInvalidateScreen();
 
         return res;
     }

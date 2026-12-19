@@ -1,3 +1,106 @@
+openrct2 (0.5.8-develop-1) unstable; urgency=medium
+
+ * Feature: [#26845] Terrain surface and edge styles can now be picked from existing map tiles.
+ * Feature: [#27275] [Plugin] Expose ducks in scripting.
+ * Feature: [#27404] Add Irish translation.
+ * Feature: [#27420] CLI command to create a screenshot of a track design.
+ * Feature: [#27442] [Plugin] Add script API for playing audio.
+ * Improved: [#14778] Free and half-price entries are no longer offered when park admission is free.
+ * Improved: [#27279] Exposed RideSetVisibilityAction and ScenerySetRestrictedAction to script API.
+ * Improved: [#27357] Set up .td4, .td6 and .td7 file associations on Linux.
+ * Improved: [#27388] Add sprite font glyph for the Tironian et (⁊).
+ * Improved: [#27407] Fewer cache misses in the game update and paint setup.
+ * Improved: [#27410] The Options window’s sliders no longer continuously save the configuration file while they’re dragged.
+ * Improved: [#27422] TD4 files now also show the space required in the Track List window.
+ * Improved: [#27444] OpenRCT2 is now long-path aware on Windows 10 and newer.
+ * Improved: [#27449] The `simulate` CLI command now also shows the duration.
+ * Improved: [#27459] Multiplayer windows now have their own colour theme instead of blue.
+ * Improved: [#27462] The ‘Start server’ window has been reworked to be more intuitive.
+ * Improved: [#27467] The ‘Server list’ window now uses zebra stripes for the list, and icons for its buttons.
+ * Improved: [#27479] Group management in the ‘Multiplayer’ window has been reworked to be more intuitive.
+ * Improved: [#27481] The Research window has been reworked to be more intuitive, especially when money is disabled.
+ * Improved: [#27487] Improved stability and performance, and halved the memory usage of Giant Screenshot rendering.
+ * Change: [#27226] Crash Particles are now also visible when zoomed out.
+ * Change: [#27272] Allow guests to spawn with any combination of normal colours for their shirts & trousers.
+ * Change: [#27418] Bumped the minimum macOS version to 13.3 (Ventura) and AppImage to Ubuntu Noble (24.04).
+ * Change: [#27453] Multiplayer games can now be hosted directly from the title scene menu.
+ * Removed: [#27481] Research tabs in the New Ride and Finance windows (use the ones in the Research window instead).
+ * Fix: [#6142] `openrct2 <track file>` does not install the track design.
+ * Fix: [#16510] Changing the objective of a scenario does not re-evaluate loss state.
+ * Fix: [#20015] When placing scenery in very high places, the height may overflow, causing buggy behaviour.
+ * Fix: [#21418] Cannot place scenery in top 30 or so units, unless the terrain is raised.
+ * Fix: [#23866] The `object_count` console command stops counting at the first empty object slot.
+ * Fix: [#24082] [Plugin] `objectManager.getInstalledObject()` returns null for DAT objects.
+ * Fix: [#25395] `openrct2 <command> -h` fails instead of showing help for the command, and `openrct2 -ha` leaves out the command name.
+ * Fix: [#26929] Connecting to a server or plugin socket that refuses the connection is reported as connected.
+ * Fix: [#26957] The frame 0 image is skipped when changing the state from `swim` to `flyAway`.
+ * Fix: [#27225] News ticker is shown for a frame when opening a new park from within a park.
+ * Fix: [#27279] Fixed RideSetVisibilityAction parameter name from `visiblity` to `visibility`.
+ * Fix: [#27304] Left corkscrews block supports incorrectly (original bug).
+ * Fix: [#27319] Crash when clicking an item in the Scenery window while a search filter is active.
+ * Fix: [#27353] Some hacked colours appear differently between OpenGL and software drawing modes.
+ * Fix: [#27361] Clicking the lower part of a colour button in the Themes window selects the colour below it.
+ * Fix: [#27385] Crash in `BannerSetNameAction` when called on something that is not a banner.
+ * Fix: [#27392] Crash in `BannerSetStyleAction` when called on something that is not a banner.
+ * Fix: [#27409] The ‘not enough cash’ message and track design costs show the wrong amount on big-endian systems.
+ * Fix: [#27447] ‘Remove ducks’ cheat does not skip frozen ducks.
+
+openrct2 (0.5.7-develop-1) unstable; urgency=medium
+
+ * Fix: [#16807] Error messages when trying to load regular JSON files as custom objects.
+ * Fix: [#18954] When researching Classic Mini Roller Coaster vehicles in Bumbly Beach, they all appear as new rides. 
+ * Fix: [#21030, #26981] Slow object loading and index building when using RCT Classic or running from a Flatpak.
+ * Fix: [#24524] Some build types (like AppImage) lack information about their specific build.
+ * Fix: [#27264] Headless server crashes when loading a recolourable terrain surface.
+ * Fix: [#27286] Headless servers no longer write chat logs.
+ * Fix: [#27300] Walls cannot be placed on every edge of the Reverse Freefall/Air Powered flat to vertical slopes (original bug).
+ * Fix: [#27316] Height markers are incorrect on diagonal flat to left banked down, large gentle turn left and right banked large gentle turn pieces.
+
+openrct2 (0.5.6-develop-1) unstable; urgency=medium
+
+ * Feature: [#16014] Land surfaces and edges can now be recoloured.
+ * Feature: [#26894] Added 18 additional colours, including 5 from the base version of RCT1 (which were removed in later versions).
+ * Feature: [#27153] [Plugin] Add `guestsEntertained` to `Entertainer` interface.
+ * Feature: [#27184] [Plugin] Double limit of miscellaneous entities (e.g. crash particles, steam plumes and balloons) to 6400.
+ * Feature: [#27254] New title sequence (see https://github.com/OpenRCT2/title-sequences/releases/tag/v0.5.6 for credits).
+ * Feature: [objects#447] Track designer grid can now be used outside the Track Designer.
+ * Improved: [#21400] The selector for setting staff patrol areas is now drawn on the water as well as on the surface under water.
+ * Improved: [#22933] You can now toggle between long and short base flat-to-steep pieces if the ride has both available.
+ * Improved: [#26947] Rain is now drawn next to the bottom info panels (in RCT2 style).
+ * Improved: [#27097] On Linux, Flatpak Steam RCTC/RCT2 paths are now auto-detected.
+ * Improved: [#27110] The option to automatically open shops after construction now also closes them before construction.
+ * Change: [#27071] The gamepad deadzone has been raised from 11% to 25% by default to compensate for stick drift.
+ * Change: [#27100] Negative G-forces no longer turn red in the stats window and graph when below -2.50.
+ * Fix: [#1514] Wrong capitalisation for strings in the Guest List window.
+ * Fix: [#12516] Sprites past 65,536 pixels are drawn in the wrong place by the software renderer, most visibly in long scenario lists.
+ * Fix: [#15423] Crash when a guest or handyman uses a bin whose path addition object is not loaded.
+ * Fix: [#17409] When reading system settings, non-US dollar currencies are not recognised correctly. 
+ * Fix: [#18151] Park value and company value are out of date after loading a save.
+ * Fix: [#19754, #27109] Some rides in RCT1 saves have a wrong number of cars per train.
+ * Fix: [#19755, #21320] RCT1 allows more cars per train on some rides than OpenRCT2.
+ * Fix: [#20882] When setting rides with preservation status in the Scenario Editor, some rides are not shown.
+ * Fix: [#21576] RCT1 Wooden wild mouse track designs with 2-car trains are not imported correctly.
+ * Fix: [#22298] [Plugin] Crash when changing a large scenery element whose object is not loaded.
+ * Fix: [#24457] Yellow is always rendered as third remap in Ride window.
+ * Fix: [#25400] The Inverted Flying RollerCoaster draws upright Twister track pieces for pieces it doesn’t have.
+ * Fix: [#26222] ‘Follow this on Main View’ follows the invisible first car on ride types that have one, making the view turn too early.
+ * Fix: [#26754] Switching window tabs by touch could crash the game on some Linux builds.
+ * Fix: [#26998] Crash when generating a `Simplex Height Map` with a higher width than height.
+ * Fix: [#27052] Unnamed rides in RCT2 base and Wacky Worlds scenarios have hardcoded English names.
+ * Fix: [#27056] [Plugin] Loading water palettes from plugin does not update the palette correctly.
+ * Fix: [#27070] The game keeps responding to input while the window is not focused (primarily gamepads).
+ * Fix: [#27084] [Plugin] `PermissionType` for `drag_path_area` is missing.
+ * Fix: [#27087] The ‘Update available’ widget is offset incorrectly.
+ * Fix: [#27093] Pause and fast forward buttons are shown in multiplayer.
+ * Fix: [#27113] Chat button is shown in editor mode.
+ * Fix: [#27133] [Plugin] Dropdown and spinner are not fully hidden with isVisible on creation.
+ * Fix: [#27134] Viewing track designs may cause network desyncs.
+ * Fix: [#27136] Guests keep waiting at a level crossing after the train has passed, due to faulty iteration over the track the train has vacated.
+ * Fix: [#27212] Chain lifts are blue in screenshots taken from the command line.
+ * Fix: [#27218] Tile inspector coordinate spinners are too short for coordinate 1000.
+ * Fix: [#27233] `openrct2 parkinfo objects` crashes when called with a scenario instead of save.
+ * Fix: [#27234] [Plugin] Setting `TrackElement.seatRotation` fails on every ride except mazes, where it does not apply.
+
 openrct2 (0.5.5-develop-1) unstable; urgency=medium
 
  * Feature: [#26423] [Plugin] Add `PathNavigator` and `PathConnection` for exploring the footpath network as a graph.

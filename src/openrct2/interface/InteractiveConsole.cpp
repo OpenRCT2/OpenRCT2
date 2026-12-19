@@ -32,7 +32,7 @@
 #include "../core/Guard.hpp"
 #include "../core/Path.hpp"
 #include "../core/String.hpp"
-#include "../drawing/Drawing.h"
+#include "../drawing/Drawing.Screen.h"
 #include "../drawing/Image.h"
 #include "../entity/Balloon.h"
 #include "../entity/EntityList.h"
@@ -670,7 +670,7 @@ static void ConsoleCommandGet(InteractiveConsole& console, const arguments_t& ar
             {
                 Viewport* viewport = WindowGetViewport(w);
                 auto info = GetMapCoordinatesFromPosWindow(
-                    w, { viewport->width / 2, viewport->height / 2 }, EnumsToFlags(ViewportInteractionItem::terrain));
+                    w, { viewport->width / 2, viewport->height / 2 }, ViewportInteractionItem::terrain);
 
                 auto tileMapCoord = TileCoordsXY(info.Loc);
                 console.WriteFormatLine("location %d %d", tileMapCoord.x, tileMapCoord.y);
@@ -911,7 +911,7 @@ static void ConsoleCommandSet(InteractiveConsole& console, const arguments_t& ar
             WindowBase* w = WindowGetMain();
             if (w != nullptr)
             {
-                auto location = TileCoordsXYZ(int_val[0], int_val[1], 0).ToCoordsXYZ().ToTileCentre();
+                auto location = TileCoordsXYZ(int_val[0], int_val[1], 0).toCoordsXYZ().toTileCentre();
                 location.z = TileElementHeight(location);
                 w->setViewportLocation(location);
                 console.Execute("get location");
@@ -922,7 +922,7 @@ static void ConsoleCommandSet(InteractiveConsole& console, const arguments_t& ar
             float newScale = static_cast<float>(0.001 * std::trunc(1000 * double_val[0]));
             Config::Get().general.windowScale = std::clamp(newScale, 0.5f, 5.0f);
             Config::Save();
-            GfxInvalidateScreen();
+            Drawing::GfxInvalidateScreen();
             ContextTriggerResize();
             ContextUpdateCursorScale();
             console.Execute("get window_scale");
@@ -1020,7 +1020,7 @@ static void ConsoleCommandSet(InteractiveConsole& console, const arguments_t& ar
             console.WriteLineError("Invalid variable.");
         }
 
-        GfxInvalidateScreen();
+        Drawing::GfxInvalidateScreen();
     }
     else
     {
@@ -1114,7 +1114,7 @@ static void ConsoleCommandLoadObject(InteractiveConsole& console, const argument
     ContextBroadcastIntent(&ridesIntent);
 
     gWindowUpdateTicks = 0;
-    GfxInvalidateScreen();
+    Drawing::GfxInvalidateScreen();
     console.WriteLine("Object file loaded.");
 }
 
@@ -1147,19 +1147,20 @@ static void ConsoleCommandCountObjects(InteractiveConsole& console, [[maybe_unus
 {
     for (auto objectType : getAllObjectTypes())
     {
-        uint32_t entryGroupIndex = 0;
-        for (; entryGroupIndex < getObjectEntryGroupCount(objectType); entryGroupIndex++)
+        // Loaded objects don't have to be contiguous, e.g. after deselecting one, so count every slot.
+        uint32_t loadedCount = 0;
+        for (uint32_t entryGroupIndex = 0; entryGroupIndex < getObjectEntryGroupCount(objectType); entryGroupIndex++)
         {
-            if (ObjectEntryGetObject(objectType, entryGroupIndex) == nullptr)
+            if (ObjectEntryGetObject(objectType, entryGroupIndex) != nullptr)
             {
-                break;
+                loadedCount++;
             }
         }
 
         const auto objectStringId = _objectTypeNames[EnumValue(objectType)];
         const auto* objectString = LanguageGetString(objectStringId);
 
-        console.WriteFormatLine("%s: %d/%d", objectString, entryGroupIndex, getObjectEntryGroupCount(objectType));
+        console.WriteFormatLine("%s: %d/%d", objectString, loadedCount, getObjectEntryGroupCount(objectType));
     }
 }
 
@@ -1351,7 +1352,7 @@ static void ConsoleCommandSavePark([[maybe_unused]] InteractiveConsole& console,
     }
     else
     {
-        SaveGameCmd(argv[0].c_str());
+        SaveGameCmd(argv[0]);
     }
 }
 
@@ -1623,7 +1624,7 @@ static void ConsoleCommandAddNewsItem([[maybe_unused]] InteractiveConsole& conso
     if (argv.size() < 2)
     {
         console.WriteLineWarning("Too few arguments");
-        static_assert(News::ItemTypeCount == 11, "News::ItemType::count changed, update console command!");
+        static_assert(News::kItemTypeCount == 11, "News::ItemType::count changed, update console command!");
         console.WriteLine("add_news_item <type> <message> [assoc]");
         console.WriteLine("type is one of:");
         console.WriteLine("    0 (News::ItemType::null)");
@@ -1663,7 +1664,7 @@ static void ConsoleCommandAddNewsItem([[maybe_unused]] InteractiveConsole& conso
         }
     }
 
-    News::AddItemToQueue(itemType, msg, assoc);
+    getGameState().park.newsItems.addItemToQueue(itemType, msg, assoc);
     console.WriteLine("Successfully added News Item");
 }
 
@@ -1983,17 +1984,17 @@ void InteractiveConsole::Execute(const std::string& s)
     }
 }
 
-void InteractiveConsole::WriteLine(const std::string& s)
+void InteractiveConsole::WriteLine(std::string_view s)
 {
     WriteLine(s, FormatToken::colourWindow2);
 }
 
-void InteractiveConsole::WriteLineError(const std::string& s)
+void InteractiveConsole::WriteLineError(std::string_view s)
 {
     WriteLine(s, FormatToken::colourRed);
 }
 
-void InteractiveConsole::WriteLineWarning(const std::string& s)
+void InteractiveConsole::WriteLineWarning(std::string_view s)
 {
     WriteLine(s, FormatToken::colourYellow);
 }

@@ -400,7 +400,7 @@ namespace OpenRCT2
     template<size_t TDecimalPlace, bool TDigitSep, typename T>
     void FormatCurrency(FormatBuffer& ss, T rawValue)
     {
-        auto currencyDesc = &CurrencyDescriptors[EnumValue(Config::Get().general.currencyFormat)];
+        auto currencyDesc = &gCurrencyDescriptors[EnumValue(Config::Get().general.currencyFormat)];
         auto value = static_cast<int64_t>(rawValue) * currencyDesc->rate;
 
         // Negative sign

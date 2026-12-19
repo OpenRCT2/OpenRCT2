@@ -22,6 +22,7 @@
     #include "../../../ride/TrainManager.h"
     #include "../../../ride/Vehicle.h"
     #include "../entity/ScBalloon.hpp"
+    #include "../entity/ScDuck.hpp"
     #include "../entity/ScGuest.hpp"
     #include "../entity/ScLitter.hpp"
     #include "../entity/ScMoneyEffect.hpp"
@@ -84,7 +85,7 @@ namespace OpenRCT2::Scripting
     {
         JS_UNPACK_INT32(x, ctx, argv[0]);
         JS_UNPACK_INT32(y, ctx, argv[1]);
-        auto coords = TileCoordsXY(x, y).ToCoordsXY();
+        auto coords = TileCoordsXY(x, y).toCoordsXY();
         return gScTile.New(ctx, coords);
     }
 
@@ -98,7 +99,7 @@ namespace OpenRCT2::Scripting
             auto sprite = getGameState().entities.getEntity(spriteId);
             if (sprite != nullptr && sprite->type != EntityType::null)
             {
-                return GetEntityAsDukValue(ctx, sprite);
+                return getEntityAsJSValue(ctx, sprite);
             }
         }
         return JS_NULL;
@@ -161,7 +162,7 @@ namespace OpenRCT2::Scripting
         {
             for (auto sprite : EntityList<Duck>())
             {
-                JS_SetPropertyInt64(ctx, result, idx++, gScEntity.New(ctx, sprite->id));
+                JS_SetPropertyInt64(ctx, result, idx++, ScDuck::New(ctx, sprite->id));
             }
         }
         else if (type == "peep")
@@ -200,6 +201,9 @@ namespace OpenRCT2::Scripting
                         case StaffType::security:
                             JS_SetPropertyInt64(ctx, result, idx++, ScSecurity::New(ctx, sprite->id));
                             break;
+                        case StaffType::entertainer:
+                            JS_SetPropertyInt64(ctx, result, idx++, ScEntertainer::New(ctx, sprite->id));
+                            break;
                         default:
                             JS_SetPropertyInt64(ctx, result, idx++, ScStaff::New(ctx, sprite->id));
                             break;
@@ -221,8 +225,7 @@ namespace OpenRCT2::Scripting
         else
         {
             JS_FreeValue(ctx, result);
-            JS_ThrowPlainError(ctx, "Invalid entity type.");
-            return JS_EXCEPTION;
+            return JS_ThrowPlainError(ctx, "Invalid entity type.");
         }
 
         return result;
@@ -233,7 +236,7 @@ namespace OpenRCT2::Scripting
         JS_UNPACK_STR(type, ctx, argv[0]);
 
         // Get the tile position
-        const auto pos = JSToCoordsXY(ctx, argv[1]);
+        const auto pos = JStoCoordsXY(ctx, argv[1]);
 
         // Declare an array that will hold the result to return
         JSValue result = JS_NewArray(ctx);
@@ -265,7 +268,7 @@ namespace OpenRCT2::Scripting
         {
             for (auto sprite : EntityTileList<Duck>(pos))
             {
-                JS_SetPropertyInt64(ctx, result, idx++, ScEntity::New(ctx, sprite->id));
+                JS_SetPropertyInt64(ctx, result, idx++, ScDuck::New(ctx, sprite->id));
             }
         }
         else if (type == "guest")
@@ -300,6 +303,9 @@ namespace OpenRCT2::Scripting
                         case StaffType::security:
                             JS_SetPropertyInt64(ctx, result, idx++, ScSecurity::New(ctx, sprite->id));
                             break;
+                        case StaffType::entertainer:
+                            JS_SetPropertyInt64(ctx, result, idx++, ScEntertainer::New(ctx, sprite->id));
+                            break;
                         default:
                             JS_SetPropertyInt64(ctx, result, idx++, ScStaff::New(ctx, sprite->id));
                             break;
@@ -322,8 +328,7 @@ namespace OpenRCT2::Scripting
         {
             // If the given type isn't valid, throw an error
             JS_FreeValue(ctx, result);
-            JS_ThrowPlainError(ctx, "Invalid entity type: %s", type.c_str());
-            return JS_EXCEPTION;
+            return JS_ThrowPlainError(ctx, "Invalid entity type: %s", type.c_str());
         }
 
         return result;
@@ -375,7 +380,7 @@ namespace OpenRCT2::Scripting
                 {
                     entity->peep[i] = EntityId::GetNull();
                 }
-                entity->BoatLocation.SetNull();
+                entity->BoatLocation.setNull();
 
                 res = ScVehicle::New(ctx, entity->id);
             }
@@ -418,7 +423,7 @@ namespace OpenRCT2::Scripting
         }
         else if (type == "duck")
         {
-            res = createEntityType<Duck, ScEntity>(ctx, initializer);
+            res = createEntityType<Duck, ScDuck>(ctx, initializer);
         }
         else if (type == "jumping_fountain")
         {
@@ -430,8 +435,7 @@ namespace OpenRCT2::Scripting
         }
         else
         {
-            JS_ThrowPlainError(ctx, "Invalid entity type.");
-            res = JS_EXCEPTION;
+            res = JS_ThrowPlainError(ctx, "Invalid entity type.");
         }
 
         return res;
@@ -442,7 +446,7 @@ namespace OpenRCT2::Scripting
         JS_UNPACK_OBJECT(pos, ctx, argv[0]);
         JS_UNPACK_UINT32(elementIndex, ctx, argv[1]);
 
-        const auto position = JSToCoordsXY(ctx, pos);
+        const auto position = JStoCoordsXY(ctx, pos);
         return ScTrackIterator::FromElement(ctx, position, elementIndex);
     }
 
@@ -490,11 +494,11 @@ namespace OpenRCT2::Scripting
 
         if (hasElementIndex)
         {
-            const auto position = JSToCoordsXY(ctx, pos);
+            const auto position = JStoCoordsXY(ctx, pos);
             return ScPathNavigator::fromElement(ctx, position, elementIndex, options);
         }
 
-        const auto position = JSToCoordsXYZ(ctx, pos);
+        const auto position = JStoCoordsXYZ(ctx, pos);
         return ScPathNavigator::fromPosition(ctx, position, options);
     }
 
@@ -522,7 +526,7 @@ namespace OpenRCT2::Scripting
         return MakeWithOpaque(ctx, nullptr);
     }
 
-    JSValue ScMap::GetEntityAsDukValue(JSContext* ctx, const EntityBase* sprite)
+    JSValue ScMap::getEntityAsJSValue(JSContext* ctx, const EntityBase* sprite)
     {
         auto spriteId = sprite->id;
         switch (sprite->type)
@@ -542,6 +546,8 @@ namespace OpenRCT2::Scripting
                             return ScMechanic::New(ctx, spriteId);
                         case StaffType::security:
                             return ScSecurity::New(ctx, spriteId);
+                        case StaffType::entertainer:
+                            return ScEntertainer::New(ctx, spriteId);
                         default:
                             return ScStaff::New(ctx, spriteId);
                     }
@@ -561,6 +567,8 @@ namespace OpenRCT2::Scripting
                 return ScMoneyEffect::New(ctx, spriteId);
             case EntityType::crashedVehicleParticle:
                 return ScCrashedVehicleParticle::New(ctx, spriteId);
+            case EntityType::duck:
+                return ScDuck::New(ctx, spriteId);
             default:
                 return ScEntity::New(ctx, spriteId);
         }

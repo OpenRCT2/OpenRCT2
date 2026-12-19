@@ -165,7 +165,7 @@ static bool ride_station_can_depart_synchronised(const Ride& ride, StationIndex 
      *  is found we allow for space between that and the next.
      */
 
-    int32_t direction = tileElement->getDirectionWithOffset(1);
+    Direction direction = tileElement->getDirectionWithOffset(1);
     constexpr uint8_t maxCheckDistance = kRideAdjacencyCheckDistance;
     uint8_t spaceBetween = maxCheckDistance;
 
@@ -526,7 +526,7 @@ void Vehicle::UpdateWaitingForPassengers()
             return;
 
         auto& station = curRide->getStation(current_station);
-        if (station.entrance.IsNull())
+        if (station.entrance.isNull())
         {
             station.trainAtStation = RideStation::kNoTrain;
             sub_state = 2;
@@ -720,7 +720,7 @@ void Vehicle::UpdateWaitingToDepart()
             }
             else
             {
-                if (!currentStation.exit.IsNull())
+                if (!currentStation.exit.isNull())
                 {
                     SetState(Status::unloadingPassengers);
                     return;
@@ -734,7 +734,7 @@ void Vehicle::UpdateWaitingToDepart()
             {
                 if (trainCar->num_peeps != 0)
                 {
-                    if (!currentStation.exit.IsNull())
+                    if (!currentStation.exit.isNull())
                     {
                         SetState(Status::unloadingPassengers);
                         return;
@@ -950,7 +950,7 @@ void Vehicle::UpdateUnloadingPassengers()
     }
     else
     {
-        if (currentStation.exit.IsNull())
+        if (currentStation.exit.isNull())
         {
             if (sub_state != 1)
                 return;
@@ -1329,7 +1329,8 @@ void Vehicle::CheckIfMissing()
         curRide->formatNameTo(ft);
         ft.Add<StringId>(GetRideComponentName(GetRideTypeDescriptor(curRide->type).NameConvention.station).singular);
 
-        News::AddItemToQueue(News::ItemType::ride, STR_NEWS_VEHICLE_HAS_STALLED, ride.ToUnderlying(), ft);
+        getGameState().park.newsItems.addItemToQueue(
+            News::ItemType::ride, STR_NEWS_VEHICLE_HAS_STALLED, ride.ToUnderlying(), ft);
     }
 }
 
