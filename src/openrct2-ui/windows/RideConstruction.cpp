@@ -60,6 +60,7 @@
 #include <openrct2/world/Map.h>
 #include <openrct2/world/MapSelection.h>
 #include <openrct2/world/QuarterTile.h>
+#include <openrct2/world/Wall.h>
 #include <openrct2/world/tile_element/EntranceElement.h>
 #include <openrct2/world/tile_element/PathElement.h>
 #include <openrct2/world/tile_element/SurfaceElement.h>
@@ -3467,9 +3468,10 @@ namespace OpenRCT2::Ui::Windows
         {
             PathElement* pathsByDir[kNumOrthogonalDirections];
 
-            bool keepOrientation = false;
+            Direction newOrientation = kInvalidDirection;
             for (Direction i : kAllDirections)
             {
+                bool wallsInThisDir = false;
                 const auto testLoc = CoordsXYZ{ *mapCoords + CoordsDirectionDelta[i], z };
                 if (!MapIsLocationOwned(testLoc))
                 {
@@ -3501,29 +3503,45 @@ namespace OpenRCT2::Ui::Windows
                     pathsByDir[i] = nullptr;
                 }
 
-                if (pathsByDir[i] != nullptr && i == _currentTrackPieceDirection)
+                const auto* rideEntry = ride->getRideEntry();
+                auto clearanceHeight = (rideEntry != nullptr) ? rideEntry->Clearance
+                                                              : ride->getRideTypeDescriptor().Heights.ClearanceHeight;
+                if (WallInTheWay({ *mapCoords, z, z + clearanceHeight }, i)
+                    || WallInTheWay({ testLoc, z, z + clearanceHeight }, (i + 2) % 4))
                 {
-                    keepOrientation = true;
-                    break;
+                    wallsInThisDir = true;
+                    continue;
+                }
+
+                // If we found a footpath with no wall, set new orientation
+                if (pathsByDir[i] != nullptr && !wallsInThisDir
+                    && (newOrientation == kInvalidDirection || _currentTrackPieceDirection == i))
+                {
+                    newOrientation = i;
+                    if (_currentTrackPieceDirection == i)
+                        break;
                 }
             }
 
-            if (!keepOrientation)
+            if (newOrientation == kInvalidDirection && pathsByDir[_currentTrackPieceDirection] == nullptr)
             {
                 for (Direction i : kAllDirections)
                 {
                     if (pathsByDir[i] != nullptr)
                     {
-                        _currentTrackPieceDirection = i;
-
-                        CoordsXYZ trackPos{};
-                        WindowRideConstructionUpdateState(
-                            &trackType, &trackDirection, &rideIndex, &liftHillAndAlternativeState, &trackPos, nullptr);
-                        PlaceProvisionalTrackPiece(rideIndex, trackType, trackDirection, liftHillAndAlternativeState, trackPos);
-                        gMapSelectArrowDirection = _currentTrackPieceDirection;
+                        newOrientation = i;
                         break;
                     }
                 }
+            }
+            if (newOrientation != kInvalidDirection && newOrientation != _currentTrackPieceDirection)
+            {
+                _currentTrackPieceDirection = newOrientation;
+                CoordsXYZ trackPos{};
+                WindowRideConstructionUpdateState(
+                    &trackType, &trackDirection, &rideIndex, &liftHillAndAlternativeState, &trackPos, nullptr);
+                PlaceProvisionalTrackPiece(rideIndex, trackType, trackDirection, liftHillAndAlternativeState, trackPos);
+                gMapSelectArrowDirection = _currentTrackPieceDirection;
             }
         }
 
