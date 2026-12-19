@@ -40,7 +40,7 @@ namespace OpenRCT2
         inUse = 2,
         // required = 3, // Unused feature
         alwaysRequired = 4,
-        flag5 = 5,
+        disabled = 5,
     };
     using ObjectSelectionFlags = FlagHolder<uint8_t, ObjectSelectionFlag>;
 
