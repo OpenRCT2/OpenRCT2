@@ -12711,6 +12711,7 @@ static void LatticeTriangleTrackLeftZeroGRollUp(
             PaintUtilSetGeneralSupportHeight(session, height + 48);
             break;
         case 2:
+        {
             switch (direction)
             {
                 case 0:
@@ -12760,10 +12761,13 @@ static void LatticeTriangleTrackLeftZeroGRollUp(
                       PaintSegment::centre, PaintSegment::topRight },
                     direction),
                 0xFFFF, 0);
+            const std::array<int8_t, kNumOrthogonalDirections> supportHeights = { 39, 39, 43, 43 };
             MetalASupportsPaintSetup(
-                session, supportType.metal, MetalSupportPlace::centre, 0, height + 42, session.SupportColours);
+                session, supportType.metal, MetalSupportPlace::centre, 0, height + supportHeights[direction],
+                session.SupportColours);
             PaintUtilSetGeneralSupportHeight(session, height + 40);
             break;
+        }
     }
 }
 
@@ -12863,6 +12867,7 @@ static void LatticeTriangleTrackRightZeroGRollUp(
             PaintUtilSetGeneralSupportHeight(session, height + 48);
             break;
         case 2:
+        {
             switch (direction)
             {
                 case 0:
@@ -12914,10 +12919,13 @@ static void LatticeTriangleTrackRightZeroGRollUp(
                       PaintSegment::centre, PaintSegment::topRight },
                     direction),
                 0xFFFF, 0);
+            const std::array<int8_t, kNumOrthogonalDirections> supportHeights = { 43, 43, 39, 39 };
             MetalASupportsPaintSetup(
-                session, supportType.metal, MetalSupportPlace::centre, 0, height + 42, session.SupportColours);
+                session, supportType.metal, MetalSupportPlace::centre, 0, height + supportHeights[direction],
+                session.SupportColours);
             PaintUtilSetGeneralSupportHeight(session, height + 40);
             break;
+        }
     }
 }
 
@@ -13077,7 +13085,7 @@ static void LatticeTriangleTrackLeftLargeZeroGRollUp(
                         session.TrackColours.WithIndex((SPR_TRACKS_LATTICE_TRIANGLE_TRACK_LARGE_ZERO_G_ROLL + 4)),
                         { 0, 0, height }, { { 0, 26, height }, { 32, 0, 32 } });
                     MetalASupportsPaintSetup(
-                        session, supportType.metal, MetalSupportPlace::bottomLeftSide, 0, height + 37, session.SupportColours);
+                        session, supportType.metal, MetalSupportPlace::bottomLeftSide, 0, height + 32, session.SupportColours);
                     break;
                 case 1:
                     PaintAddImageAsParentRotated(
@@ -13085,7 +13093,7 @@ static void LatticeTriangleTrackLeftLargeZeroGRollUp(
                         session.TrackColours.WithIndex((SPR_TRACKS_LATTICE_TRIANGLE_TRACK_LARGE_ZERO_G_ROLL + 8)),
                         { 0, 0, height }, { { 0, 26, height }, { 26, 0, 20 } });
                     MetalASupportsPaintSetup(
-                        session, supportType.metal, MetalSupportPlace::topLeftSide, 0, height + 37, session.SupportColours);
+                        session, supportType.metal, MetalSupportPlace::topLeftSide, 0, height + 32, session.SupportColours);
                     break;
                 case 2:
                     PaintAddImageAsParentRotated(
@@ -13281,17 +13289,17 @@ static void LatticeTriangleTrackRightLargeZeroGRollUp(
                     PaintAddImageAsParentRotated(
                         session, direction,
                         session.TrackColours.WithIndex((SPR_TRACKS_LATTICE_TRIANGLE_TRACK_LARGE_ZERO_G_ROLL + 34)),
-                        { 0, 0, height }, { { 0, 26, height }, { 32, 0, 30 } });
+                        { 0, 0, height }, { { 0, 26, height }, { 26, 0, 20 } });
                     MetalASupportsPaintSetup(
-                        session, supportType.metal, MetalSupportPlace::topRightSide, 0, height + 37, session.SupportColours);
+                        session, supportType.metal, MetalSupportPlace::topRightSide, 0, height + 32, session.SupportColours);
                     break;
                 case 3:
                     PaintAddImageAsParentRotated(
                         session, direction,
                         session.TrackColours.WithIndex((SPR_TRACKS_LATTICE_TRIANGLE_TRACK_LARGE_ZERO_G_ROLL + 39)),
-                        { 0, 0, height }, { { 0, 26, height }, { 40, 0, 32 } });
+                        { 0, 0, height }, { { 0, 26, height }, { 32, 0, 32 } });
                     MetalASupportsPaintSetup(
-                        session, supportType.metal, MetalSupportPlace::bottomRightSide, 0, height + 37, session.SupportColours);
+                        session, supportType.metal, MetalSupportPlace::bottomRightSide, 0, height + 32, session.SupportColours);
                     break;
             }
             switch (direction)
