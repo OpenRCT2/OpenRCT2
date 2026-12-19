@@ -198,9 +198,9 @@ namespace OpenRCT2::Ui::Windows
         {
             drawWidgets(rt);
 
-            auto& currency = gCurrencyDescriptors[EnumValue(CurrencyType::custom)];
+            auto& baseCurrency = gCurrencyDescriptors[EnumValue(CurrencyType::pounds)];
             auto ft = Formatter();
-            ft.Add<int32_t>(currency.rate);
+            ft.Add<int32_t>(baseCurrency.rate);
 
             auto screenCoords = windowPos + ScreenCoordsXY{ 210, widgets[WIDX_RATE_LABEL].top };
             drawText(rt, screenCoords, STR_CUSTOM_CURRENCY_EQUIVALENCY, ft, { colours[1] });
