@@ -11,6 +11,8 @@
 
 #include "Map.h"
 
+#include <unordered_set>
+
 MapSelectFlags gMapSelectFlags;
 MapSelectType gMapSelectType;
 CoordsXY gMapSelectPositionA;
@@ -19,8 +21,8 @@ CoordsXYZ gMapSelectArrowPosition;
 uint8_t gMapSelectArrowDirection;
 
 static std::vector<CoordsXY> _mapSelectionTiles;
+static std::unordered_set<uint64_t> _mapSelectionTileSet;
 static bool _mapSelectionTilesInvalidate = false;
-
 static MapSelectFlags _previousMapSelectFlags;
 static MapSelectType _previousMapSelectType;
 static CoordsXY _previousMapSelectPositionA;
@@ -45,6 +47,15 @@ void setMapSelectRange(const CoordsXY coords)
     setMapSelectRange({ coords, coords });
 }
 
+namespace
+{
+    // Collision-free key for a map coordinate
+    uint64_t encodeTile(const CoordsXY& c)
+    {
+        return (static_cast<uint64_t>(static_cast<uint32_t>(c.x)) << 32) | static_cast<uint32_t>(c.y);
+    }
+} // namespace
+
 namespace OpenRCT2::MapSelection
 {
     void clearSelectedTiles()
@@ -54,18 +65,72 @@ namespace OpenRCT2::MapSelection
             MapInvalidateTileFull(coords);
         }
         _mapSelectionTiles.clear();
+        _mapSelectionTileSet.clear();
         _mapSelectionTilesInvalidate = false;
     }
 
     void addSelectedTile(const CoordsXY& coords)
     {
         _mapSelectionTiles.push_back(coords);
+        _mapSelectionTileSet.insert(encodeTile(coords));
         _mapSelectionTilesInvalidate = true;
     }
 
     const std::vector<CoordsXY>& getSelectedTiles()
     {
         return _mapSelectionTiles;
+    }
+
+    bool isTileSelected(const CoordsXY& coords)
+    {
+        return _mapSelectionTileSet.find(encodeTile(coords)) != _mapSelectionTileSet.end();
+    }
+
+    void setSelectedTiles(std::vector<CoordsXY>&& tiles)
+    {
+        std::unordered_set<uint64_t> newSet;
+        // This creates 2x _buckets_ in an unordered_set, each of which can hold multiple entries before rehashing occurs.
+        newSet.reserve(tiles.size() * 2);
+        for (const CoordsXY& coords : tiles)
+        {
+            newSet.insert(encodeTile(coords));
+        }
+
+        if (_mapSelectionTilesInvalidate)
+        {
+            for (const CoordsXY& coords : _mapSelectionTiles)
+            {
+                MapInvalidateTileFull(coords);
+            }
+            for (const CoordsXY& coords : tiles)
+            {
+                MapInvalidateTileFull(coords);
+            }
+            _mapSelectionTiles = std::move(tiles);
+            _mapSelectionTileSet = std::move(newSet);
+            _mapSelectionTilesInvalidate = false;
+            return;
+        }
+
+        for (const CoordsXY& coords : _mapSelectionTiles)
+        {
+            if (newSet.find(encodeTile(coords)) == newSet.end())
+            {
+                MapInvalidateTileFull(coords);
+            }
+        }
+
+        for (const CoordsXY& coords : tiles)
+        {
+            if (_mapSelectionTileSet.find(encodeTile(coords)) == _mapSelectionTileSet.end())
+            {
+                MapInvalidateTileFull(coords);
+            }
+        }
+
+        _mapSelectionTiles = std::move(tiles);
+        _mapSelectionTileSet = std::move(newSet);
+        _mapSelectionTilesInvalidate = false;
     }
 
     void invalidate()
