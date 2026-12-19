@@ -18,6 +18,7 @@
 - Fix: [#27565] Object Selection tool cannot focus on subtabs when reporting a selection error (e.g. no Stations selected).
 - Fix: [#27568] Crashes caused by plugins registering resources during the plugin metadata discovery phase.
 - Fix: [#27575] Track Designs Manager does not allow managing designs for flat rides.
+- Fix: [#27579] Some malformed custom objects do not load.
 - Fix: [#27591] Crash when a plugin closes a window when the user is typing text in it.
 - Fix: [#27601] Mechanics keep repairing a ride after its breakdown is cleared by a cheat, plugin or debugging tool.
 - Fix: [#27606] Crash when executing invalid custom actions from the interactive terminal.
