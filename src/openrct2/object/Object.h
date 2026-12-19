@@ -86,6 +86,11 @@ namespace OpenRCT2
 
         ObjectSourceGame GetSourceGame() const
         {
+            // There are at least two scenery groups that incorrectly claim to be vanilla objects.
+            // To ensure they still get loaded, and exported with saves, override the source game.
+            if (flags == 0x00000087)
+                return ObjectSourceGame::custom;
+
             return static_cast<ObjectSourceGame>((flags & 0xF0) >> 4);
         }
 

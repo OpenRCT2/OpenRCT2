@@ -95,6 +95,9 @@ namespace OpenRCT2
                 || (object->GetGeneration() == ObjectGeneration::dat
                     && object->GetObjectEntry().GetSourceGame() != ObjectSourceGame::custom))
             {
+                if (object != nullptr)
+                    LOG_INFO("Rejecting DAT object %s as it is not custom.", path.c_str());
+
                 return std::nullopt;
             }
 
