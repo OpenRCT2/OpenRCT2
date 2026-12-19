@@ -2350,7 +2350,8 @@ namespace OpenRCT2
             CoordsXYE input;
             input.x = stationPosition.x;
             input.y = stationPosition.y;
-            input.element = MapGetTrackElementAtFromRide({ input.x, input.y, stationPosition.z }, currentRide);
+            auto* trackElement = MapGetTrackElementAtFromRide({ input.x, input.y, stationPosition.z }, currentRide);
+            input.element = trackElement->as<TileElement>();
             if (input.element == nullptr)
             {
                 return true;

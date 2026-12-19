@@ -235,7 +235,8 @@ void OpenRCT2::RideUpdateMeasurementsSpecialElements_MiniGolf(Ride& ride, const 
         {
             CoordsXYZ trackPos;
             Direction direction;
-            auto* tileElement = MapGetTrackElementAtOfTypeSeq(TrackLocation, GetTrackType(), 0);
+            auto* trackElement = MapGetTrackElementAtOfTypeSeq(TrackLocation, GetTrackType(), 0);
+            auto* tileElement = trackElement->as<TileElement>();
             CoordsXYE output;
             int32_t outZ{};
             int32_t outDirection{};
@@ -431,7 +432,8 @@ void OpenRCT2::RideUpdateMeasurementsSpecialElements_MiniGolf(Ride& ride, const 
     {
         if (track_progress == 0)
         {
-            auto tileElement = MapGetTrackElementAtOfTypeSeq(TrackLocation, GetTrackType(), 0);
+            auto* trackElement = MapGetTrackElementAtOfTypeSeq(TrackLocation, GetTrackType(), 0);
+            auto* tileElement = trackElement->as<TileElement>();
             TrackBeginEnd trackBeginEnd;
             if (!trackBlockGetPrevious({ TrackLocation, tileElement }, &trackBeginEnd))
             {

@@ -67,8 +67,8 @@ namespace OpenRCT2::GameActions
             return Result(Status::invalidParameters, STR_CANT_CHANGE_THIS, STR_OFF_EDGE_OF_MAP);
         }
 
-        TileElement* tileElement = MapGetTrackElementAtOfType(_loc, _trackType);
-        if (tileElement == nullptr)
+        TrackElement* trackElement = MapGetTrackElementAtOfType(_loc, _trackType);
+        if (trackElement == nullptr)
         {
             LOG_ERROR("Track element of type %u not found at x = %d, y = %d, z = %d", _trackType, _loc.x, _loc.y, _loc.z);
             return Result(Status::invalidParameters, STR_ERR_INVALID_PARAMETER, STR_ERR_TILE_ELEMENT_NOT_FOUND);
@@ -83,7 +83,7 @@ namespace OpenRCT2::GameActions
         if (isExecuting)
         {
             GetTrackElementOriginAndApplyChanges(
-                { _loc, tileElement->getDirection() }, tileElement->asTrack()->getTrackType(), _brakeSpeed, nullptr,
+                { _loc, trackElement->getDirection() }, trackElement->getTrackType(), _brakeSpeed, nullptr,
                 { TrackElementSetFlag::brakeBoosterSpeed });
         }
         return res;

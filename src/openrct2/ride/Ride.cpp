@@ -3331,14 +3331,14 @@ namespace OpenRCT2
                     [[fallthrough]];
                 case TrackElemType::diagBlockBrakes:
                 {
-                    TileElement* tileElement = MapGetTrackElementAtOfTypeSeq(
+                    TrackElement* tileElement = MapGetTrackElementAtOfTypeSeq(
                         { trackBeginEnd.begin_x, trackBeginEnd.begin_y, trackBeginEnd.begin_z }, trackType, 0);
 
                     if (tileElement != nullptr)
                     {
                         outXYElement->x = trackBeginEnd.begin_x;
                         outXYElement->y = trackBeginEnd.begin_y;
-                        outXYElement->element = tileElement;
+                        outXYElement->element = tileElement->as<TileElement>();
                         return;
                     }
                     break;
@@ -3562,11 +3562,11 @@ namespace OpenRCT2
             if (trackStart.isNull())
                 continue;
 
-            TileElement* tileElement = MapGetTrackElementAtOfType(trackStart, TrackElemType::endStation);
-            if (tileElement == nullptr)
+            TrackElement* trackElement = MapGetTrackElementAtOfType(trackStart, TrackElemType::endStation);
+            if (trackElement == nullptr)
                 continue;
 
-            *output = { trackStart.x, trackStart.y, tileElement };
+            *output = { trackStart.x, trackStart.y, trackElement->as<TileElement>() };
             return true;
         }
         return false;
