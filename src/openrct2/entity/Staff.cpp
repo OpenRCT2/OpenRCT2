@@ -343,35 +343,34 @@ namespace OpenRCT2
 
         int16_t nextZ = ((z + kCoordsZStep) & 0xFFF0) / kCoordsZStep;
 
-        TileElement* tileElement = MapGetFirstElementAt(nextTile);
-        if (tileElement == nullptr)
-            return kInvalidDirection;
-        do
+        auto tileElements = TileElementsView(nextTile);
+        if (tileElements.begin() == tileElements.end())
         {
-            if (tileElement->baseHeight != nextZ)
-                continue;
-            if (tileElement->getType() == TileElementType::entrance || tileElement->getType() == TileElementType::track)
+            return kInvalidDirection;
+        }
+        for (const auto* tileElement : tileElements)
+        {
+            if (tileElement->baseHeight == nextZ
+                && (tileElement->getType() == TileElementType::entrance || tileElement->getType() == TileElementType::track))
             {
                 return kInvalidDirection;
             }
-        } while (!(tileElement++)->isLastForTile());
-
+        }
         nextTile = CoordsXY(x, y).toTileStart() + CoordsDirectionDelta[nextDirection];
 
-        tileElement = MapGetFirstElementAt(nextTile);
-        if (tileElement == nullptr)
-            return kInvalidDirection;
-
-        do
+        auto tileElements1 = TileElementsView(nextTile);
+        if (tileElements1.begin() == tileElements1.end())
         {
-            if (tileElement->baseHeight != nextZ)
-                continue;
-            if (tileElement->getType() == TileElementType::entrance || tileElement->getType() == TileElementType::track)
+            return kInvalidDirection;
+        }
+        for (const auto* tileElement : tileElements1)
+        {
+            if (tileElement->baseHeight == nextZ
+                && (tileElement->getType() == TileElementType::entrance || tileElement->getType() == TileElementType::track))
             {
                 return kInvalidDirection;
             }
-        } while (!(tileElement++)->isLastForTile());
-
+        }
         return nextDirection;
     }
 
@@ -1533,19 +1532,20 @@ namespace OpenRCT2
         if (getNextIsSurface())
             return false;
 
-        TileElement* tileElement = MapGetFirstElementAt(nextLoc);
+        auto tileElement2 = TileElementsView(nextLoc);
+        TileElement* tileElement = nullptr;
+        if (tileElement2.begin() == tileElement2.end())
+            return false;
+        for (auto* element : tileElement2)
+        {
+            if (element->getType() == TileElementType::path && (element->getBaseZ() == nextLoc.z))
+            {
+                tileElement = element;
+                break;
+            }
+        }
         if (tileElement == nullptr)
             return false;
-
-        for (;; tileElement++)
-        {
-            if (tileElement->getType() == TileElementType::path && (tileElement->getBaseZ() == nextLoc.z))
-                break;
-
-            if (tileElement->isLastForTile())
-                return false;
-        }
-
         if (!tileElement->asPath()->hasAddition())
             return false;
         auto* pathAddEntry = tileElement->asPath()->getAdditionEntry();
