@@ -619,7 +619,7 @@ namespace OpenRCT2::Ui::Windows
 
             ObjectListItem* listItem = &_listItems[selected_object];
             ObjectSelectionFlags objectSelectionFlags = *listItem->flags;
-            if (objectSelectionFlags.has(ObjectSelectionFlag::flag5))
+            if (objectSelectionFlags.has(ObjectSelectionFlag::disabled))
                 return;
 
             invalidate();
@@ -695,7 +695,7 @@ namespace OpenRCT2::Ui::Windows
             {
                 ObjectListItem* listItem = &_listItems[selectedObject];
                 ObjectSelectionFlags objectSelectionFlags = *listItem->flags;
-                if (objectSelectionFlags.has(ObjectSelectionFlag::flag5))
+                if (objectSelectionFlags.has(ObjectSelectionFlag::disabled))
                 {
                     selectedObject = -1;
                 }
@@ -741,7 +741,7 @@ namespace OpenRCT2::Ui::Windows
                 if (screenCoords.y + kScrollableRowHeight >= rt.y && screenCoords.y <= rt.y + rt.height)
                 {
                     // Draw checkbox
-                    if (gLegacyScene != LegacyScene::trackDesignsManager && !listItem.flags->has(ObjectSelectionFlag::flag5))
+                    if (gLegacyScene != LegacyScene::trackDesignsManager && !listItem.flags->has(ObjectSelectionFlag::disabled))
                         Rectangle::fillInset(
                             rt, { { 2, screenCoords.y }, { 11, screenCoords.y + 10 } }, colours[1],
                             Rectangle::BorderStyle::inset, Rectangle::FillBrightness::dark,
@@ -749,7 +749,7 @@ namespace OpenRCT2::Ui::Windows
 
                     // Highlight background
                     auto highlighted = i == static_cast<size_t>(selectedListItem)
-                        && !listItem.flags->has(ObjectSelectionFlag::flag5);
+                        && !listItem.flags->has(ObjectSelectionFlag::disabled);
                     if (highlighted)
                     {
                         auto bottom = screenCoords.y + (kScrollableRowHeight - 1);
@@ -776,7 +776,7 @@ namespace OpenRCT2::Ui::Windows
 
                     Drawing::Colour colour = Drawing::Colour::black;
                     auto darkness = TextDarkness::regular;
-                    if (listItem.flags->has(ObjectSelectionFlag::flag5))
+                    if (listItem.flags->has(ObjectSelectionFlag::disabled))
                     {
                         colour = colours[1].colour;
                         darkness = TextDarkness::dark;
@@ -1185,7 +1185,7 @@ namespace OpenRCT2::Ui::Windows
             {
                 auto selectionFlags = Editor::_objectSelectionFlags[i];
                 const ObjectRepositoryItem* item = &items[i];
-                if (item->Type == GetSelectedObjectType() && !selectionFlags.has(ObjectSelectionFlag::flag5)
+                if (item->Type == GetSelectedObjectType() && !selectionFlags.has(ObjectSelectionFlag::disabled)
                     && FilterSource(item) && FilterString(*item) && FilterChunks(item) && FilterSelected(selectionFlags)
                     && FilterCompatibilityObject(*item, selectionFlags))
                 {
