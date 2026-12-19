@@ -115,7 +115,7 @@ void TitleScene::Load()
     {
         // Force the title sequence to load / update so we
         // don't see a blank screen for a split second.
-        _loadedTitleSequenceId = SIZE_MAX;
+        _loadedTitleSequenceId = std::numeric_limits<size_t>::max();
         TryLoadSequence();
         _sequencePlayer->Update();
     }
@@ -159,8 +159,6 @@ void TitleScene::Tick()
     }
 
     gInputFlags.unset(InputFlag::viewportScrolling);
-
-    ContextHandleInput();
 
     gInUpdateCode = false;
 }
@@ -275,10 +273,10 @@ void TitleScene::TitleInitialise()
         }
     }
     size_t seqId = TitleGetConfigSequence();
-    if (seqId == SIZE_MAX)
+    if (seqId == std::numeric_limits<size_t>::max())
     {
         seqId = TitleSequenceManager::GetIndexForConfigID("*OPENRCT2");
-        if (seqId == SIZE_MAX)
+        if (seqId == std::numeric_limits<size_t>::max())
         {
             seqId = 0;
         }
@@ -319,8 +317,8 @@ bool TitleScene::TryLoadSequence(bool loadPreview)
         }
         Console::Error::WriteLine("Unable to play any title sequences.");
         _sequencePlayer->Eject();
-        _currentSequence = SIZE_MAX;
-        _loadedTitleSequenceId = SIZE_MAX;
+        _currentSequence = std::numeric_limits<size_t>::max();
+        _loadedTitleSequenceId = std::numeric_limits<size_t>::max();
         if (!loadPreview)
         {
             gameStateInitAll(getGameState(), kDefaultMapSize);
