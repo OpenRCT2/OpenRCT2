@@ -282,7 +282,11 @@ namespace OpenRCT2::Editor
 
                 for (auto rideType : item->RideInfo.RideType)
                 {
-                    if (GetRideTypeDescriptor(rideType).flags.has(RtdFlag::hasTrack))
+                    if (rideType == kRideTypeNull)
+                        continue;
+
+                    auto category = GetRideTypeDescriptor(rideType).Category;
+                    if (category != RideCategory::shop && category != RideCategory::none)
                     {
                         selectionFlags->unset(ObjectSelectionFlag::flag5);
                         break;
