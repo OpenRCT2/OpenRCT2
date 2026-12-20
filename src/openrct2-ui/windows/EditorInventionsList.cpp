@@ -27,7 +27,6 @@
 #include <openrct2/object/ObjectList.h>
 #include <openrct2/ride/RideData.h>
 #include <openrct2/ride/RideManager.hpp>
-#include <openrct2/scenes/editor/EditorController.h>
 #include <openrct2/ui/WindowManager.h>
 
 using namespace OpenRCT2::Drawing;
@@ -78,32 +77,6 @@ namespace OpenRCT2::Ui::Windows
         ResearchItem* researchItem, const ScreenCoordsXY& editorPos, int objectSelectionScrollWidth);
     static const ResearchItem* WindowEditorInventionsListDragGetItem();
 
-    /**
-     *
-     *  rct2: 0x0068596F
-     * Sets rides that are in use to be always researched
-     */
-    static void ResearchRidesSetup()
-    {
-        // Reset all objects to not required
-        for (auto objectType : getTransientObjectTypes())
-        {
-            auto maxObjects = getObjectEntryGroupCount(objectType);
-            for (auto i = 0u; i < maxObjects; i++)
-            {
-                Editor::ClearSelectedObject(objectType, i);
-            }
-        }
-
-        // Set research required for rides in use
-        const auto& gameState = getGameState();
-        for (const auto& ride : RideManager(gameState))
-        {
-            Editor::SetSelectedObject(
-                ObjectType::ride, ride.subtype, { ObjectSelectionFlag::selected, ObjectSelectionFlag::inUse });
-        }
-    }
-
     static void DrawResearchItem(
         RenderTarget& rt, const ResearchItem& researchItem, const int16_t& width, const ScreenCoordsXY& screenCoords,
         StringId format, TextPaint textPaint)
@@ -151,8 +124,6 @@ namespace OpenRCT2::Ui::Windows
     public:
         void onOpen() override
         {
-            ResearchRidesSetup();
-
             setWidgets(_inventionListWidgets);
             widgetSetPressed(*this, WIDX_PREVIEW, true);
             widgetSetPressed(*this, WIDX_TAB_1, true);

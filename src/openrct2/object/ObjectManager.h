@@ -27,6 +27,11 @@ namespace OpenRCT2
     struct ObjectRepositoryItem;
     struct RCTObjectEntry;
 
+    namespace Editor
+    {
+        struct IObjectSelectionSession;
+    }
+
     struct IObjectManager
     {
         virtual ~IObjectManager()
@@ -60,6 +65,9 @@ namespace OpenRCT2
 
         virtual std::vector<const ObjectRepositoryItem*> GetPackableObjects() = 0;
         virtual const std::vector<ObjectEntryIndex>& GetAllRideEntries(ride_type_t rideType) = 0;
+
+        virtual std::unique_ptr<Editor::IObjectSelectionSession> TryAcquireEditorSession() = 0;
+        virtual void ReleaseEditorSession() = 0;
     };
 
     [[nodiscard]] std::unique_ptr<IObjectManager> CreateObjectManager(IObjectRepository& objectRepository);
@@ -68,7 +76,6 @@ namespace OpenRCT2
     [[nodiscard]] ObjectEntryIndex ObjectManagerGetLoadedObjectEntryIndex(const Object* loadedObject);
     [[nodiscard]] ObjectEntryIndex ObjectManagerGetLoadedObjectEntryIndex(const ObjectEntryDescriptor& entry);
     Object* ObjectManagerLoadObject(const RCTObjectEntry* entry);
-    void ObjectManagerUnloadObjects(const std::vector<ObjectEntryDescriptor>& entries);
     void ObjectManagerUnloadAllObjects();
     [[nodiscard]] StringId ObjectManagerGetSourceGameString(ObjectSourceGame sourceGame);
 } // namespace OpenRCT2

@@ -13,7 +13,6 @@
 #include "../../Diagnostic.h"
 #include "../../GameState.h"
 #include "../../OpenRCT2.h"
-#include "../../actions/ResultWithMessage.h"
 #include "../../audio/Audio.h"
 #include "../../core/EnumUtils.hpp"
 #include "../../drawing/Drawing.Screen.h"
@@ -51,18 +50,11 @@
 
 #include <array>
 #include <cassert>
+#include <memory>
 #include <vector>
 
 namespace OpenRCT2::Editor
 {
-    u8string gSceneryGroupPartialSelectError;
-    std::vector<ObjectSelectionFlags> _objectSelectionFlags;
-    uint32_t _numSelectedObjectsForType[EnumValue(ObjectType::count)];
-
-    static int32_t _numAvailableObjectsForType[EnumValue(ObjectType::count)];
-
-    static std::array<std::vector<ObjectSelectionFlags>, EnumValue(ObjectType::count)> _editorSelectedObjectFlags;
-
     void ObjectListLoad()
     {
         auto* context = GetContext();
@@ -90,11 +82,74 @@ namespace OpenRCT2::Editor
         context->CloseProgress();
     }
 
+    class ObjectSelectionSession final : public IObjectSelectionSession
+    {
+    public:
+        ObjectSelectionSession(IObjectManager& manager, IObjectRepository& repository);
+        ~ObjectSelectionSession() override;
+
+        ObjectSelectionFlags& TakeObjectSelectionFlags(size_t index) override
+        {
+            return _objectSelectionFlags[index];
+        }
+
+        uint32_t GetNumSelectedObjectsForType(ObjectType objectType) const override
+        {
+            return _numSelectedObjectsForType[EnumValue(objectType)];
+        }
+
+        ResultWithMessageString SelectObject(
+            uint8_t isMasterObject, InputFlags flags, const ObjectRepositoryItem* item) override;
+
+        ObjectSelectionFlags GetSelectedObjectFlags(ObjectType objectType, size_t index) const override;
+        void ClearSelectedObject(ObjectType objectType, size_t index) override;
+        void SetSelectedObject(ObjectType objectType, size_t index, ObjectSelectionFlags flags) override;
+
+        bool LoadSelectedObjects() override;
+        void UnloadUnselectedObjects() override;
+        size_t RemoveUnusedObjects() override;
+
+        std::pair<ObjectType, StringId> CheckObjectSelection() const override;
+
+        ObjectEnumerator EnumerateObjects() const override
+        {
+            return { _objects, std::span(_objectSelectionFlags.get(), _objects.size()) };
+        }
+
+    private:
+        void SetupTrackDesignerObjects();
+        void SetupTrackManagerObjects();
+        void SetupInUseSelectionFlags();
+
+        void SelectTrackDesignerObjects();
+        void SelectScenarioEditorObjects();
+        ResultWithMessageString SelectObject(uint8_t isMasterObject, InputFlags flags, const ObjectEntryDescriptor& descriptor);
+        void ResetSelectedObjectCountAndSize();
+
+        ResultWithMessageString ObjectSelectionError(bool isMasterObject, u8string message);
+        ResultWithMessageString ObjectSelectionError(bool isMasterObject, StringId message);
+
+        bool CheckObjectGroupAtLeastOneSelected(ObjectType checkObjectType) const;
+        bool CheckObjectGroupAtLeastOneOfPeepTypeSelected(uint8_t peepType) const;
+        bool CheckObjectGroupAtLeastOneSurfaceSelected(bool queue) const;
+
+        void ReplaceSelectedWaterPalette(const ObjectRepositoryItem* item);
+        void RemoveSelectedObjectsFromResearch(const ObjectEntryDescriptor& descriptor);
+
+    private:
+        IObjectManager& _manager;
+        const std::span<const ObjectRepositoryItem> _objects; // This *must* be constructed before _objectSelectionFlags
+
+        const std::unique_ptr<ObjectSelectionFlags[]> _objectSelectionFlags;
+        std::array<uint32_t, EnumValue(ObjectType::count)> _numSelectedObjectsForType{};
+        std::array<std::vector<ObjectSelectionFlags>, EnumValue(ObjectType::count)> _editorSelectedObjectFlags;
+    };
+
     /**
      *
      *  rct2: 0x006AB9B8
      */
-    std::pair<ObjectType, StringId> CheckObjectSelection()
+    std::pair<ObjectType, StringId> ObjectSelectionSession::CheckObjectSelection() const
     {
         constexpr std::pair<ObjectType, StringId> kBasicCheckPairs[] = {
             { ObjectType::ride, STR_AT_LEAST_ONE_RIDE_OBJECT_MUST_BE_SELECTED },
@@ -207,10 +262,10 @@ namespace OpenRCT2::Editor
         return { true, kStringIdNone };
     }
 
-    ObjectSelectionFlags GetSelectedObjectFlags(ObjectType objectType, size_t index)
+    ObjectSelectionFlags ObjectSelectionSession::GetSelectedObjectFlags(ObjectType objectType, size_t index) const
     {
         ObjectSelectionFlags result{};
-        auto& list = _editorSelectedObjectFlags[EnumValue(objectType)];
+        const auto& list = _editorSelectedObjectFlags[EnumValue(objectType)];
         if (list.size() > index)
         {
             result = list[index];
@@ -218,17 +273,17 @@ namespace OpenRCT2::Editor
         return result;
     }
 
-    void ClearSelectedObject(ObjectType objectType, size_t index)
+    void ObjectSelectionSession::ClearSelectedObject(ObjectType objectType, size_t index)
     {
         auto& list = _editorSelectedObjectFlags[EnumValue(objectType)];
         if (list.size() <= index)
         {
             list.resize(index + 1);
         }
-        list[index] = {};
+        list[index].clearAll();
     }
 
-    void SetSelectedObject(ObjectType objectType, size_t index, ObjectSelectionFlags flags)
+    void ObjectSelectionSession::SetSelectedObject(ObjectType objectType, size_t index, ObjectSelectionFlags flags)
     {
         if (index != kObjectEntryIndexNull)
         {
@@ -242,24 +297,17 @@ namespace OpenRCT2::Editor
         }
     }
 
-    static void SetupInUseSelectionFlags();
-    static void SetupTrackDesignerObjects();
-    static void SetupTrackManagerObjects();
-    static void selectScenarioEditorObjects();
-    static void selectTrackDesignerObjects();
-    static void ReplaceSelectedWaterPalette(const ObjectRepositoryItem* item);
-
     /**
      * Master objects are objects that are not optional / required dependants of an object.
      */
-    static ResultWithMessageString ObjectSelectionError(bool isMasterObject, u8string message)
+    ResultWithMessageString ObjectSelectionSession::ObjectSelectionError(bool isMasterObject, u8string message)
     {
         if (!isMasterObject)
             ResetSelectedObjectCountAndSize();
 
-        return { false, message };
+        return { false, std::move(message) };
     }
-    static ResultWithMessageString ObjectSelectionError(bool isMasterObject, StringId message)
+    ResultWithMessageString ObjectSelectionSession::ObjectSelectionError(bool isMasterObject, StringId message)
     {
         return ObjectSelectionError(isMasterObject, LanguageGetString(message));
     }
@@ -268,19 +316,15 @@ namespace OpenRCT2::Editor
      *
      *  rct2: 0x006ABCD1
      */
-    static void SetupTrackManagerObjects()
+    void ObjectSelectionSession::SetupTrackManagerObjects()
     {
-        int32_t numObjects = static_cast<int32_t>(ObjectRepositoryGetItemsCount());
-        const ObjectRepositoryItem* items = ObjectRepositoryGetItems();
-        for (int32_t i = 0; i < numObjects; i++)
+        for (const auto [item, selectionFlags] : EnumerateObjects())
         {
-            ObjectSelectionFlags* selectionFlags = &_objectSelectionFlags[i];
-            const ObjectRepositoryItem* item = &items[i];
-            if (item->Type == ObjectType::ride)
+            if (item.Type == ObjectType::ride)
             {
-                selectionFlags->set(ObjectSelectionFlag::disabled);
+                selectionFlags.set(ObjectSelectionFlag::disabled);
 
-                for (auto rideType : item->RideInfo.RideType)
+                for (auto rideType : item.RideInfo.RideType)
                 {
                     if (rideType == kRideTypeNull)
                         continue;
@@ -288,7 +332,7 @@ namespace OpenRCT2::Editor
                     auto category = GetRideTypeDescriptor(rideType).Category;
                     if (category != RideCategory::shop && category != RideCategory::none)
                     {
-                        selectionFlags->unset(ObjectSelectionFlag::disabled);
+                        selectionFlags.unset(ObjectSelectionFlag::disabled);
                         break;
                     }
                 }
@@ -300,26 +344,22 @@ namespace OpenRCT2::Editor
      *
      *  rct2: 0x006ABC1E
      */
-    static void SetupTrackDesignerObjects()
+    void ObjectSelectionSession::SetupTrackDesignerObjects()
     {
-        int32_t numObjects = static_cast<int32_t>(ObjectRepositoryGetItemsCount());
-        const ObjectRepositoryItem* items = ObjectRepositoryGetItems();
-        selectTrackDesignerObjects();
-        for (int32_t i = 0; i < numObjects; i++)
+        SelectTrackDesignerObjects();
+        for (const auto [item, selectionFlags] : EnumerateObjects())
         {
-            ObjectSelectionFlags* selectionFlags = &_objectSelectionFlags[i];
-            const ObjectRepositoryItem* item = &items[i];
-            if (item->Type == ObjectType::ride)
+            if (item.Type == ObjectType::ride)
             {
-                selectionFlags->set(ObjectSelectionFlag::disabled);
+                selectionFlags.set(ObjectSelectionFlag::disabled);
 
-                for (auto rideType : item->RideInfo.RideType)
+                for (auto rideType : item.RideInfo.RideType)
                 {
                     if (rideType != kRideTypeNull)
                     {
                         if (GetRideTypeDescriptor(rideType).flags.has(RtdFlag::showInTrackDesigner))
                         {
-                            selectionFlags->unset(ObjectSelectionFlag::disabled);
+                            selectionFlags.unset(ObjectSelectionFlag::disabled);
                             break;
                         }
                     }
@@ -332,17 +372,15 @@ namespace OpenRCT2::Editor
      *
      *  rct2: 0x006AA82B
      */
-    void SetupInUseSelectionFlags()
+    void ObjectSelectionSession::SetupInUseSelectionFlags()
     {
-        auto& objectMgr = GetContext()->GetObjectManager();
-
         for (auto objectType : getTransientObjectTypes())
         {
-            for (auto i = 0u; i < getObjectEntryGroupCount(objectType); i++)
+            for (size_t i = 0u; i < getObjectEntryGroupCount(objectType); i++)
             {
                 ClearSelectedObject(objectType, i);
 
-                auto loadedObj = objectMgr.GetLoadedObject(objectType, i);
+                auto loadedObj = _manager.GetLoadedObject(objectType, i);
                 if (loadedObj != nullptr)
                 {
                     SetSelectedObject(objectType, i, ObjectSelectionFlag::selected);
@@ -365,8 +403,8 @@ namespace OpenRCT2::Editor
                     auto surfaceIndex = surfaceEl->getSurfaceObjectIndex();
                     auto edgeIndex = surfaceEl->getEdgeObjectIndex();
 
-                    Editor::SetSelectedObject(ObjectType::terrainSurface, surfaceIndex, ObjectSelectionFlag::inUse);
-                    Editor::SetSelectedObject(ObjectType::terrainEdge, edgeIndex, ObjectSelectionFlag::inUse);
+                    SetSelectedObject(ObjectType::terrainSurface, surfaceIndex, ObjectSelectionFlag::inUse);
+                    SetSelectedObject(ObjectType::terrainEdge, edgeIndex, ObjectSelectionFlag::inUse);
                     break;
                 }
                 case TileElementType::track:
@@ -379,12 +417,12 @@ namespace OpenRCT2::Editor
                     {
                         auto surfaceEntryIndex = footpathEl->getSurfaceEntryIndex();
                         auto railingEntryIndex = footpathEl->getRailingsEntryIndex();
-                        Editor::SetSelectedObject(ObjectType::footpathSurface, surfaceEntryIndex, ObjectSelectionFlag::inUse);
-                        Editor::SetSelectedObject(ObjectType::footpathRailings, railingEntryIndex, ObjectSelectionFlag::inUse);
+                        SetSelectedObject(ObjectType::footpathSurface, surfaceEntryIndex, ObjectSelectionFlag::inUse);
+                        SetSelectedObject(ObjectType::footpathRailings, railingEntryIndex, ObjectSelectionFlag::inUse);
                     }
                     else
                     {
-                        Editor::SetSelectedObject(ObjectType::paths, legacyPathEntryIndex, ObjectSelectionFlag::inUse);
+                        SetSelectedObject(ObjectType::paths, legacyPathEntryIndex, ObjectSelectionFlag::inUse);
                     }
                     if (footpathEl->hasAddition())
                     {
@@ -395,7 +433,7 @@ namespace OpenRCT2::Editor
                 }
                 case TileElementType::smallScenery:
                     type = iter.element->asSmallScenery()->getEntryIndex();
-                    Editor::SetSelectedObject(ObjectType::smallScenery, type, ObjectSelectionFlag::inUse);
+                    SetSelectedObject(ObjectType::smallScenery, type, ObjectSelectionFlag::inUse);
                     break;
                 case TileElementType::entrance:
                 {
@@ -404,7 +442,7 @@ namespace OpenRCT2::Editor
                         break;
 
                     type = iter.element->asEntrance()->getEntryIndex();
-                    Editor::SetSelectedObject(ObjectType::parkEntrance, type, ObjectSelectionFlag::inUse);
+                    SetSelectedObject(ObjectType::parkEntrance, type, ObjectSelectionFlag::inUse);
 
                     if (parkEntranceEl->getSequenceIndex() != ParkEntranceSequence::centre)
                         break;
@@ -413,21 +451,21 @@ namespace OpenRCT2::Editor
                     if (legacyPathEntryIndex == kObjectEntryIndexNull)
                     {
                         auto surfaceEntryIndex = parkEntranceEl->getSurfaceEntryIndex();
-                        Editor::SetSelectedObject(ObjectType::footpathSurface, surfaceEntryIndex, ObjectSelectionFlag::inUse);
+                        SetSelectedObject(ObjectType::footpathSurface, surfaceEntryIndex, ObjectSelectionFlag::inUse);
                     }
                     else
                     {
-                        Editor::SetSelectedObject(ObjectType::paths, legacyPathEntryIndex, ObjectSelectionFlag::inUse);
+                        SetSelectedObject(ObjectType::paths, legacyPathEntryIndex, ObjectSelectionFlag::inUse);
                     }
                     break;
                 }
                 case TileElementType::wall:
                     type = iter.element->asWall()->getEntryIndex();
-                    Editor::SetSelectedObject(ObjectType::walls, type, ObjectSelectionFlag::inUse);
+                    SetSelectedObject(ObjectType::walls, type, ObjectSelectionFlag::inUse);
                     break;
                 case TileElementType::largeScenery:
                     type = iter.element->asLargeScenery()->getEntryIndex();
-                    Editor::SetSelectedObject(ObjectType::largeScenery, type, ObjectSelectionFlag::inUse);
+                    SetSelectedObject(ObjectType::largeScenery, type, ObjectSelectionFlag::inUse);
                     break;
                 case TileElementType::banner:
                 {
@@ -435,19 +473,19 @@ namespace OpenRCT2::Editor
                     if (banner != nullptr)
                     {
                         type = banner->type;
-                        Editor::SetSelectedObject(ObjectType::banners, type, ObjectSelectionFlag::inUse);
+                        SetSelectedObject(ObjectType::banners, type, ObjectSelectionFlag::inUse);
                     }
                     break;
                 }
             }
         } while (TileElementIteratorNext(&iter));
 
-        auto& gameState = getGameState();
+        const auto& gameState = getGameState();
         for (auto& ride : RideManager(gameState))
         {
-            Editor::SetSelectedObject(ObjectType::ride, ride.subtype, ObjectSelectionFlag::inUse);
-            Editor::SetSelectedObject(ObjectType::station, ride.entranceStyle, ObjectSelectionFlag::inUse);
-            Editor::SetSelectedObject(ObjectType::music, ride.music, ObjectSelectionFlag::inUse);
+            SetSelectedObject(ObjectType::ride, ride.subtype, ObjectSelectionFlag::inUse);
+            SetSelectedObject(ObjectType::station, ride.entranceStyle, ObjectSelectionFlag::inUse);
+            SetSelectedObject(ObjectType::music, ride.music, ObjectSelectionFlag::inUse);
         }
 
         ObjectEntryIndex lastIndex = kObjectEntryIndexNull;
@@ -457,7 +495,7 @@ namespace OpenRCT2::Editor
                 continue;
 
             lastIndex = peep->animationObjectIndex;
-            Editor::SetSelectedObject(ObjectType::peepAnimations, lastIndex, ObjectSelectionFlag::inUse);
+            SetSelectedObject(ObjectType::peepAnimations, lastIndex, ObjectSelectionFlag::inUse);
         }
         for (auto* peep : EntityList<Staff>())
         {
@@ -465,7 +503,7 @@ namespace OpenRCT2::Editor
                 continue;
 
             lastIndex = peep->animationObjectIndex;
-            Editor::SetSelectedObject(ObjectType::peepAnimations, lastIndex, ObjectSelectionFlag::inUse);
+            SetSelectedObject(ObjectType::peepAnimations, lastIndex, ObjectSelectionFlag::inUse);
         }
 
         // Apply selected object status for hacked vehicles that may not have an associated ride
@@ -474,7 +512,7 @@ namespace OpenRCT2::Editor
             ObjectEntryIndex type = vehicle->ride_subtype;
             if (type != kObjectEntryIndexNull) // cable lifts use index null. Ignore them
             {
-                Editor::SetSelectedObject(ObjectType::ride, type, ObjectSelectionFlag::inUse);
+                SetSelectedObject(ObjectType::ride, type, ObjectSelectionFlag::inUse);
             }
         }
         for (auto vehicle : EntityList<Vehicle>())
@@ -482,23 +520,19 @@ namespace OpenRCT2::Editor
             ObjectEntryIndex type = vehicle->ride_subtype;
             if (type != kObjectEntryIndexNull) // cable lifts use index null. Ignore them
             {
-                Editor::SetSelectedObject(ObjectType::ride, type, ObjectSelectionFlag::inUse);
+                SetSelectedObject(ObjectType::ride, type, ObjectSelectionFlag::inUse);
             }
         }
 
-        auto numObjects = ObjectRepositoryGetItemsCount();
-        const auto* items = ObjectRepositoryGetItems();
-        for (size_t i = 0; i < numObjects; i++)
+        for (const auto [item, selectionFlags] : EnumerateObjects())
         {
-            auto* selectionFlags = &_objectSelectionFlags[i];
-            const auto* item = &items[i];
-            selectionFlags->unset(ObjectSelectionFlag::inUse);
+            selectionFlags.unset(ObjectSelectionFlag::inUse);
 
-            if (item->LoadedObject != nullptr)
+            if (item.LoadedObject != nullptr)
             {
-                auto objectType = item->LoadedObject->GetObjectType();
-                auto entryIndex = objectMgr.GetLoadedObjectEntryIndex(item->LoadedObject.get());
-                *selectionFlags |= Editor::GetSelectedObjectFlags(objectType, entryIndex);
+                auto objectType = item.LoadedObject->GetObjectType();
+                auto entryIndex = _manager.GetLoadedObjectEntryIndex(item.LoadedObject.get());
+                selectionFlags |= GetSelectedObjectFlags(objectType, entryIndex);
             }
         }
     }
@@ -507,70 +541,49 @@ namespace OpenRCT2::Editor
      *
      *  rct2: 0x006AB211
      */
-    void Sub6AB211()
+    ObjectSelectionSession::ObjectSelectionSession(IObjectManager& manager, IObjectRepository& repository)
+        : _manager(manager)
+        , _objects(repository.GetObjects())
+        , _objectSelectionFlags(std::make_unique<ObjectSelectionFlags[]>(_objects.size()))
     {
-        int32_t numObjects = static_cast<int32_t>(ObjectRepositoryGetItemsCount());
-        _objectSelectionFlags = std::vector<ObjectSelectionFlags>(numObjects);
-
-        for (uint8_t objectType = 0; objectType < EnumValue(ObjectType::count); objectType++)
-        {
-            _numSelectedObjectsForType[objectType] = 0;
-            _numAvailableObjectsForType[objectType] = 0;
-        }
-
-        const ObjectRepositoryItem* items = ObjectRepositoryGetItems();
-        for (int32_t i = 0; i < numObjects; i++)
-        {
-            ObjectType objectType = items[i].Type;
-            _numAvailableObjectsForType[EnumValue(objectType)]++;
-        }
-
         if (gLegacyScene == LegacyScene::trackDesigner)
         {
             SetupTrackDesignerObjects();
         }
-
-        if (gLegacyScene == LegacyScene::trackDesignsManager)
+        else if (gLegacyScene == LegacyScene::trackDesignsManager)
         {
             SetupTrackManagerObjects();
         }
 
         SetupInUseSelectionFlags();
-        ResetSelectedObjectCountAndSize();
 
         if (!(isInTrackDesignerOrManager()))
         {
             // To prevent it breaking in scenario mode.
             if (gLegacyScene == LegacyScene::scenarioEditor)
             {
-                selectScenarioEditorObjects();
+                SelectScenarioEditorObjects();
             }
         }
 
         ResetSelectedObjectCountAndSize();
     }
 
-    /**
-     *
-     *  rct2: 0x006AB316
-     */
-    void ObjectFlagsClear()
+    ObjectSelectionSession::~ObjectSelectionSession()
     {
-        _objectSelectionFlags.clear();
-        _objectSelectionFlags.shrink_to_fit();
+        _manager.ReleaseEditorSession();
     }
 
     /**
      *
      *  rct2: 0x00685791
      */
-    static void RemoveSelectedObjectsFromResearch(const ObjectEntryDescriptor& descriptor)
+    void ObjectSelectionSession::RemoveSelectedObjectsFromResearch(const ObjectEntryDescriptor& descriptor)
     {
-        auto& objManager = GetContext()->GetObjectManager();
-        auto obj = objManager.GetLoadedObject(descriptor);
+        auto obj = _manager.GetLoadedObject(descriptor);
         if (obj != nullptr)
         {
-            auto entryIndex = objManager.GetLoadedObjectEntryIndex(obj);
+            auto entryIndex = _manager.GetLoadedObjectEntryIndex(obj);
             switch (obj->GetObjectType())
             {
                 case ObjectType::ride:
@@ -605,57 +618,109 @@ namespace OpenRCT2::Editor
      *
      *  rct2: 0x006ABB66
      */
-    void UnloadUnselectedObjects()
+    void ObjectSelectionSession::UnloadUnselectedObjects()
     {
-        auto numItems = static_cast<int32_t>(ObjectRepositoryGetItemsCount());
-        const auto* items = ObjectRepositoryGetItems();
         std::vector<ObjectEntryDescriptor> objectsToUnload;
 
-        for (int32_t i = 0; i < numItems; i++)
+        for (const auto [item, selectionFlags] : EnumerateObjects())
         {
-            if (!(_objectSelectionFlags[i].has(ObjectSelectionFlag::selected)))
+            if (!(selectionFlags.has(ObjectSelectionFlag::selected)))
             {
-                auto descriptor = ObjectEntryDescriptor(items[i]);
-                if (!IsIntransientObjectType(items[i].Type))
+                auto descriptor = ObjectEntryDescriptor(item);
+                if (!IsIntransientObjectType(item.Type))
                 {
                     RemoveSelectedObjectsFromResearch(descriptor);
                     objectsToUnload.push_back(descriptor);
                 }
             }
         }
-        ObjectManagerUnloadObjects(objectsToUnload);
+        _manager.UnloadObjects(objectsToUnload);
+    }
+
+    /**
+     *
+     * rct2: 0x006ABBBE
+     */
+    bool ObjectSelectionSession::LoadSelectedObjects()
+    {
+        bool showFallbackWarning = false;
+
+        for (const auto [item, selectionFlags] : EnumerateObjects())
+        {
+            if (selectionFlags.has(ObjectSelectionFlag::selected))
+            {
+                auto descriptor = ObjectEntryDescriptor(item);
+                const auto* loadedObject = _manager.GetLoadedObject(descriptor);
+                if (loadedObject == nullptr)
+                {
+                    loadedObject = _manager.LoadObject(descriptor);
+                    if (loadedObject == nullptr)
+                    {
+                        LOG_ERROR_FMT("Failed to load entry {}", descriptor.GetName());
+                    }
+                    else if (!isInEditorMode())
+                    {
+                        // Defaults selected items to researched (if in-game)
+                        auto objectType = loadedObject->GetObjectType();
+                        auto entryIndex = _manager.GetLoadedObjectEntryIndex(loadedObject);
+                        if (objectType == ObjectType::ride)
+                        {
+                            const auto* rideEntry = GetRideEntryByIndex(entryIndex);
+                            auto rideType = rideEntry->GetFirstNonNullRideType();
+                            ResearchCategory category = static_cast<ResearchCategory>(GetRideTypeDescriptor(rideType).Category);
+                            ResearchInsertRideEntry(rideType, entryIndex, category, true);
+                        }
+                        else if (objectType == ObjectType::sceneryGroup)
+                        {
+                            ResearchInsertSceneryGroupEntry(entryIndex, true);
+                        }
+                        if (loadedObject->UsesFallbackImages())
+                        {
+                            showFallbackWarning = true;
+                        }
+                    }
+                }
+            }
+        }
+        if (_numSelectedObjectsForType[EnumValue(ObjectType::water)] == 0)
+        {
+            // Reloads the default cyan water palette if no palette was selected.
+            Drawing::LoadPalette();
+        }
+
+        return showFallbackWarning;
     }
 
     /**
      *
      *  rct2: 0x006AA805
      */
-    static void selectScenarioEditorObjects()
+    void ObjectSelectionSession::SelectScenarioEditorObjects()
     {
         if (_numSelectedObjectsForType[0] == 0)
         {
             for (auto designerSelectedObject : kCommonScenarioAndTrackDesignerObjects)
             {
-                ObjectSelectionSelectObject(
+                SelectObject(
                     0, { InputFlag::select, InputFlag::unk1, InputFlag::selectObjectsInSceneryGroup },
                     ObjectEntryDescriptor(designerSelectedObject));
             }
             for (auto defaultSelectedObject : kDefaultScenarioObjects)
             {
-                ObjectSelectionSelectObject(
+                SelectObject(
                     0, { InputFlag::select, InputFlag::unk1, InputFlag::selectObjectsInSceneryGroup },
                     ObjectEntryDescriptor(defaultSelectedObject));
             }
         }
     }
 
-    static void selectTrackDesignerObjects()
+    void ObjectSelectionSession::SelectTrackDesignerObjects()
     {
         if (_numSelectedObjectsForType[0] == 0)
         {
             for (auto designerSelectedObject : kCommonScenarioAndTrackDesignerObjects)
             {
-                ObjectSelectionSelectObject(
+                SelectObject(
                     0, { InputFlag::select, InputFlag::unk1, InputFlag::selectObjectsInSceneryGroup },
                     ObjectEntryDescriptor(designerSelectedObject));
             }
@@ -665,25 +730,24 @@ namespace OpenRCT2::Editor
     /**
      * Replaces the previously selected water palette with the palette in the specified item immediately.
      */
-    static void ReplaceSelectedWaterPalette(const ObjectRepositoryItem* item)
+    void ObjectSelectionSession::ReplaceSelectedWaterPalette(const ObjectRepositoryItem* item)
     {
-        auto& objectManager = GetContext()->GetObjectManager();
-        auto* oldPalette = objectManager.GetLoadedObject<WaterObject>(0);
+        auto* oldPalette = _manager.GetLoadedObject<WaterObject>(0);
 
         if (oldPalette != nullptr)
         {
             const std::vector<ObjectEntryDescriptor> oldEntries = { oldPalette->GetDescriptor() };
-            objectManager.UnloadObjects(oldEntries);
+            _manager.UnloadObjects(oldEntries);
         }
 
         auto newPaletteEntry = ObjectEntryDescriptor(*item);
-        if (objectManager.GetLoadedObject(newPaletteEntry) != nullptr || objectManager.LoadObject(newPaletteEntry) != nullptr)
+        if (_manager.GetLoadedObject(newPaletteEntry) != nullptr || _manager.LoadObject(newPaletteEntry) != nullptr)
         {
             Drawing::LoadPalette();
         }
         else
         {
-            LOG_ERROR("Failed to load selected palette %s", std::string(newPaletteEntry.GetName()).c_str());
+            LOG_ERROR_FMT("Failed to load selected palette {}", newPaletteEntry.GetName());
         }
     }
 
@@ -691,19 +755,12 @@ namespace OpenRCT2::Editor
      *
      *  rct2: 0x006AA770
      */
-    void ResetSelectedObjectCountAndSize()
+    void ObjectSelectionSession::ResetSelectedObjectCountAndSize()
     {
-        for (auto& objectType : _numSelectedObjectsForType)
+        for (const auto [item, selectionFlags] : EnumerateObjects())
         {
-            objectType = 0;
-        }
-
-        int32_t numObjects = static_cast<int32_t>(ObjectRepositoryGetItemsCount());
-        const ObjectRepositoryItem* items = ObjectRepositoryGetItems();
-        for (int32_t i = 0; i < numObjects; i++)
-        {
-            ObjectType objectType = items[i].Type;
-            if (_objectSelectionFlags[i].has(ObjectSelectionFlag::selected))
+            const ObjectType objectType = item.Type;
+            if (selectionFlags.has(ObjectSelectionFlag::selected))
             {
                 _numSelectedObjectsForType[EnumValue(objectType)]++;
             }
@@ -740,7 +797,7 @@ namespace OpenRCT2::Editor
      *
      *  rct2: 0x006AB54F
      */
-    ResultWithMessageString ObjectSelectionSelectObject(
+    ResultWithMessageString ObjectSelectionSession::SelectObject(
         uint8_t isMasterObject, InputFlags flags, const ObjectRepositoryItem* item)
     {
         if (item == nullptr)
@@ -748,32 +805,23 @@ namespace OpenRCT2::Editor
             return ObjectSelectionError(isMasterObject, STR_OBJECT_SELECTION_ERR_OBJECT_DATA_NOT_FOUND);
         }
 
-        int32_t numObjects = static_cast<int32_t>(ObjectRepositoryGetItemsCount());
         // Get repository item index
-        int32_t index = -1;
-        const ObjectRepositoryItem* items = ObjectRepositoryGetItems();
-        for (int32_t i = 0; i < numObjects; i++)
-        {
-            if (&items[i] == item)
-            {
-                index = i;
-            }
-        }
+        const ptrdiff_t index = item - _objects.data();
 
-        ObjectSelectionFlags* selectionFlags = &_objectSelectionFlags[index];
+        ObjectSelectionFlags& selectionFlags = _objectSelectionFlags[index];
         if (!flags.has(InputFlag::select))
         {
-            if (!(selectionFlags->has(ObjectSelectionFlag::selected)))
+            if (!(selectionFlags.has(ObjectSelectionFlag::selected)))
             {
                 return { true };
             }
 
-            if (selectionFlags->has(ObjectSelectionFlag::inUse))
+            if (selectionFlags.has(ObjectSelectionFlag::inUse))
             {
                 return ObjectSelectionError(isMasterObject, STR_OBJECT_SELECTION_ERR_CURRENTLY_IN_USE);
             }
 
-            if (selectionFlags->has(ObjectSelectionFlag::alwaysRequired))
+            if (selectionFlags.has(ObjectSelectionFlag::alwaysRequired))
             {
                 return ObjectSelectionError(isMasterObject, STR_OBJECT_SELECTION_ERR_ALWAYS_REQUIRED);
             }
@@ -783,12 +831,12 @@ namespace OpenRCT2::Editor
             {
                 for (const auto& sgEntry : item->SceneryGroupInfo.Entries)
                 {
-                    ObjectSelectionSelectObject(++isMasterObject, flags, sgEntry);
+                    SelectObject(++isMasterObject, flags, sgEntry);
                 }
             }
 
             _numSelectedObjectsForType[EnumValue(objectType)]--;
-            selectionFlags->unset(ObjectSelectionFlag::selected);
+            selectionFlags.unset(ObjectSelectionFlag::selected);
             return { true };
         }
 
@@ -796,11 +844,11 @@ namespace OpenRCT2::Editor
         {
             if (flags.has(InputFlag::objectAlwaysRequired))
             {
-                selectionFlags->set(ObjectSelectionFlag::alwaysRequired);
+                selectionFlags.set(ObjectSelectionFlag::alwaysRequired);
             }
         }
 
-        if (selectionFlags->has(ObjectSelectionFlag::selected))
+        if (selectionFlags.has(ObjectSelectionFlag::selected))
         {
             return { true };
         }
@@ -818,15 +866,16 @@ namespace OpenRCT2::Editor
             return ObjectSelectionError(isMasterObject, STR_OBJECT_SELECTION_ERR_TOO_MANY_OF_TYPE_SELECTED);
         }
 
+        u8string sceneryGroupPartialSelectError;
         if (objectType == ObjectType::sceneryGroup && flags.has(InputFlag::selectObjectsInSceneryGroup))
         {
             for (const auto& sgEntry : item->SceneryGroupInfo.Entries)
             {
-                const auto selectionResult = ObjectSelectionSelectObject(++isMasterObject, flags, sgEntry);
+                auto selectionResult = SelectObject(++isMasterObject, flags, sgEntry);
                 if (!selectionResult.successful)
                 {
-                    gSceneryGroupPartialSelectError = selectionResult.message;
-                    LOG_ERROR("Could not find object: %s", std::string(sgEntry.GetName()).c_str());
+                    sceneryGroupPartialSelectError = std::move(selectionResult.message);
+                    LOG_ERROR_FMT("Could not find object: {}", sgEntry.GetName());
                 }
             }
         }
@@ -856,27 +905,25 @@ namespace OpenRCT2::Editor
 
         _numSelectedObjectsForType[EnumValue(objectType)]++;
 
-        selectionFlags->set(ObjectSelectionFlag::selected);
-        return { true };
+        selectionFlags.set(ObjectSelectionFlag::selected);
+        return { true, std::move(sceneryGroupPartialSelectError) };
     }
 
-    ResultWithMessageString ObjectSelectionSelectObject(
+    ResultWithMessageString ObjectSelectionSession::SelectObject(
         uint8_t isMasterObject, InputFlags flags, const ObjectEntryDescriptor& descriptor)
     {
         auto& objectRepository = GetContext()->GetObjectRepository();
         const auto* item = objectRepository.FindObject(descriptor);
-        return ObjectSelectionSelectObject(isMasterObject, flags, item);
+        return SelectObject(isMasterObject, flags, item);
     }
 
-    bool CheckObjectGroupAtLeastOneSelected(ObjectType checkObjectType)
+    bool ObjectSelectionSession::CheckObjectGroupAtLeastOneSelected(ObjectType checkObjectType) const
     {
-        auto numObjects = std::min(ObjectRepositoryGetItemsCount(), _objectSelectionFlags.size());
-        const ObjectRepositoryItem* items = ObjectRepositoryGetItems();
-
-        for (size_t i = 0; i < numObjects; i++)
+        for (const auto [item, selectionFlags] : EnumerateObjects())
         {
-            auto objectType = items[i].Type;
-            if (checkObjectType == objectType && (_objectSelectionFlags[i].has(ObjectSelectionFlag::selected)))
+            auto objectType = item.Type;
+            const bool isSelected = selectionFlags.has(ObjectSelectionFlag::selected);
+            if (checkObjectType == objectType && isSelected)
             {
                 return true;
             }
@@ -884,16 +931,13 @@ namespace OpenRCT2::Editor
         return false;
     }
 
-    bool CheckObjectGroupAtLeastOneOfPeepTypeSelected(uint8_t peepType)
+    bool ObjectSelectionSession::CheckObjectGroupAtLeastOneOfPeepTypeSelected(uint8_t peepType) const
     {
-        auto numObjects = std::min(ObjectRepositoryGetItemsCount(), _objectSelectionFlags.size());
-        const ObjectRepositoryItem* items = ObjectRepositoryGetItems();
-
-        for (size_t i = 0; i < numObjects; i++)
+        for (const auto [item, selectionFlags] : EnumerateObjects())
         {
-            const auto isAnimObjectType = items[i].Type == ObjectType::peepAnimations;
-            const bool isSelected = _objectSelectionFlags[i].has(ObjectSelectionFlag::selected);
-            if (isAnimObjectType && isSelected && items[i].PeepAnimationsInfo.PeepType == peepType)
+            const auto isAnimObjectType = item.Type == ObjectType::peepAnimations;
+            const bool isSelected = selectionFlags.has(ObjectSelectionFlag::selected);
+            if (isAnimObjectType && isSelected && item.PeepAnimationsInfo.PeepType == peepType)
             {
                 return true;
             }
@@ -901,16 +945,13 @@ namespace OpenRCT2::Editor
         return false;
     }
 
-    bool CheckObjectGroupAtLeastOneSurfaceSelected(bool queue)
+    bool ObjectSelectionSession::CheckObjectGroupAtLeastOneSurfaceSelected(bool queue) const
     {
-        auto numObjects = std::min(ObjectRepositoryGetItemsCount(), _objectSelectionFlags.size());
-        const auto* items = ObjectRepositoryGetItems();
-        for (size_t i = 0; i < numObjects; i++)
+        for (const auto [item, selectionFlags] : EnumerateObjects())
         {
-            const auto& ori = items[i];
-            auto isQueue = (ori.FootpathSurfaceInfo.Flags & FOOTPATH_ENTRY_FLAG_IS_QUEUE) != 0;
-            if (ori.Type == ObjectType::footpathSurface && (_objectSelectionFlags[i].has(ObjectSelectionFlag::selected))
-                && queue == isQueue)
+            auto isQueue = (item.FootpathSurfaceInfo.Flags & FOOTPATH_ENTRY_FLAG_IS_QUEUE) != 0;
+            const bool isSelected = selectionFlags.has(ObjectSelectionFlag::selected);
+            if (item.Type == ObjectType::footpathSurface && isSelected && queue == isQueue)
             {
                 return true;
             }
@@ -918,24 +959,18 @@ namespace OpenRCT2::Editor
         return false;
     }
 
-    int32_t RemoveUnusedObjects()
+    size_t ObjectSelectionSession::RemoveUnusedObjects()
     {
-        Sub6AB211();
-        SetupInUseSelectionFlags();
+        size_t numUnselectedObjects = 0;
 
-        int32_t numObjects = static_cast<int32_t>(ObjectRepositoryGetItemsCount());
-        const ObjectRepositoryItem* items = ObjectRepositoryGetItems();
-
-        int32_t numUnselectedObjects = 0;
-        for (int32_t i = 0; i < numObjects; i++)
+        for (const auto [item, selectionFlags] : EnumerateObjects())
         {
-            if (_objectSelectionFlags[i].has(ObjectSelectionFlag::selected))
+            if (selectionFlags.has(ObjectSelectionFlag::selected))
             {
-                if (!(_objectSelectionFlags[i].has(ObjectSelectionFlag::inUse))
-                    && !(_objectSelectionFlags[i].has(ObjectSelectionFlag::alwaysRequired)))
+                if (!(selectionFlags.has(ObjectSelectionFlag::inUse))
+                    && !(selectionFlags.has(ObjectSelectionFlag::alwaysRequired)))
                 {
-                    const ObjectRepositoryItem* item = &items[i];
-                    ObjectType objectType = item->Type;
+                    const ObjectType objectType = item.Type;
                     if (ObjectTypeIsIntransient(objectType))
                         continue;
 
@@ -960,18 +995,34 @@ namespace OpenRCT2::Editor
                         continue;
 
                     _numSelectedObjectsForType[EnumValue(objectType)]--;
-                    _objectSelectionFlags[i].unset(ObjectSelectionFlag::selected);
+                    selectionFlags.unset(ObjectSelectionFlag::selected);
                     numUnselectedObjects++;
                 }
             }
         }
         UnloadUnselectedObjects();
-        ObjectFlagsClear();
+        return numUnselectedObjects;
+    }
+
+    std::optional<size_t> RemoveUnusedObjects()
+    {
+        size_t numRemoved = 0;
+
+        // Free the session before broadcasting the intent, just in case
+        {
+            auto editorSession = GetContext()->GetObjectManager().TryAcquireEditorSession();
+            if (!editorSession)
+            {
+                return std::nullopt;
+            }
+
+            numRemoved = editorSession->RemoveUnusedObjects();
+        }
 
         auto intent = Intent(INTENT_ACTION_REFRESH_SCENERY);
         ContextBroadcastIntent(&intent);
 
-        return numUnselectedObjects;
+        return numRemoved;
     }
 
     static constexpr StringId kEditorStepNames[] = {
@@ -989,6 +1040,11 @@ namespace OpenRCT2::Editor
     StringId getStepStringId(Step step)
     {
         return kEditorStepNames[EnumValue(step)];
+    }
+
+    std::unique_ptr<IObjectSelectionSession> CreateEditorSession(IObjectManager& manager, IObjectRepository& repository)
+    {
+        return std::make_unique<ObjectSelectionSession>(manager, repository);
     }
 
 } // namespace OpenRCT2::Editor
