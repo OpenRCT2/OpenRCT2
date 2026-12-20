@@ -109,7 +109,6 @@ namespace OpenRCT2::Ui::Windows
     struct ObjectListItem
     {
         const ObjectRepositoryItem* repositoryItem;
-        std::unique_ptr<RideFilters> filter;
         ObjectSelectionFlags* flags;
     };
 
@@ -1212,14 +1211,8 @@ namespace OpenRCT2::Ui::Windows
                     && FilterSource(item) && FilterString(item) && FilterChunks(item) && FilterSelected(selectionFlags)
                     && FilterCompatibilityObject(item, selectionFlags))
                 {
-                    auto filter = std::make_unique<RideFilters>();
-                    filter->category[0] = 0;
-                    filter->category[1] = 0;
-                    filter->ride_type = 0;
-
                     ObjectListItem currentListItem;
                     currentListItem.repositoryItem = &item;
-                    currentListItem.filter = std::move(filter);
                     currentListItem.flags = &selectionFlags;
                     _listItems.push_back(std::move(currentListItem));
                 }
