@@ -256,13 +256,13 @@ namespace OpenRCT2::Ui::Windows
     static StringId GetRideTypeStringId(const ObjectRepositoryItem* item);
     static bool VisibleListSortRideType(const ObjectListItem& a, const ObjectListItem& b);
     static bool VisibleListSortRideName(const ObjectListItem& a, const ObjectListItem& b);
-    void EditorLoadSelectedObjects();
 
     class EditorObjectSelectionWindow final : public Window
     {
         using sortFunc_t = bool (*)(const ObjectListItem&, const ObjectListItem&);
 
     private:
+        std::unique_ptr<Editor::IObjectSelectionSession> _editorSession;
         std::vector<ObjectListItem> _listItems;
         int32_t _listSortType = RIDE_SORT_TYPE;
         bool _listSortDescending = false;
@@ -283,8 +283,13 @@ namespace OpenRCT2::Ui::Windows
         {
             initWidgets();
 
-            Editor::Sub6AB211();
-            Editor::ResetSelectedObjectCountAndSize();
+            _editorSession = GetContext()->GetObjectManager().TryAcquireEditorSession();
+            if (!_editorSession)
+            {
+                ContextShowError(STR_EDITOR_SESSION_ACTIVE, kStringIdEmpty, {});
+                close();
+                return;
+            }
 
             _filterFlags = FILTER_RIDES_ALL | Config::Get().interface.objectSelectionFilterFlags;
             _filter.clear();
@@ -312,7 +317,7 @@ namespace OpenRCT2::Ui::Windows
         bool canClose() override
         {
             // Prevent window closure when selection is invalid
-            return _overrideChecks || EditorObjectSelectionWindowCheck();
+            return _overrideChecks || CheckObjectSelection();
         }
 
         /**
@@ -321,9 +326,16 @@ namespace OpenRCT2::Ui::Windows
          */
         void onClose() override
         {
-            Editor::UnloadUnselectedObjects();
-            EditorLoadSelectedObjects();
-            Editor::ObjectFlagsClear();
+            if (_editorSession)
+            {
+                _editorSession->UnloadUnselectedObjects();
+                if (_editorSession->LoadSelectedObjects())
+                {
+                    ContextShowError(STR_OBJECT_SELECTION_FALLBACK_IMAGES_WARNING, kStringIdEmpty, {});
+                }
+
+                _editorSession.reset();
+            }
 
             if (_loadedObject != nullptr)
                 _loadedObject->Unload();
@@ -629,7 +641,7 @@ namespace OpenRCT2::Ui::Windows
 
             if (gLegacyScene == LegacyScene::trackDesignsManager)
             {
-                const auto objectSelectResult = Editor::ObjectSelectionSelectObject(
+                const auto objectSelectResult = _editorSession->SelectObject(
                     0, { Editor::InputFlag::select }, listItem->repositoryItem);
                 if (!objectSelectResult.successful)
                     return;
@@ -657,8 +669,7 @@ namespace OpenRCT2::Ui::Windows
             if (!objectSelectionFlags.has(ObjectSelectionFlag::selected))
                 inputFlags.set(Editor::InputFlag::select);
 
-            Editor::gSceneryGroupPartialSelectError.clear();
-            const auto objectSelectResult = Editor::ObjectSelectionSelectObject(0, inputFlags, listItem->repositoryItem);
+            const auto objectSelectResult = _editorSession->SelectObject(0, inputFlags, listItem->repositoryItem);
             if (!objectSelectResult.successful)
             {
                 StringId errorTitle = inputFlags.has(Editor::InputFlag::select) ? STR_UNABLE_TO_SELECT_THIS_OBJECT
@@ -676,10 +687,10 @@ namespace OpenRCT2::Ui::Windows
                 invalidate();
             }
 
-            if (!Editor::gSceneryGroupPartialSelectError.empty())
+            if (objectSelectResult.hasMessage())
             {
                 Formatter ft{};
-                ft.Add<const char*>(Editor::gSceneryGroupPartialSelectError.c_str());
+                ft.Add<const char*>(objectSelectResult.message.c_str());
                 ContextShowError(STR_STRING, STR_NOT_ALL_OBJECTS_IN_THIS_SCENERY_GROUP_COULD_BE_SELECTED, ft);
             }
         }
@@ -1064,8 +1075,8 @@ namespace OpenRCT2::Ui::Windows
             {
                 auto screenPos = windowPos + ScreenCoordsXY{ 3, height - 13 };
 
-                auto numSelected = Editor::_numSelectedObjectsForType[EnumValue(GetSelectedObjectType())];
-                auto totalSelectable = getObjectEntryGroupCount(GetSelectedObjectType());
+                const auto numSelected = _editorSession->GetNumSelectedObjectsForType(GetSelectedObjectType());
+                const auto totalSelectable = getObjectEntryGroupCount(GetSelectedObjectType());
 
                 auto ft = Formatter();
                 ft.Add<uint16_t>(numSelected);
@@ -1126,6 +1137,23 @@ namespace OpenRCT2::Ui::Windows
             }
         }
 
+        bool CheckObjectSelection()
+        {
+            if (!_editorSession)
+            {
+                return true;
+            }
+            auto [missingObjectType, errorString] = _editorSession->CheckObjectSelection();
+            if (missingObjectType == ObjectType::none)
+            {
+                return true;
+            }
+
+            ContextShowError(STR_INVALID_SELECTION_OF_OBJECTS, errorString, {});
+            GoToTab(missingObjectType);
+            return false;
+        }
+
     private:
         bool tabWidgetsInitialised = false;
 
@@ -1175,19 +1203,14 @@ namespace OpenRCT2::Ui::Windows
 
         void VisibleListRefresh()
         {
-            int32_t numObjects = static_cast<int32_t>(ObjectRepositoryGetItemsCount());
-
             VisibleListClear();
             selectedListItem = -1;
 
-            const ObjectRepositoryItem* items = ObjectRepositoryGetItems();
-            for (int32_t i = 0; i < numObjects; i++)
+            for (const auto [item, selectionFlags] : _editorSession->EnumerateObjects())
             {
-                auto selectionFlags = Editor::_objectSelectionFlags[i];
-                const ObjectRepositoryItem* item = &items[i];
-                if (item->Type == GetSelectedObjectType() && !selectionFlags.has(ObjectSelectionFlag::disabled)
-                    && FilterSource(item) && FilterString(*item) && FilterChunks(item) && FilterSelected(selectionFlags)
-                    && FilterCompatibilityObject(*item, selectionFlags))
+                if (item.Type == GetSelectedObjectType() && !selectionFlags.has(ObjectSelectionFlag::disabled)
+                    && FilterSource(item) && FilterString(item) && FilterChunks(item) && FilterSelected(selectionFlags)
+                    && FilterCompatibilityObject(item, selectionFlags))
                 {
                     auto filter = std::make_unique<RideFilters>();
                     filter->category[0] = 0;
@@ -1195,9 +1218,9 @@ namespace OpenRCT2::Ui::Windows
                     filter->ride_type = 0;
 
                     ObjectListItem currentListItem;
-                    currentListItem.repositoryItem = item;
+                    currentListItem.repositoryItem = &item;
                     currentListItem.filter = std::move(filter);
-                    currentListItem.flags = &Editor::_objectSelectionFlags[i];
+                    currentListItem.flags = &selectionFlags;
                     _listItems.push_back(std::move(currentListItem));
                 }
             }
@@ -1223,10 +1246,13 @@ namespace OpenRCT2::Ui::Windows
                 }
                 if (sortFunc != nullptr)
                 {
-                    std::sort(_listItems.begin(), _listItems.end(), sortFunc);
-                    if (_listSortDescending)
+                    if (!_listSortDescending)
                     {
-                        std::reverse(_listItems.begin(), _listItems.end());
+                        std::sort(_listItems.begin(), _listItems.end(), sortFunc);
+                    }
+                    else
+                    {
+                        std::sort(_listItems.rbegin(), _listItems.rend(), sortFunc);
                     }
                 }
             }
@@ -1511,12 +1537,12 @@ namespace OpenRCT2::Ui::Windows
             // clang-format on
         }
 
-        bool FilterSource(const ObjectRepositoryItem* item)
+        bool FilterSource(const ObjectRepositoryItem& item)
         {
             if (IsFilterActive(FILTER_ALL))
                 return true;
 
-            for (auto source : item->Sources)
+            for (auto source : item.Sources)
             {
                 if (SourcesMatch(source))
                     return true;
@@ -1525,16 +1551,16 @@ namespace OpenRCT2::Ui::Windows
             return false;
         }
 
-        bool FilterChunks(const ObjectRepositoryItem* item)
+        bool FilterChunks(const ObjectRepositoryItem& item)
         {
-            if (item->Type == ObjectType::ride)
+            if (item.Type == ObjectType::ride)
             {
                 ride_type_t rideType = 0;
-                for (int32_t i = 0; i < RCT2::ObjectLimits::kMaxRideTypesPerRideEntry; i++)
+                for (size_t i = 0; i < RCT2::ObjectLimits::kMaxRideTypesPerRideEntry; i++)
                 {
-                    if (item->RideInfo.RideType[i] != kRideTypeNull)
+                    if (item.RideInfo.RideType[i] != kRideTypeNull)
                     {
-                        rideType = item->RideInfo.RideType[i];
+                        rideType = item.RideInfo.RideType[i];
                         break;
                     }
                 }
@@ -1673,80 +1699,14 @@ namespace OpenRCT2::Ui::Windows
         return result;
     }
 
-    /**
-     *
-     * rct2: 0x006ABBBE
-     */
-    void EditorLoadSelectedObjects()
-    {
-        auto& objManager = GetContext()->GetObjectManager();
-        int32_t numItems = static_cast<int32_t>(ObjectRepositoryGetItemsCount());
-        const ObjectRepositoryItem* items = ObjectRepositoryGetItems();
-        bool showFallbackWarning = false;
-        for (int32_t i = 0; i < numItems; i++)
-        {
-            if (Editor::_objectSelectionFlags[i].has(ObjectSelectionFlag::selected))
-            {
-                const auto* item = &items[i];
-                auto descriptor = ObjectEntryDescriptor(*item);
-                const auto* loadedObject = objManager.GetLoadedObject(descriptor);
-                if (loadedObject == nullptr)
-                {
-                    loadedObject = objManager.LoadObject(descriptor);
-                    if (loadedObject == nullptr)
-                    {
-                        LOG_ERROR("Failed to load entry %s", std::string(descriptor.GetName()).c_str());
-                    }
-                    else if (!isInEditorMode())
-                    {
-                        // Defaults selected items to researched (if in-game)
-                        auto objectType = loadedObject->GetObjectType();
-                        auto entryIndex = ObjectManagerGetLoadedObjectEntryIndex(loadedObject);
-                        if (objectType == ObjectType::ride)
-                        {
-                            const auto* rideEntry = GetRideEntryByIndex(entryIndex);
-                            auto rideType = rideEntry->GetFirstNonNullRideType();
-                            ResearchCategory category = static_cast<ResearchCategory>(GetRideTypeDescriptor(rideType).Category);
-                            ResearchInsertRideEntry(rideType, entryIndex, category, true);
-                        }
-                        else if (objectType == ObjectType::sceneryGroup)
-                        {
-                            ResearchInsertSceneryGroupEntry(entryIndex, true);
-                        }
-                        if (loadedObject->UsesFallbackImages())
-                        {
-                            showFallbackWarning = true;
-                        }
-                    }
-                }
-            }
-        }
-        if (Editor::_numSelectedObjectsForType[EnumValue(ObjectType::water)] == 0)
-        {
-            // Reloads the default cyan water palette if no palette was selected.
-            Drawing::LoadPalette();
-        }
-        if (showFallbackWarning)
-            ContextShowError(STR_OBJECT_SELECTION_FALLBACK_IMAGES_WARNING, kStringIdEmpty, {});
-    }
-
     bool EditorObjectSelectionWindowCheck()
     {
-        auto [missingObjectType, errorString] = Editor::CheckObjectSelection();
-        if (missingObjectType == ObjectType::none)
-        {
-            return true;
-        }
-
-        ContextShowError(STR_INVALID_SELECTION_OF_OBJECTS, errorString, {});
-
         auto* windowMgr = GetWindowManager();
         WindowBase* w = windowMgr->FindByClass(WindowClass::editorObjectSelection);
         if (w != nullptr)
         {
-            // Click tab with missing object
-            static_cast<EditorObjectSelectionWindow*>(w)->GoToTab(missingObjectType);
+            return static_cast<EditorObjectSelectionWindow*>(w)->CheckObjectSelection();
         }
-        return false;
+        return true;
     }
 } // namespace OpenRCT2::Ui::Windows

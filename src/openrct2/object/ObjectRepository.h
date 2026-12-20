@@ -14,6 +14,7 @@
 #include "Object.h"
 
 #include <memory>
+#include <span>
 #include <vector>
 
 namespace OpenRCT2
@@ -73,8 +74,7 @@ namespace OpenRCT2
 
         virtual void LoadOrConstruct(int32_t language) = 0;
         virtual void Construct(int32_t language) = 0;
-        [[nodiscard]] virtual size_t GetNumObjects() const = 0;
-        [[nodiscard]] virtual const ObjectRepositoryItem* GetObjects() const = 0;
+        [[nodiscard]] virtual std::span<const ObjectRepositoryItem> GetObjects() const = 0;
         [[nodiscard]] virtual const ObjectRepositoryItem* FindObjectLegacy(std::string_view legacyIdentifier) const = 0;
         [[nodiscard]] virtual const ObjectRepositoryItem* FindObject(std::string_view identifier) const = 0;
         [[nodiscard]] virtual const ObjectRepositoryItem* FindObject(const RCTObjectEntry* objectEntry) const = 0;
@@ -95,10 +95,8 @@ namespace OpenRCT2
 
     [[nodiscard]] std::unique_ptr<IObjectRepository> CreateObjectRepository(IPlatformEnvironment& env);
 
-    [[nodiscard]] bool IsObjectCustom(const ObjectRepositoryItem* object);
+    [[nodiscard]] bool IsObjectCustom(const ObjectRepositoryItem& object);
 
-    [[nodiscard]] size_t ObjectRepositoryGetItemsCount();
-    [[nodiscard]] const ObjectRepositoryItem* ObjectRepositoryGetItems();
     [[nodiscard]] const ObjectRepositoryItem* ObjectRepositoryFindObjectByEntry(const RCTObjectEntry* entry);
     [[nodiscard]] const ObjectRepositoryItem* ObjectRepositoryFindObjectByName(const char* name);
     [[nodiscard]] std::unique_ptr<Object> ObjectRepositoryLoadObject(const RCTObjectEntry* objectEntry, bool loadImages);

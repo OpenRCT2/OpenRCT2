@@ -32,6 +32,7 @@
 #include "ObjectFactory.h"
 
 #include <memory>
+#include <span>
 #include <unordered_map>
 #include <vector>
 
@@ -193,14 +194,9 @@ namespace OpenRCT2
             SortItems();
         }
 
-        size_t GetNumObjects() const override
+        std::span<const ObjectRepositoryItem> GetObjects() const override
         {
-            return _items.size();
-        }
-
-        const ObjectRepositoryItem* GetObjects() const override
-        {
-            return _items.data();
+            return _items;
         }
 
         const ObjectRepositoryItem* FindObjectLegacy(std::string_view legacyIdentifier) const override
@@ -608,10 +604,9 @@ namespace OpenRCT2
         return std::make_unique<ObjectRepository>(env);
     }
 
-    bool IsObjectCustom(const ObjectRepositoryItem* object)
+    bool IsObjectCustom(const ObjectRepositoryItem& object)
     {
-        Guard::ArgumentNotNull(object);
-        switch (object->GetFirstSourceGame())
+        switch (object.GetFirstSourceGame())
         {
             case ObjectSourceGame::rct1:
             case ObjectSourceGame::addedAttractions:
@@ -640,18 +635,6 @@ namespace OpenRCT2
             }
         }
         return object;
-    }
-
-    size_t ObjectRepositoryGetItemsCount()
-    {
-        auto& objectRepository = GetContext()->GetObjectRepository();
-        return objectRepository.GetNumObjects();
-    }
-
-    const ObjectRepositoryItem* ObjectRepositoryGetItems()
-    {
-        auto& objectRepository = GetContext()->GetObjectRepository();
-        return objectRepository.GetObjects();
     }
 
     const ObjectRepositoryItem* ObjectRepositoryFindObjectByEntry(const RCTObjectEntry* entry)

@@ -46,7 +46,7 @@ JSValue ScObjectManager::installedObjects_get(JSContext* ctx, JSValue thisVal)
 
     auto context = GetContext();
     auto& objectManager = context->GetObjectRepository();
-    auto count = static_cast<int64_t>(objectManager.GetNumObjects());
+    auto count = static_cast<int64_t>(objectManager.GetObjects().size());
     for (int64_t i = 0; i < count; i++)
     {
         JSValue installedObject = gScInstalledObject.New(ctx, i);

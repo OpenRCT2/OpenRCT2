@@ -187,10 +187,9 @@ namespace OpenRCT2::Scripting
             size_t index = gScInstalledObject.GetOpaque<InstalledObjectData*>(thisVal)->_index;
             auto context = GetContext();
             auto& objectRepository = context->GetObjectRepository();
-            auto numObjects = objectRepository.GetNumObjects();
-            if (index < numObjects)
+            const auto objects = objectRepository.GetObjects();
+            if (index < objects.size())
             {
-                auto* objects = objectRepository.GetObjects();
                 return &objects[index];
             }
             return nullptr;

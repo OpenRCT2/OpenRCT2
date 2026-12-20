@@ -3883,3 +3883,4 @@ STR_7097    :Open the research window to research more rides and scenery, set pr
 STR_7098    :Set priorities for research & development
 STR_7099    :Set funding for research & development
 STR_7100    :Cannot save this file…
+STR_7101    :An editor session is already active.
