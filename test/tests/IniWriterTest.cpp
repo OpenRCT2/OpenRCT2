@@ -43,8 +43,8 @@ TEST_F(IniWriterTest, create_one_section)
     iw->WriteSection("OpenRCT2");
     uint8_t null_terminator = 0;
     ms.Write(&null_terminator, 1);
-    ASSERT_GE(ms.GetPosition(), 12);
-    ASSERT_LE(ms.GetPosition(), 13); // Accommodate for varying-sized newline (Windows)
+    ASSERT_GE(ms.GetPosition(), 12u);
+    ASSERT_LE(ms.GetPosition(), 13u); // Accommodate for varying-sized newline (Windows)
     ASSERT_EQ(ms.GetLength(), ms.GetPosition());
     ms.SetPosition(0);
     auto ini = ms.ReadString();
@@ -62,8 +62,8 @@ TEST_F(IniWriterTest, create_multiple_sections)
     iw->WriteSection("OpenRCT4");
     uint8_t null_terminator = 0;
     ms.Write(&null_terminator, 1);
-    ASSERT_GE(ms.GetPosition(), 48);
-    ASSERT_LE(ms.GetPosition(), 55); // Accommodate for varying-sized newline (Windows)
+    ASSERT_GE(ms.GetPosition(), 48u);
+    ASSERT_LE(ms.GetPosition(), 55u); // Accommodate for varying-sized newline (Windows)
     ASSERT_EQ(ms.GetLength(), ms.GetPosition());
     ms.SetPosition(0);
     auto ini = ms.ReadString();
@@ -81,8 +81,8 @@ TEST_F(IniWriterTest, create_loose_bool_entry)
     iw->WriteBoolean("boolval", true);
     uint8_t null_terminator = 0;
     ms.Write(&null_terminator, 1);
-    ASSERT_GE(ms.GetPosition(), 16);
-    ASSERT_LE(ms.GetPosition(), 17); // Accommodate for varying-sized newline (Windows)
+    ASSERT_GE(ms.GetPosition(), 16u);
+    ASSERT_LE(ms.GetPosition(), 17u); // Accommodate for varying-sized newline (Windows)
     ASSERT_EQ(ms.GetLength(), ms.GetPosition());
     ms.SetPosition(0);
     auto ini = ms.ReadString();
@@ -98,8 +98,8 @@ TEST_F(IniWriterTest, create_loose_enum_entry)
     iw->WriteEnum<int32_t>("int32_t", 0, Enum_Currency);
     uint8_t null_terminator = 0;
     ms.Write(&null_terminator, 1);
-    ASSERT_GE(ms.GetPosition(), 34);
-    ASSERT_LE(ms.GetPosition(), 37); // Accommodate for varying-sized newline (Windows)
+    ASSERT_GE(ms.GetPosition(), 34u);
+    ASSERT_LE(ms.GetPosition(), 37u); // Accommodate for varying-sized newline (Windows)
     ASSERT_EQ(ms.GetLength(), ms.GetPosition());
     ms.SetPosition(0);
     auto ini = ms.ReadString();
@@ -114,8 +114,8 @@ TEST_F(IniWriterTest, create_loose_float_entry)
     iw->WriteFloat("one", 1.);
     uint8_t null_terminator = 0;
     ms.Write(&null_terminator, 1);
-    ASSERT_GE(ms.GetPosition(), 16);
-    ASSERT_LE(ms.GetPosition(), 17); // Accommodate for varying-sized newline (Windows)
+    ASSERT_GE(ms.GetPosition(), 16u);
+    ASSERT_LE(ms.GetPosition(), 17u); // Accommodate for varying-sized newline (Windows)
     ASSERT_EQ(ms.GetLength(), ms.GetPosition());
     ms.SetPosition(0);
     auto ini = ms.ReadString();
@@ -135,8 +135,8 @@ TEST_F(IniWriterTest, create_loose_int32_t_entry)
     iw->WriteInt32("intmax", (std::numeric_limits<int32_t>::max)());
     uint8_t null_terminator = 0;
     ms.Write(&null_terminator, 1);
-    ASSERT_GE(ms.GetPosition(), 73);
-    ASSERT_LE(ms.GetPosition(), 78); // Accommodate for varying-sized newline (Windows)
+    ASSERT_GE(ms.GetPosition(), 73u);
+    ASSERT_LE(ms.GetPosition(), 78u); // Accommodate for varying-sized newline (Windows)
     ASSERT_EQ(ms.GetLength(), ms.GetPosition());
     ms.SetPosition(0);
     auto ini = ms.ReadString();
@@ -154,8 +154,8 @@ TEST_F(IniWriterTest, create_loose_string_entry)
     iw->WriteString("path", u8"C:'\\some/dir\\here/神鷹暢遊");
     uint8_t null_terminator = 0;
     ms.Write(&null_terminator, 1);
-    ASSERT_GE(ms.GetPosition(), 43);
-    ASSERT_LE(ms.GetPosition(), 44); // Accommodate for varying-sized newline (Windows)
+    ASSERT_GE(ms.GetPosition(), 43u);
+    ASSERT_LE(ms.GetPosition(), 44u); // Accommodate for varying-sized newline (Windows)
     ASSERT_EQ(ms.GetLength(), ms.GetPosition());
     ms.SetPosition(0);
     auto ini = ms.ReadString();
@@ -177,8 +177,8 @@ TEST_F(IniWriterTest, create_multiple_section_with_values)
     iw->WriteString("path", u8"C:'\\some/dir\\here/神鷹暢遊");
     uint8_t null_terminator = 0;
     ms.Write(&null_terminator, 1);
-    ASSERT_GE(ms.GetPosition(), 99);
-    ASSERT_LE(ms.GetPosition(), 108); // Accommodate for varying-sized newline (Windows)
+    ASSERT_GE(ms.GetPosition(), 99u);
+    ASSERT_LE(ms.GetPosition(), 108u); // Accommodate for varying-sized newline (Windows)
     ASSERT_EQ(ms.GetLength(), ms.GetPosition());
     ms.SetPosition(0);
     auto ini = ms.ReadString();
@@ -199,8 +199,8 @@ TEST_F(IniWriterTest, create_duplicate_sections)
     iw->WriteSection("section");
     uint8_t null_terminator = 0;
     ms.Write(&null_terminator, 1);
-    ASSERT_GE(ms.GetPosition(), 33);
-    ASSERT_LE(ms.GetPosition(), 43); // Accommodate for varying-sized newline (Windows)
+    ASSERT_GE(ms.GetPosition(), 33u);
+    ASSERT_LE(ms.GetPosition(), 43u); // Accommodate for varying-sized newline (Windows)
     ASSERT_EQ(ms.GetLength(), ms.GetPosition());
     ms.SetPosition(0);
     auto ini = ms.ReadString();
