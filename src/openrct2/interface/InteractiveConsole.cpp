@@ -1220,8 +1220,15 @@ static void ConsoleCommandOpen(InteractiveConsole& console, const arguments_t& a
 
 static void ConsoleCommandRemoveUnusedObjects(InteractiveConsole& console, [[maybe_unused]] const arguments_t& argv)
 {
-    int32_t result = Editor::RemoveUnusedObjects();
-    console.WriteFormatLine("%d unused object entries have been removed.", result);
+    std::optional<size_t> result = Editor::RemoveUnusedObjects();
+    if (result.has_value())
+    {
+        console.WriteFormatLine("%zu unused object entries have been removed.", *result);
+    }
+    else
+    {
+        console.WriteLineError(LanguageGetString(STR_EDITOR_SESSION_ACTIVE));
+    }
 }
 
 static void ConsoleCommandRemoveFloatingObjects(InteractiveConsole& console, const arguments_t& argv)
