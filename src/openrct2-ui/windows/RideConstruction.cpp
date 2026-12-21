@@ -208,7 +208,7 @@ namespace OpenRCT2::Ui::Windows
     static int32_t _trackPlaceShiftZ;
     static int32_t _trackPlaceZ;
     static money64 _trackPlaceCost;
-    static StringId _trackPlaceErrorMessage;
+    static GameActions::Result::StringVariant _trackPlaceErrorMessage;
     static bool _autoRotatingShop;
     static bool _gotoStartPlacementMode = false;
     // Allows toggling between variations of the same element. Currently used for long vs. short base flat-to-steep pieces.
@@ -2304,7 +2304,7 @@ namespace OpenRCT2::Ui::Windows
             if (res.error != GameActions::Status::ok)
             {
                 _trackPlaceCost = kMoney64Undefined;
-                _trackPlaceErrorMessage = std::get<StringId>(res.errorMessage);
+                _trackPlaceErrorMessage = res.errorMessage;
             }
             else
             {
@@ -3569,6 +3569,38 @@ namespace OpenRCT2::Ui::Windows
         }
     }
 
+    static bool ShouldGiveUpTryingForZ(
+        const GameActions::Result::StringVariant& error, int32_t zAttempts, int32_t numAttempts, int32_t z)
+    {
+        if (std::holds_alternative<std::string>(error))
+        {
+            // String-based errors come from plugins, and we can't make an accurate decision on their severity.
+            // Err on the side of caution and give up.
+            return true;
+        }
+
+        if (const auto* errorText = std::get_if<StringId>(&error))
+        {
+            if (*errorText == STR_NOT_ENOUGH_CASH_REQUIRES || *errorText == STR_CAN_ONLY_BUILD_THIS_UNDERWATER
+                || *errorText == STR_RIDE_CANT_BUILD_THIS_UNDERWATER || *errorText == STR_CAN_ONLY_BUILD_THIS_ON_WATER
+                || *errorText == STR_CAN_ONLY_BUILD_THIS_ABOVE_GROUND || *errorText == STR_TOO_HIGH_FOR_SUPPORTS
+                || *errorText == STR_TOO_HIGH || *errorText == STR_LOCAL_AUTHORITY_WONT_ALLOW_CONSTRUCTION_ABOVE_TREE_HEIGHT)
+            {
+                return true;
+            }
+        }
+
+        if (zAttempts >= (numAttempts - 1))
+        {
+            return true;
+        }
+        if (z < 0)
+        {
+            return true;
+        }
+        return false;
+    }
+
     /**
      *
      *  rct2: 0x006CCA73
@@ -3681,7 +3713,7 @@ namespace OpenRCT2::Ui::Windows
                 else
                 {
                     _trackPlaceCost = kMoney64Undefined;
-                    _trackPlaceErrorMessage = std::get<StringId>(mazeSetTrackResult.errorMessage);
+                    _trackPlaceErrorMessage = mazeSetTrackResult.errorMessage;
                 }
 
                 gDisableErrorWindowSound = false;
@@ -3689,12 +3721,8 @@ namespace OpenRCT2::Ui::Windows
                 if (mazeSetTrackResult.error != GameActions::Status::ok)
                 {
                     _rideConstructionState = RideConstructionState::place;
-                    StringId errorText = std::get<StringId>(mazeSetTrackResult.errorMessage);
                     z -= 8;
-                    if (errorText == STR_NOT_ENOUGH_CASH_REQUIRES || errorText == STR_CAN_ONLY_BUILD_THIS_UNDERWATER
-                        || errorText == STR_CAN_ONLY_BUILD_THIS_ON_WATER || errorText == STR_RIDE_CANT_BUILD_THIS_UNDERWATER
-                        || errorText == STR_CAN_ONLY_BUILD_THIS_ABOVE_GROUND || errorText == STR_TOO_HIGH_FOR_SUPPORTS
-                        || zAttempts == (numAttempts - 1) || z < 0)
+                    if (ShouldGiveUpTryingForZ(mazeSetTrackResult.errorMessage, zAttempts, numAttempts, z))
                     {
                         Audio::Play(Audio::SoundId::error, 0, state->position.x);
                         w = windowMgr->FindByClass(WindowClass::rideConstruction);
@@ -3741,13 +3769,8 @@ namespace OpenRCT2::Ui::Windows
 
             if (_trackPlaceCost == kMoney64Undefined)
             {
-                StringId errorText = _trackPlaceErrorMessage;
                 z -= 8;
-                if (errorText == STR_NOT_ENOUGH_CASH_REQUIRES || errorText == STR_CAN_ONLY_BUILD_THIS_UNDERWATER
-                    || errorText == STR_CAN_ONLY_BUILD_THIS_ON_WATER || errorText == STR_CAN_ONLY_BUILD_THIS_ABOVE_GROUND
-                    || errorText == STR_TOO_HIGH_FOR_SUPPORTS || errorText == STR_TOO_HIGH
-                    || errorText == STR_LOCAL_AUTHORITY_WONT_ALLOW_CONSTRUCTION_ABOVE_TREE_HEIGHT
-                    || zAttempts == (numAttempts - 1) || z < 0)
+                if (ShouldGiveUpTryingForZ(_trackPlaceErrorMessage, zAttempts, numAttempts, z))
                 {
                     int32_t saveTrackDirection = _currentTrackPieceDirection;
                     auto saveCurrentTrackCurve = _currentlySelectedTrack;
