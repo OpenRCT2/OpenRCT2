@@ -67,7 +67,7 @@ namespace OpenRCT2::GameActions
         std::any resultData;
 
         Result() = default;
-        Result(Status status, StringId title, StringId message, uint8_t* args = nullptr);
+        Result(Status status, StringVariant title, StringVariant message, uint8_t* args = nullptr);
 
         std::string getErrorTitle() const;
         std::string getErrorMessage() const;

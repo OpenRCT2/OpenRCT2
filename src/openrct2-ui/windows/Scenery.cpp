@@ -3083,6 +3083,23 @@ namespace OpenRCT2::Ui::Windows
             return coords;
         }
 
+        static bool shouldGiveUpAttemptingZ(const GameActions::Result::StringVariant& error)
+        {
+            if (std::holds_alternative<std::string>(error))
+            {
+                // String-based errors come from plugins, and we can't make an accurate decision on their severity.
+                // Err on the side of caution and give up.
+                return true;
+            }
+
+            if (const auto* errorText = std::get_if<StringId>(&error))
+            {
+                return *errorText == STR_NOT_ENOUGH_CASH_REQUIRES || *errorText == STR_CAN_ONLY_BUILD_THIS_ON_WATER;
+            }
+
+            return false;
+        }
+
         void onToolDownWall(WidgetIndex widgetIndex, const ScreenCoordsXY& screenCoords, uint16_t selectedScenery)
         {
             CoordsXY gridPos;
@@ -3110,12 +3127,9 @@ namespace OpenRCT2::Ui::Windows
                     break;
                 }
 
-                if (const auto* message = std::get_if<StringId>(&res.errorMessage))
+                if (shouldGiveUpAttemptingZ(res.errorMessage))
                 {
-                    if (*message == STR_NOT_ENOUGH_CASH_REQUIRES || *message == STR_CAN_ONLY_BUILD_THIS_ON_WATER)
-                    {
-                        break;
-                    }
+                    break;
                 }
 
                 if (zAttemptRange != 1)
@@ -3382,12 +3396,9 @@ namespace OpenRCT2::Ui::Windows
                     break;
                 }
 
-                if (const auto* message = std::get_if<StringId>(&res.errorMessage))
+                if (shouldGiveUpAttemptingZ(res.errorMessage))
                 {
-                    if (*message == STR_NOT_ENOUGH_CASH_REQUIRES || *message == STR_CAN_ONLY_BUILD_THIS_ON_WATER)
-                    {
-                        break;
-                    }
+                    break;
                 }
 
                 if (zAttemptRange != 1)
