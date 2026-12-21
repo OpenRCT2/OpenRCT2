@@ -676,11 +676,20 @@ namespace OpenRCT2
         if (auto res = MapCanConstructAt({ destination, destination.z, destination.z + (1 * 8) }, { 0b1111, 0 });
             res.error != GameActions::Status::ok)
         {
-            const auto stringId = std::get<StringId>(res.errorMessage);
-            if (stringId != STR_RAISE_OR_LOWER_LAND_FIRST && stringId != STR_FOOTPATH_IN_THE_WAY)
+            bool giveUpPlacing = false;
+            if (std::holds_alternative<std::string>(res.errorMessage))
+            {
+                giveUpPlacing = true;
+            }
+            else if (const auto* stringId = std::get_if<StringId>(&res.errorMessage))
+            {
+                giveUpPlacing = *stringId != STR_RAISE_OR_LOWER_LAND_FIRST && *stringId != STR_FOOTPATH_IN_THE_WAY;
+            }
+            if (giveUpPlacing)
             {
                 return GameActions::Result(
-                    GameActions::Status::noClearance, STR_ERR_CANT_PLACE_PERSON_HERE, stringId, res.errorMessageArgs.data());
+                    GameActions::Status::noClearance, STR_ERR_CANT_PLACE_PERSON_HERE, res.errorMessage,
+                    res.errorMessageArgs.data());
             }
         }
 
