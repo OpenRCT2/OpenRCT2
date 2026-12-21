@@ -29,6 +29,7 @@
 #include <openrct2/ride/RideManager.hpp>
 #include <openrct2/scenes/editor/EditorController.h>
 #include <openrct2/ui/WindowManager.h>
+#include <optional>
 
 using namespace OpenRCT2::Drawing;
 
@@ -146,7 +147,7 @@ namespace OpenRCT2::Ui::Windows
 
     class InventionListWindow final : public Window
     {
-        ResearchItem* _selectedResearchItem;
+        std::optional<ResearchItem> _selectedResearchItem;
 
     public:
         void onOpen() override
@@ -158,7 +159,6 @@ namespace OpenRCT2::Ui::Windows
             widgetSetPressed(*this, WIDX_TAB_1, true);
             initScrollWidgets();
             selectedTab = 0;
-            _selectedResearchItem = nullptr;
 
             WindowSetResize(*this, kWindowSize, { kWindowSize.width * 2, kWindowSize.height * 2 });
         }
@@ -242,17 +242,18 @@ namespace OpenRCT2::Ui::Windows
 
         void onScrollMouseOver(int32_t scrollIndex, const ScreenCoordsXY& screenCoords) override
         {
-            auto* researchItem = GetItemFromScrollY(scrollIndex == 0, screenCoords.y);
-            if (researchItem != _selectedResearchItem)
+            const auto* researchItem = GetItemFromScrollY(scrollIndex == 0, screenCoords.y);
+            std::optional<ResearchItem> hovered;
+            // Prevent always-researched items from being highlighted when hovered over
+            if (researchItem != nullptr && !researchItem->isAlwaysResearched())
             {
-                _selectedResearchItem = researchItem;
-                invalidate();
+                hovered = *researchItem;
+            }
 
-                // Prevent always-researched items from being highlighted when hovered over
-                if (researchItem != nullptr && researchItem->isAlwaysResearched())
-                {
-                    _selectedResearchItem = nullptr;
-                }
+            if (_selectedResearchItem != hovered)
+            {
+                _selectedResearchItem = hovered;
+                invalidate();
             }
         }
 
@@ -290,7 +291,7 @@ namespace OpenRCT2::Ui::Windows
                 if (itemY + kScrollableRowHeight < rt.y || itemY >= rt.y + rt.height)
                     continue;
 
-                if (_selectedResearchItem == &researchItem)
+                if (_selectedResearchItem == researchItem)
                 {
                     int32_t top, bottom;
                     if (dragItem == nullptr)
@@ -320,7 +321,7 @@ namespace OpenRCT2::Ui::Windows
 
                 if (researchItem.isAlwaysResearched())
                 {
-                    if (_selectedResearchItem == &researchItem && dragItem == nullptr)
+                    if (_selectedResearchItem == researchItem && dragItem == nullptr)
                         darkness = TextDarkness::extraDark;
                     else
                         darkness = TextDarkness::dark;
@@ -382,9 +383,9 @@ namespace OpenRCT2::Ui::Windows
                   windowPos + ScreenCoordsXY{ bkWidget.right - 1, bkWidget.bottom - 1 } },
                 getColourMap(colours[1].colour).darkest);
 
-            auto* researchItem = WindowEditorInventionsListDragGetItem();
-            if (researchItem == nullptr || researchItem->isNull())
-                researchItem = _selectedResearchItem;
+            const auto* researchItem = WindowEditorInventionsListDragGetItem();
+            if ((researchItem == nullptr || researchItem->isNull()) && _selectedResearchItem.has_value())
+                researchItem = &_selectedResearchItem.value();
             // If the research item is null or a list separator.
             if (researchItem == nullptr || researchItem->isNull())
                 return;
@@ -507,19 +508,30 @@ namespace OpenRCT2::Ui::Windows
 
         bool IsResearchItemSelected(ResearchItem* item) const
         {
-            return item == _selectedResearchItem;
+            if (item != nullptr)
+            {
+                return *item == _selectedResearchItem;
+            }
+            return !_selectedResearchItem.has_value();
         }
 
         // hack to fix #17544: onScrollMouseOver never gets called while dragging
         void SetSelectedResearchItem(ResearchItem* item)
         {
-            _selectedResearchItem = item;
+            if (item != nullptr)
+            {
+                _selectedResearchItem = *item;
+            }
+            else
+            {
+                _selectedResearchItem.reset();
+            }
         }
 
         void MoveResearchItem(const ResearchItem& item, ResearchItem* beforeItem, bool isInvented)
         {
             auto& gameState = getGameState();
-            _selectedResearchItem = nullptr;
+            _selectedResearchItem.reset();
             invalidate();
 
             uint32_t beforeItemRawValue = 0;
