@@ -77,6 +77,7 @@ namespace OpenRCT2::Scripting
             JS_CGETSET_DEF("numDrops", ScRide::numDrops_get, nullptr),
             JS_CGETSET_DEF("numLiftHills", ScRide::numLiftHills_get, nullptr),
             JS_CGETSET_DEF("highestDropHeight", ScRide::highestDropHeight_get, nullptr),
+            JS_CGETSET_DEF("bonusValue", ScRide::bonusValue_get, nullptr),
             JS_CGETSET_DEF("breakdown", ScRide::breakdown_get, nullptr),
             JS_CFUNC_DEF("setBreakdown", 1, ScRide::setBreakdown),
             JS_CFUNC_DEF("fixBreakdown", 0, ScRide::fixBreakdown),
@@ -856,6 +857,12 @@ namespace OpenRCT2::Scripting
     {
         auto ride = GetRide(thisVal);
         return JS_NewFloat64(ctx, ride != nullptr ? ride->highestDropHeight : 0);
+    }
+
+    JSValue ScRide::bonusValue_get(JSContext* ctx, JSValue thisVal)
+    {
+        auto ride = GetRide(thisVal);
+        return JS_NewUint32(ctx, ride != nullptr ? ride->getRideTypeDescriptor().BonusValue : 0);
     }
 
     JSValue ScRide::breakdown_get(JSContext* ctx, JSValue thisVal)
