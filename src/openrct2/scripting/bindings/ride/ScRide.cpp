@@ -28,6 +28,7 @@ namespace OpenRCT2::Scripting
             JS_CGETSET_DEF("object", ScRide::object_get, nullptr),
             JS_CGETSET_DEF("type", ScRide::type_get, nullptr),
             JS_CGETSET_DEF("classification", ScRide::classification_get, nullptr),
+            JS_CGETSET_DEF("category", ScRide::category_get, nullptr),
             JS_CGETSET_DEF("name", ScRide::name_get, ScRide::name_set),
             JS_CGETSET_DEF("status", ScRide::status_get, nullptr),
             JS_CGETSET_DEF("lifecycleFlags", ScRide::flags_get, ScRide::flags_set),
@@ -154,6 +155,42 @@ namespace OpenRCT2::Scripting
             }
         }
         return JSFromStdString(ctx, str);
+    }
+
+    JSValue ScRide::category_get(JSContext* ctx, JSValue thisVal)
+    {
+        auto ride = GetRide(thisVal);
+        std::string str = "";
+        if (ride != nullptr)
+        {
+            switch (ride->getRideTypeDescriptor().Category)
+            {
+                case RideCategory::transport:
+                    str = "transport";
+                    break;
+                case RideCategory::gentle:
+                    str = "gentle";
+                    break;
+                case RideCategory::rollerCoaster:
+                    str = "rollercoaster";
+                    break;
+                case RideCategory::thrill:
+                    str = "thrill";
+                    break;
+                case RideCategory::water:
+                    str = "water";
+                    break;
+                case RideCategory::shop:
+                    str = "shop";
+                    break;
+                case RideCategory::none:
+                    return JS_NULL;
+            }
+
+            return JSFromStdString(ctx, str);
+        }
+
+        return JS_NULL;
     }
 
     JSValue ScRide::name_get(JSContext* ctx, JSValue thisVal)

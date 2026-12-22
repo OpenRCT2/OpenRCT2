@@ -2383,6 +2383,11 @@ declare global {
         readonly classification: RideClassification;
 
         /**
+         * The specific category of ride it is.
+         */
+        readonly category: RideCategory | null;
+
+        /**
          * The generated or custom name of the ride.
          */
         name: string;
@@ -2654,6 +2659,14 @@ declare global {
     }
 
     type RideClassification = "ride" | "stall" | "facility";
+
+    type RideCategory =
+        "transport" |
+        "gentle" |
+        "rollercoaster" |
+        "thrill" |
+        "water" |
+        "shop";
 
     type RideStatus = "closed" | "open" | "testing" | "simulating";
 
@@ -4765,13 +4778,7 @@ declare global {
         readonly object: number;
     }
 
-    type RideResearchCategory =
-        "transport" |
-        "gentle" |
-        "rollercoaster" |
-        "thrill" |
-        "water" |
-        "shop";
+    type RideResearchCategory = RideCategory;
 
     type ResearchCategory = RideResearchCategory | "scenery";
 
