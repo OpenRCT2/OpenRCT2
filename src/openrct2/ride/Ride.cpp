@@ -606,16 +606,32 @@ namespace OpenRCT2
     int32_t Ride::getTotalLength() const
     {
         int32_t totalLength = 0;
-        for (int32_t i = 0; i < numStations; i++)
+        uint32_t stationsLeft = numStations;
+        for (size_t i = 0; i < stations.size() && stationsLeft > 0; i++)
+        {
+            if (stations[i].start.isNull())
+            {
+                continue;
+            }
+            stationsLeft--;
             totalLength += stations[i].segmentLength;
+        }
         return totalLength;
     }
 
     int32_t Ride::getTotalTime() const
     {
         int32_t totalTime = 0;
-        for (int32_t i = 0; i < numStations; i++)
+        uint32_t stationsLeft = numStations;
+        for (size_t i = 0; i < stations.size() && stationsLeft > 0; i++)
+        {
+            if (stations[i].start.isNull())
+            {
+                continue;
+            }
+            stationsLeft--;
             totalTime += stations[i].segmentTime;
+        }
         return totalTime;
     }
 
