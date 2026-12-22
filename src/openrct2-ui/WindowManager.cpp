@@ -952,6 +952,8 @@ public:
             return;
         }
 
+        Windows::WindowTryCancelTextbox(w);
+
         w.onClose();
 
         // Remove viewport

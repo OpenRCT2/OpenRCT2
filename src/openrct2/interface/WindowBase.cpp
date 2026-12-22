@@ -4,6 +4,7 @@
 #include "../drawing/NewDrawing.h"
 #include "Cursors.h"
 #include "Viewport.h"
+#include "WindowTypes.h"
 
 namespace OpenRCT2
 {
@@ -163,5 +164,10 @@ namespace OpenRCT2
     int16_t WindowBase::getTitleBarDiffNormal() const
     {
         return getTitleBarCurrentHeight() - kTitleHeightNormal;
+    }
+
+    bool WindowIdentifier::identifies(const WindowBase& window) const
+    {
+        return classification == window.classification && number == window.number;
     }
 } // namespace OpenRCT2

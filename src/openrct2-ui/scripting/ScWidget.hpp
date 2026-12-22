@@ -1178,10 +1178,9 @@ namespace OpenRCT2::Scripting
 
         static bool IsActive(WindowBase* window, WidgetIndex widgetIndex)
         {
-            auto currentTextBox = GetCurrentTextBox();
-            return (
-                currentTextBox.window.classification == window->classification && currentTextBox.window.number == window->number
-                && currentTextBox.widgetIndex == widgetIndex);
+            const auto* currentTextBox = GetCurrentTextBox();
+            return currentTextBox != nullptr
+                && (currentTextBox->window.identifies(*window) && currentTextBox->widgetIndex == widgetIndex);
         }
     };
 

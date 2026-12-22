@@ -197,13 +197,16 @@ namespace OpenRCT2::Ui::Windows
 
         void onUpdate() override
         {
-            if (GetCurrentTextBox().window.classification == classification && GetCurrentTextBox().window.number == number)
+            if (const auto* textBox = GetCurrentTextBox(); textBox != nullptr)
             {
-                WindowUpdateTextboxCaret();
-                invalidateWidget(WIDX_NAME_INPUT);
-                invalidateWidget(WIDX_DESCRIPTION_INPUT);
-                invalidateWidget(WIDX_GREETING_INPUT);
-                invalidateWidget(WIDX_PASSWORD_INPUT);
+                if (textBox->window.identifies(*this))
+                {
+                    WindowUpdateTextboxCaret();
+                    invalidateWidget(WIDX_NAME_INPUT);
+                    invalidateWidget(WIDX_DESCRIPTION_INPUT);
+                    invalidateWidget(WIDX_GREETING_INPUT);
+                    invalidateWidget(WIDX_PASSWORD_INPUT);
+                }
             }
         }
 

@@ -27,6 +27,7 @@
 #include <openrct2/interface/Widget.h>
 #include <openrct2/ui/WindowManager.h>
 #include <openrct2/world/Location.hpp>
+#include <optional>
 
 using namespace OpenRCT2::Drawing;
 
@@ -525,9 +526,8 @@ namespace OpenRCT2::Ui::Windows
 {
     static u8string _textBoxInput;
     static int32_t _textBoxFrameNo = 0;
-    static bool _usingWidgetTextBox = false;
     static TextInputSession* _textInput;
-    static WidgetIdentifier _currentTextBox = { { WindowClass::null, 0 }, 0 };
+    static std::optional<WidgetIdentifier> _currentTextBox;
 
     WindowBase* WindowGetListening()
     {
@@ -556,13 +556,9 @@ namespace OpenRCT2::Ui::Windows
 
     void WindowStartTextbox(const WindowBase& callW, WidgetIndex callWidget, u8string existingText, int32_t maxLength)
     {
-        if (_usingWidgetTextBox)
-            WindowCancelTextbox();
+        WindowCancelTextbox();
 
-        _usingWidgetTextBox = true;
-        _currentTextBox.window.classification = callW.classification;
-        _currentTextBox.window.number = callW.number;
-        _currentTextBox.widgetIndex = callWidget;
+        _currentTextBox = { callW.classification, callW.number, callWidget };
         _textBoxFrameNo = 0;
 
         auto* windowMgr = GetWindowManager();
@@ -575,19 +571,29 @@ namespace OpenRCT2::Ui::Windows
 
     void WindowCancelTextbox()
     {
-        if (_usingWidgetTextBox)
+        if (_currentTextBox.has_value())
         {
             auto* windowMgr = GetWindowManager();
-            WindowBase* w = windowMgr->FindByNumber(_currentTextBox.window.classification, _currentTextBox.window.number);
-            _currentTextBox.window.classification = WindowClass::null;
-            _currentTextBox.window.number = 0;
+            WindowBase* w = windowMgr->FindByNumber(_currentTextBox->window.classification, _currentTextBox->window.number);
+            const WidgetIndex widgetIndex = _currentTextBox->widgetIndex;
+            _currentTextBox.reset();
             ContextStopTextInput();
-            _usingWidgetTextBox = false;
             if (w != nullptr)
             {
-                windowMgr->InvalidateWidget(*w, _currentTextBox.widgetIndex);
+                windowMgr->InvalidateWidget(*w, widgetIndex);
             }
-            _currentTextBox.widgetIndex = kWidgetIndexNull;
+        }
+    }
+
+    void WindowTryCancelTextbox(const WindowBase& w)
+    {
+        if (_currentTextBox.has_value())
+        {
+            if (_currentTextBox->window.identifies(w))
+            {
+                _currentTextBox.reset();
+                ContextStopTextInput();
+            }
         }
     }
 
@@ -600,13 +606,20 @@ namespace OpenRCT2::Ui::Windows
 
     void WindowUpdateTextbox()
     {
-        if (_usingWidgetTextBox)
+        if (_currentTextBox.has_value())
         {
             _textBoxFrameNo = 0;
             auto* windowMgr = GetWindowManager();
-            WindowBase* w = windowMgr->FindByNumber(_currentTextBox.window.classification, _currentTextBox.window.number);
-            windowMgr->InvalidateWidget(*w, _currentTextBox.widgetIndex);
-            w->onTextInput(_currentTextBox.widgetIndex, _textBoxInput);
+            WindowBase* w = windowMgr->FindByNumber(_currentTextBox->window.classification, _currentTextBox->window.number);
+            if (w == nullptr)
+            {
+                // Data is stale, someone else closed the window with the text box
+                _currentTextBox.reset();
+                ContextStopTextInput();
+                return;
+            }
+            windowMgr->InvalidateWidget(*w, _currentTextBox->widgetIndex);
+            w->onTextInput(_currentTextBox->widgetIndex, _textBoxInput);
         }
     }
     const TextInputSession* GetTextboxSession()
@@ -627,15 +640,15 @@ namespace OpenRCT2::Ui::Windows
     }
     bool IsUsingWidgetTextBox()
     {
-        return _usingWidgetTextBox;
+        return _currentTextBox.has_value();
     }
     bool TextBoxCaretIsFlashed()
     {
         return _textBoxFrameNo <= 15;
     }
-    const WidgetIdentifier& GetCurrentTextBox()
+    const WidgetIdentifier* GetCurrentTextBox()
     {
-        return _currentTextBox;
+        return _currentTextBox.has_value() ? &_currentTextBox.value() : nullptr;
     }
 
     void WindowResizeByDelta(WindowBase& w, int16_t dw, int16_t dh)
