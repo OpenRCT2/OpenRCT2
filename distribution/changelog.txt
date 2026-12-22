@@ -7,6 +7,7 @@
 - Improved: [#27507] Reduce image fragmentation, making hitting the maximum image limit way less likely in long play sessions.
 - Improved: [#27524] The ‘Custom currency configuration’ window is now themeable, copying the Options window by default.
 - Fix: [#26023] Saving a track design of a ride whose name contains characters not allowed in file names creates an empty file.
+- Fix: [#26900] Raising land below a very high coaster can sometimes fail with ‘Supports for track above can’t be extended any further!’.
 - Fix: [#27165] Progress window keeps showing the previous stage’s progress count.
 - Fix: [#27575] Track Designs Manager does not allow managing designs for flat rides.
 - Fix: [#27591] Crash when a plugin closes a window when the user is typing text in it.
