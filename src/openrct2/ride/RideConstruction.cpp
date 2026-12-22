@@ -1440,9 +1440,16 @@ namespace OpenRCT2
                     {
                         break;
                     }
+
+                    // The direction of the station shouldn't change. If it did, then we're touching an orthogonal station or
+                    // the back of another station.
+                    const uint8_t curDirection = tileElement->getDirection();
+                    if (direction != kInvalidDirection && curDirection != direction)
+                        break;
+                    direction = curDirection;
+
                     // update the StationIndex, get the TrackElement's rotation
                     tileElement->asTrack()->setStationIndex(getStationIndex(&station));
-                    direction = tileElement->getDirection();
 
                     // In the future this could look at the TED and see if the station has a sequence longer than 1
                     // tower ride, flat ride, shop
