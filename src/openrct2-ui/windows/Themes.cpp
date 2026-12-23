@@ -103,19 +103,19 @@ namespace OpenRCT2::Ui::Windows
         makeWindowShim(kWindowTitle, kWindowSize),
         makeWidget({  0, 43}, kWindowSize,               WidgetType::resize,       WindowColour::secondary                                                                                ), // tab content panel
 
-        Widgets::Tab({  3, 17}, STR_THEMES_TAB_SETTINGS_TIP        ), // settings tab
-        Widgets::Tab({ 34, 17}, STR_THEMES_TAB_MAIN_TIP            ), // general tab
-        Widgets::Tab({ 65, 17}, STR_THEMES_TAB_MAIN_TIP            ), // loadsave tab
-        Widgets::Tab({ 96, 17}, STR_THEMES_TAB_PARK_TIP            ), // park tab
-        Widgets::Tab({127, 17}, STR_THEMES_TAB_TOOLS_TIP           ), // tools tab
-        Widgets::Tab({158, 17}, STR_THEMES_TAB_RIDES_AND_GUESTS_TIP), // rides tab
-        Widgets::Tab({189, 17}, STR_THEMES_TAB_RIDES_AND_GUESTS_TIP), // peeps tab
-        Widgets::Tab({220, 17}, STR_THEMES_TAB_FEATURES_TIP        ), // options tab
-        Widgets::Tab({251, 17}, STR_THEMES_TAB_FEATURES_TIP        ), // cheatsdebug tab
-        Widgets::Tab({282, 17}, STR_THEMES_TAB_FEATURES_TIP        ), // multiplayer tab
-        Widgets::Tab({313, 17}, STR_THEMES_TAB_EDITORS_TIP         ), // editors tab
-        Widgets::Tab({344, 17}, STR_THEMES_TAB_PROMPTS_TIP         ), // prompts tab
-        Widgets::Tab({375, 17}, STR_THEMES_TAB_FEATURES_TIP        ), // features tab
+        Widgets::Tab({  3, 17}, STR_THEMES_TAB_SETTINGS_TIP   ), // settings tab
+        Widgets::Tab({ 34, 17}, STR_THEMES_TAB_GENERAL_TIP    ), // general tab
+        Widgets::Tab({ 65, 17}, STR_THEMES_TAB_LOADSAVE_TIP   ), // loadsave tab
+        Widgets::Tab({ 96, 17}, STR_THEMES_TAB_PARK_TIP       ), // park tab
+        Widgets::Tab({127, 17}, STR_THEMES_TAB_TOOLS_TIP      ), // tools tab
+        Widgets::Tab({158, 17}, STR_THEMES_TAB_RIDES_TIP      ), // rides tab
+        Widgets::Tab({189, 17}, STR_THEMES_TAB_PEEPS_TIP      ), // peeps tab
+        Widgets::Tab({220, 17}, STR_THEMES_TAB_OPTIONS_TIP    ), // options tab
+        Widgets::Tab({251, 17}, STR_THEMES_TAB_CHEATSDEBUG_TIP), // cheatsdebug tab
+        Widgets::Tab({282, 17}, STR_THEMES_TAB_MULTIPLAYER_TIP), // multiplayer tab
+        Widgets::Tab({313, 17}, STR_THEMES_TAB_EDITORS_TIP    ), // editors tab
+        Widgets::Tab({344, 17}, STR_THEMES_TAB_PROMPTS_TIP    ), // prompts tab
+        Widgets::Tab({375, 17}, STR_THEMES_TAB_FEATURES_TIP   ), // features tab
 
         makeWidget({  5, 46}, {kWindowHeaderWidth, 15}, WidgetType::tableHeader,  WindowColour::secondary, STR_THEMES_HEADER_WINDOW                                                      ), // Window header
         makeWidget({215, 46}, {101,                15}, WidgetType::tableHeader,  WindowColour::secondary, STR_THEMES_HEADER_PALETTE                                                     ), // Palette header
