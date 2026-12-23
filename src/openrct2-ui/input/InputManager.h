@@ -70,7 +70,6 @@ namespace OpenRCT2::Ui
 
         void checkJoysticks();
         void processAnalogueInput();
-        void updateAnalogueScroll();
 
         void handleViewScrolling();
         void handleModifiers();

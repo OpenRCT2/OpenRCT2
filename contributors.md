@@ -277,6 +277,7 @@ Appreciation for contributors who have provided substantial work, but are no lon
 * (GhostCoder6969)
 * Nazem Aldroubi (nazem-droubi)
 * Kyan Wai (Pi8765ggy)
+* (janttsu)
 
 ## Toolchain
 * (Balletie) - macOS
