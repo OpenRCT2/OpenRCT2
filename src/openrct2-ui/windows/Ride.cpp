@@ -4026,45 +4026,7 @@ namespace OpenRCT2::Ui::Windows
                 case WIDX_FORCE_BREAKDOWN:
                     if (dropdownIndex == 0)
                     {
-                        Vehicle* vehicle;
-                        switch (ride->breakdownReasonPending)
-                        {
-                            case Breakdown::safetyCutOut:
-                                if (!ride->flags.has(RideFlag::onTrack))
-                                    break;
-                                for (int32_t i = 0; i < ride->numTrains; ++i)
-                                {
-                                    for (vehicle = getGameState().entities.getEntity<Vehicle>(ride->vehicles[i]);
-                                         vehicle != nullptr;
-                                         vehicle = getGameState().entities.getEntity<Vehicle>(vehicle->next_vehicle_on_train))
-                                    {
-                                        vehicle->flags.unset(
-                                            VehicleFlag::carIsBroken, VehicleFlag::stoppedBySafetyCutout,
-                                            VehicleFlag::trainIsBroken);
-                                    }
-                                }
-                                break;
-                            case Breakdown::restraintsStuckClosed:
-                            case Breakdown::restraintsStuckOpen:
-                            case Breakdown::doorsStuckClosed:
-                            case Breakdown::doorsStuckOpen:
-                                vehicle = getGameState().entities.getEntity<Vehicle>(ride->vehicles[ride->brokenTrain]);
-                                if (vehicle != nullptr)
-                                {
-                                    vehicle->flags.unset(VehicleFlag::carIsBroken);
-                                }
-                                break;
-                            case Breakdown::vehicleMalfunction:
-                                vehicle = getGameState().entities.getEntity<Vehicle>(ride->vehicles[ride->brokenTrain]);
-                                if (vehicle != nullptr)
-                                {
-                                    vehicle->flags.unset(VehicleFlag::trainIsBroken);
-                                }
-                                break;
-                            default:
-                                break;
-                        }
-                        ride->flags.unset(RideFlag::breakdownPending, RideFlag::brokenDown);
+                        ride->forceFixBreakdown();
 
                         auto* windowMgr = GetWindowManager();
                         windowMgr->InvalidateByNumber(WindowClass::ride, number);

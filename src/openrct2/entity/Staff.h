@@ -74,6 +74,7 @@ namespace OpenRCT2
         void update();
         void tick128UpdateStaff();
         bool isMechanic() const;
+        bool cancelRepair(const Ride& ride);
         bool isEntertainer() const;
         bool isPatrolAreaSet(const CoordsXY& coords) const;
         bool isLocationInPatrol(const CoordsXY& loc) const;
