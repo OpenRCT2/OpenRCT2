@@ -3,6 +3,7 @@
 - Feature: [#27496] [Plugin] Add `customerHistory` to ride API.
 - Feature: [#27509] [Plugin] Add `isFocused` getter for textbox widgets.
 - Feature: [#27529] [Plugin] Add `itemsSold` to ride API.
+- Feature: [#27600] [Plugin] Add `bonusValue` to ride API.
 - Improved: [#27507] Reduce image fragmentation, making hitting the maximum image limit way less likely in long play sessions.
 - Improved: [#27524] The ‘Custom currency configuration’ window is now themeable, copying the Options window by default.
 - Fix: [#26023] Saving a track design of a ride whose name contains characters not allowed in file names creates an empty file.
