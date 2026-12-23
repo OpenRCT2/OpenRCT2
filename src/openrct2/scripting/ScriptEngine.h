@@ -257,7 +257,7 @@ namespace OpenRCT2::Scripting
         [[nodiscard]] GameActions::Result QueryOrExecuteCustomGameAction(
             const GameActions::CustomAction& action, bool isExecute);
         bool RegisterCustomAction(
-            const std::shared_ptr<Plugin>& plugin, std::string_view action, const JSCallback& query, const JSCallback& execute);
+            std::shared_ptr<Plugin> plugin, std::string action, const JSCallback& query, const JSCallback& execute);
         void RunGameActionHooks(const GameActions::GameAction& action, GameActions::Result& result, bool isExecute);
         [[nodiscard]] std::pair<std::unique_ptr<GameActions::GameAction>, bool> CreateGameAction(
             JSContext* ctx, std::string actionid, JSValue args, std::string sourceName);
