@@ -97,6 +97,7 @@ namespace OpenRCT2::Ui::Windows
     static constexpr ScreenSize kWindowSize = { 420, 130 };
 
     const uint16_t kWindowHeaderWidth = 210;
+    const uint16_t kRowSeparatorPadding = 4;
 
     // clang-format off
     static constexpr auto _themesWidgets = makeWidgets(
@@ -641,10 +642,16 @@ namespace OpenRCT2::Ui::Windows
             if (_selectedTab == WINDOW_THEMES_TAB_SETTINGS || _selectedTab == WINDOW_THEMES_TAB_FEATURES)
                 return {};
 
-            int32_t scrollHeight = GetTotalColoursUpTo(GetColourSchemeTabCount()) * (kButtonSize + 2);
-            int32_t i = scrollHeight - widgets[WIDX_THEMES_LIST].bottom + widgets[WIDX_THEMES_LIST].top + 21;
+            const auto numColourRows = GetColourSchemeTabCount();
+            const auto heightByWindowClass = numColourRows * kRowSeparatorPadding;
+            const auto heightForAllButtons = GetTotalColoursUpTo(numColourRows) * (kButtonSize + 2);
+            const auto scrollHeight = heightByWindowClass + heightForAllButtons;
+            const auto& list = widgets[WIDX_THEMES_LIST];
+
+            int32_t i = scrollHeight - list.bottom + list.top + 21;
             if (i < 0)
                 i = 0;
+
             if (i < scrolls[0].contentOffsetY)
             {
                 scrolls[0].contentOffsetY = i;
@@ -766,9 +773,8 @@ namespace OpenRCT2::Ui::Windows
 
                         int8_t colorOffset = (kButtonSize + 2) * (4 - numColours);
 
-                        auto leftTop = ScreenCoordsXY{ 0, screenCoords.y + kMaxRowHeight - colorOffset + 1 };
-                        auto rightBottom = ScreenCoordsXY{ widgets[WIDX_THEMES_LIST].right,
-                                                           screenCoords.y + kMaxRowHeight - colorOffset + 1 };
+                        auto leftTop = ScreenCoordsXY{ 0, screenCoords.y + kMaxRowHeight - colorOffset + kRowSeparatorPadding };
+                        auto rightBottom = leftTop + ScreenCoordsXY{ widgets[WIDX_THEMES_LIST].right, 0 };
                         auto yPixelOffset = ScreenCoordsXY{ 0, 1 };
 
                         if (colour.flags.has(ColourFlag::translucent))
@@ -818,7 +824,7 @@ namespace OpenRCT2::Ui::Windows
                     }
                 }
 
-                screenCoords.y += (kButtonSize + 2) * numColours;
+                screenCoords.y += (kButtonSize + 2) * numColours + kRowSeparatorPadding * 2;
             }
         }
 
