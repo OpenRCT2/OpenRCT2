@@ -2612,8 +2612,15 @@ namespace OpenRCT2
     {
         if (state == PeepState::answering)
         {
-            removeFromRide();
-            return true;
+            if (subState < 4)
+            {
+                removeFromRide();
+                return true;
+            }
+
+            // Already walking through the exit building, where there is no path to patrol from.
+            nextFlags.unset(PeepNextFlag::isSloped);
+            setState(PeepState::fixing);
         }
 
         if (state != PeepState::fixing)
