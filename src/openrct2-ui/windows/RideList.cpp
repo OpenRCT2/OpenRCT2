@@ -187,6 +187,9 @@ namespace OpenRCT2::Ui::Windows
             bool Visible;
         };
         std::vector<RideListEntry> _rideList;
+        // Ride IDs that were present in the list at the last refresh, used to
+        // detect when the list needs to be rebuilt.
+        std::vector<RideId> _listedRideIds;
 
     public:
         void onOpen() override
@@ -409,7 +412,14 @@ namespace OpenRCT2::Ui::Windows
 
         void onPeriodicUpdate() override
         {
-            SortList();
+            if (ListedRidesChanged())
+            {
+                RefreshList();
+            }
+            else
+            {
+                SortList();
+            }
         }
 
         void onTextInput(WidgetIndex widgetIndex, std::string_view text) override
@@ -941,6 +951,26 @@ namespace OpenRCT2::Ui::Windows
             return String::contains(u8string_view(rideName), _searchFilter, true);
         }
 
+        // Checks whether the set of rides that should be listed has changed since
+        // the last refresh, e.g. because a ride was built or demolished while the
+        // window was open.
+        bool ListedRidesChanged()
+        {
+            const auto& gameState = getGameState();
+            const auto rideClassification = static_cast<RideClassification>(page);
+            std::vector<RideId> currentIds;
+            currentIds.reserve(_listedRideIds.size());
+            for (auto& rideRef : RideManager(gameState))
+            {
+                if (rideRef.getClassification() != rideClassification)
+                    continue;
+                if (rideRef.status == RideStatus::closed && !RideHasAnyTrackElements(rideRef))
+                    continue;
+                currentIds.push_back(rideRef.id);
+            }
+            return currentIds != _listedRideIds;
+        }
+
         void ApplySearchQuery()
         {
             for (auto& entry : _rideList)
@@ -961,6 +991,7 @@ namespace OpenRCT2::Ui::Windows
         void RefreshList()
         {
             _rideList.clear();
+            _listedRideIds.clear();
             const auto& gameState = getGameState();
             for (auto& rideRef : RideManager(gameState))
             {
@@ -987,6 +1018,7 @@ namespace OpenRCT2::Ui::Windows
                 };
 
                 _rideList.push_back(std::move(entry));
+                _listedRideIds.push_back(rideRef.id);
             }
 
             selectedListItem = -1;
