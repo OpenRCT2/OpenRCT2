@@ -4755,7 +4755,7 @@ declare global {
          * E.g. gentle rides, thrill rides, shops etc.
          * Note: Any updates to this field are ignored by OpenRCT2, the category will be derived from the ride type.
          */
-        readonly category: RideResearchCategory;
+        readonly category: RideCategory;
 
         /**
          * The ride type. Each vehicle can have a separate invention for each ride type.
@@ -4778,9 +4778,7 @@ declare global {
         readonly object: number;
     }
 
-    type RideResearchCategory = RideCategory;
-
-    type ResearchCategory = RideResearchCategory | "scenery";
+    type ResearchCategory = RideCategory | "scenery";
 
     type ResearchFundingStage =
         "initial_research" |
