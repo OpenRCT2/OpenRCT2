@@ -84,6 +84,7 @@ namespace OpenRCT2::Ui::Windows
             | FILTER_CUSTOM,
         FILTER_ALL = FILTER_RIDES_ALL | FILTER_SOURCES_ALL | FILTER_SELECTED | FILTER_NONSELECTED,
     };
+    static constexpr uint16_t kUserConfigurableFilters = FILTER_ALL & ~FILTER_RIDES_ALL;
 
     enum
     {
@@ -137,11 +138,11 @@ namespace OpenRCT2::Ui::Windows
         StringId Caption;
         ObjectType mainObjectType;
         uint32_t Image;
-        std::span<ObjectSubTab> subTabs;
+        std::span<const ObjectSubTab> subTabs;
     };
 
     // clang-format off
-    static ObjectSubTab kRideObjectSubTabs[] = {
+    static constexpr ObjectSubTab kRideObjectSubTabs[] = {
         { STR_OBJECT_FILTER_ALL_RIDES_TIP, ObjectType::ride, FILTER_RIDES_ALL,      SPR_G2_INFINITY,                  1, 1 },
         { STR_TRANSPORT_RIDES_TIP,         ObjectType::ride, FILTER_RIDE_TRANSPORT, SPR_TAB_RIDES_TRANSPORT_0,       20, 4 },
         { STR_GENTLE_RIDES_TIP,            ObjectType::ride, FILTER_RIDE_GENTLE,    SPR_TAB_RIDES_GENTLE_0,          32, 8 },
@@ -151,14 +152,14 @@ namespace OpenRCT2::Ui::Windows
         { STR_SHOPS_STALLS_TIP,            ObjectType::ride, FILTER_RIDE_STALL,     SPR_TAB_RIDES_SHOP_0,            28, 4 },
     };
 
-    static ObjectSubTab kSceneryObjectSubTabs[] = {
+    static constexpr ObjectSubTab kSceneryObjectSubTabs[] = {
         { STR_OBJECT_SELECTION_SCENERY_GROUPS,    ObjectType::sceneryGroup,     FILTER_NONE, SPR_TAB_SCENERY_STATUES,    1, 1 },
         { STR_OBJECT_SELECTION_SMALL_SCENERY,     ObjectType::smallScenery,     FILTER_NONE, SPR_TAB_SCENERY_TREES,      1, 1 },
         { STR_OBJECT_SELECTION_LARGE_SCENERY,     ObjectType::largeScenery,     FILTER_NONE, SPR_TAB_SCENERY_URBAN,      1, 1 },
         { STR_OBJECT_SELECTION_WALLS_FENCES,      ObjectType::walls,            FILTER_NONE, SPR_TAB_SCENERY_WALLS,      1, 1 },
     };
 
-    static ObjectSubTab kPathObjectSubTabs[] = {
+    static constexpr ObjectSubTab kPathObjectSubTabs[] = {
         { STR_OBJECT_SELECTION_FOOTPATH_SURFACES, ObjectType::footpathSurface,  FILTER_NONE, SPR_G2_PATH_SURFACE_TAB,    1, 1 },
         { STR_OBJECT_SELECTION_FOOTPATH_RAILINGS, ObjectType::footpathRailings, FILTER_NONE, SPR_G2_PATH_RAILINGS_TAB,   1, 1 },
         { STR_OBJECT_SELECTION_FOOTPATHS,         ObjectType::paths,            FILTER_NONE, SPR_G2_LEGACY_PATH_TAB,     1, 1 },
@@ -166,19 +167,19 @@ namespace OpenRCT2::Ui::Windows
         { STR_OBJECT_SELECTION_PATH_SIGNS,        ObjectType::banners,          FILTER_NONE, SPR_TAB_SCENERY_SIGNAGE,    1, 1 },
     };
 
-    static ObjectSubTab kEntrancesObjectSubTabs[] = {
+    static constexpr ObjectSubTab kEntrancesObjectSubTabs[] = {
         { STR_OBJECT_SELECTION_PARK_ENTRANCE,     ObjectType::parkEntrance,     FILTER_NONE, SPR_TAB_PARK,            1, 1 },
         { STR_OBJECT_SELECTION_STATIONS,          ObjectType::station,          FILTER_NONE, SPR_G2_RIDE_STATION_TAB, 1, 1 },
     };
 
-    static ObjectSubTab kTerrainObjectSubTabs[] = {
+    static constexpr ObjectSubTab kTerrainObjectSubTabs[] = {
         { STR_OBJECT_SELECTION_TERRAIN_SURFACES,  ObjectType::terrainSurface,   FILTER_NONE, SPR_G2_TAB_LAND,         1, 1 },
         { STR_OBJECT_SELECTION_TERRAIN_EDGES,     ObjectType::terrainEdge,      FILTER_NONE, SPR_G2_TERRAIN_EDGE_TAB, 1, 1 },
         { STR_OBJECT_SELECTION_WATER,             ObjectType::water,            FILTER_NONE, SPR_TAB_WATER,           1, 1 },
         { STR_OBJECT_SELECTION_CLIMATE,           ObjectType::climate,          FILTER_NONE, SPR_WEATHER_SUN_CLOUD,   1, 1 },
     };
 
-    static ObjectSubTab kPeepObjectSubTabs[] = {
+    static constexpr ObjectSubTab kPeepObjectSubTabs[] = {
         { STR_OBJECT_SELECTION_PEEP_ANIMATIONS,   ObjectType::peepAnimations,   FILTER_NONE, SPR_G2_PEEP_ANIMATIONS, 1, 1 },
         { STR_OBJECT_SELECTION_PEEP_NAMES,        ObjectType::peepNames,        FILTER_NONE, SPR_TAB_GUESTS_0,       1, 1 },
     };
@@ -416,22 +417,7 @@ namespace OpenRCT2::Ui::Windows
                 case WIDX_SUB_TAB_5:
                 case WIDX_SUB_TAB_6:
                 {
-                    _selectedSubTab = widgetIndex - WIDX_SUB_TAB_0;
-
-                    auto& currentPage = ObjectSelectionPages[selectedTab];
-                    auto& subTabDef = currentPage.subTabs[_selectedSubTab];
-                    _filterFlags &= ~FILTER_RIDES_ALL;
-                    _filterFlags |= subTabDef.flagFilter;
-
-                    Config::Get().interface.objectSelectionFilterFlags = _filterFlags;
-                    Config::Save();
-
-                    VisibleListRefresh();
-
-                    selectedListItem = -1;
-                    scrolls[0].contentOffsetY = 0;
-                    currentFrame = 0;
-                    invalidate();
+                    setSubTab(selectedTab, widgetIndex - WIDX_SUB_TAB_0);
                     break;
                 }
 
@@ -500,7 +486,7 @@ namespace OpenRCT2::Ui::Windows
                     if (widgetIndex >= WIDX_TAB_1
                         && static_cast<size_t>(widgetIndex) < WIDX_TAB_1 + std::size(ObjectSelectionPages))
                     {
-                        setPage(widgetIndex - WIDX_TAB_1);
+                        setSubTab(widgetIndex - WIDX_TAB_1, 0);
                     }
                     break;
             }
@@ -584,7 +570,7 @@ namespace OpenRCT2::Ui::Windows
                     {
                         _filterFlags ^= (1 << dropdownIndex);
                     }
-                    Config::Get().interface.objectSelectionFilterFlags = _filterFlags;
+                    Config::Get().interface.objectSelectionFilterFlags = (_filterFlags & kUserConfigurableFilters);
                     Config::Save();
 
                     scrolls->contentOffsetY = 0;
@@ -1119,12 +1105,23 @@ namespace OpenRCT2::Ui::Windows
 
         void GoToTab(ObjectType objectType)
         {
-            for (auto offset = 0u; offset < std::size(ObjectSelectionPages); offset++)
+            for (size_t pageIndex = 0; pageIndex < std::size(ObjectSelectionPages); pageIndex++)
             {
-                if (ObjectSelectionPages[offset].mainObjectType == objectType)
+                if (ObjectSelectionPages[pageIndex].mainObjectType == objectType)
                 {
-                    setPage(offset);
+                    // We care about the entire page, switch to the first subtab of it
+                    setSubTab(static_cast<int32_t>(pageIndex), 0);
                     return;
+                }
+
+                // Try subtabs
+                for (size_t subTabIndex = 0; subTabIndex < ObjectSelectionPages[pageIndex].subTabs.size(); subTabIndex++)
+                {
+                    if (ObjectSelectionPages[pageIndex].subTabs[subTabIndex].subObjectType == objectType)
+                    {
+                        setSubTab(static_cast<int32_t>(pageIndex), static_cast<int32_t>(subTabIndex));
+                        return;
+                    }
                 }
             }
         }
@@ -1148,18 +1145,25 @@ namespace OpenRCT2::Ui::Windows
             }
         }
 
-        void setPage(int32_t _page)
+        void setSubTab(int32_t _page, int32_t _subTab)
         {
-            // Skip setting page if we're already on this page, unless we're initialising the window
-            if (selectedTab == _page && !widgets.empty())
+            // Skip setting subtab if we're already on it, unless we're initialising the window
+            if (selectedTab == _page && _selectedSubTab == _subTab && !widgets.empty())
                 return;
 
             selectedTab = _page;
-            _selectedSubTab = 0;
-            _filterFlags |= FILTER_RIDES_ALL;
-            selectedListItem = -1;
-            scrolls[0].contentOffsetY = 0;
-            currentFrame = 0;
+            _selectedSubTab = _subTab;
+
+            const auto& currentPage = ObjectSelectionPages[selectedTab];
+            _filterFlags &= ~FILTER_RIDES_ALL;
+            if (_selectedSubTab < currentPage.subTabs.size())
+            {
+                _filterFlags |= currentPage.subTabs[_selectedSubTab].flagFilter;
+            }
+            else
+            {
+                _filterFlags |= FILTER_RIDES_ALL;
+            }
 
             if (_page == EnumValue(ObjectType::ride))
             {
@@ -1173,6 +1177,10 @@ namespace OpenRCT2::Ui::Windows
             }
 
             VisibleListRefresh();
+
+            selectedListItem = -1;
+            scrolls[0].contentOffsetY = 0;
+            currentFrame = 0;
             invalidate();
         }
 
