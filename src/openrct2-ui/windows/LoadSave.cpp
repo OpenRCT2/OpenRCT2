@@ -603,10 +603,13 @@ namespace OpenRCT2::Ui::Windows
 
         void onUpdate() override
         {
-            if (GetCurrentTextBox().window.classification == classification && GetCurrentTextBox().window.number == number)
+            if (const auto* textBox = GetCurrentTextBox(); textBox != nullptr)
             {
-                WindowUpdateTextboxCaret();
-                invalidateWidget(WIDX_FILENAME_TEXTBOX);
+                if (textBox->window.identifies(*this))
+                {
+                    WindowUpdateTextboxCaret();
+                    invalidateWidget(WIDX_FILENAME_TEXTBOX);
+                }
             }
         }
 

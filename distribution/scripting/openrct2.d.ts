@@ -2631,6 +2631,11 @@ declare global {
         readonly highestDropHeight: number;
 
         /**
+         * The "bonus value" of this ride, used for the soft guest cap and the park value calculation.
+         */
+        readonly bonusValue: number;
+
+        /**
         * The current breakdown of the ride.
         */
         readonly breakdown: BreakdownType;
