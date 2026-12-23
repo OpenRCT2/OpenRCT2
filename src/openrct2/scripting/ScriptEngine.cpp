@@ -1421,7 +1421,7 @@ GameActions::Result ScriptEngine::QueryOrExecuteCustomGameAction(const GameActio
     auto res = GameActions::Result();
     res.error = GameActions::Status::unknown;
     res.errorTitle = "Unknown custom action";
-    res.errorMessage = customAction.GetPluginName() + ": " + actionz;
+    res.errorMessage = customAction.GetSourceName() + ": " + actionz;
     return res;
 }
 
@@ -1848,7 +1848,7 @@ void ScriptEngine::RunGameActionHooks(const GameActions::GameAction& action, Gam
 }
 
 std::pair<std::unique_ptr<GameActions::GameAction>, bool> ScriptEngine::CreateGameAction(
-    JSContext* ctx, const std::string& actionid, JSValue args, const std::string& pluginName)
+    JSContext* ctx, std::string actionid, JSValue args, std::string sourceName)
 {
     auto action = CreateGameActionFromActionId(actionid);
     if (action != nullptr)
@@ -1884,7 +1884,8 @@ std::pair<std::unique_ptr<GameActions::GameAction>, bool> ScriptEngine::CreateGa
         JS_FreeValue(ctx, emptyObj);
         JS_FreeValue(ctx, jsonVal);
     }
-    auto customAction = std::make_unique<GameActions::CustomAction>(actionid, json, pluginName);
+    auto customAction = std::make_unique<GameActions::CustomAction>(
+        std::move(actionid), std::move(json), std::move(sourceName));
 
     if (customAction->GetPlayer() == -1 && Network::GetMode() != Network::Mode::none)
     {

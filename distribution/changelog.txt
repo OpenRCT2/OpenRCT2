@@ -8,6 +8,7 @@
 - Fix: [#26023] Saving a track design of a ride whose name contains characters not allowed in file names creates an empty file.
 - Fix: [#27165] Progress window keeps showing the previous stage’s progress count.
 - Fix: [#27575] Track Designs Manager does not allow managing designs for flat rides.
+- Fix: [#27606] Crash when executing invalid custom actions from the interactive terminal.
 
 0.5.8 (2026-12-06)
 ------------------------------------------------------------------------

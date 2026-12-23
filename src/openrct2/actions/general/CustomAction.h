@@ -20,15 +20,15 @@ namespace OpenRCT2::GameActions
     private:
         std::string _id;
         std::string _json;
-        std::string _pluginName;
+        std::string _sourceName;
 
     public:
         CustomAction() = default;
-        CustomAction(const std::string& id, const std::string& json, const std::string& pluginName);
+        CustomAction(std::string id, std::string json, std::string sourceName);
 
         const std::string& GetId() const;
         const std::string& GetJson() const;
-        const std::string& GetPluginName() const;
+        const std::string& GetSourceName() const;
 
         uint16_t GetActionFlags() const override;
 

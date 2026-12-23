@@ -260,7 +260,7 @@ namespace OpenRCT2::Scripting
             const std::shared_ptr<Plugin>& plugin, std::string_view action, const JSCallback& query, const JSCallback& execute);
         void RunGameActionHooks(const GameActions::GameAction& action, GameActions::Result& result, bool isExecute);
         [[nodiscard]] std::pair<std::unique_ptr<GameActions::GameAction>, bool> CreateGameAction(
-            JSContext* ctx, const std::string& actionid, JSValue args, const std::string& pluginName);
+            JSContext* ctx, std::string actionid, JSValue args, std::string sourceName);
         [[nodiscard]] JSValue GameActionResultToJS(
             JSContext* ctx, const GameActions::GameAction& action, const GameActions::Result& result);
 
