@@ -326,10 +326,13 @@ namespace OpenRCT2::Ui::Windows
 
             invalidateWidget(WIDX_TAB_1 + static_cast<int32_t>(_currentTab));
 
-            if (GetCurrentTextBox().window.classification == classification && GetCurrentTextBox().window.number == number)
+            if (const auto* textBox = GetCurrentTextBox(); textBox != nullptr)
             {
-                WindowUpdateTextboxCaret();
-                invalidateWidget(WIDX_FILTER_TEXT_BOX);
+                if (textBox->window.identifies(*this))
+                {
+                    WindowUpdateTextboxCaret();
+                    invalidateWidget(WIDX_FILTER_TEXT_BOX);
+                }
             }
 
             if (_newRideVars.SelectedRide.Type != kRideTypeNull && _newRideVars.SelectedRideCountdown-- == 0)

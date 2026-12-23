@@ -1066,10 +1066,13 @@ namespace OpenRCT2
         if (widgetIndex == kWidgetIndexNull)
             return;
 
-        if (windowClass != GetCurrentTextBox().window.classification || windowNumber != GetCurrentTextBox().window.number
-            || widgetIndex != GetCurrentTextBox().widgetIndex)
+        if (const auto* textBox = GetCurrentTextBox(); textBox != nullptr)
         {
-            WindowCancelTextbox();
+            if (windowClass != textBox->window.classification || windowNumber != textBox->window.number
+                || widgetIndex != textBox->widgetIndex)
+            {
+                WindowCancelTextbox();
+            }
         }
 
         const auto& widget = w->widgets[widgetIndex];

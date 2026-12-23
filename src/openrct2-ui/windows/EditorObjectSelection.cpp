@@ -352,10 +352,13 @@ namespace OpenRCT2::Ui::Windows
 
         void onUpdate() override
         {
-            if (GetCurrentTextBox().window.classification == classification && GetCurrentTextBox().window.number == number)
+            if (const auto* textBox = GetCurrentTextBox(); textBox != nullptr)
             {
-                WindowUpdateTextboxCaret();
-                invalidateWidget(WIDX_FILTER_TEXT_BOX);
+                if (textBox->window.identifies(*this))
+                {
+                    WindowUpdateTextboxCaret();
+                    invalidateWidget(WIDX_FILTER_TEXT_BOX);
+                }
             }
 
             auto& currentPage = ObjectSelectionPages[selectedTab];

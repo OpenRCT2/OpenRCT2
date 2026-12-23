@@ -1016,9 +1016,8 @@ namespace OpenRCT2::Ui
         ScreenCoordsXY topLeft{ w.windowPos + ScreenCoordsXY{ widget.left, widget.top } };
         ScreenCoordsXY bottomRight{ w.windowPos + ScreenCoordsXY{ widget.right, widget.bottom } };
 
-        auto& tbIdent = Windows::GetCurrentTextBox();
-        bool active = w.classification == tbIdent.window.classification && w.number == tbIdent.window.number
-            && widgetIndex == tbIdent.widgetIndex;
+        const auto* tbIdent = Windows::GetCurrentTextBox();
+        const bool active = tbIdent != nullptr && (tbIdent->window.identifies(w) && widgetIndex == tbIdent->widgetIndex);
 
         // Rectangle::fillInset(rt, l, t, r, b, colour, 0x20 | (!active ? 0x40 : 0x00));
         Rectangle::fillInset(

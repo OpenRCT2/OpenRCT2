@@ -68,6 +68,8 @@ namespace OpenRCT2
     {
         WindowClass classification;
         WindowNumber number;
+
+        bool identifies(const WindowBase& window) const;
     };
 
     struct WidgetIdentifier
