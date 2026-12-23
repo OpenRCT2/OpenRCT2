@@ -77,6 +77,7 @@ namespace OpenRCT2::Ui::Windows
         WIDX_THEMES_HEADER_PALETTE,
         WIDX_THEMES_HEADER_TRANSPARENCY,
 
+        WIDX_THEMES_CURRENT_THEME_LABEL,
         WIDX_THEMES_PRESETS,
         WIDX_THEMES_PRESETS_DROPDOWN,
         WIDX_THEMES_DUPLICATE_BUTTON,
@@ -120,11 +121,11 @@ namespace OpenRCT2::Ui::Windows
         makeWidget({215, 46}, {101,                15}, WidgetType::tableHeader,  WindowColour::secondary, STR_THEMES_HEADER_PALETTE                                                     ), // Palette header
         makeWidget({316, 46}, {100,                15}, WidgetType::tableHeader,  WindowColour::secondary, STR_THEMES_HEADER_TRANSPARENCY                                                ), // Transparency header
 
-        makeWidget({125, 60}, {175,                12}, WidgetType::dropdownMenu, WindowColour::secondary                                                                                ), // Preset colour schemes
-        makeWidget({288, 61}, { 11,                10}, WidgetType::button,       WindowColour::secondary, STR_DROPDOWN_GLYPH                                                            ),
-        makeWidget({ 10, 82}, { 91,                12}, WidgetType::button,       WindowColour::secondary, STR_THEMES_ACTION_DUPLICATE,                   STR_THEMES_ACTION_DUPLICATE_TIP), // Duplicate button
-        makeWidget({110, 82}, { 91,                12}, WidgetType::button,       WindowColour::secondary, STR_TRACK_MANAGE_DELETE,                       STR_THEMES_ACTION_DELETE_TIP   ), // Delete button
-        makeWidget({210, 82}, { 91,                12}, WidgetType::button,       WindowColour::secondary, STR_TRACK_MANAGE_RENAME,                       STR_THEMES_ACTION_RENAME_TIP   ), // Rename button
+        makeWidget({10, 60}, {160, kLabelHeight}, WidgetType::label, WindowColour::secondary, STR_THEMES_LABEL_CURRENT_THEME                                                          ), // Current theme label
+        makeDropdownWidgets({175, 60}, {230, kDropdownHeight}, WidgetType::dropdownMenu, WindowColour::secondary, kStringIdNone                                                          ), // Current theme dropdown
+        makeWidget({115, 82}, { 91, kButtonFaceHeight}, WidgetType::button,       WindowColour::secondary, STR_THEMES_ACTION_DUPLICATE,                   STR_THEMES_ACTION_DUPLICATE_TIP), // Duplicate button
+        makeWidget({215, 82}, { 91, kButtonFaceHeight}, WidgetType::button,       WindowColour::secondary, STR_TRACK_MANAGE_DELETE,                       STR_THEMES_ACTION_DELETE_TIP   ), // Delete button
+        makeWidget({315, 82}, { 91, kButtonFaceHeight}, WidgetType::button,       WindowColour::secondary, STR_TRACK_MANAGE_RENAME,                       STR_THEMES_ACTION_RENAME_TIP   ), // Rename button
 
         makeWidget({  0,  0}, {  1,                 1}, WidgetType::colourBtn,    WindowColour::secondary                                                                                ), // colour button mask
         makeWidget({  3, 60}, {314,                44}, WidgetType::scroll,       WindowColour::secondary, SCROLL_VERTICAL                                                               ), // theme/window list
@@ -370,10 +371,20 @@ namespace OpenRCT2::Ui::Windows
             widgets[WIDX_THEMES_DUPLICATE_BUTTON].setVisible(isSettings);
             widgets[WIDX_THEMES_DELETE_BUTTON].setVisible(isSettings);
             widgets[WIDX_THEMES_RENAME_BUTTON].setVisible(isSettings);
+            widgets[WIDX_THEMES_CURRENT_THEME_LABEL].setVisible(isSettings);
             widgets[WIDX_THEMES_PRESETS].setVisible(isSettings);
             widgets[WIDX_THEMES_PRESETS_DROPDOWN].setVisible(isSettings);
 
             widgets[WIDX_THEMES_COLOURBTN_MASK].setHidden();
+
+            if (isSettings)
+            {
+                size_t activeAvailableThemeIndex = ThemeManagerGetAvailableThemeIndex();
+                const utf8* activeThemeName = ThemeManagerGetAvailableThemeName(activeAvailableThemeIndex);
+
+                auto& ddWidget = widgets[WIDX_THEMES_PRESETS];
+                ddWidget.setString(activeThemeName);
+            }
 
             if (isFeatures)
             {
@@ -391,23 +402,6 @@ namespace OpenRCT2::Ui::Windows
             // Widgets
             WindowDrawWidgets(*this, rt);
             WindowThemesDrawTabImages(rt);
-
-            if (_selectedTab == WINDOW_THEMES_TAB_SETTINGS)
-            {
-                drawText(
-                    rt, windowPos + ScreenCoordsXY{ 10, widgets[WIDX_THEMES_PRESETS].top + 1 }, STR_THEMES_LABEL_CURRENT_THEME,
-                    {}, { colours[1] });
-
-                size_t activeAvailableThemeIndex = ThemeManagerGetAvailableThemeIndex();
-                const utf8* activeThemeName = ThemeManagerGetAvailableThemeName(activeAvailableThemeIndex);
-
-                auto screenPos = windowPos
-                    + ScreenCoordsXY{ widgets[WIDX_THEMES_PRESETS].left + 1, widgets[WIDX_THEMES_PRESETS].top };
-                auto newWidth = windowPos.x + widgets[WIDX_THEMES_PRESETS_DROPDOWN].left - widgets[WIDX_THEMES_PRESETS].left
-                    - 4;
-
-                drawTextEllipsised(rt, screenPos, newWidth, activeThemeName, { colours[1] });
-            }
         }
 
         void onMouseDown(WidgetIndex widgetIndex) override
