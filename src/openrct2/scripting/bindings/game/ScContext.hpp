@@ -302,16 +302,36 @@ namespace OpenRCT2::Scripting
             return QueryOrExecuteAction(ctx, action, args, JSCallback(ctx, argv[2]), true);
         }
 
+        static std::string GetCurrentScriptName(JSContext* ctx)
+        {
+            std::string result;
+
+            // Like in js_worker_ctor
+            JSAtom atom = JS_GetScriptOrModuleName(ctx, 1);
+            if (atom != JS_ATOM_NULL)
+            {
+                size_t len = 0;
+                const char* name = JS_AtomToCStringLen(ctx, &len, atom);
+                if (name != nullptr)
+                {
+                    result.assign(name, len);
+                    JS_FreeCString(ctx, name);
+                }
+                JS_FreeAtom(ctx, atom);
+            }
+            return result;
+        }
+
         static JSValue QueryOrExecuteAction(
             JSContext* ctx, const std::string& actionid, JSValue args, const JSCallback& callback, bool isExecute)
         {
             auto& scriptEngine = GetContext()->GetScriptEngine();
+
             auto plugin = scriptEngine.GetExecInfo().GetCurrentPlugin();
-            auto pair = scriptEngine.CreateGameAction(ctx, actionid, args, plugin->GetMetadata().Name);
+            std::string sourceName = plugin ? plugin->GetMetadata().Name : GetCurrentScriptName(ctx);
+            const auto [action, error] = scriptEngine.CreateGameAction(ctx, actionid, args, std::move(sourceName));
 
-            std::unique_ptr<GameActions::GameAction> action = std::move(pair.first);
-
-            if (pair.second)
+            if (error)
                 return JS_ThrowPlainError(ctx, "Invalid action parameters.");
 
             if (action != nullptr)
@@ -319,7 +339,8 @@ namespace OpenRCT2::Scripting
                 if (isExecute)
                 {
                     action->SetCallback(
-                        [plugin, callback](const GameActions::GameAction* act, const GameActions::Result* res) -> void {
+                        [plugin = std::move(plugin),
+                         callback](const GameActions::GameAction* act, const GameActions::Result* res) -> void {
                             HandleGameActionResult(plugin, *act, *res, callback);
                         });
                     GameActions::Execute(action.get(), getGameState());
