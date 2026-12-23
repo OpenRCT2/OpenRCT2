@@ -141,7 +141,7 @@ void InputManager::processAnalogueInput()
     _analogueScroll.x = 0;
     _analogueScroll.y = 0;
 
-    if (!ContextHasFocus())
+    if (!ContextHasFocus() || hasTextInputFocus())
         return;
 
     const int32_t deadzone = Config::Get().general.gamepadDeadzone;
@@ -191,12 +191,6 @@ void InputManager::processAnalogueInput()
             }
         }
     }
-}
-
-void InputManager::updateAnalogueScroll()
-{
-    _viewScroll.x += _analogueScroll.x;
-    _viewScroll.y += _analogueScroll.y;
 }
 
 void InputManager::process()
@@ -253,15 +247,14 @@ void InputManager::handleViewScrolling()
         }
     }
 
-    // Handle keyboard shortcut scrolling with edge-based scrolling (but ignore gamepad input)
-    ScreenCoordsXY keyboardScroll = { _viewScroll.x - _analogueScroll.x, _viewScroll.y - _analogueScroll.y };
-    if (keyboardScroll.x != 0 || keyboardScroll.y != 0)
+    // Handle keyboard shortcut scrolling with edge-based scrolling
+    if (_viewScroll.x != 0 || _viewScroll.y != 0)
     {
         if (mainWindow != nullptr)
         {
             WindowUnfollowSprite(*mainWindow);
         }
-        InputScrollViewport(keyboardScroll);
+        InputScrollViewport(_viewScroll);
     }
 
     // Mouse edge scrolling
@@ -476,8 +469,6 @@ void InputManager::processHoldEvents()
             processViewScrollEvent(ShortcutId::kViewScrollLeft, { -1, 0 });
             processViewScrollEvent(ShortcutId::kViewScrollRight, { 1, 0 });
         }
-
-        updateAnalogueScroll();
     }
 }
 
