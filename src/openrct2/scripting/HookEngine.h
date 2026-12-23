@@ -63,10 +63,9 @@ namespace OpenRCT2::Scripting
         std::shared_ptr<Plugin> Owner;
         JSCallback Function;
 
-        Hook() = default;
-        Hook(uint32_t cookie, const std::shared_ptr<Plugin>& owner, const JSCallback& function)
+        Hook(uint32_t cookie, std::shared_ptr<Plugin> owner, const JSCallback& function)
             : Cookie(cookie)
-            , Owner(owner)
+            , Owner(std::move(owner))
             , Function(function)
         {
         }

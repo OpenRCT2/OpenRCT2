@@ -1264,14 +1264,14 @@ std::future<void> ScriptEngine::Eval(const std::string& s)
 }
 
 void ScriptEngine::ExecutePluginCall(
-    const std::shared_ptr<Plugin>& plugin, const JSValue func, const std::vector<JSValue>& args, bool isGameStateMutable,
+    std::shared_ptr<Plugin> plugin, const JSValue func, const std::vector<JSValue>& args, bool isGameStateMutable,
     bool keepArgsAlive)
 {
-    ExecutePluginCall(plugin, func, JS_UNDEFINED, args, isGameStateMutable, keepArgsAlive);
+    ExecutePluginCall(std::move(plugin), func, JS_UNDEFINED, args, isGameStateMutable, keepArgsAlive);
 }
 
 JSValue ScriptEngine::ExecutePluginCall(
-    const std::shared_ptr<Plugin>& plugin, const JSValue func, const JSValue thisValue, const std::vector<JSValue>& args,
+    std::shared_ptr<Plugin> plugin, const JSValue func, const JSValue thisValue, const std::vector<JSValue>& args,
     bool isGameStateMutable, bool keepArgsAlive, bool keepRetValueAlive)
 {
     JSValue ret = JS_UNDEFINED;
