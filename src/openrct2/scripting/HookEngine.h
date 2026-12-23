@@ -79,6 +79,8 @@ namespace OpenRCT2::Scripting
         HookList() = default;
         HookList(const HookList&) = delete;
         HookList(HookList&& src) = default;
+
+        std::vector<uint32_t> getCookies() const;
     };
 
     class HookEngine
