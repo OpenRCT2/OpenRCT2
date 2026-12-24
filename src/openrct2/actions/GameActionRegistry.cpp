@@ -77,6 +77,7 @@
 #include "scenery/SignSetStyleAction.h"
 #include "scenery/SmallSceneryPlaceAction.h"
 #include "scenery/SmallSceneryRemoveAction.h"
+#include "scenery/SmallSceneryScatterAction.h"
 #include "scenery/SmallScenerySetColourAction.h"
 #include "scenery/WallPlaceAction.h"
 #include "scenery/WallRemoveAction.h"
@@ -184,6 +185,7 @@ namespace OpenRCT2::GameActions
         REGISTER_ACTION(WallRemoveAction);
         REGISTER_ACTION(WallSetColourAction);
         REGISTER_ACTION(SmallSceneryPlaceAction);
+        REGISTER_ACTION(SmallSceneryScatterAction);
         REGISTER_ACTION(SmallSceneryRemoveAction);
         REGISTER_ACTION(SmallScenerySetColourAction);
         REGISTER_ACTION(LargeSceneryPlaceAction);

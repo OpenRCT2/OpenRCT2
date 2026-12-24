@@ -152,6 +152,7 @@
     <ClInclude Include="actions\scenery\SignSetNameAction.h" />
     <ClInclude Include="actions\scenery\SignSetStyleAction.h" />
     <ClInclude Include="actions\scenery\SmallSceneryPlaceAction.h" />
+    <ClInclude Include="actions\scenery\SmallSceneryScatterAction.h" />
     <ClInclude Include="actions\scenery\SmallSceneryRemoveAction.h" />
     <ClInclude Include="actions\scenery\SmallScenerySetColourAction.h" />
     <ClInclude Include="actions\scenery\WallPlaceAction.h" />
@@ -828,6 +829,7 @@
     <ClCompile Include="actions\scenery\SignSetNameAction.cpp" />
     <ClCompile Include="actions\scenery\SignSetStyleAction.cpp" />
     <ClCompile Include="actions\scenery\SmallSceneryPlaceAction.cpp" />
+    <ClCompile Include="actions\scenery\SmallSceneryScatterAction.cpp" />
     <ClCompile Include="actions\scenery\SmallSceneryRemoveAction.cpp" />
     <ClCompile Include="actions\scenery\SmallScenerySetColourAction.cpp" />
     <ClCompile Include="actions\scenery\WallPlaceAction.cpp" />
