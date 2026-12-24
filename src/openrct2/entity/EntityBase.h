@@ -7,6 +7,10 @@ struct CoordsXYZ;
 
 namespace OpenRCT2
 {
+    struct Guest;
+    struct Peep;
+    struct Staff;
+    struct Vehicle;
 
     enum class EntityType : uint8_t
     {
@@ -101,4 +105,28 @@ namespace OpenRCT2
 
         void paint() const;
     };
+
+    template<>
+    inline bool EntityBase::is<Guest>() const
+    {
+        return type == EntityType::guest;
+    }
+
+    template<>
+    inline bool EntityBase::is<Vehicle>() const
+    {
+        return type == EntityType::vehicle;
+    }
+
+    template<>
+    inline bool EntityBase::is<Staff>() const
+    {
+        return type == EntityType::staff;
+    }
+
+    template<>
+    inline bool EntityBase::is<Peep>() const
+    {
+        return type == EntityType::guest || type == EntityType::staff;
+    }
 } // namespace OpenRCT2

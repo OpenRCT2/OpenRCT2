@@ -466,12 +466,6 @@ namespace OpenRCT2
     static void GuestPickRideToGoOn(Guest& guest);
     static Ride* GuestFindBestRideToGoOn(Guest& guest);
 
-    template<>
-    bool EntityBase::is<Guest>() const
-    {
-        return type == EntityType::guest;
-    }
-
     static bool IsValidLocation(const CoordsXYZ& coords)
     {
         if (coords.x != kLocationNull)

@@ -117,12 +117,6 @@ namespace OpenRCT2
         PeepAnimationType::withdrawMoney,
     };
 
-    template<>
-    bool EntityBase::is<Peep>() const
-    {
-        return type == EntityType::guest || type == EntityType::staff;
-    }
-
     uint8_t Peep::getNextDirection() const
     {
         return nextFlags.getDirection();
