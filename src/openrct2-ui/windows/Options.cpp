@@ -818,6 +818,7 @@ namespace OpenRCT2::Ui::Windows
                     break;
                 case WIDX_MINIMIZE_FOCUS_LOSS:
                     Config::Get().general.minimizeFullscreenFocusLoss ^= 1;
+                    applyMinimizeFocusLossSetting();
                     Config::Save();
                     invalidate();
                     break;

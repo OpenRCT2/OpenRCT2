@@ -12,6 +12,7 @@
 #include "../UiStringIds.h"
 #include "Widget.h"
 
+#include <SDL_hints.h>
 #include <SDL_video.h>
 #include <algorithm>
 #include <openrct2-ui/windows/Windows.h>
@@ -316,6 +317,11 @@ namespace OpenRCT2::Ui
     void ApplyScreenSaverLockSetting()
     {
         Config::Get().general.disableScreensaver ? SDL_DisableScreenSaver() : SDL_EnableScreenSaver();
+    }
+
+    void applyMinimizeFocusLossSetting()
+    {
+        SDL_SetHint(SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS, Config::Get().general.minimizeFullscreenFocusLoss ? "1" : "0");
     }
 
     void Window::scrollToViewport()
