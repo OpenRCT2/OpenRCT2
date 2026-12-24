@@ -5386,7 +5386,8 @@ namespace OpenRCT2
 
         const auto currentTicks = getGameState().currentTicks;
 
-        if (isActionInterruptableSafely())
+        // Check the flags first: few guests have them, and looking for a level crossing takes a tile lookup.
+        if (peepFlags.hasAny(PeepFlag::waving, PeepFlag::photo, PeepFlag::painting) && isActionInterruptableSafely())
         {
             PeepActionType NewAction = action;
 

@@ -303,20 +303,15 @@ namespace OpenRCT2
 
     bool Peep::shouldWaitForLevelCrossing() const
     {
-        if (isOnPathBlockedByVehicle())
+        auto curPos = TileCoordsXYZ(getLocation());
+        auto dstPos = TileCoordsXYZ(CoordsXYZ{ getDestination(), nextLoc.z });
+        if (curPos.x == dstPos.x && curPos.y == dstPos.y)
         {
-            // Try to get out of the way
             return false;
         }
 
-        auto curPos = TileCoordsXYZ(getLocation());
-        auto dstPos = TileCoordsXYZ(CoordsXYZ{ getDestination(), nextLoc.z });
-        if ((curPos.x != dstPos.x || curPos.y != dstPos.y) && FootpathIsBlockedByVehicle(dstPos))
-        {
-            return true;
-        }
-
-        return false;
+        // If the current path is blocked as well, try to get out of the way
+        return FootpathIsBlockedByVehicle(dstPos) && !isOnPathBlockedByVehicle();
     }
 
     bool Peep::isOnLevelCrossing() const
