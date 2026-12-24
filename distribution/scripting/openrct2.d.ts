@@ -403,6 +403,7 @@ declare global {
         queryAction(action: "signsetstyle", args: SignSetStyleArgs, callback?: (result: GameActionResult) => void): void;
         queryAction(action: "smallsceneryplace", args: SmallSceneryPlaceArgs, callback?: (result: GameActionResult) => void): void;
         queryAction(action: "smallsceneryremove", args: SmallSceneryRemoveArgs, callback?: (result: GameActionResult) => void): void;
+        queryAction(action: "smallsceneryscatter", args: SmallSceneryScatterArgs, callback?: (result: GameActionResult) => void): void;
         queryAction(action: "smallscenerysetcolour", args: SmallScenerySetColourArgs, callback?: (result: GameActionResult) => void): void;
         queryAction(action: "stafffire", args: StaffFireArgs, callback?: (result: GameActionResult) => void): void;
         queryAction(action: "staffhire", args: StaffHireArgs, callback?: (result: StaffHireNewActionResult) => void): void;
@@ -496,6 +497,7 @@ declare global {
         executeAction(action: "signsetstyle", args: SignSetStyleArgs, callback?: (result: GameActionResult) => void): void;
         executeAction(action: "smallsceneryplace", args: SmallSceneryPlaceArgs, callback?: (result: GameActionResult) => void): void;
         executeAction(action: "smallsceneryremove", args: SmallSceneryRemoveArgs, callback?: (result: GameActionResult) => void): void;
+        executeAction(action: "smallsceneryscatter", args: SmallSceneryScatterArgs, callback?: (result: GameActionResult) => void): void;
         executeAction(action: "smallscenerysetcolour", args: SmallScenerySetColourArgs, callback?: (result: GameActionResult) => void): void;
         executeAction(action: "stafffire", args: StaffFireArgs, callback?: (result: GameActionResult) => void): void;
         executeAction(action: "staffhire", args: StaffHireArgs, callback?: (result: StaffHireNewActionResult) => void): void;
@@ -761,6 +763,7 @@ declare global {
         "signsetstyle" |
         "smallsceneryplace" |
         "smallsceneryremove" |
+        "smallsceneryscatter" |
         "smallscenerysetcolour" |
         "stafffire" |
         "staffhire" |
@@ -1419,6 +1422,22 @@ declare global {
         primaryColour: number;
         secondaryColour: number;
         tertiaryColour: number;
+    }
+
+    interface SmallSceneryScatterArgs extends GameActionArgs {
+        x: number;
+        y: number;
+        z: number;
+        direction: number;
+        object: number;
+        quadrant: number;
+        primaryColour: number;
+        secondaryColour: number;
+        tertiaryColour: number;
+        size: number;
+        density: number;
+        seed: number;
+        searchForHeight: boolean;
     }
 
     interface SmallSceneryRemoveArgs extends GameActionArgs {

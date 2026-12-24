@@ -29,6 +29,7 @@
 #include <openrct2/actions/scenery/LargeScenerySetColourAction.h>
 #include <openrct2/actions/scenery/ScenerySetRestrictedAction.h>
 #include <openrct2/actions/scenery/SmallSceneryPlaceAction.h>
+#include <openrct2/actions/scenery/SmallSceneryScatterAction.h>
 #include <openrct2/actions/scenery/SmallScenerySetColourAction.h>
 #include <openrct2/actions/scenery/WallPlaceAction.h>
 #include <openrct2/actions/scenery/WallRemoveAction.h>
@@ -2917,122 +2918,65 @@ namespace OpenRCT2::Ui::Windows
             if (gridPos.isNull())
                 return;
 
-            int32_t quantity = 1;
-            bool isCluster = gWindowSceneryScatterEnabled
+            auto placeCallback = [](const GameActions::GameAction* ga, const GameActions::Result* result) {
+                if (result->error == GameActions::Status::ok)
+                {
+                    Audio::Play3D(Audio::SoundId::placeItem, result->position);
+                }
+            };
+
+            auto& gameState = getGameState();
+
+            const bool isCluster = gWindowSceneryScatterEnabled
                 && (Network::GetMode() != Network::Mode::client
                     || Network::CanPerformCommand(Network::GetCurrentPlayerGroupIndex(), -2));
-
             if (isCluster)
             {
-                switch (gWindowSceneryScatterDensity)
-                {
-                    case ScatterToolDensity::lowDensity:
-                        quantity = gWindowSceneryScatterSize;
-                        break;
+                auto smallSceneryScatterAction = GameActions::SmallSceneryScatterAction(
+                    { gridPos, gSceneryPlaceZ, gSceneryPlaceRotation }, quadrant, selectedScenery, _sceneryPrimaryColour,
+                    _scenerySecondaryColour, _sceneryTertiaryColour, gWindowSceneryScatterSize, gWindowSceneryScatterDensity,
+                    UtilRand(), gSceneryShiftPressed);
 
-                    case ScatterToolDensity::mediumDensity:
-                        quantity = gWindowSceneryScatterSize * 2;
-                        break;
-
-                    case ScatterToolDensity::highDensity:
-                        quantity = gWindowSceneryScatterSize * 3;
-                        break;
-                }
+                smallSceneryScatterAction.SetCallback(placeCallback);
+                GameActions::Execute(&smallSceneryScatterAction, gameState);
+                return;
             }
 
-            bool forceError = true;
-            for (int32_t q = 0; q < quantity; q++)
+            const int32_t zCoordinate = gSceneryPlaceZ;
+
+            uint8_t zAttemptRange = 1;
+            if (gSceneryPlaceZ != 0 && gSceneryShiftPressed)
             {
-                int32_t zCoordinate = gSceneryPlaceZ;
-                auto* sceneryEntry = ObjectEntryManager::GetObjectEntry<SmallSceneryEntry>(selectedScenery);
-
-                int16_t cur_grid_x = gridPos.x;
-                int16_t cur_grid_y = gridPos.y;
-
-                if (isCluster)
-                {
-                    if (!sceneryEntry->flags.has(SmallSceneryFlag::occupiesFullTile))
-                    {
-                        quadrant = UtilRand() & 3;
-                    }
-
-                    int16_t grid_x_offset = (UtilRand() % gWindowSceneryScatterSize) - (gWindowSceneryScatterSize / 2);
-                    int16_t grid_y_offset = (UtilRand() % gWindowSceneryScatterSize) - (gWindowSceneryScatterSize / 2);
-                    if (gWindowSceneryScatterSize % 2 == 0)
-                    {
-                        grid_x_offset += 1;
-                        grid_y_offset += 1;
-                    }
-                    cur_grid_x += grid_x_offset * kCoordsXYStep;
-                    cur_grid_y += grid_y_offset * kCoordsXYStep;
-
-                    if (!sceneryEntry->flags.has(SmallSceneryFlag::isRotatable))
-                    {
-                        gSceneryPlaceRotation = (gSceneryPlaceRotation + 1) & 3;
-                    }
-                }
-
-                uint8_t zAttemptRange = 1;
-                if (gSceneryPlaceZ != 0 && gSceneryShiftPressed)
-                {
-                    zAttemptRange = 20;
-                }
-
-                auto success = GameActions::Status::unknown;
-                // Try find a valid z coordinate
-                for (; zAttemptRange != 0; zAttemptRange--)
-                {
-                    auto smallSceneryPlaceAction = GameActions::SmallSceneryPlaceAction(
-                        { cur_grid_x, cur_grid_y, gSceneryPlaceZ, gSceneryPlaceRotation }, quadrant, selectedScenery,
-                        _sceneryPrimaryColour, _scenerySecondaryColour, _sceneryTertiaryColour);
-
-                    auto& gameState = getGameState();
-                    auto res = GameActions::Query(&smallSceneryPlaceAction, gameState);
-                    success = res.error;
-                    if (res.error == GameActions::Status::ok)
-                    {
-                        break;
-                    }
-
-                    if (res.error == GameActions::Status::insufficientFunds)
-                    {
-                        break;
-                    }
-                    if (zAttemptRange != 1)
-                    {
-                        gSceneryPlaceZ += 8;
-                    }
-                }
-
-                // Actually place
-                if (success == GameActions::Status::ok || ((q + 1 == quantity) && forceError))
-                {
-                    auto smallSceneryPlaceAction = GameActions::SmallSceneryPlaceAction(
-                        { cur_grid_x, cur_grid_y, gSceneryPlaceZ, gSceneryPlaceRotation }, quadrant, selectedScenery,
-                        _sceneryPrimaryColour, _scenerySecondaryColour, _sceneryTertiaryColour);
-
-                    smallSceneryPlaceAction.SetCallback(
-                        [=](const GameActions::GameAction* ga, const GameActions::Result* result) {
-                            if (result->error == GameActions::Status::ok)
-                            {
-                                Audio::Play3D(Audio::SoundId::placeItem, result->position);
-                            }
-                        });
-
-                    auto& gameState = getGameState();
-                    auto res = GameActions::Execute(&smallSceneryPlaceAction, gameState);
-                    if (res.error == GameActions::Status::ok)
-                    {
-                        forceError = false;
-                    }
-
-                    if (res.error == GameActions::Status::insufficientFunds)
-                    {
-                        break;
-                    }
-                }
-                gSceneryPlaceZ = zCoordinate;
+                zAttemptRange = 20;
             }
+
+            // Try find a valid z coordinate
+            for (; zAttemptRange != 0; zAttemptRange--)
+            {
+                auto smallSceneryPlaceAction = GameActions::SmallSceneryPlaceAction(
+                    { gridPos, gSceneryPlaceZ, gSceneryPlaceRotation }, quadrant, selectedScenery, _sceneryPrimaryColour,
+                    _scenerySecondaryColour, _sceneryTertiaryColour);
+
+                auto res = GameActions::Query(&smallSceneryPlaceAction, gameState);
+                if (res.error == GameActions::Status::ok || res.error == GameActions::Status::insufficientFunds)
+                {
+                    break;
+                }
+
+                if (zAttemptRange != 1)
+                {
+                    gSceneryPlaceZ += kCoordsZStep;
+                }
+            }
+
+            auto smallSceneryPlaceAction = GameActions::SmallSceneryPlaceAction(
+                { gridPos, gSceneryPlaceZ, gSceneryPlaceRotation }, quadrant, selectedScenery, _sceneryPrimaryColour,
+                _scenerySecondaryColour, _sceneryTertiaryColour);
+
+            smallSceneryPlaceAction.SetCallback(placeCallback);
+            GameActions::Execute(&smallSceneryPlaceAction, gameState);
+
+            gSceneryPlaceZ = zCoordinate;
         }
 
         void onToolDownPathItem(WidgetIndex widgetIndex, const ScreenCoordsXY& screenCoords, uint16_t selectedScenery)

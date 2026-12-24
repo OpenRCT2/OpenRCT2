@@ -1,5 +1,6 @@
 0.5.9 (in development)
 ------------------------------------------------------------------------
+- Feature: [#9519] [Plugin] Add `smallsceneryscatter` game action.
 - Feature: [#27496] [Plugin] Add `customerHistory` to ride API.
 - Feature: [#27509] [Plugin] Add `isFocused` getter for textbox widgets.
 - Feature: [#27529] [Plugin] Add `itemsSold` to ride API.
@@ -7,6 +8,7 @@
 - Feature: [#27600] [Plugin] Add `bonusValue` to ride API.
 - Improved: [#27507] Reduce image fragmentation, making hitting the maximum image limit way less likely in long play sessions.
 - Improved: [#27524] The ‘Custom currency configuration’ window is now themeable, copying the Options window by default.
+- Fix: [#9519] The scatter tool is rate limited in multiplayer, placing only one object per click.
 - Fix: [#24546] Crash when opening the scenery window when no scenery objects are available.
 - Fix: [#26023] Saving a track design of a ride whose name contains characters not allowed in file names creates an empty file.
 - Fix: [#26900] Raising land below a very high coaster can sometimes fail with ‘Supports for track above can’t be extended any further!’.
