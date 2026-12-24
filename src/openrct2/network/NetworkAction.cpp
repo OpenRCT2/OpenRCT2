@@ -249,7 +249,9 @@ namespace OpenRCT2::Network
         NetworkAction{
             STR_ACTION_TOGGLE_SCENERY_CLUSTER,
             "PERMISSION_TOGGLE_SCENERY_CLUSTER",
-            {},
+            {
+                GameCommand::scatterSmallScenery,
+            },
         },
         NetworkAction{
             STR_ACTION_PASSWORDLESS_LOGIN,

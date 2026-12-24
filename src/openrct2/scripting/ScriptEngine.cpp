@@ -1739,6 +1739,7 @@ const static EnumMap<GameCommand> ActionNameToType = {
     { "signsetstyle", GameCommand::setSignStyle },
     { "smallsceneryplace", GameCommand::placeScenery },
     { "smallsceneryremove", GameCommand::removeScenery },
+    { "smallsceneryscatter", GameCommand::scatterSmallScenery },
     { "smallscenerysetcolour", GameCommand::setSceneryColour},
     { "stafffire", GameCommand::fireStaffMember },
     { "staffhire", GameCommand::hireNewStaffMember },
