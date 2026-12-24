@@ -1898,6 +1898,10 @@ namespace OpenRCT2
         auto quad = EntityTileList(coords);
         for (auto* otherEnt : quad)
         {
+            // Money effects move by the local view rotation, so counting them would desync multiplayer.
+            if (!otherEnt->is<Peep>() && !otherEnt->is<Litter>())
+                continue;
+
             if (iterations++ >= kMaxIterations)
             {
                 break;
