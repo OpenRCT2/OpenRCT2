@@ -350,16 +350,10 @@ namespace OpenRCT2::PathFinding
         }
 
         loc += TileDirectionDelta[chosenDirection];
-        TileElement* nextTileElement = MapGetFirstElementAt(loc);
-        do
+        for (const auto* nextPathElement : TileElementsView<PathElement>(loc))
         {
-            if (nextTileElement == nullptr)
-                break;
-            if (nextTileElement->isGhost())
+            if (nextPathElement->isGhost())
                 continue;
-            if (nextTileElement->getType() != TileElementType::path)
-                continue;
-            const auto* nextPathElement = nextTileElement->asPath();
             if (!FootpathIsZAndDirectionValid(*nextPathElement, loc.z, chosenDirection))
                 continue;
             if (nextPathElement->isWide())
@@ -369,7 +363,7 @@ namespace OpenRCT2::PathFinding
                 return PathSearchResult::rideQueue;
 
             return PathSearchResult::other;
-        } while (!(nextTileElement++)->isLastForTile());
+        }
 
         return PathSearchResult::failed;
     }
@@ -451,7 +445,7 @@ namespace OpenRCT2::PathFinding
                     const auto* pathElement = tileElement->asPath();
                     if (!FootpathIsZAndDirectionValid(*pathElement, loc.z, chosenDirection))
                         continue;
-                    if (tileElement->asPath()->isWide())
+                    if (pathElement->isWide())
                         return PathSearchResult::wide;
 
                     uint8_t edges = PathGetPermittedEdges(ignoreBanners, pathElement);
@@ -467,9 +461,9 @@ namespace OpenRCT2::PathFinding
                         if (edges != 0)
                             return PathSearchResult::junction;
 
-                        if (tileElement->asPath()->isSloped())
+                        if (pathElement->isSloped())
                         {
-                            if (tileElement->asPath()->getSlopeDirection() == dir)
+                            if (pathElement->getSlopeDirection() == dir)
                             {
                                 loc.z += 2;
                             }
@@ -988,8 +982,9 @@ namespace OpenRCT2::PathFinding
             /* At this point the map element is a non-wide path.*/
 
             /* Get all the permitted_edges of the map element. */
-            Guard::Assert(tileElement->asPath() != nullptr);
-            uint32_t edges = PathGetPermittedEdges(staff != nullptr, tileElement->asPath());
+            auto* pathElement = tileElement->asPath();
+            Guard::Assert(pathElement != nullptr);
+            uint32_t edges = PathGetPermittedEdges(staff != nullptr, pathElement);
 
             LogPathfinding(
                 &peep, "Path element at %d,%d,%d; Steps: %u; Edges (0123):%d%d%d%d; Reverse: %d", loc.x >> 5, loc.y >> 5, loc.z,
@@ -1047,7 +1042,7 @@ namespace OpenRCT2::PathFinding
             {
                 /* Check if this is a thin junction. And perform additional
                  * necessary checks. */
-                isThinJunction = PathIsThinJunction(tileElement->asPath(), loc);
+                isThinJunction = PathIsThinJunction(pathElement, loc);
 
                 if (isThinJunction)
                 {
@@ -1155,7 +1150,7 @@ namespace OpenRCT2::PathFinding
                 uint8_t savedNumJunctions = state.junctionCount;
 
                 uint8_t height = loc.z;
-                if (tileElement->asPath()->isSloped() && tileElement->asPath()->getSlopeDirection() == nextTestEdge)
+                if (pathElement->isSloped() && pathElement->getSlopeDirection() == nextTestEdge)
                 {
                     height += 2;
                 }

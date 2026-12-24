@@ -325,7 +325,7 @@ namespace OpenRCT2
         auto pathElement = MapGetFootpathElement(loc);
         if (pathElement != nullptr)
         {
-            return pathElement->asPath()->isLevelCrossing(loc);
+            return pathElement->isLevelCrossing(loc);
         }
         return false;
     }
