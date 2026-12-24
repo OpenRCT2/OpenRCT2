@@ -1,5 +1,6 @@
 0.5.9 (in development)
 ------------------------------------------------------------------------
+- Feature: [#9519] [Plugin] Add `smallsceneryscatter` game action.
 - Feature: [#27496] [Plugin] Add `customerHistory` to ride API.
 - Feature: [#27509] [Plugin] Add `isFocused` getter for textbox widgets.
 - Feature: [#27529] [Plugin] Add `itemsSold` to ride API.
