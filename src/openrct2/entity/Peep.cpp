@@ -1898,7 +1898,8 @@ namespace OpenRCT2
         auto quad = EntityTileList(coords);
         for (auto* otherEnt : quad)
         {
-            // Money effects move by the local view rotation, so counting them would desync multiplayer.
+            // Only count peep and litter entities towards the iteration limit.
+            // NB: MoneyEffect entities move by the local view rotation, so counting them would desync multiplayer.
             if (!otherEnt->is<Peep>() && !otherEnt->is<Litter>())
                 continue;
 
