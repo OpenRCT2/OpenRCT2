@@ -56,16 +56,10 @@ namespace OpenRCT2
      *
      *  rct2: 0x006DAB90
      */
-    void Vehicle::upstopCheck() const
+    void Vehicle::upstopCheck(const CarEntry& carEntry) const
     {
-        const auto* carEntry = Entry();
-        if (carEntry == nullptr)
-        {
-            return;
-        }
-
         // No up stops (coaster types)
-        if (carEntry->flags.has(CarEntryFlag::hasNoUpstopWheels))
+        if (carEntry.flags.has(CarEntryFlag::hasNoUpstopWheels))
         {
             if (!IsOnCoveredTrack())
             {
@@ -92,7 +86,7 @@ namespace OpenRCT2
                 }
             }
         }
-        else if (carEntry->flags.has(CarEntryFlag::hasNoUpstopWheelsBobsleigh))
+        else if (carEntry.flags.has(CarEntryFlag::hasNoUpstopWheelsBobsleigh))
         {
             // No up stops bobsleigh type
             if (!IsOnCoveredTrack())
@@ -202,24 +196,20 @@ namespace OpenRCT2
      *
      *  rct2: 0x006DAC43
      */
-    void Vehicle::handleBlockBrake()
+    void Vehicle::handleBlockBrake(const Ride& curRide, const CarEntry& carEntry)
     {
-        auto curRide = GetRide();
-        if (curRide == nullptr)
-            return;
-
-        auto carEntry = Entry();
-        if (carEntry == nullptr)
-            return;
-
         // Is chair lift type
-        if (carEntry->flags.has(CarEntryFlag::isChairlift))
+        if (carEntry.flags.has(CarEntryFlag::isChairlift))
         {
-            velocity = _vehicleBreakdown == Breakdown::safetyCutOut ? 0 : curRide->speed << 16;
+            velocity = _vehicleBreakdown == Breakdown::safetyCutOut ? 0 : curRide.speed << 16;
             acceleration = 0;
         }
 
         auto trackType = GetTrackType();
+        if (!trackTypeCanBeBlockStart(trackType))
+        {
+            return;
+        }
 
         TrackElement* trackElement = MapGetTrackElementAtOfType(TrackLocation, trackType);
         if (trackElement == nullptr)
@@ -227,26 +217,27 @@ namespace OpenRCT2
             return;
         }
 
+        // New track types also have to be added to trackTypeCanBeBlockStart().
         switch (trackType)
         {
             case TrackElemType::blockBrakes:
                 // Check if this brake is the start of a cable lift
-                if (curRide->flags.has(RideFlag::cableLift))
+                if (curRide.flags.has(RideFlag::cableLift))
                 {
                     CoordsXYE track;
                     int32_t zUnused;
                     int32_t direction;
                     if (trackBlockGetNextFromZero(
-                            TrackLocation, *curRide, GetTrackDirection(), &track, &zUnused, &direction, false)
+                            TrackLocation, curRide, GetTrackDirection(), &track, &zUnused, &direction, false)
                         && track.element != nullptr && track.element->asTrack()->hasCableLift())
                     {
-                        applyCableLiftBlockBrake(curRide->isBlockSectioned() && trackElement->asTrack()->isBrakeClosed());
+                        applyCableLiftBlockBrake(curRide.isBlockSectioned() && trackElement->asTrack()->isBrakeClosed());
                         break;
                     }
                 }
                 [[fallthrough]];
             case TrackElemType::diagBlockBrakes:
-                if (curRide->isBlockSectioned() && trackElement->asTrack()->isBrakeClosed())
+                if (curRide.isBlockSectioned() && trackElement->asTrack()->isBrakeClosed())
                     applyStopBlockBrake();
                 else
                     applyNonstopBlockBrake();
@@ -262,7 +253,7 @@ namespace OpenRCT2
             case TrackElemType::cableLiftHill:
             case TrackElemType::diagUp25ToFlat:
             case TrackElemType::diagUp60ToFlat:
-                if (curRide->isBlockSectioned())
+                if (curRide.isBlockSectioned())
                 {
                     if (trackType == TrackElemType::cableLiftHill || trackElement->asTrack()->hasChain())
                     {
@@ -419,8 +410,6 @@ namespace OpenRCT2
      */
     void Vehicle::findStationStopPoint()
     {
-        const auto* carEntry = Entry();
-
         acceleration /= _vehicleSubpositionsMoved;
         if (TrackSubposition == VehicleTrackSubposition::chairliftGoingBack)
         {
@@ -487,6 +476,7 @@ namespace OpenRCT2
         }
         else
         {
+            const auto* carEntry = Entry();
             uint16_t cx = 17;
             if (carEntry->flags.has(CarEntryFlag::isChairlift))
             {
@@ -1480,8 +1470,8 @@ namespace OpenRCT2
         _vehicleMotionTrackFlags = 0;
         _vehicleStationIndex = StationIndex::GetNull();
 
-        upstopCheck();
-        handleBlockBrake();
+        upstopCheck(*carEntry);
+        handleBlockBrake(*curRide, *carEntry);
         updateVelocity();
 
         Vehicle* vehicle = this;
