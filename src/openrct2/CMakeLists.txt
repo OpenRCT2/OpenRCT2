@@ -42,6 +42,22 @@ if (APPLE)
     target_link_platform_libraries(libopenrct2)
 endif ()
 set_target_properties(libopenrct2 PROPERTIES PREFIX "")
+if (NOT EMSCRIPTEN)
+    ipo_set_target_properties(libopenrct2)
+endif ()
+if (IPO_BUILD_ENABLED AND CMAKE_COMPILER_IS_GNUCXX)
+    # Inlining across source files leads to false positives for these.
+    set(IPO_WARNING_FLAGS -Wno-error=maybe-uninitialized -Wno-error=stringop-overflow -Wno-error=free-nonheap-object)
+    get_target_property(LIBOPENRCT2_TYPE libopenrct2 TYPE)
+    if (LIBOPENRCT2_TYPE STREQUAL "SHARED_LIBRARY")
+        # Without this, GCC does not inline functions that a shared library exports.
+        target_compile_options(libopenrct2 PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-fno-semantic-interposition>)
+        target_link_options(libopenrct2 PRIVATE ${IPO_WARNING_FLAGS})
+    else ()
+        # A static library is only optimised when linking the executables.
+        target_link_options(libopenrct2 INTERFACE ${IPO_WARNING_FLAGS})
+    endif ()
+endif ()
 SET_CHECK_CXX_FLAGS(libopenrct2)
 
 if (NOT DISABLE_NETWORK OR NOT DISABLE_HTTP)
