@@ -15,6 +15,7 @@
     #include "../management/Finance.h"
     #include "HookEngine.h"
     #include "Plugin.h"
+    #include "ScriptUtil.hpp"
 
     #include <future>
     #include <memory>
@@ -132,8 +133,8 @@ namespace OpenRCT2::Scripting
         uint32_t _lastHotReloadCheckTick{};
         HookEngine _hookEngine;
         ScriptExecutionInfo _execInfo;
-        JSValue _sharedStorage = JS_UNDEFINED;
-        JSValue _parkStorage = JS_UNDEFINED;
+        JSScopedValue _sharedStorage;
+        JSScopedValue _parkStorage;
 
         uint32_t _lastIntervalTimestamp{};
         std::map<IntervalHandle, ScriptInterval> _intervals;
@@ -188,13 +189,13 @@ namespace OpenRCT2::Scripting
         {
             return _execInfo;
         }
-        JSValue GetSharedStorage()
+        JSValue GetSharedStorage() const
         {
-            return _sharedStorage;
+            return _sharedStorage.get();
         }
-        JSValue GetParkStorage()
+        JSValue GetParkStorage() const
         {
-            return _parkStorage;
+            return _parkStorage.get();
         }
         std::vector<std::shared_ptr<Plugin>>& GetPlugins()
         {

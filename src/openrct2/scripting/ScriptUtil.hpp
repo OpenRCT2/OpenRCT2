@@ -18,6 +18,8 @@
     #include <optional>
     #include <quickjs.h>
     #include <string>
+    #include <string_view>
+    #include <utility>
 
 namespace OpenRCT2::Scripting
 {
@@ -26,7 +28,7 @@ namespace OpenRCT2::Scripting
         JSContext* context = nullptr;
         JSValue callback = JS_UNDEFINED;
 
-        JSCallback() {};
+        JSCallback() = default;
 
         JSCallback(JSContext* ctx, JSValue func)
             : context(ctx)
@@ -92,6 +94,85 @@ namespace OpenRCT2::Scripting
                 JS_FreeValue(context, callback);
             }
         }
+    };
+
+    // RAII wrapper around JSValue, working like std::unique_ptr. Adopts ownership of the variable, unless released.
+    class JSScopedValue
+    {
+    public:
+        JSScopedValue() = default;
+
+        explicit JSScopedValue(JSRuntime* runtime, JSValue value = JS_UNDEFINED)
+            : _runtime(runtime)
+            , _value(value)
+        {
+        }
+
+        explicit JSScopedValue(JSContext* context, JSValue value = JS_UNDEFINED)
+            : JSScopedValue(JS_GetRuntime(context), value)
+        {
+        }
+
+        ~JSScopedValue()
+        {
+            if (_runtime)
+            {
+                JS_FreeValueRT(_runtime, _value);
+            }
+        }
+
+        JSScopedValue(const JSScopedValue&) = delete;
+        JSScopedValue& operator=(const JSScopedValue&) = delete;
+
+        JSScopedValue(JSScopedValue&& other) noexcept
+            : _runtime(other._runtime)
+            , _value(std::exchange(other._value, JS_UNDEFINED))
+        {
+        }
+
+        JSScopedValue& operator=(JSScopedValue&& other) noexcept
+        {
+            if (this != &other)
+            {
+                reset();
+                _runtime = other._runtime;
+                _value = std::exchange(other._value, JS_UNDEFINED);
+            }
+            return *this;
+        }
+
+        JSValueConst get() const
+        {
+            return _value;
+        }
+
+        JSValue release()
+        {
+            return std::exchange(_value, JS_UNDEFINED);
+        }
+
+        void reset(JSValue value = JS_UNDEFINED)
+        {
+            if (_runtime)
+            {
+                JS_FreeValueRT(_runtime, _value);
+            }
+            _value = value;
+        }
+
+        void reset(JSRuntime* runtime, JSValue value = JS_UNDEFINED)
+        {
+            if (_runtime)
+            {
+                JS_FreeValueRT(_runtime, _value);
+            }
+            _runtime = runtime;
+            _value = value;
+        }
+
+    private:
+        JSRuntime* _runtime = nullptr;
+        JSValue _value = JS_UNDEFINED;
     };
 
     inline JSCallback JSToCallback(JSContext* ctx, JSValue obj, const char* name)

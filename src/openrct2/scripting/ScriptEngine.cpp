@@ -181,9 +181,8 @@ private:
         else if (arrayLen == 1)
         {
             _ss << "[ ";
-            JSValue prop = JS_GetPropertyInt64(_context, val, 0);
-            Stringify(prop, false, nestLevel + 1);
-            JS_FreeValue(_context, prop);
+            JSScopedValue prop(_context, JS_GetPropertyInt64(_context, val, 0));
+            Stringify(prop.get(), false, nestLevel + 1);
             _ss << " ]";
         }
         else
@@ -216,9 +215,8 @@ private:
                     break;
                 }
 
-                JSValue prop = JS_GetPropertyInt64(_context, val, i);
-                Stringify(prop, false, nestLevel + 1);
-                JS_FreeValue(_context, prop);
+                JSScopedValue prop(_context, JS_GetPropertyInt64(_context, val, i));
+                Stringify(prop.get(), false, nestLevel + 1);
             }
             _ss << " ]";
             PopIndent(2);
@@ -235,27 +233,25 @@ private:
 
         // To correctly get all properties of an object, we must walk up the stack of prototypes until we get to the Object
         // prototype. This is because JS_GetOwnPropertyNames only returns the "own" properties, not inherited ones.
-        JSValue blankValue = JS_NewObject(_context);
-        JSValue objProto = JS_GetPrototype(_context, blankValue);
-        JS_FreeValue(_context, blankValue);
-        JSValue propsObj = JS_DupValue(_context, val);
+        JSScopedValue blankValue(_context, JS_NewObject(_context));
+        JSScopedValue objProto(_context, JS_GetPrototype(_context, blankValue.get()));
+
+        JSScopedValue propsObj(_context, JS_DupValue(_context, val));
         while (true)
         {
-            JSValue nextPropsObj = JS_GetPrototype(_context, propsObj);
-            if (JS_IsNull(nextPropsObj))
+            JSScopedValue nextPropsObj(_context, JS_GetPrototype(_context, propsObj.get()));
+            if (JS_IsNull(nextPropsObj.get()))
             {
                 // The prototype of the Object prototype is null.
-                JS_FreeValue(_context, nextPropsObj);
                 break;
             }
 
             JSPropertyEnum* props;
             uint32_t propsLen;
             if (JS_GetOwnPropertyNames(
-                    _context, &props, &propsLen, propsObj, JS_GPN_STRING_MASK | JS_GPN_SYMBOL_MASK | JS_GPN_PRIVATE_MASK)
+                    _context, &props, &propsLen, propsObj.get(), JS_GPN_STRING_MASK | JS_GPN_SYMBOL_MASK | JS_GPN_PRIVATE_MASK)
                 == -1)
             {
-                JS_FreeValue(_context, nextPropsObj);
                 break;
             }
             propsVec.reserve(propsLen);
@@ -266,11 +262,8 @@ private:
             }
             JS_FreePropertyEnum(_context, props, propsLen);
 
-            JS_FreeValue(_context, propsObj);
-            propsObj = nextPropsObj;
+            propsObj = std::move(nextPropsObj);
         }
-        JS_FreeValue(_context, propsObj);
-        JS_FreeValue(_context, objProto);
 
         if (propsVec.size() == 0)
         {
@@ -292,9 +285,8 @@ private:
                 _ss << "?: ";
             }
 
-            JSValue prop = JS_GetProperty(_context, val, propsVec[0]);
-            Stringify(prop, true, nestLevel + 1);
-            JS_FreeValue(_context, prop);
+            JSScopedValue prop(_context, JS_GetProperty(_context, val, propsVec[0]));
+            Stringify(prop.get(), true, nestLevel + 1);
 
             _ss << " }";
         }
@@ -328,9 +320,8 @@ private:
                     _ss << "?: ";
                 }
 
-                JSValue prop = JS_GetProperty(_context, val, propsVec[i]);
-                Stringify(prop, true, nestLevel + 1);
-                JS_FreeValue(_context, prop);
+                JSScopedValue prop(_context, JS_GetProperty(_context, val, propsVec[i]));
+                Stringify(prop.get(), true, nestLevel + 1);
             }
 
             PopIndent(2);
@@ -425,10 +416,10 @@ private:
         {
             _ss << "[error]";
         }
-        JSValue stackVal = JS_GetPropertyStr(_context, val, "stack");
-        if (!JS_IsUndefined(stackVal))
+        JSScopedValue stackVal(_context, JS_GetPropertyStr(_context, val, "stack"));
+        if (!JS_IsUndefined(stackVal.get()))
         {
-            const char* stackStr = JS_ToCString(_context, stackVal);
+            const char* stackStr = JS_ToCString(_context, stackVal.get());
             if (stackStr)
             {
                 LineFeed();
@@ -444,7 +435,6 @@ private:
                 _ss << "[no stack trace]";
             }
         }
-        JS_FreeValue(_context, stackVal);
     }
 
     // Taken from http://en.cppreference.com/w/cpp/types/numeric_limits/epsilon
@@ -484,6 +474,9 @@ void ScriptEngine::Initialise()
         _runtime = JS_NewRuntime();
         if (!_runtime)
             throw std::runtime_error("QuickJS: cannot allocate JS runtime\n");
+
+        _sharedStorage.reset(_runtime);
+        _parkStorage.reset(_runtime);
 
     #ifndef NDEBUG
         // Dump JS engine memory leaks
@@ -699,30 +692,31 @@ JSContext* ScriptEngine::CreateContext() const
 
 void ScriptEngine::InitialiseContext(JSContext* ctx) const
 {
-    JSValue glb = JS_GetGlobalObject(ctx);
-    JS_SetPropertyStr(ctx, glb, "cheats", gScCheats.New(ctx));
-    JS_SetPropertyStr(ctx, glb, "climate", gScWeather.New(ctx));
-    JS_SetPropertyStr(ctx, glb, "console", gScConsole.New(ctx, _console));
-    JS_SetPropertyStr(ctx, glb, "context", gScContext.New(ctx));
-    JS_SetPropertyStr(ctx, glb, "date", gScDate.New(ctx));
-    JS_SetPropertyStr(ctx, glb, "map", gScMap.New(ctx));
-    JS_SetPropertyStr(ctx, glb, "network", gScNetwork.New(ctx));
-    JS_SetPropertyStr(ctx, glb, "park", gScPark.New(ctx));
-    JS_SetPropertyStr(ctx, glb, "pluginManager", gScPlugin.New(ctx));
-    JS_SetPropertyStr(ctx, glb, "profiler", gScProfiler.New(ctx));
-    JS_SetPropertyStr(ctx, glb, "scenario", gScScenario.New(ctx));
-    JS_SetPropertyStr(ctx, glb, "objectManager", gScObjectManager.New(ctx));
-    JS_FreeValue(ctx, glb);
+    JSScopedValue glb(ctx, JS_GetGlobalObject(ctx));
+    JS_SetPropertyStr(ctx, glb.get(), "cheats", gScCheats.New(ctx));
+    JS_SetPropertyStr(ctx, glb.get(), "climate", gScWeather.New(ctx));
+    JS_SetPropertyStr(ctx, glb.get(), "console", gScConsole.New(ctx, _console));
+    JS_SetPropertyStr(ctx, glb.get(), "context", gScContext.New(ctx));
+    JS_SetPropertyStr(ctx, glb.get(), "date", gScDate.New(ctx));
+    JS_SetPropertyStr(ctx, glb.get(), "map", gScMap.New(ctx));
+    JS_SetPropertyStr(ctx, glb.get(), "network", gScNetwork.New(ctx));
+    JS_SetPropertyStr(ctx, glb.get(), "park", gScPark.New(ctx));
+    JS_SetPropertyStr(ctx, glb.get(), "pluginManager", gScPlugin.New(ctx));
+    JS_SetPropertyStr(ctx, glb.get(), "profiler", gScProfiler.New(ctx));
+    JS_SetPropertyStr(ctx, glb.get(), "scenario", gScScenario.New(ctx));
+    JS_SetPropertyStr(ctx, glb.get(), "objectManager", gScObjectManager.New(ctx));
 
     RegisterConstants(ctx);
 }
 
 ScriptEngine::~ScriptEngine()
 {
+    // Clearing the runtime pointer too
+    _sharedStorage.reset(nullptr);
+    _parkStorage.reset(nullptr);
+
     if (_replContext)
     {
-        JS_FreeValue(_replContext, _sharedStorage);
-        JS_FreeValue(_replContext, _parkStorage);
         JS_FreeContext(_replContext);
         _replContext = nullptr;
     }
@@ -1228,23 +1222,20 @@ void ScriptEngine::ProcessREPL()
 {
     while (!_evalQueue.empty())
     {
-        auto item = std::move(_evalQueue.front());
+        auto [promise, command] = std::move(_evalQueue.front());
         _evalQueue.pop();
-        auto promise = std::move(std::get<0>(item));
-        auto command = std::move(std::get<1>(item));
 
-        JSValue res = JS_Eval(_replContext, command.c_str(), command.length(), "<repl>", JS_EVAL_TYPE_GLOBAL);
-        if (JS_IsException(res))
+        JSScopedValue res(
+            _replContext, JS_Eval(_replContext, command.c_str(), command.length(), "<repl>", JS_EVAL_TYPE_GLOBAL));
+        if (JS_IsException(res.get()))
         {
-            JSValue exceptionVal = JS_GetException(_replContext);
-            _console.WriteLineError(Stringify(_replContext, exceptionVal));
-            JS_FreeValue(_replContext, exceptionVal);
+            JSScopedValue exceptionVal(_replContext, JS_GetException(_replContext));
+            _console.WriteLineError(Stringify(_replContext, exceptionVal.get()));
         }
-        else if (!JS_IsUndefined(res))
+        else if (!JS_IsUndefined(res.get()))
         {
-            _console.WriteLine(Stringify(_replContext, res));
+            _console.WriteLine(Stringify(_replContext, res.get()));
         }
-        JS_FreeValue(_replContext, res);
 
         // Signal the promise so caller can continue
         promise.set_value();
@@ -1279,17 +1270,14 @@ JSValue ScriptEngine::ExecutePluginCall(
         ScriptExecutionInfo::PluginScope scope(_execInfo, plugin, isGameStateMutable);
 
         // The call can free itself (by closing windows/clearing timers etc.) so we need to dup the values to keep them alive
-        JS_DupValue(ctx, thisValue);
-        JS_DupValue(ctx, func);
-        ret = JS_Call(ctx, func, thisValue, static_cast<int>(args.size()), const_cast<JSValue*>(args.data()));
-        JS_FreeValue(ctx, thisValue);
-        JS_FreeValue(ctx, func);
+        JSScopedValue thisDup(ctx, JS_DupValue(ctx, thisValue));
+        JSScopedValue funcDup(ctx, JS_DupValue(ctx, func));
+        ret = JS_Call(ctx, funcDup.get(), thisDup.get(), static_cast<int>(args.size()), const_cast<JSValue*>(args.data()));
 
         if (JS_IsException(ret))
         {
-            JSValue exceptionVal = JS_GetException(ctx);
-            _console.WriteLineError(Stringify(ctx, exceptionVal));
-            JS_FreeValue(ctx, exceptionVal);
+            JSScopedValue exceptionVal(ctx, JS_GetException(ctx));
+            _console.WriteLineError(Stringify(ctx, exceptionVal.get()));
         }
         if (!keepRetValueAlive)
         {
@@ -1371,14 +1359,12 @@ GameActions::Result ScriptEngine::QueryOrExecuteCustomGameAction(const GameActio
         auto jsArgs = JS_ParseJSON(ctx, argsz.c_str(), argsz.size(), customActionInfo.Name.c_str());
         if (JS_IsException(jsArgs))
         {
-            JSValue exceptionVal = JS_GetException(ctx);
+            JSScopedValue exceptionVal(ctx, JS_GetException(ctx));
 
             auto res = GameActions::Result();
             res.error = GameActions::Status::invalidParameters;
             res.errorTitle = "Invalid JSON";
-            res.errorMessage = Stringify(ctx, exceptionVal);
-
-            JS_FreeValue(ctx, exceptionVal);
+            res.errorMessage = Stringify(ctx, exceptionVal.get());
             return res;
         }
 
@@ -1401,21 +1387,19 @@ GameActions::Result ScriptEngine::QueryOrExecuteCustomGameAction(const GameActio
         }
 
         // Ready to call plugin handler
-        JSValue jsResult;
+        JSScopedValue jsResult(ctx);
         if (!isExecute)
         {
-            jsResult = ExecutePluginCall(
-                owner, customActionInfo.Query.callback, JS_UNDEFINED, pluginCallArgs, false, false, true);
+            jsResult.reset(
+                ExecutePluginCall(owner, customActionInfo.Query.callback, JS_UNDEFINED, pluginCallArgs, false, false, true));
         }
         else
         {
-            jsResult = ExecutePluginCall(
-                owner, customActionInfo.Execute.callback, JS_UNDEFINED, pluginCallArgs, true, false, true);
+            jsResult.reset(
+                ExecutePluginCall(owner, customActionInfo.Execute.callback, JS_UNDEFINED, pluginCallArgs, true, false, true));
         }
 
-        GameActions::Result res = JSToGameActionResult(ctx, jsResult);
-        JS_FreeValue(ctx, jsResult);
-        return res;
+        return JSToGameActionResult(ctx, jsResult.get());
     }
 
     auto res = GameActions::Result();
@@ -1783,23 +1767,23 @@ void ScriptEngine::RunGameActionHooks(const GameActions::GameAction& action, Gam
     if (_hookEngine.HasSubscriptions(hookType))
     {
         JSContext* ctx = _replContext;
-        JSValue obj = JS_NewObject(ctx);
+        JSScopedValue obj(ctx, JS_NewObject(ctx));
 
         auto actionId = action.GetType();
         if (action.GetType() == GameCommand::custom)
         {
             auto customAction = static_cast<const GameActions::CustomAction&>(action);
-            JS_SetPropertyStr(ctx, obj, "action", JSFromStdString(ctx, customAction.GetId()));
+            JS_SetPropertyStr(ctx, obj.get(), "action", JSFromStdString(ctx, customAction.GetId()));
 
             JSValue jsArgs = JS_ParseJSON(
                 ctx, customAction.GetJson().c_str(), customAction.GetJson().length(), customAction.GetName());
             if (!JS_IsException(jsArgs))
             {
-                JS_SetPropertyStr(ctx, obj, "args", jsArgs);
+                JS_SetPropertyStr(ctx, obj.get(), "args", jsArgs);
             }
             else
             {
-                JS_SetPropertyStr(ctx, obj, "args", JS_NewObject(ctx));
+                JS_SetPropertyStr(ctx, obj.get(), "args", JS_NewObject(ctx));
             }
         }
         else
@@ -1807,42 +1791,40 @@ void ScriptEngine::RunGameActionHooks(const GameActions::GameAction& action, Gam
             auto actionName = getActionName(actionId);
             if (!actionName.empty())
             {
-                JS_SetPropertyStr(ctx, obj, "action", JSFromStdString(ctx, actionName));
+                JS_SetPropertyStr(ctx, obj.get(), "action", JSFromStdString(ctx, actionName));
             }
 
             JSValue args = JS_NewObject(ctx);
             JSFromGameActionParameterVisitor visitor(ctx, args);
             const_cast<GameActions::GameAction&>(action).AcceptParameters(visitor);
             const_cast<GameActions::GameAction&>(action).AcceptFlags(visitor);
-            JS_SetPropertyStr(ctx, obj, "args", args);
+            JS_SetPropertyStr(ctx, obj.get(), "args", args);
         }
 
-        JS_SetPropertyStr(ctx, obj, "player", JS_NewInt32(ctx, action.GetPlayer()));
-        JS_SetPropertyStr(ctx, obj, "type", JS_NewInt32(ctx, EnumValue(actionId)));
+        JS_SetPropertyStr(ctx, obj.get(), "player", JS_NewInt32(ctx, action.GetPlayer()));
+        JS_SetPropertyStr(ctx, obj.get(), "type", JS_NewInt32(ctx, EnumValue(actionId)));
 
         auto flags = action.GetActionFlags();
-        JS_SetPropertyStr(ctx, obj, "isClientOnly", JS_NewBool(ctx, (flags & GameActions::Flags::ClientOnly) != 0));
+        JS_SetPropertyStr(ctx, obj.get(), "isClientOnly", JS_NewBool(ctx, (flags & GameActions::Flags::ClientOnly) != 0));
 
-        JS_SetPropertyStr(ctx, obj, "result", GameActionResultToJS(ctx, action, result));
+        JS_SetPropertyStr(ctx, obj.get(), "result", GameActionResultToJS(ctx, action, result));
 
-        _hookEngine.Call(hookType, obj, false, true);
+        _hookEngine.Call(hookType, obj.get(), false, true);
 
         if (!isExecute)
         {
-            JSValue jsResult = JS_GetPropertyStr(ctx, obj, "result");
-            if (JS_IsObject(jsResult))
+            JSScopedValue jsResult(ctx, JS_GetPropertyStr(ctx, obj.get(), "result"));
+            if (JS_IsObject(jsResult.get()))
             {
-                int32_t error = AsOrDefault(ctx, jsResult, "error", int32_t());
+                int32_t error = AsOrDefault(ctx, jsResult.get(), "error", int32_t());
                 if (error != 0)
                 {
                     result.error = static_cast<GameActions::Status>(error);
-                    result.errorTitle = AsOrDefault(ctx, jsResult, "errorTitle", "");
-                    result.errorMessage = AsOrDefault(ctx, jsResult, "errorMessage", "");
+                    result.errorTitle = AsOrDefault(ctx, jsResult.get(), "errorTitle", "");
+                    result.errorMessage = AsOrDefault(ctx, jsResult.get(), "errorMessage", "");
                 }
             }
-            JS_FreeValue(ctx, jsResult);
         }
-        JS_FreeValue(ctx, obj);
     }
 }
 
@@ -1855,12 +1837,11 @@ std::pair<std::unique_ptr<GameActions::GameAction>, bool> ScriptEngine::CreateGa
         JSToGameActionParameterVisitor visitor(ctx, args);
         action->AcceptParameters(visitor);
 
-        JSValue flags = JS_GetPropertyStr(ctx, args, "flags");
-        if (JS_IsNumber(flags))
+        JSScopedValue flags(ctx, JS_GetPropertyStr(ctx, args, "flags"));
+        if (JS_IsNumber(flags.get()))
         {
             action->AcceptFlags(visitor);
         }
-        JS_FreeValue(ctx, flags);
         return { std::move(action), visitor.GetErrorFlag() };
     }
 
@@ -1868,12 +1849,11 @@ std::pair<std::unique_ptr<GameActions::GameAction>, bool> ScriptEngine::CreateGa
     std::string json = "{}";
     if (JS_IsObject(args))
     {
-        JSValue jsonVal = JS_JSONStringify(ctx, args, JS_UNDEFINED, JS_UNDEFINED);
-        if (JS_IsString(jsonVal))
+        JSScopedValue jsonVal(ctx, JS_JSONStringify(ctx, args, JS_UNDEFINED, JS_UNDEFINED));
+        if (JS_IsString(jsonVal.get()))
         {
-            json = JSToStdString(ctx, jsonVal);
+            json = JSToStdString(ctx, jsonVal.get());
         }
-        JS_FreeValue(ctx, jsonVal);
     }
     auto customAction = std::make_unique<GameActions::CustomAction>(
         std::move(actionid), std::move(json), std::move(sourceName));
@@ -1889,8 +1869,7 @@ void ScriptEngine::InitSharedStorage()
 {
     if (_replContext)
     {
-        JS_FreeValue(_replContext, _sharedStorage);
-        _sharedStorage = JS_NewObject(_replContext);
+        _sharedStorage.reset(JS_NewObject(_replContext));
     }
 }
 
@@ -1906,12 +1885,12 @@ void ScriptEngine::LoadSharedStorage()
             auto data = File::ReadAllBytes(path);
             // quickjs wants a null terminator not counted in the buf_len
             data.push_back(0);
-            JSValue result = JS_ParseJSON(
-                _replContext, reinterpret_cast<const char*>(data.data()), data.size() - 1, path.c_str());
-            if (JS_IsObject(result))
+            JSScopedValue result(
+                _replContext,
+                JS_ParseJSON(_replContext, reinterpret_cast<const char*>(data.data()), data.size() - 1, path.c_str()));
+            if (JS_IsObject(result.get()))
             {
-                JS_FreeValue(_replContext, _sharedStorage);
-                _sharedStorage = result;
+                _sharedStorage = std::move(result);
             }
             else
             {
@@ -1930,16 +1909,14 @@ void ScriptEngine::SaveSharedStorage()
     auto path = _env.GetFilePath(PathId::pluginStore);
     try
     {
-        JSValue jsonVal = JS_JSONStringify(_replContext, _sharedStorage, JS_UNDEFINED, JS_UNDEFINED);
-        if (JS_IsString(jsonVal))
+        JSScopedValue jsonVal(_replContext, JS_JSONStringify(_replContext, _sharedStorage.get(), JS_UNDEFINED, JS_UNDEFINED));
+        if (JS_IsString(jsonVal.get()))
         {
             // inefficient to copy the whole string out first, but we have to do this to avoid breaking the exception flow
-            std::string json = JSToStdString(_replContext, jsonVal);
-            JS_FreeValue(_replContext, jsonVal);
+            std::string json = JSToStdString(_replContext, jsonVal.get());
             File::WriteAllBytes(path, json.c_str(), json.size());
             return;
         }
-        JS_FreeValue(_replContext, jsonVal);
         Console::Error::WriteLine("Unable to stringify shared storage JSON");
     }
     catch (const std::exception&)
@@ -1952,24 +1929,22 @@ void ScriptEngine::ClearParkStorage()
 {
     if (_replContext)
     {
-        JS_FreeValue(_replContext, _parkStorage);
-        _parkStorage = JS_NewObject(_replContext);
+        _parkStorage.reset(JS_NewObject(_replContext));
     }
 }
 
 std::string ScriptEngine::GetParkStorageAsJSON()
 {
-    std::string retStr{};
-    JSValue jsonVal = JS_JSONStringify(_replContext, _parkStorage, JS_UNDEFINED, JS_UNDEFINED);
-    if (JS_IsString(jsonVal))
+    std::string retStr;
+    JSScopedValue jsonVal(_replContext, JS_JSONStringify(_replContext, _parkStorage.get(), JS_UNDEFINED, JS_UNDEFINED));
+    if (JS_IsString(jsonVal.get()))
     {
-        retStr = JSToStdString(_replContext, jsonVal);
+        retStr = JSToStdString(_replContext, jsonVal.get());
     }
     else
     {
         Console::Error::WriteLine("Could not stringify park storage");
     }
-    JS_FreeValue(_replContext, jsonVal);
     return retStr;
 }
 
@@ -1980,11 +1955,10 @@ void ScriptEngine::SetParkStorageFromJSON(const std::string& value, const std::s
         ClearParkStorage();
         return;
     }
-    JSValue result = JS_ParseJSON(_replContext, value.c_str(), value.size(), filename.c_str());
-    if (JS_IsObject(result))
+    JSScopedValue result(_replContext, JS_ParseJSON(_replContext, value.c_str(), value.size(), filename.c_str()));
+    if (JS_IsObject(result.get()))
     {
-        JS_FreeValue(_replContext, _parkStorage);
-        _parkStorage = result;
+        _parkStorage = std::move(result);
     }
     else
     {
