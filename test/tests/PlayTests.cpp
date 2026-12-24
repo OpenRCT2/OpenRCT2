@@ -21,6 +21,7 @@
 #include <openrct2/actions/park/ParkSetEntranceFeeAction.h>
 #include <openrct2/actions/park/ParkSetParameterAction.h>
 #include <openrct2/actions/ride/RideSetPriceAction.h>
+#include <openrct2/actions/ride/RideSetSettingAction.h>
 #include <openrct2/actions/ride/RideSetStatusAction.h>
 #include <openrct2/drawing/Drawing.h>
 #include <openrct2/drawing/Palette.h>
@@ -30,6 +31,7 @@
 #include <openrct2/object/ObjectManager.h>
 #include <openrct2/ride/Ride.h>
 #include <openrct2/ride/RideManager.hpp>
+#include <openrct2/ride/Vehicle.h>
 #include <openrct2/world/MapAnimation.h>
 #include <openrct2/world/Park.h>
 #include <string>
@@ -211,4 +213,46 @@ TEST_F(PlayTests, CarRideWithOneCarOnlyAcceptsTwoGuests)
         ASSERT_LE(numRiding, 2);
         gameStateUpdateLogic();
     }
+}
+
+TEST_F(PlayTests, TrainKeepsDepartingWithLongMinimumWaitingTime)
+{
+    // This test verifies that a train does not get stuck in the station after its first lap
+    // if the minimum waiting time is 127 seconds or more
+    std::string initStateFile = TestData::GetParkPath("small_park_car_ride_one_car.sv6");
+
+    auto context = localStartGame(initStateFile);
+    ASSERT_NE(context.get(), nullptr);
+
+    auto& gameState = getGameState();
+
+    // Find car ride
+    auto rideManager = RideManager(gameState);
+    auto it = std::find_if(rideManager.begin(), rideManager.end(), [](auto& ride) { return ride.type == RIDE_TYPE_CAR_RIDE; });
+    ASSERT_NE(it, rideManager.end());
+    Ride& carRide = *it;
+
+    // Test it with the highest minimum waiting time
+    execute<GameActions::RideSetSettingAction>(
+        carRide.id, GameActions::RideSetSetting::departure, RIDE_DEPART_WAIT_FOR_MINIMUM_LENGTH);
+    execute<GameActions::RideSetSettingAction>(carRide.id, GameActions::RideSetSetting::minWaitingTime, 250);
+    execute<GameActions::RideSetStatusAction>(carRide.id, RideStatus::testing);
+
+    // The actions are executed on the next tick
+    gameStateUpdateLogic();
+    ASSERT_EQ(carRide.minWaitingTime, 250);
+    ASSERT_EQ(carRide.status, RideStatus::testing);
+
+    auto* train = gameState.entities.getEntity<Vehicle>(carRide.vehicles[0]);
+    ASSERT_NE(train, nullptr);
+
+    auto trainIsDeparting = [&]() { return train->status == Vehicle::Status::departing; };
+    auto trainIsWaiting = [&]() { return train->status == Vehicle::Status::waitingForPassengers; };
+
+    // First lap
+    ASSERT_TRUE(updateUntil(20000, trainIsDeparting));
+    ASSERT_TRUE(updateUntil(20000, trainIsWaiting));
+
+    // Second lap
+    ASSERT_TRUE(updateUntil(20000, trainIsDeparting));
 }

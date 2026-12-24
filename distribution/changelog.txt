@@ -8,6 +8,7 @@
 - Improved: [#27507] Reduce image fragmentation, making hitting the maximum image limit way less likely in long play sessions.
 - Improved: [#27524] The ‘Custom currency configuration’ window is now themeable, copying the Options window by default.
 - Improved: [#27571] The ‘Themes’ window has been reorganised, adding separate tabs for more groups of window classes.
+- Fix: [#7134] Trains get stuck in the station if the minimum waiting time is 127 seconds or more.
 - Fix: [#12717] ‘Minimise fullscreen on focus loss’ only takes effect after restarting the game.
 - Fix: [#21973] The mouse pointer is misaligned on macOS when the game window is larger than the screen allows, e.g. after using fullscreen.
 - Fix: [#22947, #26375] Game freezes when the backs of two stations of the same coaster touch (original bug).
