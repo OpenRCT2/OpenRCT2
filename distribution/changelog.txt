@@ -9,6 +9,7 @@
 - Improved: [#27524] The ‘Custom currency configuration’ window is now themeable, copying the Options window by default.
 - Improved: [#27571] The ‘Themes’ window has been reorganised, adding separate tabs for more groups of window classes.
 - Improved: [#27636] The Object Selection debugging info now shows the folder name for unpacked objects instead of ‘object.json’.
+- Fix: [#9519] The scatter tool is rate limited in multiplayer, placing only one object per click.
 - Fix: [#12717] ‘Minimise fullscreen on focus loss’ only takes effect after restarting the game.
 - Fix: [#15937] Signs placed in multiplayer cannot be edited after previewing a track design that contains a sign.
 - Fix: [#19061] When opening the scenery window, the sound is played on the wrong side of the screen.

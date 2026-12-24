@@ -52,6 +52,9 @@ enum class ScatterToolDensity : uint8_t
     highDensity
 };
 
+constexpr uint16_t kScatterToolMinimumSize = 1;
+constexpr uint16_t kScatterToolMaximumSize = 64;
+
 extern uint8_t gSceneryQuadrant;
 
 extern money64 gSceneryPlaceCost;

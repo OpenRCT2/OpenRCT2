@@ -84,8 +84,8 @@ namespace OpenRCT2::Ui::Windows
             switch (widgetIndex)
             {
                 case WIDX_PREVIEW:
-                    ft.Add<uint16_t>(kLandToolMinimumSize);
-                    ft.Add<uint16_t>(kLandToolMaximumSize);
+                    ft.Add<uint16_t>(kScatterToolMinimumSize);
+                    ft.Add<uint16_t>(kScatterToolMaximumSize);
                     maxLength = 3;
                     break;
             }
@@ -125,13 +125,13 @@ namespace OpenRCT2::Ui::Windows
             {
                 case WIDX_DECREMENT:
                     // Decrement land tool size, if it stays within the limit
-                    gWindowSceneryScatterSize = std::max<uint16_t>(kLandToolMinimumSize, gWindowSceneryScatterSize - 1);
+                    gWindowSceneryScatterSize = std::max<uint16_t>(kScatterToolMinimumSize, gWindowSceneryScatterSize - 1);
                     invalidate();
                     break;
 
                 case WIDX_INCREMENT:
                     // Increment land tool size, if it stays within the limit
-                    gWindowSceneryScatterSize = std::min<uint16_t>(kLandToolMaximumSize, gWindowSceneryScatterSize + 1);
+                    gWindowSceneryScatterSize = std::min<uint16_t>(kScatterToolMaximumSize, gWindowSceneryScatterSize + 1);
                     invalidate();
                     break;
             }
@@ -150,7 +150,7 @@ namespace OpenRCT2::Ui::Windows
                 {
                     case WIDX_PREVIEW:
                         gWindowSceneryScatterSize = std::clamp<int32_t>(
-                            res.value(), kLandToolMinimumSize, kLandToolMaximumSize);
+                            res.value(), kScatterToolMinimumSize, kScatterToolMaximumSize);
                         break;
                 }
                 invalidate();
