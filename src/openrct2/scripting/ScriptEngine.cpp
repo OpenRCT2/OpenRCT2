@@ -895,10 +895,7 @@ void ScriptEngine::RegisterPlugin(std::string_view path)
 
         // We must load the plugin to get the metadata for it
         ScriptExecutionInfo::PluginScope scope(_execInfo, plugin, false);
-        plugin->Load();
-
-        // Unload the plugin now, metadata is kept
-        plugin->Unload();
+        plugin->LoadMetaData();
 
         LogPluginInfo(plugin, "Registered");
         _plugins.push_back(std::move(plugin));

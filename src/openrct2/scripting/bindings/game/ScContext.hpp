@@ -281,6 +281,7 @@ namespace OpenRCT2::Scripting
             {
                 return JS_ThrowPlainError(ctx, "Hook type not available for this plugin type.");
             }
+            JS_NULL_DURING_METADATA_DISCOVERY(owner);
 
             auto cookie = hookEngine.Subscribe(hookType, owner, callback);
             return gScDisposable.New(ctx, [&hookEngine, hookType, cookie]() { hookEngine.Unsubscribe(hookType, cookie); });
@@ -377,6 +378,8 @@ namespace OpenRCT2::Scripting
 
             auto& scriptEngine = GetContext()->GetScriptEngine();
             auto plugin = scriptEngine.GetExecInfo().GetCurrentPlugin();
+            JS_VOID_DURING_METADATA_DISCOVERY(plugin);
+
             if (!scriptEngine.RegisterCustomAction(plugin, action, query, execute))
             {
                 return JS_ThrowPlainError(ctx, "action has already been registered.");
@@ -385,50 +388,51 @@ namespace OpenRCT2::Scripting
             return JS_UNDEFINED;
         }
 
-        static int32_t SetIntervalOrTimeout(const JSCallback& callback, int32_t delay, bool repeat)
+        static JSValue SetIntervalOrTimeout(JSContext* ctx, JSValue* argv, bool repeat)
         {
+            JS_UNPACK_CALLBACK(callback, ctx, argv[0]);
+            JS_UNPACK_INT32(delay, ctx, argv[1]);
+
             auto& scriptEngine = GetContext()->GetScriptEngine();
             auto plugin = scriptEngine.GetExecInfo().GetCurrentPlugin();
+            JS_NULL_DURING_METADATA_DISCOVERY(plugin);
 
-            if (plugin && plugin->IsStopping())
-                return 0;
-
-            return scriptEngine.AddInterval(plugin, delay, repeat, callback);
+            return JS_NewInt32(ctx, scriptEngine.AddInterval(plugin, delay, repeat, callback));
         }
 
-        static void ClearIntervalOrTimeout(int32_t handle)
+        static JSValue ClearIntervalOrTimeout(JSContext* ctx, JSValue* argv)
         {
+            if (JS_IsNull(argv[0]))
+            {
+                return JS_UNDEFINED;
+            }
+
             auto& scriptEngine = GetContext()->GetScriptEngine();
             auto plugin = scriptEngine.GetExecInfo().GetCurrentPlugin();
+
+            JS_UNPACK_INT32(handle, ctx, argv[0]);
             scriptEngine.RemoveInterval(plugin, handle);
+            return JS_UNDEFINED;
         }
 
         static JSValue setInterval(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
         {
-            JS_UNPACK_CALLBACK(callback, ctx, argv[0]);
-            JS_UNPACK_INT32(delay, ctx, argv[1]);
-            return JS_NewInt32(ctx, SetIntervalOrTimeout(callback, delay, true));
+            return SetIntervalOrTimeout(ctx, argv, true);
         }
 
         static JSValue setTimeout(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
         {
-            JS_UNPACK_CALLBACK(callback, ctx, argv[0]);
-            JS_UNPACK_INT32(delay, ctx, argv[1]);
-            return JS_NewInt32(ctx, SetIntervalOrTimeout(callback, delay, false));
+            return SetIntervalOrTimeout(ctx, argv, false);
         }
 
         static JSValue clearInterval(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
         {
-            JS_UNPACK_INT32(handle, ctx, argv[0]);
-            ClearIntervalOrTimeout(handle);
-            return JS_UNDEFINED;
+            return ClearIntervalOrTimeout(ctx, argv);
         }
 
         static JSValue clearTimeout(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
         {
-            JS_UNPACK_INT32(handle, ctx, argv[0]);
-            ClearIntervalOrTimeout(handle);
-            return JS_UNDEFINED;
+            return ClearIntervalOrTimeout(ctx, argv);
         }
 
         static JSValue saveGame(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)

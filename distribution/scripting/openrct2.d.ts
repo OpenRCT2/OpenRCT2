@@ -519,59 +519,62 @@ declare global {
 
         /**
          * Subscribes to the given hook.
+         * @returns A disposable subscription, or `null` if registration is unavailable (e.g. during metadata discovery).
          */
-        subscribe(hook: HookType, callback: Function): IDisposable;
+        subscribe(hook: HookType, callback: Function): IDisposable | null;
 
-        subscribe(hook: "action.execute", callback: (e: GameActionEventArgs) => void): IDisposable;
-        subscribe(hook: "action.location", callback: (e: ActionLocationArgs) => void): IDisposable;
-        subscribe(hook: "action.query", callback: (e: GameActionEventArgs) => void): IDisposable;
-        subscribe(hook: "guest.generation", callback: (e: GuestGenerationArgs) => void): IDisposable;
-        subscribe(hook: "interval.day", callback: () => void): IDisposable;
-        subscribe(hook: "interval.tick", callback: () => void): IDisposable;
-        subscribe(hook: "map.change", callback: () => void): IDisposable;
-        subscribe(hook: "map.resize", callback: (e: MapChangeSizeArgs) => void): IDisposable;
-        subscribe(hook: "map.save", callback: () => void): IDisposable;
-        subscribe(hook: "network.authenticate", callback: (e: NetworkAuthenticateEventArgs) => void): IDisposable;
-        subscribe(hook: "network.chat", callback: (e: NetworkChatEventArgs) => void): IDisposable;
-        subscribe(hook: "network.join", callback: (e: NetworkEventArgs) => void): IDisposable;
-        subscribe(hook: "network.leave", callback: (e: NetworkEventArgs) => void): IDisposable;
-        subscribe(hook: "park.guest.softcap.calculate", callback: (e: ParkCalculateGuestCapArgs) => void): IDisposable;
-        subscribe(hook: "ride.breakdown", callback: (e: RideBreakdownArgs) => void): IDisposable;
-        subscribe(hook: "ride.ratings.calculate", callback: (e: RideRatingsCalculateArgs) => void): IDisposable;
-        subscribe(hook: "vehicle.crash", callback: (e: VehicleCrashArgs) => void): IDisposable;
+        subscribe(hook: "action.execute", callback: (e: GameActionEventArgs) => void): IDisposable | null;
+        subscribe(hook: "action.location", callback: (e: ActionLocationArgs) => void): IDisposable | null;
+        subscribe(hook: "action.query", callback: (e: GameActionEventArgs) => void): IDisposable | null;
+        subscribe(hook: "guest.generation", callback: (e: GuestGenerationArgs) => void): IDisposable | null;
+        subscribe(hook: "interval.day", callback: () => void): IDisposable | null;
+        subscribe(hook: "interval.tick", callback: () => void): IDisposable | null;
+        subscribe(hook: "map.change", callback: () => void): IDisposable | null;
+        subscribe(hook: "map.resize", callback: (e: MapChangeSizeArgs) => void): IDisposable | null;
+        subscribe(hook: "map.save", callback: () => void): IDisposable | null;
+        subscribe(hook: "network.authenticate", callback: (e: NetworkAuthenticateEventArgs) => void): IDisposable | null;
+        subscribe(hook: "network.chat", callback: (e: NetworkChatEventArgs) => void): IDisposable | null;
+        subscribe(hook: "network.join", callback: (e: NetworkEventArgs) => void): IDisposable | null;
+        subscribe(hook: "network.leave", callback: (e: NetworkEventArgs) => void): IDisposable | null;
+        subscribe(hook: "park.guest.softcap.calculate", callback: (e: ParkCalculateGuestCapArgs) => void): IDisposable | null;
+        subscribe(hook: "ride.breakdown", callback: (e: RideBreakdownArgs) => void): IDisposable | null;
+        subscribe(hook: "ride.ratings.calculate", callback: (e: RideRatingsCalculateArgs) => void): IDisposable | null;
+        subscribe(hook: "vehicle.crash", callback: (e: VehicleCrashArgs) => void): IDisposable | null;
 
         /**
          * Can only be used in intransient plugins.
          */
-        subscribe(hook: "map.changed", callback: () => void): IDisposable;
+        subscribe(hook: "map.changed", callback: () => void): IDisposable | null;
 
         /**
          * Registers a function to be called every so often in realtime, specified by the given delay.
          * @param callback The function to call every time the delay has elapsed.
          * @param delay The number of milliseconds to wait between each call to the given function.
+         * @returns The timer handle, or `null` if registration is unavailable (e.g. during metadata discovery).
          */
-        setInterval(callback: Function, delay: number): number;
+        setInterval(callback: Function, delay: number): number | null;
 
         /**
          * Like `setInterval`, except the callback will only execute once after the given delay.
          * @param callback The function to call after the given delay has elapsed.
          * @param delay The number of milliseconds to wait for before calling the given function.
+         * @returns The timer handle, or `null` if registration is unavailable (e.g. during metadata discovery).
          */
-        setTimeout(callback: Function, delay: number): number;
+        setTimeout(callback: Function, delay: number): number | null;
 
         /**
          * Removes the registered interval specified by the numeric handle. The handles
          * are shared with `setTimeout`.
          * @param handle
          */
-        clearInterval(handle: number): void;
+        clearInterval(handle: number | null): void;
 
         /**
          * Removes the registered timeout specified by the numeric handle. The handles
          * are shared with `setInterval`.
          * @param handle The numerical handle of the registered timeout to remove.
          */
-        clearTimeout(handle: number): void;
+        clearTimeout(handle: number | null): void;
     }
 
     interface Configuration {

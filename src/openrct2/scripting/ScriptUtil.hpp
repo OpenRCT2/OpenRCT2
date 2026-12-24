@@ -481,6 +481,32 @@ namespace OpenRCT2::Scripting
             return JS_ThrowPlainError(ctx, "Game state is not mutable in this context.");                                      \
         }
 
+    #define JS_NULL_DURING_METADATA_DISCOVERY(plugin)                                                                          \
+        if (plugin)                                                                                                            \
+        {                                                                                                                      \
+            if (plugin->IsStopping())                                                                                          \
+            {                                                                                                                  \
+                return JS_ThrowInternalError(ctx, "Plugin is stopping.");                                                      \
+            }                                                                                                                  \
+            if (plugin->IsMetadataDiscovery())                                                                                 \
+            {                                                                                                                  \
+                return JS_NULL;                                                                                                \
+            }                                                                                                                  \
+        }
+
+    #define JS_VOID_DURING_METADATA_DISCOVERY(plugin)                                                                          \
+        if (plugin)                                                                                                            \
+        {                                                                                                                      \
+            if (plugin->IsStopping())                                                                                          \
+            {                                                                                                                  \
+                return JS_ThrowInternalError(ctx, "Plugin is stopping.");                                                      \
+            }                                                                                                                  \
+            if (plugin->IsMetadataDiscovery())                                                                                 \
+            {                                                                                                                  \
+                return JS_UNDEFINED;                                                                                           \
+            }                                                                                                                  \
+        }
+
     #define JS_UNPACK_INT32(var, ctx, val)                                                                                     \
         int32_t var;                                                                                                           \
         if (!JS_IsNumber(val))                                                                                                 \
