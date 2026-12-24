@@ -2427,14 +2427,6 @@ STR_5224    :Demolish Ride Prompt
 STR_5225    :Fire Staff Prompt
 STR_5226    :Track Delete Prompt
 STR_5227    :Save Overwrite Prompt
-STR_5228    :Main UI
-STR_5229    :Park
-STR_5230    :Tools
-STR_5231    :Rides and Guests
-STR_5232    :Editors
-STR_5233    :Miscellaneous
-STR_5234    :Prompts
-STR_5235    :Settings
 STR_5236    :Window
 STR_5237    :Palette
 STR_5238    :Current Theme:
@@ -3883,3 +3875,15 @@ STR_7097    :Open the research window to research more rides and scenery, set pr
 STR_7098    :Set priorities for research & development
 STR_7099    :Set funding for research & development
 STR_7100    :Cannot save this file…
+STR_7101    :Theme settings
+STR_7102    :General windows
+STR_7103    :Load/save windows
+STR_7104    :Park windows
+STR_7105    :Tool windows
+STR_7106    :Ride windows
+STR_7107    :Guest/staff windows
+STR_7108    :Option windows
+STR_7109    :Cheats/debug windows
+STR_7110    :Multiplayer windows
+STR_7111    :Editor windows
+STR_7112    :Prompt windows
