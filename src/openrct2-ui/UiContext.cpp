@@ -840,7 +840,12 @@ private:
 
         UpdateFullscreenResolutions();
 
-        SetFullscreenMode(static_cast<FullscreenMode>(Config::Get().general.fullscreenMode));
+        // Requesting the size again makes SDL store it, even when macOS has already made the window smaller to fit.
+        const auto fullscreenMode = static_cast<FullscreenMode>(Config::Get().general.fullscreenMode);
+        if (fullscreenMode != FullscreenMode::windowed)
+        {
+            SetFullscreenMode(fullscreenMode);
+        }
         TriggerResize();
     }
 
