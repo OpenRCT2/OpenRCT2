@@ -63,6 +63,7 @@ namespace OpenRCT2::Scripting
         bool _hasLoaded{};
         bool _hasStarted{};
         bool _isStopping{};
+        bool _metadataOnly{};
 
         std::string TryGetString(JSValue value, const char* property, const std::string& message) const;
 
@@ -109,6 +110,11 @@ namespace OpenRCT2::Scripting
             return _hasLoaded;
         }
 
+        bool IsMetadataDiscovery() const
+        {
+            return _metadataOnly;
+        }
+
         int32_t GetTargetAPIVersion() const;
 
         Plugin() = default;
@@ -118,6 +124,7 @@ namespace OpenRCT2::Scripting
 
         void SetCode(std::string_view code);
         void Load();
+        void LoadMetaData();
         void Start();
         void StopBegin();
         void StopEnd();
@@ -127,10 +134,10 @@ namespace OpenRCT2::Scripting
         bool IsTransient() const;
 
     private:
+        void LoadInternal(bool metadataOnly);
         void LoadCodeFromFile();
 
         static PluginType ParsePluginType(std::string_view type);
-        static void CheckForLicence(JSValue dukLicence, std::string_view pluginName);
     };
 } // namespace OpenRCT2::Scripting
 

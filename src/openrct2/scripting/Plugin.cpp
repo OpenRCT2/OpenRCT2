@@ -37,6 +37,18 @@ static JSValue registerPlugin(JSContext* ctx, JSValue thisVal, int argc, JSValue
 
 void Plugin::Load()
 {
+    LoadInternal(false);
+}
+
+void Plugin::LoadMetaData()
+{
+    LoadInternal(true);
+    // Unload the plugin now, metadata is kept
+    Unload();
+}
+
+void Plugin::LoadInternal(bool metadataOnly)
+{
     if (_context)
     {
         JS_FreeContext(_context);
@@ -46,6 +58,8 @@ void Plugin::Load()
     {
         LoadCodeFromFile();
     }
+
+    _metadataOnly = metadataOnly;
 
     auto& scriptEngine = OpenRCT2::GetContext()->GetScriptEngine();
     _context = scriptEngine.CreateContext();
