@@ -14,7 +14,7 @@
 
 namespace OpenRCT2
 {
-    enum class GameCommand : int32_t;
+    enum class GameCommand : uint32_t;
 }
 
 namespace OpenRCT2::GameActions

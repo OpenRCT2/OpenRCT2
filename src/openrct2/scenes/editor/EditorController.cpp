@@ -278,13 +278,17 @@ namespace OpenRCT2::Editor
             const ObjectRepositoryItem* item = &items[i];
             if (item->Type == ObjectType::ride)
             {
-                selectionFlags->set(ObjectSelectionFlag::flag5);
+                selectionFlags->set(ObjectSelectionFlag::disabled);
 
                 for (auto rideType : item->RideInfo.RideType)
                 {
-                    if (GetRideTypeDescriptor(rideType).flags.has(RtdFlag::hasTrack))
+                    if (rideType == kRideTypeNull)
+                        continue;
+
+                    auto category = GetRideTypeDescriptor(rideType).Category;
+                    if (category != RideCategory::shop && category != RideCategory::none)
                     {
-                        selectionFlags->unset(ObjectSelectionFlag::flag5);
+                        selectionFlags->unset(ObjectSelectionFlag::disabled);
                         break;
                     }
                 }
@@ -307,7 +311,7 @@ namespace OpenRCT2::Editor
             const ObjectRepositoryItem* item = &items[i];
             if (item->Type == ObjectType::ride)
             {
-                selectionFlags->set(ObjectSelectionFlag::flag5);
+                selectionFlags->set(ObjectSelectionFlag::disabled);
 
                 for (auto rideType : item->RideInfo.RideType)
                 {
@@ -315,7 +319,7 @@ namespace OpenRCT2::Editor
                     {
                         if (GetRideTypeDescriptor(rideType).flags.has(RtdFlag::showInTrackDesigner))
                         {
-                            selectionFlags->unset(ObjectSelectionFlag::flag5);
+                            selectionFlags->unset(ObjectSelectionFlag::disabled);
                             break;
                         }
                     }

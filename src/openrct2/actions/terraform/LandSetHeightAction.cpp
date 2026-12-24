@@ -262,7 +262,7 @@ namespace OpenRCT2::GameActions
 
     StringId LandSetHeightAction::CheckRideSupports() const
     {
-        for (auto* trackElement : TileElementsView<TrackElement>(_coords))
+        for (const auto* trackElement : TileElementsView<TrackElement>(_coords))
         {
             RideId rideIndex = trackElement->getRideIndex();
 
@@ -274,13 +274,19 @@ namespace OpenRCT2::GameActions
             if (rideEntry == nullptr)
                 continue;
 
-            int32_t maxHeight = rideEntry->maxHeight;
-            if (maxHeight == 0)
+            const auto& rtd = ride->getRideTypeDescriptor();
+            int32_t maxHeight;
+            if (rtd.flags.has(RtdFlag::listVehiclesSeparately) && rideEntry->maxHeight != 0)
             {
-                maxHeight = ride->getRideTypeDescriptor().Heights.MaxHeight;
+                maxHeight = rideEntry->maxHeight;
+            }
+            else
+            {
+                maxHeight = rtd.Heights.MaxHeight;
             }
 
-            int32_t zDelta = trackElement->clearanceHeight - _height;
+            const int32_t zDelta = trackElement->clearanceHeight - _height;
+            // zDelta * kCoordsZStep / kCoordsZPerTinyZ
             if (zDelta >= 0 && zDelta / 2 > maxHeight)
             {
                 return STR_SUPPORTS_CANT_BE_EXTENDED;

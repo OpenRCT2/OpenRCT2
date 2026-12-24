@@ -2383,6 +2383,11 @@ declare global {
         readonly classification: RideClassification;
 
         /**
+         * The specific category of ride it is.
+         */
+        readonly category: RideCategory | null;
+
+        /**
          * The generated or custom name of the ride.
          */
         name: string;
@@ -2631,6 +2636,11 @@ declare global {
         readonly highestDropHeight: number;
 
         /**
+         * The "bonus value" of this ride, used for the soft guest cap and the park value calculation.
+         */
+        readonly bonusValue: number;
+
+        /**
         * The current breakdown of the ride.
         */
         readonly breakdown: BreakdownType;
@@ -2649,6 +2659,14 @@ declare global {
     }
 
     type RideClassification = "ride" | "stall" | "facility";
+
+    type RideCategory =
+        "transport" |
+        "gentle" |
+        "rollercoaster" |
+        "thrill" |
+        "water" |
+        "shop";
 
     type RideStatus = "closed" | "open" | "testing" | "simulating";
 
@@ -4737,7 +4755,7 @@ declare global {
          * E.g. gentle rides, thrill rides, shops etc.
          * Note: Any updates to this field are ignored by OpenRCT2, the category will be derived from the ride type.
          */
-        readonly category: RideResearchCategory;
+        readonly category: RideCategory;
 
         /**
          * The ride type. Each vehicle can have a separate invention for each ride type.
@@ -4760,15 +4778,7 @@ declare global {
         readonly object: number;
     }
 
-    type RideResearchCategory =
-        "transport" |
-        "gentle" |
-        "rollercoaster" |
-        "thrill" |
-        "water" |
-        "shop";
-
-    type ResearchCategory = RideResearchCategory | "scenery";
+    type ResearchCategory = RideCategory | "scenery";
 
     type ResearchFundingStage =
         "initial_research" |

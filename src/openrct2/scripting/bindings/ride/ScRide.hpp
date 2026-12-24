@@ -78,6 +78,7 @@ namespace OpenRCT2::Scripting
         static JSValue object_get(JSContext* ctx, JSValue thisVal);
         static JSValue type_get(JSContext* ctx, JSValue thisVal);
         static JSValue classification_get(JSContext* ctx, JSValue thisVal);
+        static JSValue category_get(JSContext* ctx, JSValue thisVal);
         static JSValue name_get(JSContext* ctx, JSValue thisVal);
         static JSValue name_set(JSContext* ctx, JSValue thisVal, JSValue value);
         static JSValue status_get(JSContext* ctx, JSValue thisVal);
@@ -147,6 +148,7 @@ namespace OpenRCT2::Scripting
         static JSValue numDrops_get(JSContext* ctx, JSValue thisVal);
         static JSValue numLiftHills_get(JSContext* ctx, JSValue thisVal);
         static JSValue highestDropHeight_get(JSContext* ctx, JSValue thisVal);
+        static JSValue bonusValue_get(JSContext* ctx, JSValue thisVal);
         static JSValue breakdown_get(JSContext* ctx, JSValue thisVal);
         static JSValue setBreakdown(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv);
         static JSValue fixBreakdown(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv);

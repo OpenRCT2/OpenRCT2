@@ -15,10 +15,10 @@
 
 namespace OpenRCT2::GameActions
 {
-    CustomAction::CustomAction(const std::string& id, const std::string& json, const std::string& pluginName)
-        : _id(id)
-        , _json(json)
-        , _pluginName(pluginName)
+    CustomAction::CustomAction(std::string id, std::string json, std::string sourceName)
+        : _id(std::move(id))
+        , _json(std::move(json))
+        , _sourceName(std::move(sourceName))
     {
     }
 
@@ -32,9 +32,9 @@ namespace OpenRCT2::GameActions
         return _json;
     }
 
-    const std::string& CustomAction::GetPluginName() const
+    const std::string& CustomAction::GetSourceName() const
     {
-        return _pluginName;
+        return _sourceName;
     }
 
     uint16_t CustomAction::GetActionFlags() const

@@ -1250,6 +1250,19 @@ namespace OpenRCT2
         return entry != nullptr && !entry->flags.has(RideEntryFlag::cannotBreakDown);
     }
 
+    void Ride::forceFixBreakdown()
+    {
+        // A mechanic redirected from an inspection can be on the way before the ride is flagged as broken down, which is
+        // when RideGetAssignedMechanic() starts returning one.
+        auto* assignedMechanic = RideGetMechanic(*this);
+        if (assignedMechanic != nullptr && assignedMechanic->currentRide == id && assignedMechanic->cancelRepair(*this))
+        {
+            mechanicStatus = MechanicStatus::undefined;
+        }
+
+        RideFixBreakdown(*this, 0);
+    }
+
     static void ChooseRandomTrainToBreakdownSafe(Ride& ride)
     {
         // Prevent integer division by zero in case of hacked ride.

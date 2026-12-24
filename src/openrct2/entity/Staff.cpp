@@ -2605,6 +2605,38 @@ namespace OpenRCT2
     }
 
     /**
+     * Makes a mechanic abandon the repair of the given ride. Returns false if they were not called for a repair, such as when
+     * they are inspecting the ride.
+     */
+    bool Staff::cancelRepair(const Ride& ride)
+    {
+        if (state == PeepState::answering)
+        {
+            if (subState < 4)
+            {
+                removeFromRide();
+                return true;
+            }
+
+            // Already walking through the exit building, where there is no path to patrol from.
+            nextFlags.unset(PeepNextFlag::isSloped);
+            setState(PeepState::fixing);
+        }
+
+        if (state != PeepState::fixing)
+            return false;
+
+        action = PeepActionType::walking;
+        animationFrameNum = 0;
+        animationImageIdOffset = 0;
+        updateCurrentAnimationType();
+
+        subState = PEEP_FIXING_LEAVE_BY_ENTRANCE_EXIT;
+        updateFixingLeaveByEntranceExit(false, ride);
+        return true;
+    }
+
+    /**
      * rct2: 0x6B7588
      */
     void Staff::updateRideInspected(RideId rideIndex)

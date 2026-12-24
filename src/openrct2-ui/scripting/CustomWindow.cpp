@@ -476,12 +476,13 @@ namespace OpenRCT2::Ui::Windows
                 }
                 if (widget.type == WidgetType::textBox)
                 {
-                    auto currentTextBox = GetCurrentTextBox();
-                    if (currentTextBox.window.classification == classification && currentTextBox.window.number == number
-                        && currentTextBox.widgetIndex == widgetIndex)
+                    if (const auto* currentTextBox = GetCurrentTextBox(); currentTextBox != nullptr)
                     {
-                        WindowUpdateTextboxCaret();
-                        GetWindowManager()->InvalidateWidget(*this, widgetIndex);
+                        if (currentTextBox->window.identifies(*this) && currentTextBox->widgetIndex == widgetIndex)
+                        {
+                            WindowUpdateTextboxCaret();
+                            GetWindowManager()->InvalidateWidget(*this, widgetIndex);
+                        }
                     }
                 }
                 widgetIndex++;

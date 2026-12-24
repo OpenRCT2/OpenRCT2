@@ -1338,6 +1338,7 @@
       <ForcedIncludeFiles>
       </ForcedIncludeFiles>
       <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <TreatSpecificWarningsAsErrors />
       <SDLCheck>false</SDLCheck>
       <AdditionalOptions>/experimental:c11atomics %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
