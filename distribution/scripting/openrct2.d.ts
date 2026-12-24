@@ -5021,7 +5021,7 @@ declare global {
 
         getWindow(id: number): Window;
         getWindow(classification: string): Window;
-        openWindow(desc: WindowDesc): Window;
+        openWindow(desc: WindowDesc): Window | null;
         closeWindows(classification: string, id?: number): void;
         closeAllWindows(): void;
 

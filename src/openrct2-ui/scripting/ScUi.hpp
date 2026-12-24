@@ -161,10 +161,7 @@ namespace OpenRCT2::Scripting
             auto& execInfo = scriptEngine->GetExecInfo();
             auto owner = execInfo.GetCurrentPlugin();
 
-            if (owner->IsStopping())
-            {
-                return JS_ThrowInternalError(ctx, "Plugin is stopping.");
-            }
+            JS_NULL_DURING_METADATA_DISCOVERY(owner);
 
             auto w = WindowCustomOpen(ctx, owner, argv[0]);
             if (w != nullptr)
@@ -178,6 +175,17 @@ namespace OpenRCT2::Scripting
         {
             JS_UNPACK_STR(classification, ctx, argv[0]);
             JSValue id = argv[1];
+
+            ScriptEngine* scriptEngine = gScUi.GetOpaque<ScriptEngine*>(thisVal);
+            if (!scriptEngine)
+            {
+                return JS_ThrowInternalError(ctx, "No script engine");
+            }
+
+            auto& execInfo = scriptEngine->GetExecInfo();
+            auto owner = execInfo.GetCurrentPlugin();
+
+            JS_VOID_DURING_METADATA_DISCOVERY(owner);
 
             auto* windowMgr = Ui::GetWindowManager();
             auto cls = GetClassification(classification);
@@ -197,6 +205,17 @@ namespace OpenRCT2::Scripting
 
         static JSValue closeAllWindows(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
         {
+            ScriptEngine* scriptEngine = gScUi.GetOpaque<ScriptEngine*>(thisVal);
+            if (!scriptEngine)
+            {
+                return JS_ThrowInternalError(ctx, "No script engine");
+            }
+
+            auto& execInfo = scriptEngine->GetExecInfo();
+            auto owner = execInfo.GetCurrentPlugin();
+
+            JS_VOID_DURING_METADATA_DISCOVERY(owner);
+
             auto* windowMgr = Ui::GetWindowManager();
             windowMgr->CloseAll();
             return JS_UNDEFINED;
@@ -257,6 +276,8 @@ namespace OpenRCT2::Scripting
             }
             constexpr int32_t kMaxLengthAllowed = 4096;
             auto plugin = scriptEngine->GetExecInfo().GetCurrentPlugin();
+            JS_VOID_DURING_METADATA_DISCOVERY(plugin);
+
             auto title = JSToStdString(ctx, desc, "title");
             auto description = JSToStdString(ctx, desc, "description");
             auto initialValue = AsOrDefault(ctx, desc, "initialValue", "");
@@ -285,6 +306,8 @@ namespace OpenRCT2::Scripting
                 return JS_ThrowInternalError(ctx, "No script engine");
             }
             auto plugin = scriptEngine->GetExecInfo().GetCurrentPlugin();
+            JS_VOID_DURING_METADATA_DISCOVERY(plugin);
+
             auto type = JSToStdString(ctx, desc, "type");
             auto fileType = JSToStdString(ctx, desc, "fileType");
             auto defaultPath = AsOrDefault(ctx, desc, "defaultPath", "");
@@ -334,6 +357,8 @@ namespace OpenRCT2::Scripting
                 return JS_ThrowInternalError(ctx, "No script engine");
             }
             auto plugin = scriptEngine->GetExecInfo().GetCurrentPlugin();
+            JS_VOID_DURING_METADATA_DISCOVERY(plugin);
+
             auto callback = JSToCallback(ctx, desc, "callback");
 
             Ui::Windows::ScenarioselectOpen([scriptEngine, ctx, plugin, callback](std::string_view path) {
@@ -365,6 +390,8 @@ namespace OpenRCT2::Scripting
             }
             auto& execInfo = scriptEngine->GetExecInfo();
             auto owner = execInfo.GetCurrentPlugin();
+            JS_VOID_DURING_METADATA_DISCOVERY(owner);
+
             std::string text = JSToStdString(ctx, argv[0]);
             CustomMenuItems.emplace_back(owner, CustomToolbarMenuItemKind::standard, text, JSCallback(ctx, argv[1]));
             std::ranges::sort(CustomMenuItems, [](auto&& a, auto&& b) { return a.Text < b.Text; });
@@ -386,6 +413,8 @@ namespace OpenRCT2::Scripting
 
             auto& execInfo = scriptEngine->GetExecInfo();
             auto owner = execInfo.GetCurrentPlugin();
+            JS_VOID_DURING_METADATA_DISCOVERY(owner);
+
             if (owner->GetMetadata().Type == PluginType::intransient)
             {
                 CustomMenuItems.emplace_back(
@@ -414,6 +443,8 @@ namespace OpenRCT2::Scripting
             }
 
             auto owner = scriptEngine->GetExecInfo().GetCurrentPlugin();
+            JS_VOID_DURING_METADATA_DISCOVERY(owner);
+
             auto id = JSToStdString(ctx, desc, "id");
             auto text = JSToStdString(ctx, desc, "text");
 
@@ -435,6 +466,8 @@ namespace OpenRCT2::Scripting
             }
 
             auto plugin = scriptEngine->GetExecInfo().GetCurrentPlugin();
+            JS_VOID_DURING_METADATA_DISCOVERY(plugin);
+
             auto result = _pluginsShowingGridlines.insert(plugin);
             if (result.second)
             {
@@ -453,6 +486,8 @@ namespace OpenRCT2::Scripting
             }
 
             auto plugin = scriptEngine->GetExecInfo().GetCurrentPlugin();
+            JS_VOID_DURING_METADATA_DISCOVERY(plugin);
+
             hidePluginGridlines(plugin);
             return JS_UNDEFINED;
         }
