@@ -14,7 +14,6 @@
     #include "../interface/ScreenCoords.hpp"
     #include "../world/Location.hpp"
 
-    #include <functional>
     #include <optional>
     #include <quickjs.h>
     #include <string>
@@ -175,9 +174,20 @@ namespace OpenRCT2::Scripting
         JSValue _value = JS_UNDEFINED;
     };
 
-    inline JSCallback JSToCallback(JSContext* ctx, JSValue obj, const char* name)
+    // Like JS_GetPropertyStr, but accepts a string view
+    inline JSValue JSGetPropertyStrView(JSContext* ctx, JSValueConst this_obj, std::string_view prop) noexcept
     {
-        JSValue property = JS_GetPropertyStr(ctx, obj, name);
+        JSAtom atom = JS_NewAtomLen(ctx, prop.data(), prop.length());
+        if (atom == JS_ATOM_NULL)
+            return JS_EXCEPTION;
+        JSValue ret = JS_GetProperty(ctx, this_obj, atom);
+        JS_FreeAtom(ctx, atom);
+        return ret;
+    }
+
+    inline JSCallback JSToCallback(JSContext* ctx, JSValue obj, std::string_view name)
+    {
+        JSValue property = JSGetPropertyStrView(ctx, obj, name);
         JSCallback out(ctx, property);
         JS_FreeValue(ctx, property);
         return out;
@@ -185,19 +195,19 @@ namespace OpenRCT2::Scripting
 
     inline std::string JSToStdString(JSContext* ctx, JSValue obj)
     {
+        std::string str;
         size_t len;
         if (const char* buf = JS_ToCStringLen(ctx, &len, obj))
         {
-            std::string str(buf, len);
+            str.assign(buf, len);
             JS_FreeCString(ctx, buf);
-            return str;
         }
-        return {};
+        return str;
     }
 
-    inline std::string JSToStdString(JSContext* ctx, JSValue obj, const char* property)
+    inline std::string JSToStdString(JSContext* ctx, JSValue obj, std::string_view property)
     {
-        JSValue val = JS_GetPropertyStr(ctx, obj, property);
+        JSValue val = JSGetPropertyStrView(ctx, obj, property);
         std::string output = JSToStdString(ctx, val);
         JS_FreeValue(ctx, val);
         return output;
@@ -208,102 +218,105 @@ namespace OpenRCT2::Scripting
         return JS_NewStringLen(ctx, str.data(), str.length());
     }
 
-    inline std::optional<std::string> JSToOptionalStdString(JSContext* ctx, JSValue obj, const char* property)
+    inline std::optional<std::string> JSToOptionalStdString(JSContext* ctx, JSValue obj, std::string_view property)
     {
-        JSValue val = JS_GetPropertyStr(ctx, obj, property);
-        std::optional<std::string> output = std::nullopt;
+        JSValue val = JSGetPropertyStrView(ctx, obj, property);
+        std::optional<std::string> output;
         if (JS_IsString(val))
         {
-            output = JSToStdString(ctx, val);
+            output.emplace(JSToStdString(ctx, val));
         }
         JS_FreeValue(ctx, val);
         return output;
     }
 
-    inline std::optional<int32_t> JSToOptionalInt(JSContext* ctx, JSValue obj, const char* property)
+    inline std::optional<int32_t> JSToOptionalInt(JSContext* ctx, JSValue obj, std::string_view property)
     {
-        JSValue val = JS_GetPropertyStr(ctx, obj, property);
-        std::optional<int32_t> output = std::nullopt;
+        JSValue val = JSGetPropertyStrView(ctx, obj, property);
+        std::optional<int32_t> output;
         if (JS_IsNumber(val))
         {
-            int32_t intVal = -1;
-            if (JS_ToInt32(ctx, &intVal, val) >= 0)
+            int32_t v;
+            if (JS_ToInt32(ctx, &v, val) >= 0)
             {
-                output = std::make_optional(intVal);
+                output.emplace(v);
             }
         }
         JS_FreeValue(ctx, val);
         return output;
     }
 
-    inline std::optional<int64_t> JSToOptionalInt64(JSContext* ctx, JSValue obj, const char* property)
+    inline std::optional<int64_t> JSToOptionalInt64(JSContext* ctx, JSValue obj, std::string_view property)
     {
-        JSValue val = JS_GetPropertyStr(ctx, obj, property);
-        std::optional<int64_t> output = std::nullopt;
+        JSValue val = JSGetPropertyStrView(ctx, obj, property);
+        std::optional<int64_t> output;
         if (JS_IsNumber(val))
         {
-            int64_t intVal = -1;
-            if (JS_ToInt64(ctx, &intVal, val) >= 0)
+            int64_t v;
+            if (JS_ToInt64(ctx, &v, val) >= 0)
             {
-                output = std::make_optional(intVal);
+                output.emplace(v);
             }
         }
         JS_FreeValue(ctx, val);
         return output;
     }
 
-    inline std::optional<uint32_t> JSToOptionalUint(JSContext* ctx, JSValue obj, const char* property)
+    inline std::optional<uint32_t> JSToOptionalUint(JSContext* ctx, JSValue obj, std::string_view property)
     {
-        JSValue val = JS_GetPropertyStr(ctx, obj, property);
-        std::optional<uint32_t> output = std::nullopt;
+        JSValue val = JSGetPropertyStrView(ctx, obj, property);
+        std::optional<uint32_t> output;
         if (JS_IsNumber(val))
         {
-            uint32_t uintVal = 0;
-            if (JS_ToUint32(ctx, &uintVal, val) >= 0)
+            uint32_t v;
+            if (JS_ToUint32(ctx, &v, val) >= 0)
             {
-                output = std::make_optional(uintVal);
+                output.emplace(v);
             }
         }
         JS_FreeValue(ctx, val);
         return output;
     }
 
-    inline std::optional<bool> JSToOptionalBool(JSContext* ctx, JSValue obj, const char* property)
+    inline std::optional<bool> JSToOptionalBool(JSContext* ctx, JSValue obj, std::string_view property)
     {
-        JSValue val = JS_GetPropertyStr(ctx, obj, property);
-        std::optional<bool> output = std::nullopt;
+        JSValue val = JSGetPropertyStrView(ctx, obj, property);
+        std::optional<bool> output;
         if (JS_IsBool(val))
         {
-            const int result = JS_ToBool(ctx, val);
-            if (result != -1)
+            int32_t v = JS_ToBool(ctx, val);
+            if (v >= 0)
             {
-                output = std::make_optional(static_cast<bool>(result));
+                output.emplace(v != 0);
             }
         }
         JS_FreeValue(ctx, val);
         return output;
     }
 
-    inline void JSIterateArray(JSContext* ctx, JSValue val, const std::function<void(JSContext*, JSValue)>& callback)
+    template<typename Callback>
+    inline void JSIterateArray(JSContext* ctx, JSValue val, Callback callback)
     {
         if (JS_IsArray(val))
         {
-            int64_t arrayLen = -1;
-            JS_GetLength(ctx, val, &arrayLen);
-            for (int64_t i = 0; i < arrayLen; i++)
+            int64_t arrayLen;
+            if (JS_GetLength(ctx, val, &arrayLen) >= 0)
             {
-                JSValue elem = JS_GetPropertyInt64(ctx, val, i);
-                callback(ctx, elem);
-                JS_FreeValue(ctx, elem);
+                for (int64_t i = 0; i < arrayLen; i++)
+                {
+                    JSValue elem = JS_GetPropertyInt64(ctx, val, i);
+                    callback(ctx, elem);
+                    JS_FreeValue(ctx, elem);
+                }
             }
         }
     }
 
-    inline void JSIterateArray(
-        JSContext* ctx, JSValue obj, const char* property, const std::function<void(JSContext*, JSValue)>& callback)
+    template<typename Callback>
+    inline void JSIterateArray(JSContext* ctx, JSValue obj, std::string_view property, Callback callback)
     {
-        JSValue val = JS_GetPropertyStr(ctx, obj, property);
-        JSIterateArray(ctx, val, callback);
+        JSValue val = JSGetPropertyStrView(ctx, obj, property);
+        JSIterateArray(ctx, val, std::move(callback));
         JS_FreeValue(ctx, val);
     }
 
@@ -317,9 +330,9 @@ namespace OpenRCT2::Scripting
         return output;
     }
 
-    inline int32_t JSToInt(JSContext* ctx, JSValue obj, const char* property)
+    inline int32_t JSToInt(JSContext* ctx, JSValue obj, std::string_view property)
     {
-        JSValue val = JS_GetPropertyStr(ctx, obj, property);
+        JSValue val = JSGetPropertyStrView(ctx, obj, property);
         int32_t output = JSToInt(ctx, val);
         JS_FreeValue(ctx, val);
         return output;
@@ -335,9 +348,9 @@ namespace OpenRCT2::Scripting
         return output;
     }
 
-    inline int64_t JSToInt64(JSContext* ctx, JSValue obj, const char* property)
+    inline int64_t JSToInt64(JSContext* ctx, JSValue obj, std::string_view property)
     {
-        JSValue val = JS_GetPropertyStr(ctx, obj, property);
+        JSValue val = JSGetPropertyStrView(ctx, obj, property);
         int64_t output = JSToInt64(ctx, val);
         JS_FreeValue(ctx, val);
         return output;
@@ -353,9 +366,9 @@ namespace OpenRCT2::Scripting
         return output;
     }
 
-    inline uint32_t JSToUint(JSContext* ctx, JSValue obj, const char* property)
+    inline uint32_t JSToUint(JSContext* ctx, JSValue obj, std::string_view property)
     {
-        JSValue val = JS_GetPropertyStr(ctx, obj, property);
+        JSValue val = JSGetPropertyStrView(ctx, obj, property);
         uint32_t output = JSToUint(ctx, val);
         JS_FreeValue(ctx, val);
         return output;
@@ -366,9 +379,9 @@ namespace OpenRCT2::Scripting
         return { JSToOptionalInt(ctx, obj, "x").value_or(0), JSToOptionalInt(ctx, obj, "y").value_or(0) };
     }
 
-    inline CoordsXY JSToCoordXY(JSContext* ctx, JSValue obj, const char* property)
+    inline CoordsXY JSToCoordsXY(JSContext* ctx, JSValue obj, std::string_view property)
     {
-        JSValue val = JS_GetPropertyStr(ctx, obj, property);
+        JSValue val = JSGetPropertyStrView(ctx, obj, property);
         CoordsXY output = JStoCoordsXY(ctx, val);
         JS_FreeValue(ctx, val);
         return output;
@@ -560,7 +573,7 @@ namespace OpenRCT2::Scripting
             size_t len;                                                                                                        \
             if (const char* buf = JS_ToCStringLen(ctx, &len, val))                                                             \
             {                                                                                                                  \
-                var = std::string(buf, len);                                                                                   \
+                var.assign(buf, len);                                                                                          \
                 JS_FreeCString(ctx, buf);                                                                                      \
             }                                                                                                                  \
             else                                                                                                               \
@@ -577,11 +590,11 @@ namespace OpenRCT2::Scripting
         }                                                                                                                      \
         {                                                                                                                      \
             const int result = JS_ToBool(ctx, val);                                                                            \
-            if (result == -1)                                                                                                  \
+            if (result < 0)                                                                                                    \
             {                                                                                                                  \
                 return JS_EXCEPTION;                                                                                           \
             }                                                                                                                  \
-            var = result;                                                                                                      \
+            var = result != 0;                                                                                                 \
         }
 
     #define JS_UNPACK_ARRAY(var, ctx, val)                                                                                     \

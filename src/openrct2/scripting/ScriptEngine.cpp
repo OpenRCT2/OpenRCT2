@@ -1590,7 +1590,7 @@ public:
 
     void Visit(std::string_view name, bool& param) override
     {
-        auto val = JSToOptionalBool(_ctx, _jsValue, std::string(name).c_str());
+        auto val = JSToOptionalBool(_ctx, _jsValue, name);
         if (val.has_value())
             param = val.value();
         else
@@ -1599,7 +1599,7 @@ public:
 
     void Visit(std::string_view name, int32_t& param) override
     {
-        auto val = JSToOptionalInt(_ctx, _jsValue, std::string(name).c_str());
+        auto val = JSToOptionalInt(_ctx, _jsValue, name);
         if (val.has_value())
             param = val.value();
         else
@@ -1608,7 +1608,7 @@ public:
 
     void Visit(std::string_view name, std::string& param) override
     {
-        auto val = JSToOptionalStdString(_ctx, _jsValue, std::string(name).c_str());
+        auto val = JSToOptionalStdString(_ctx, _jsValue, name);
         if (val.has_value())
             param = val.value();
         else

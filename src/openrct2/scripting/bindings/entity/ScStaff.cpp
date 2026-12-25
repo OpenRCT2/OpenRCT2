@@ -650,8 +650,8 @@ namespace OpenRCT2::Scripting
             }
             else
             {
-                MapRange mapRange = { JSToCoordXY(ctx, coordsOrRange, "leftTop"),
-                                      JSToCoordXY(ctx, coordsOrRange, "rightBottom") };
+                MapRange mapRange = { JSToCoordsXY(ctx, coordsOrRange, "leftTop"),
+                                      JSToCoordsXY(ctx, coordsOrRange, "rightBottom") };
                 for (int32_t y = mapRange.getY1(); y <= mapRange.getY2(); y += kCoordsXYStep)
                 {
                     for (int32_t x = mapRange.getX1(); x <= mapRange.getX2(); x += kCoordsXYStep)
