@@ -725,7 +725,7 @@ namespace OpenRCT2::Ui::Windows
             _selectedClass = getClassFromYPos(screenCoords.y);
             int32_t classOffsetY = getOffsetForClass(_selectedClass);
             const int32_t buttonTop = isPaletteColumn ? kButtonOffset.y : kCheckboxOffset.y;
-            int32_t y2 = screenCoords.y - classOffsetY - buttonTop;
+            int32_t y2 = screenCoords.y - classOffsetY - buttonTop - 1;
 
             int32_t currentRow = y2 / kButtonSize;
             int32_t numColours = ThemeDescGetNumColours(_selectedClass);
@@ -748,7 +748,7 @@ namespace OpenRCT2::Ui::Windows
                 auto& colourButton = widgets[WIDX_THEMES_COLOURBTN_MASK];
                 colourButton.setVisible();
                 colourButton.left = kButtonOffset.x + 1 + widgets[WIDX_THEMES_LIST].left + kButtonSize;
-                colourButton.top = classOffsetY - kButtonOffset.y - 3 + kButtonSize * _selectedColourIndex
+                colourButton.top = classOffsetY + kButtonSize * _selectedColourIndex - kButtonOffset.y - kRowSeparatorPadding
                     - scrolls[0].contentOffsetY + widgets[WIDX_THEMES_LIST].top;
                 colourButton.right = colourButton.left + kButtonSize;
                 colourButton.bottom = colourButton.top + kButtonSize;
@@ -808,7 +808,7 @@ namespace OpenRCT2::Ui::Windows
                     auto colour = ThemeGetColour(wc, j);
                     const bool isPressed = wc == _selectedClass && j == _selectedColourIndex;
                     auto image = ImageId(isPressed ? SPR_PALETTE_BTN_PRESSED : SPR_PALETTE_BTN, colour.colour);
-                    GfxDrawSprite(rt, image, screenCoords + kButtonOffset + ScreenCoordsXY{ 0, kButtonSize * j + 1 });
+                    GfxDrawSprite(rt, image, screenCoords + kButtonOffset + ScreenCoordsXY{ 0, kButtonSize * j });
 
                     // Draw checkbox rectangle (NB: offsetting against button size)
                     auto topLeft = screenCoords + kCheckboxOffset + ScreenCoordsXY{ 0, kButtonSize * j + 1 };
