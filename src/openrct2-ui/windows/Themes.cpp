@@ -690,11 +690,7 @@ namespace OpenRCT2::Ui::Windows
             if (_selectedTab == WINDOW_THEMES_TAB_SETTINGS || _selectedTab == WINDOW_THEMES_TAB_FEATURES)
                 return {};
 
-            // const auto numColourRows = getNumColourSchemesForTab();
-            // const auto heightByWindowClass = numColourRows * kRowSeparatorPadding;
-            // const auto heightForAllButtons = GetTotalColoursUpTo(numColourRows) * (kButtonSize + 2);
             const auto scrollHeight = getTotalHeight();
-            printf("\rscrollHeight = %d\n", scrollHeight);
             const auto& list = widgets[WIDX_THEMES_LIST];
 
             int32_t i = scrollHeight - list.bottom + list.top + 21;
@@ -861,72 +857,6 @@ namespace OpenRCT2::Ui::Windows
         }
 
 #pragma endregion
-
-        WindowClass GetWindowClassTabIndex(int32_t index)
-        {
-            auto classes = kThemeTabInfo[_selectedTab].windowClasses;
-            return classes[index];
-        }
-
-        // If the window description wraps, make sure the row is high enough.
-        int32_t AddGap(int32_t numColours, int8_t index)
-        {
-            if (numColours == 1 && GetTextWidth(index) >= kWindowHeaderWidth)
-            {
-                numColours++;
-            }
-            return numColours;
-        }
-
-        int8_t GetClassIndex(int32_t y)
-        {
-            int8_t numRows = 0;
-            for (int32_t i = 0; i < getNumColourSchemesForTab(); ++i)
-            {
-                int32_t numColours = ThemeDescGetNumColours(GetWindowClassTabIndex(i));
-
-                numColours = AddGap(numColours, i);
-
-                numRows += numColours;
-
-                if ((numRows * (kButtonSize + 2)) > y)
-                {
-                    return i;
-                }
-            }
-            return -1;
-        }
-
-        int32_t GetTextWidth(int8_t index)
-        {
-            WindowClass wc = GetWindowClassTabIndex(index);
-            Formatter ft{};
-
-            const void* args{};
-            StringId format = ThemeDescGetName(wc);
-
-            std::string str = FormatStringIDLegacy(format, args);
-
-            return getStringWidth(str, FontStyle::medium);
-        }
-
-        int8_t GetTotalColoursUpTo(int8_t index)
-        {
-            int8_t numRows = 0;
-            for (int32_t i = 0; i < index; ++i)
-            {
-                uint8_t numColours = ThemeDescGetNumColours(GetWindowClassTabIndex(i));
-
-                numRows += numColours;
-            }
-            return numRows;
-        }
-
-        int32_t getNumColourSchemesForTab()
-        {
-            auto& tabInfo = kThemeTabInfo[_selectedTab];
-            return static_cast<int32_t>(tabInfo.windowClasses.size());
-        }
 
         void WindowThemesDrawTabImages(RenderTarget& rt)
         {
