@@ -645,7 +645,7 @@ namespace OpenRCT2::Ui::Windows
             return numColours * kButtonSize + kSeparatorHeight + kRowSeparatorPadding * 2;
         }
 
-        constexpr int32_t getHeightForScheme(WindowClass wc) const
+        constexpr int32_t getHeightForClass(WindowClass wc) const
         {
             int32_t numColours = ThemeDescGetNumColours(wc);
             return getRowHeight(numColours);
@@ -660,7 +660,7 @@ namespace OpenRCT2::Ui::Windows
                 if (precedingClass == wc)
                     break;
 
-                offset += getHeightForScheme(precedingClass);
+                offset += getHeightForClass(precedingClass);
             }
             return offset;
         }
