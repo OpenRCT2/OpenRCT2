@@ -678,6 +678,7 @@ namespace OpenRCT2::Ui::Windows
                 return;
             }
 
+            // !!! irrelevant check?
             if (screenCoords.y / kMaxRowHeight >= getNumColourSchemesForTab())
                 return;
 
@@ -696,47 +697,37 @@ namespace OpenRCT2::Ui::Windows
             }
             _selectedColourIndex = (y2 - buttonTop) / kButtonSize;
 
+            if (ThemeGetFlags() & UITHEME_FLAG_PREDEFINED)
+            {
+                ContextShowError(STR_THEMES_ERR_CANT_CHANGE_THIS_THEME, STR_THEMES_DESC_CANT_CHANGE_THIS_THEME, {});
+                return;
+            }
+
             if (_selectedColourIndex < numColours)
             {
                 if (isPaletteColumn && y2 >= kButtonOffset.y && y2 < kButtonOffset.y + (kButtonSize + 2) * 6)
                 {
-                    if (ThemeGetFlags() & UITHEME_FLAG_PREDEFINED)
-                    {
-                        ContextShowError(STR_THEMES_ERR_CANT_CHANGE_THIS_THEME, STR_THEMES_DESC_CANT_CHANGE_THIS_THEME, {});
-                    }
-                    else
-                    {
-                        auto& colourButton = widgets[WIDX_THEMES_COLOURBTN_MASK];
-                        colourButton.setVisible();
-                        colourButton.left = kButtonOffset.x + widgets[WIDX_THEMES_LIST].left + kButtonSize;
-                        colourButton.top = GetTotalColoursUpTo(classIndex) * (kButtonSize + 2) - kButtonOffset.y - 4
-                            + kButtonSize * _selectedColourIndex - scrolls[0].contentOffsetY + widgets[WIDX_THEMES_LIST].top;
-                        colourButton.right = colourButton.left + 12;
-                        colourButton.bottom = colourButton.top + 12;
+                    auto& colourButton = widgets[WIDX_THEMES_COLOURBTN_MASK];
+                    colourButton.setVisible();
+                    colourButton.left = kButtonOffset.x + widgets[WIDX_THEMES_LIST].left + kButtonSize;
+                    colourButton.top = GetTotalColoursUpTo(classIndex) * (kButtonSize + 2) - kButtonOffset.y - 4
+                        + kButtonSize * _selectedColourIndex - scrolls[0].contentOffsetY + widgets[WIDX_THEMES_LIST].top;
+                    colourButton.right = colourButton.left + 12;
+                    colourButton.bottom = colourButton.top + 12;
 
-                        auto colour = ThemeGetColour(_selectedClass, _selectedColourIndex);
-                        WindowDropdownShowColour(this, &(widgets[WIDX_THEMES_COLOURBTN_MASK]), colours[1], colour.colour, true);
-                        invalidateWidget(WIDX_THEMES_LIST);
-                    }
+                    auto colour = ThemeGetColour(_selectedClass, _selectedColourIndex);
+                    WindowDropdownShowColour(this, &(widgets[WIDX_THEMES_COLOURBTN_MASK]), colours[1], colour.colour, true);
+                    invalidateWidget(WIDX_THEMES_LIST);
                 }
-                else if (
-                    screenCoords.x >= kCheckboxOffset.x && screenCoords.x < kCheckboxOffset.x + kButtonSize
-                    && y2 >= kCheckboxOffset.y && y2 < kCheckboxOffset.y + kButtonSize * 6 - 1)
+                else if (isTransparencyColumn && y2 >= kCheckboxOffset.y && y2 < kCheckboxOffset.y + kButtonSize * 6 - 1)
                 {
-                    if (ThemeGetFlags() & UITHEME_FLAG_PREDEFINED)
-                    {
-                        ContextShowError(STR_THEMES_ERR_CANT_CHANGE_THIS_THEME, STR_THEMES_DESC_CANT_CHANGE_THIS_THEME, {});
-                    }
-                    else
-                    {
-                        auto colour = ThemeGetColour(_selectedClass, _selectedColourIndex);
-                        colour.flags.flip(ColourFlag::translucent);
-                        ThemeSetColour(_selectedClass, _selectedColourIndex, colour);
-                        ColourSchemeUpdateAll();
+                    auto colour = ThemeGetColour(_selectedClass, _selectedColourIndex);
+                    colour.flags.flip(ColourFlag::translucent);
+                    ThemeSetColour(_selectedClass, _selectedColourIndex, colour);
+                    ColourSchemeUpdateAll();
 
-                        auto* windowMgr = GetWindowManager();
-                        windowMgr->InvalidateAll();
-                    }
+                    auto* windowMgr = GetWindowManager();
+                    windowMgr->InvalidateAll();
                 }
             }
         }
