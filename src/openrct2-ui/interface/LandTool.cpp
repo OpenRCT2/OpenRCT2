@@ -38,146 +38,152 @@ uint16_t gLandToolSize;
 ObjectEntryIndex gLandToolTerrainSurface;
 ObjectEntryIndex gLandToolTerrainEdge;
 
-uint32_t LandTool::SizeToSpriteIndex(uint16_t size)
+namespace OpenRCT2::Ui::LandTool
 {
-    if (size <= kLandToolMaximumSizeWithSprite)
+    uint32_t SizeToSpriteIndex(uint16_t size)
     {
-        return toolSizeSpriteIndices[size];
+        if (size <= kLandToolMaximumSizeWithSprite)
+        {
+            return toolSizeSpriteIndices[size];
+        }
+
+        return 0xFFFFFFFF;
     }
 
-    return 0xFFFFFFFF;
-}
-
-void LandTool::ShowSurfaceStyleDropdown(WindowBase* w, Widget* widget, ObjectEntryIndex currentSurfaceType)
-{
-    auto& objManager = GetContext()->GetObjectManager();
-
-    auto defaultIndex = 0;
-    auto itemIndex = 0;
-    for (size_t i = 0; i < kMaxTerrainSurfaceObjects; i++)
+    void ShowSurfaceStyleDropdown(WindowBase* w, Widget* widget, ObjectEntryIndex currentSurfaceType)
     {
-        const auto surfaceObj = objManager.GetLoadedObject<TerrainSurfaceObject>(i);
-        // If fallback images are loaded, the RCT1 styles will just look like copies of already existing styles, so hide them.
-        if (surfaceObj != nullptr && !surfaceObj->UsesFallbackImages())
+        auto& objManager = GetContext()->GetObjectManager();
+
+        auto defaultIndex = 0;
+        auto itemIndex = 0;
+        for (size_t i = 0; i < kMaxTerrainSurfaceObjects; i++)
         {
-            auto imageId = ImageId(surfaceObj->IconImageId, surfaceObj->getPreviewColour());
-            gDropdown.items[itemIndex] = Dropdown::ImageItem(imageId, surfaceObj->NameStringId);
-            if (i == currentSurfaceType)
+            const auto surfaceObj = objManager.GetLoadedObject<TerrainSurfaceObject>(i);
+            // If fallback images are loaded, the RCT1 styles will just look like copies of already existing styles, so hide
+            // them.
+            if (surfaceObj != nullptr && !surfaceObj->UsesFallbackImages())
             {
-                defaultIndex = itemIndex;
+                auto imageId = ImageId(surfaceObj->IconImageId, surfaceObj->getPreviewColour());
+                gDropdown.items[itemIndex] = Dropdown::ImageItem(imageId, surfaceObj->NameStringId);
+                if (i == currentSurfaceType)
+                {
+                    defaultIndex = itemIndex;
+                }
+                itemIndex++;
             }
-            itemIndex++;
+        }
+        uint32_t surfaceCount = itemIndex;
+
+        WindowDropdownShowImage(
+            w->windowPos + ScreenCoordsXY{ widget->left, widget->top }, widget->height() - 1, w->colours[2],
+            { Dropdown::Flag::autoClose }, surfaceCount, 47, 36, DropdownGetAppropriateImageDropdownItemsPerRow(surfaceCount));
+
+        gDropdown.hasTooltips = true;
+        gDropdown.defaultIndex = defaultIndex;
+    }
+
+    ObjectEntryIndex GetSurfaceStyleFromDropdownIndex(size_t index)
+    {
+        auto& objManager = GetContext()->GetObjectManager();
+        auto itemIndex = 0u;
+        for (size_t i = 0; i < kMaxTerrainSurfaceObjects; i++)
+        {
+            const auto surfaceObj = objManager.GetLoadedObject<TerrainSurfaceObject>(i);
+            // If fallback images are loaded, the RCT1 styles will just look like copies of already existing styles, so hide
+            // them.
+            if (surfaceObj != nullptr && !surfaceObj->UsesFallbackImages())
+            {
+                if (itemIndex == index)
+                {
+                    return static_cast<ObjectEntryIndex>(i);
+                }
+                itemIndex++;
+            }
+        }
+        return kObjectEntryIndexNull;
+    }
+
+    void ShowEdgeStyleDropdown(WindowBase* w, Widget* widget, ObjectEntryIndex currentEdgeType)
+    {
+        auto& objManager = GetContext()->GetObjectManager();
+
+        auto defaultIndex = 0;
+        auto itemIndex = 0;
+        for (size_t i = 0; i < kMaxTerrainEdgeObjects; i++)
+        {
+            const auto edgeObj = objManager.GetLoadedObject<TerrainEdgeObject>(i);
+            // If fallback images are loaded, the RCT1 styles will just look like copies of already existing styles, so hide
+            // them.
+            if (edgeObj != nullptr && !edgeObj->UsesFallbackImages())
+            {
+                gDropdown.items[itemIndex] = Dropdown::ImageItem(
+                    ImageId(edgeObj->IconImageId, edgeObj->getPreviewColour()), edgeObj->NameStringId);
+                if (i == currentEdgeType)
+                {
+                    defaultIndex = itemIndex;
+                }
+                itemIndex++;
+            }
+        }
+        uint32_t edgeCount = itemIndex;
+        auto itemsPerRow = DropdownGetAppropriateImageDropdownItemsPerRow(edgeCount);
+
+        WindowDropdownShowImage(
+            w->windowPos + ScreenCoordsXY{ widget->left, widget->top }, widget->height() - 1, w->colours[2],
+            { Dropdown::Flag::autoClose }, edgeCount, 47, 36, itemsPerRow);
+
+        gDropdown.hasTooltips = true;
+        gDropdown.defaultIndex = defaultIndex;
+    }
+
+    ObjectEntryIndex GetEdgeStyleFromDropdownIndex(size_t index)
+    {
+        auto& objManager = GetContext()->GetObjectManager();
+        auto itemIndex = 0u;
+        for (size_t i = 0; i < kMaxTerrainEdgeObjects; i++)
+        {
+            const auto edgeObj = objManager.GetLoadedObject<TerrainEdgeObject>(i);
+            // If fallback images are loaded, the RCT1 styles will just look like copies of already existing styles, so hide
+            // them.
+            if (edgeObj != nullptr && !edgeObj->UsesFallbackImages())
+            {
+                if (itemIndex == index)
+                {
+                    return static_cast<ObjectEntryIndex>(i);
+                }
+                itemIndex++;
+            }
+        }
+        return kObjectEntryIndexNull;
+    }
+
+    void resetSurfaceColourSelection(ObjectEntryIndex selectedSurfaceIndex, Drawing::Colour& surfaceColour1, bool& hasColour)
+    {
+        surfaceColour1 = Drawing::Colour::black;
+        hasColour = false;
+
+        auto& objManager = GetContext()->GetObjectManager();
+
+        const auto* surfaceObject = objManager.GetLoadedObject<TerrainSurfaceObject>(selectedSurfaceIndex);
+        if (surfaceObject != nullptr && surfaceObject->Flags.has(TerrainSurfaceFlag::hasPrimaryColour))
+        {
+            surfaceColour1 = surfaceObject->Colour;
+            hasColour = true;
         }
     }
-    uint32_t surfaceCount = itemIndex;
 
-    WindowDropdownShowImage(
-        w->windowPos + ScreenCoordsXY{ widget->left, widget->top }, widget->height() - 1, w->colours[2],
-        { Dropdown::Flag::autoClose }, surfaceCount, 47, 36, DropdownGetAppropriateImageDropdownItemsPerRow(surfaceCount));
-
-    gDropdown.hasTooltips = true;
-    gDropdown.defaultIndex = defaultIndex;
-}
-
-ObjectEntryIndex LandTool::GetSurfaceStyleFromDropdownIndex(size_t index)
-{
-    auto& objManager = GetContext()->GetObjectManager();
-    auto itemIndex = 0u;
-    for (size_t i = 0; i < kMaxTerrainSurfaceObjects; i++)
+    void resetEdgeColourSelection(ObjectEntryIndex selectedEdgeIndex, Drawing::Colour& edgeColour1, bool& hasColour)
     {
-        const auto surfaceObj = objManager.GetLoadedObject<TerrainSurfaceObject>(i);
-        // If fallback images are loaded, the RCT1 styles will just look like copies of already existing styles, so hide them.
-        if (surfaceObj != nullptr && !surfaceObj->UsesFallbackImages())
+        edgeColour1 = Drawing::Colour::black;
+        hasColour = false;
+
+        auto& objManager = GetContext()->GetObjectManager();
+
+        const auto* edgeObject = objManager.GetLoadedObject<TerrainEdgeObject>(selectedEdgeIndex);
+        if (edgeObject != nullptr && edgeObject->flags.has(TerrainEdgeFlag::hasPrimaryColour))
         {
-            if (itemIndex == index)
-            {
-                return static_cast<ObjectEntryIndex>(i);
-            }
-            itemIndex++;
+            edgeColour1 = edgeObject->colour;
+            hasColour = true;
         }
     }
-    return kObjectEntryIndexNull;
-}
-
-void LandTool::ShowEdgeStyleDropdown(WindowBase* w, Widget* widget, ObjectEntryIndex currentEdgeType)
-{
-    auto& objManager = GetContext()->GetObjectManager();
-
-    auto defaultIndex = 0;
-    auto itemIndex = 0;
-    for (size_t i = 0; i < kMaxTerrainEdgeObjects; i++)
-    {
-        const auto edgeObj = objManager.GetLoadedObject<TerrainEdgeObject>(i);
-        // If fallback images are loaded, the RCT1 styles will just look like copies of already existing styles, so hide them.
-        if (edgeObj != nullptr && !edgeObj->UsesFallbackImages())
-        {
-            gDropdown.items[itemIndex] = Dropdown::ImageItem(
-                ImageId(edgeObj->IconImageId, edgeObj->getPreviewColour()), edgeObj->NameStringId);
-            if (i == currentEdgeType)
-            {
-                defaultIndex = itemIndex;
-            }
-            itemIndex++;
-        }
-    }
-    uint32_t edgeCount = itemIndex;
-    auto itemsPerRow = DropdownGetAppropriateImageDropdownItemsPerRow(edgeCount);
-
-    WindowDropdownShowImage(
-        w->windowPos + ScreenCoordsXY{ widget->left, widget->top }, widget->height() - 1, w->colours[2],
-        { Dropdown::Flag::autoClose }, edgeCount, 47, 36, itemsPerRow);
-
-    gDropdown.hasTooltips = true;
-    gDropdown.defaultIndex = defaultIndex;
-}
-
-ObjectEntryIndex LandTool::GetEdgeStyleFromDropdownIndex(size_t index)
-{
-    auto& objManager = GetContext()->GetObjectManager();
-    auto itemIndex = 0u;
-    for (size_t i = 0; i < kMaxTerrainEdgeObjects; i++)
-    {
-        const auto edgeObj = objManager.GetLoadedObject<TerrainEdgeObject>(i);
-        // If fallback images are loaded, the RCT1 styles will just look like copies of already existing styles, so hide them.
-        if (edgeObj != nullptr && !edgeObj->UsesFallbackImages())
-        {
-            if (itemIndex == index)
-            {
-                return static_cast<ObjectEntryIndex>(i);
-            }
-            itemIndex++;
-        }
-    }
-    return kObjectEntryIndexNull;
-}
-
-void LandTool::resetSurfaceColourSelection(
-    ObjectEntryIndex selectedSurfaceIndex, Drawing::Colour& surfaceColour1, bool& hasColour)
-{
-    surfaceColour1 = Drawing::Colour::black;
-    hasColour = false;
-
-    auto& objManager = GetContext()->GetObjectManager();
-
-    const auto* surfaceObject = objManager.GetLoadedObject<TerrainSurfaceObject>(selectedSurfaceIndex);
-    if (surfaceObject != nullptr && surfaceObject->Flags.has(TerrainSurfaceFlag::hasPrimaryColour))
-    {
-        surfaceColour1 = surfaceObject->Colour;
-        hasColour = true;
-    }
-}
-
-void LandTool::resetEdgeColourSelection(ObjectEntryIndex selectedEdgeIndex, Drawing::Colour& edgeColour1, bool& hasColour)
-{
-    edgeColour1 = Drawing::Colour::black;
-    hasColour = false;
-
-    auto& objManager = GetContext()->GetObjectManager();
-
-    const auto* edgeObject = objManager.GetLoadedObject<TerrainEdgeObject>(selectedEdgeIndex);
-    if (edgeObject != nullptr && edgeObject->flags.has(TerrainEdgeFlag::hasPrimaryColour))
-    {
-        edgeColour1 = edgeObject->colour;
-        hasColour = true;
-    }
-}
+} // namespace OpenRCT2::Ui::LandTool
