@@ -2428,14 +2428,6 @@ STR_5224    :Játék lerombolása rákérdezés
 STR_5225    :Alkalmazott kirúgása rákérdezés
 STR_5226    :Pálya törlése rákérdezés
 STR_5227    :Mentés felülírása rákérdezés
-STR_5228    :Fő felhasználói felület
-STR_5229    :Park
-STR_5230    :Eszközök
-STR_5231    :Játékok és vendégek
-STR_5232    :Szerkesztők
-STR_5233    :Egyéb
-STR_5234    :Rákérdezések
-STR_5235    :Beállítások
 STR_5236    :Ablak
 STR_5237    :Paletta
 STR_5238    :Jelenlegi téma:

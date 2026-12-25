@@ -2429,14 +2429,6 @@ STR_5224    :Afbraakbevestiging
 STR_5225    :Ontslagbevestiging
 STR_5226    :Bevestiging verwijderen baanontwerp
 STR_5227    :Overschrijvingsbevestiging
-STR_5228    :Hoofdinterface
-STR_5229    :Park
-STR_5230    :Hulpmiddelen
-STR_5231    :Attracties en bezoekers
-STR_5232    :Editors
-STR_5233    :Overigs
-STR_5234    :Dialoogvensters
-STR_5235    :Instellingen
 STR_5236    :Venster
 STR_5237    :Palet
 STR_5238    :Huidig thema:

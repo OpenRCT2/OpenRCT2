@@ -2429,14 +2429,6 @@ STR_5224    :Attraktion abreißen
 STR_5225    :Mitarbeiter entlassen
 STR_5226    :Strecke löschen
 STR_5227    :Spielstand überschreiben
-STR_5228    :Allgemeine Benutzeroberfläche
-STR_5229    :Park
-STR_5230    :Werkzeuge
-STR_5231    :Attraktionen und Besucher
-STR_5232    :Editoren
-STR_5233    :Sonstiges
-STR_5234    :Eingabeaufforderungen
-STR_5235    :Einstellungen
 STR_5236    :Fenster
 STR_5237    :Farbpalette
 STR_5238    :Aktuelles Thema:

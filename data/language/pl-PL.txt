@@ -2428,14 +2428,6 @@ STR_5224    :Ostrzeżenie o wyburzeniu atrakcji
 STR_5225    :Ostrzeżenie o straży pożarnej
 STR_5226    :Ostrzeżenie o usunięciu trasy
 STR_5227    :Ostrzeżenie o nadpisaniu gry
-STR_5228    :Główne
-STR_5229    :Park
-STR_5230    :Narzędzia
-STR_5231    :Atrakcje i goście
-STR_5232    :Edytory
-STR_5233    :Różne
-STR_5234    :Monity
-STR_5235    :Ustawienia
 STR_5236    :Okno:
 STR_5237    :Paleta:
 STR_5238    :Obecny motyw:

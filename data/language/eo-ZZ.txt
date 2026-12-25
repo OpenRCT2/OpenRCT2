@@ -2428,14 +2428,6 @@ STR_5224    :Averto por dekonstrui atrakciojn
 STR_5225    :Averto por maldungi dungiton
 STR_5226    :Averto por forigi trakon
 STR_5227    :Averto por anstataŭigi konservaĵon
-STR_5228    :Ĉefa fasado
-STR_5229    :Parko
-STR_5230    :Iloj
-STR_5231    :Atrakcioj kaj gastoj
-STR_5232    :Redaktiloj
-STR_5233    :Diversaĵoj
-STR_5234    :Avertoj per dialogo
-STR_5235    :Agordoj
 STR_5236    :Fenestro
 STR_5237    :Paletro
 STR_5238    :Nuna temo:

@@ -2434,14 +2434,6 @@ STR_5224    :Démolition d’attraction
 STR_5225    :Renvoi de personnel
 STR_5226    :Suppression de voie
 STR_5227    :Écrasement de sauvegarde
-STR_5228    :Interface principale
-STR_5229    :Parc
-STR_5230    :Outils
-STR_5231    :Attractions et visiteurs
-STR_5232    :Éditeurs
-STR_5233    :Divers
-STR_5234    :Fenêtres de dialogue
-STR_5235    :Paramètres
 STR_5236    :Fenêtre
 STR_5237    :Palette
 STR_5238    :Thème actuel :

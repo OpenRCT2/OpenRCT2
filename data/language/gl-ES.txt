@@ -2428,14 +2428,6 @@ STR_5224    :Confirmar demolición da atracción
 STR_5225    :Confirmar despedimento do persoal
 STR_5226    :Confirmar eliminación da vía
 STR_5227    :Confirmar sobrescritura do gardado
-STR_5228    :Interface principal
-STR_5229    :Parque
-STR_5230    :Ferramentas
-STR_5231    :Atraccións e visitantes
-STR_5232    :Editores
-STR_5233    :Varios
-STR_5234    :Avisos
-STR_5235    :Configuración
 STR_5236    :Xanela
 STR_5237    :Paleta
 STR_5238    :Tema actual:

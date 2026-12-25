@@ -2427,14 +2427,6 @@ STR_5224    :Demolish Ride Prompt
 STR_5225    :Fire Staff Prompt
 STR_5226    :Track Delete Prompt
 STR_5227    :Save Overwrite Prompt
-STR_5228    :Main UI
-STR_5229    :Park
-STR_5230    :Tools
-STR_5231    :Rides and Guests
-STR_5232    :Editors
-STR_5233    :Miscellaneous
-STR_5234    :Prompts
-STR_5235    :إعدادات
 STR_5236    :نافذة
 STR_5237    :لوحة
 STR_5238    :الثيم الحالي

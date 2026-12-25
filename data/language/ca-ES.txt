@@ -2433,14 +2433,6 @@ STR_5224    :Avís de demolició
 STR_5225    :Avís d’acomiadament
 STR_5226    :Avís per esborrar via
 STR_5227    :Avís de sobreescriptura de partida
-STR_5228    :Interfície principal
-STR_5229    :Parc
-STR_5230    :Eines
-STR_5231    :Atraccions i visitants
-STR_5232    :Editors
-STR_5233    :Altres
-STR_5234    :Avisos
-STR_5235    :Configuració
 STR_5236    :Finestra
 STR_5237    :Paleta
 STR_5238    :Tema actual:

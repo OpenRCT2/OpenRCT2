@@ -2431,14 +2431,6 @@ STR_5224    :Aviso de demoler atracción
 STR_5225    :Aviso de despedir empleado
 STR_5226    :Aviso de eliminar vía
 STR_5227    :Aviso de sobrescribir partida
-STR_5228    :Interfaz Principal
-STR_5229    :Parque
-STR_5230    :Herramientas
-STR_5231    :Atracciones y visitantes
-STR_5232    :Editores
-STR_5233    :Misceláneos
-STR_5234    :Avisos
-STR_5235    :Configuraciones
 STR_5236    :Ventana
 STR_5237    :Paleta
 STR_5238    :Tema actual:

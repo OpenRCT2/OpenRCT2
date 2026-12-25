@@ -2428,14 +2428,6 @@ STR_5224    :Nedriv forlystelse prompt
 STR_5225    :Brand personale prompt
 STR_5226    :Slet bane prompt
 STR_5227    :Overskriv gemt spil prompt
-STR_5228    :Hovedskærm
-STR_5229    :Park
-STR_5230    :Værktøj
-STR_5231    :Forlystelser og gæster
-STR_5232    :Redigering
-STR_5233    :Diverse
-STR_5234    :Prompts
-STR_5235    :Indstillinger
 STR_5236    :Vindue
 STR_5237    :Pallette
 STR_5238    :Nuværende tema:

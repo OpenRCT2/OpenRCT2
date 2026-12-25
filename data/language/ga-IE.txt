@@ -2429,14 +2429,6 @@ STR_5224    :Leid Scartála Marcaíochta
 STR_5225    :Leid Dífhostaithe Foirne
 STR_5226    :Leid Scriosta Ráille
 STR_5227    :Leid Fhorscríofa Sábhála
-STR_5228    :Príomhchomhéadan
-STR_5229    :Páirc
-STR_5230    :Uirlisí
-STR_5231    :Marcaíochtaí agus Aíonna
-STR_5232    :Eagarthóirí
-STR_5233    :Ilghnéitheacha
-STR_5234    :Leideanna
-STR_5235    :Socruithe
 STR_5236    :Fuinneog
 STR_5237    :Pailéad
 STR_5238    :Téama Reatha:
