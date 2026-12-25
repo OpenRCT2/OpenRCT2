@@ -640,7 +640,7 @@ namespace OpenRCT2::Ui::Windows
             }
         }
 
-        constexpr int32_t getRowHeight(size_t numColours) const
+        constexpr int32_t getRowHeight(int32_t numColours) const
         {
             return numColours * kButtonSize + kSeparatorHeight + kRowSeparatorPadding * 2;
         }
