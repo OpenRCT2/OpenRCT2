@@ -664,72 +664,71 @@ namespace OpenRCT2::Ui::Windows
 
         void onScrollMouseDown(int32_t scrollIndex, const ScreenCoordsXY& screenCoords) override
         {
-            if (screenCoords.y / kMaxRowHeight < getNumColourSchemesForTab())
+            if (screenCoords.y / kMaxRowHeight >= getNumColourSchemesForTab())
+                return;
+
+            _classIndex = GetClassIndex(screenCoords.y);
+
+            WindowClass wc = GetWindowClassTabIndex(_classIndex);
+            int32_t numColours = ThemeDescGetNumColours(wc);
+
+            numColours = AddGap(numColours, _classIndex);
+
+            // position of y relative to the current class
+            int32_t y2 = screenCoords.y - (GetTotalColoursUpTo(_classIndex + 1) - numColours) * (kButtonSize + 2);
+
+            // The palette buttons and checkboxes are drawn at different vertical offsets,
+            // so work out the row from the offset of the column that was clicked.
+            const bool isPaletteColumn = screenCoords.x >= kButtonOffsetX
+                && screenCoords.x < kButtonOffsetX + (kButtonSize + 2);
+            const int32_t buttonTop = isPaletteColumn ? kButtonOffsetY + 1 : kCheckboxOffsetY;
+            if (y2 < buttonTop)
             {
-                _classIndex = GetClassIndex(screenCoords.y);
+                _buttonIndex = -1;
+                return;
+            }
+            _buttonIndex = (y2 - buttonTop) / kButtonSize;
 
-                WindowClass wc = GetWindowClassTabIndex(_classIndex);
-                int32_t numColours = ThemeDescGetNumColours(wc);
-
-                numColours = AddGap(numColours, _classIndex);
-
-                // position of y relative to the current class
-                int32_t y2 = screenCoords.y - (GetTotalColoursUpTo(_classIndex + 1) - numColours) * (kButtonSize + 2);
-
-                // The palette buttons and checkboxes are drawn at different vertical offsets,
-                // so work out the row from the offset of the column that was clicked.
-                const bool isPaletteColumn = screenCoords.x >= kButtonOffsetX
-                    && screenCoords.x < kButtonOffsetX + (kButtonSize + 2);
-                const int32_t buttonTop = isPaletteColumn ? kButtonOffsetY + 1 : kCheckboxOffsetY;
-                if (y2 < buttonTop)
+            if (_buttonIndex < numColours)
+            {
+                if (isPaletteColumn && y2 >= kButtonOffsetY && y2 < kButtonOffsetY + (kButtonSize + 2) * 6)
                 {
-                    _buttonIndex = -1;
-                    return;
-                }
-                _buttonIndex = (y2 - buttonTop) / kButtonSize;
-
-                if (_buttonIndex < numColours)
-                {
-                    if (isPaletteColumn && y2 >= kButtonOffsetY && y2 < kButtonOffsetY + (kButtonSize + 2) * 6)
+                    if (ThemeGetFlags() & UITHEME_FLAG_PREDEFINED)
                     {
-                        if (ThemeGetFlags() & UITHEME_FLAG_PREDEFINED)
-                        {
-                            ContextShowError(STR_THEMES_ERR_CANT_CHANGE_THIS_THEME, STR_THEMES_DESC_CANT_CHANGE_THIS_THEME, {});
-                        }
-                        else
-                        {
-                            auto& colourButton = widgets[WIDX_THEMES_COLOURBTN_MASK];
-                            colourButton.setVisible();
-                            colourButton.left = kButtonOffsetX + widgets[WIDX_THEMES_LIST].left + kButtonSize;
-                            colourButton.top = GetTotalColoursUpTo(_classIndex) * (kButtonSize + 2) - kButtonOffsetY - 4
-                                + kButtonSize * _buttonIndex - scrolls[0].contentOffsetY + widgets[WIDX_THEMES_LIST].top;
-                            colourButton.right = colourButton.left + 12;
-                            colourButton.bottom = colourButton.top + 12;
-
-                            auto colour = ThemeGetColour(wc, _buttonIndex);
-                            WindowDropdownShowColour(
-                                this, &(widgets[WIDX_THEMES_COLOURBTN_MASK]), colours[1], colour.colour, true);
-                            invalidateWidget(WIDX_THEMES_LIST);
-                        }
+                        ContextShowError(STR_THEMES_ERR_CANT_CHANGE_THIS_THEME, STR_THEMES_DESC_CANT_CHANGE_THIS_THEME, {});
                     }
-                    else if (
-                        screenCoords.x >= kCheckboxOffsetX && screenCoords.x < kCheckboxOffsetX + kButtonSize
-                        && y2 >= kCheckboxOffsetY && y2 < kCheckboxOffsetY + kButtonSize * 6 - 1)
+                    else
                     {
-                        if (ThemeGetFlags() & UITHEME_FLAG_PREDEFINED)
-                        {
-                            ContextShowError(STR_THEMES_ERR_CANT_CHANGE_THIS_THEME, STR_THEMES_DESC_CANT_CHANGE_THIS_THEME, {});
-                        }
-                        else
-                        {
-                            auto colour = ThemeGetColour(wc, _buttonIndex);
-                            colour.flags.flip(ColourFlag::translucent);
-                            ThemeSetColour(wc, _buttonIndex, colour);
-                            ColourSchemeUpdateAll();
+                        auto& colourButton = widgets[WIDX_THEMES_COLOURBTN_MASK];
+                        colourButton.setVisible();
+                        colourButton.left = kButtonOffsetX + widgets[WIDX_THEMES_LIST].left + kButtonSize;
+                        colourButton.top = GetTotalColoursUpTo(_classIndex) * (kButtonSize + 2) - kButtonOffsetY - 4
+                            + kButtonSize * _buttonIndex - scrolls[0].contentOffsetY + widgets[WIDX_THEMES_LIST].top;
+                        colourButton.right = colourButton.left + 12;
+                        colourButton.bottom = colourButton.top + 12;
 
-                            auto* windowMgr = GetWindowManager();
-                            windowMgr->InvalidateAll();
-                        }
+                        auto colour = ThemeGetColour(wc, _buttonIndex);
+                        WindowDropdownShowColour(this, &(widgets[WIDX_THEMES_COLOURBTN_MASK]), colours[1], colour.colour, true);
+                        invalidateWidget(WIDX_THEMES_LIST);
+                    }
+                }
+                else if (
+                    screenCoords.x >= kCheckboxOffsetX && screenCoords.x < kCheckboxOffsetX + kButtonSize
+                    && y2 >= kCheckboxOffsetY && y2 < kCheckboxOffsetY + kButtonSize * 6 - 1)
+                {
+                    if (ThemeGetFlags() & UITHEME_FLAG_PREDEFINED)
+                    {
+                        ContextShowError(STR_THEMES_ERR_CANT_CHANGE_THIS_THEME, STR_THEMES_DESC_CANT_CHANGE_THIS_THEME, {});
+                    }
+                    else
+                    {
+                        auto colour = ThemeGetColour(wc, _buttonIndex);
+                        colour.flags.flip(ColourFlag::translucent);
+                        ThemeSetColour(wc, _buttonIndex, colour);
+                        ColourSchemeUpdateAll();
+
+                        auto* windowMgr = GetWindowManager();
+                        windowMgr->InvalidateAll();
                     }
                 }
             }
