@@ -792,32 +792,6 @@ namespace OpenRCT2::Ui::Windows
                     continue;
                 }
 
-                if (wc != windowClasses.back())
-                {
-                    auto leftTop = screenCoords
-                        + ScreenCoordsXY{ 0, kButtonSize * numColours + kRowSeparatorPadding * 2 + kSeparatorHeight - 1 };
-                    auto rightBottom = leftTop + ScreenCoordsXY{ widgets[WIDX_THEMES_LIST].right, 0 };
-                    auto yPixelOffset = ScreenCoordsXY{ 0, kSeparatorHeight - 1 };
-
-                    // Draw separator
-                    auto colour = colours[1];
-                    if (colour.flags.has(ColourFlag::translucent))
-                    {
-                        auto& windowPalette = kTranslucentWindowPalettes[EnumValue(colour.colour)];
-
-                        Rectangle::filter(rt, { leftTop, rightBottom }, windowPalette.highlight);
-                        Rectangle::filter(rt, { leftTop + yPixelOffset, rightBottom + yPixelOffset }, windowPalette.shadow);
-                    }
-                    else
-                    {
-                        auto fillColour = getColourMap(colours[1].colour).midDark;
-                        Rectangle::fill(rt, { leftTop, rightBottom }, fillColour);
-
-                        fillColour = getColourMap(colours[1].colour).lightest;
-                        Rectangle::fill(rt, { leftTop + yPixelOffset, rightBottom + yPixelOffset }, fillColour);
-                    }
-                }
-
                 for (uint8_t j = 0; j < numColours; j++)
                 {
                     // Draw label, if this is the first colour for this colour scheme
@@ -847,6 +821,32 @@ namespace OpenRCT2::Ui::Windows
                         drawText(
                             rt, topLeft + ScreenCoordsXY{ 1, 1 }, kCheckMarkString,
                             { colours[1].colour, FontStyle::medium, TextDarkness::dark });
+                    }
+                }
+
+                if (wc != windowClasses.back())
+                {
+                    auto leftTop = screenCoords
+                        + ScreenCoordsXY{ 0, kButtonSize * numColours + kRowSeparatorPadding * 2 + kSeparatorHeight - 1 };
+                    auto rightBottom = leftTop + ScreenCoordsXY{ widgets[WIDX_THEMES_LIST].right, 0 };
+                    auto yPixelOffset = ScreenCoordsXY{ 0, kSeparatorHeight - 1 };
+
+                    // Draw separator
+                    auto colour = colours[1];
+                    if (colour.flags.has(ColourFlag::translucent))
+                    {
+                        auto& windowPalette = kTranslucentWindowPalettes[EnumValue(colour.colour)];
+
+                        Rectangle::filter(rt, { leftTop, rightBottom }, windowPalette.highlight);
+                        Rectangle::filter(rt, { leftTop + yPixelOffset, rightBottom + yPixelOffset }, windowPalette.shadow);
+                    }
+                    else
+                    {
+                        auto fillColour = getColourMap(colours[1].colour).midDark;
+                        Rectangle::fill(rt, { leftTop, rightBottom }, fillColour);
+
+                        fillColour = getColourMap(colours[1].colour).lightest;
+                        Rectangle::fill(rt, { leftTop + yPixelOffset, rightBottom + yPixelOffset }, fillColour);
                     }
                 }
 
