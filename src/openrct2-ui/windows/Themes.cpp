@@ -763,62 +763,63 @@ namespace OpenRCT2::Ui::Windows
                 {
                     break;
                 }
-                if (screenCoords.y + kMaxRowHeight >= rt.y)
+                if (screenCoords.y + kMaxRowHeight < rt.y)
                 {
-                    if (i + 1 < getNumColourSchemesForTab())
+                    screenCoords.y += (kButtonSize + 2) * numColours + kRowSeparatorPadding * 2;
+                    continue;
+                }
+
+                if (i + 1 < getNumColourSchemesForTab())
+                {
+                    auto colour = colours[1];
+
+                    int8_t colorOffset = (kButtonSize + 2) * (4 - numColours);
+
+                    auto leftTop = ScreenCoordsXY{ 0, screenCoords.y + kMaxRowHeight - colorOffset + kRowSeparatorPadding };
+                    auto rightBottom = leftTop + ScreenCoordsXY{ widgets[WIDX_THEMES_LIST].right, 0 };
+                    auto yPixelOffset = ScreenCoordsXY{ 0, 1 };
+
+                    if (colour.flags.has(ColourFlag::translucent))
                     {
-                        auto colour = colours[1];
+                        TranslucentWindowPalette windowPalette = kTranslucentWindowPalettes[EnumValue(colour.colour)];
 
-                        int8_t colorOffset = (kButtonSize + 2) * (4 - numColours);
+                        Rectangle::filter(rt, { leftTop, rightBottom }, windowPalette.highlight);
+                        Rectangle::filter(rt, { leftTop + yPixelOffset, rightBottom + yPixelOffset }, windowPalette.shadow);
+                    }
+                    else
+                    {
+                        auto fillColour = getColourMap(colours[1].colour).midDark;
+                        Rectangle::fill(rt, { leftTop, rightBottom }, fillColour);
 
-                        auto leftTop = ScreenCoordsXY{ 0, screenCoords.y + kMaxRowHeight - colorOffset + kRowSeparatorPadding };
-                        auto rightBottom = leftTop + ScreenCoordsXY{ widgets[WIDX_THEMES_LIST].right, 0 };
-                        auto yPixelOffset = ScreenCoordsXY{ 0, 1 };
+                        fillColour = getColourMap(colours[1].colour).lightest;
+                        Rectangle::fill(rt, { leftTop + yPixelOffset, rightBottom + yPixelOffset }, fillColour);
+                    }
+                }
 
-                        if (colour.flags.has(ColourFlag::translucent))
-                        {
-                            TranslucentWindowPalette windowPalette = kTranslucentWindowPalettes[EnumValue(colour.colour)];
+                for (uint8_t j = 0; j < numColours; j++)
+                {
+                    drawTextWrapped(rt, { 2, screenCoords.y + 4 }, kWindowHeaderWidth, ThemeDescGetName(wc), { colours[1] });
 
-                            Rectangle::filter(rt, { leftTop, rightBottom }, windowPalette.highlight);
-                            Rectangle::filter(rt, { leftTop + yPixelOffset, rightBottom + yPixelOffset }, windowPalette.shadow);
-                        }
-                        else
-                        {
-                            auto fillColour = getColourMap(colours[1].colour).midDark;
-                            Rectangle::fill(rt, { leftTop, rightBottom }, fillColour);
-
-                            fillColour = getColourMap(colours[1].colour).lightest;
-                            Rectangle::fill(rt, { leftTop + yPixelOffset, rightBottom + yPixelOffset }, fillColour);
-                        }
+                    // Don't draw the empty row
+                    if (emptyRow && j == 1)
+                    {
+                        break;
                     }
 
-                    for (uint8_t j = 0; j < numColours; j++)
+                    auto colour = ThemeGetColour(wc, j);
+                    const bool isPressed = (i == _classIndex && j == _buttonIndex);
+                    auto image = ImageId(isPressed ? SPR_PALETTE_BTN_PRESSED : SPR_PALETTE_BTN, colour.colour);
+                    GfxDrawSprite(rt, image, { kButtonOffsetX, screenCoords.y + kButtonOffsetY + kButtonSize * j + 1 });
+
+                    ScreenCoordsXY topLeft{ kCheckboxOffsetX, screenCoords.y + kCheckboxOffsetY + kButtonSize * j };
+                    ScreenCoordsXY bottomRight{ kCheckboxOffsetX + 10,
+                                                screenCoords.y + kCheckboxOffsetY + 11 + kButtonSize * j };
+                    Rectangle::fillInset(
+                        rt, { topLeft, bottomRight }, colours[1], Rectangle::BorderStyle::inset,
+                        Rectangle::FillBrightness::dark, Rectangle::FillMode::dontLightenWhenInset);
+                    if (colour.flags.has(ColourFlag::translucent))
                     {
-                        drawTextWrapped(
-                            rt, { 2, screenCoords.y + 4 }, kWindowHeaderWidth, ThemeDescGetName(wc), { colours[1] });
-
-                        // Don't draw the empty row
-                        if (emptyRow && j == 1)
-                        {
-                            break;
-                        }
-
-                        auto colour = ThemeGetColour(wc, j);
-                        const bool isPressed = (i == _classIndex && j == _buttonIndex);
-                        auto image = ImageId(isPressed ? SPR_PALETTE_BTN_PRESSED : SPR_PALETTE_BTN, colour.colour);
-                        GfxDrawSprite(rt, image, { kButtonOffsetX, screenCoords.y + kButtonOffsetY + kButtonSize * j + 1 });
-
-                        ScreenCoordsXY topLeft{ kCheckboxOffsetX, screenCoords.y + kCheckboxOffsetY + kButtonSize * j };
-                        ScreenCoordsXY bottomRight{ kCheckboxOffsetX + 10,
-                                                    screenCoords.y + kCheckboxOffsetY + 11 + kButtonSize * j };
-                        Rectangle::fillInset(
-                            rt, { topLeft, bottomRight }, colours[1], Rectangle::BorderStyle::inset,
-                            Rectangle::FillBrightness::dark, Rectangle::FillMode::dontLightenWhenInset);
-                        if (colour.flags.has(ColourFlag::translucent))
-                        {
-                            drawText(
-                                rt, topLeft, kCheckMarkString, { colours[1].colour, FontStyle::medium, TextDarkness::dark });
-                        }
+                        drawText(rt, topLeft, kCheckMarkString, { colours[1].colour, FontStyle::medium, TextDarkness::dark });
                     }
                 }
 
