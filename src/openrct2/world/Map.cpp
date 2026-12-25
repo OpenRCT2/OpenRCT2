@@ -85,6 +85,7 @@ namespace OpenRCT2
     static size_t _tileElementsInUse;
     static size_t _tileElementsInUseStash;
     static TileCoordsXY _mapSizeStash;
+    static std::vector<Banner> _bannersStash;
 
     void StashMap()
     {
@@ -93,6 +94,8 @@ namespace OpenRCT2
         _tileElementsStash = std::move(gameState.tileElements);
         _mapSizeStash = gameState.mapSize;
         _tileElementsInUseStash = _tileElementsInUse;
+        _bannersStash = std::move(gameState.banners);
+        gameState.banners.clear();
     }
 
     void UnstashMap()
@@ -102,6 +105,7 @@ namespace OpenRCT2
         gameState.tileElements = std::move(_tileElementsStash);
         gameState.mapSize = _mapSizeStash;
         _tileElementsInUse = _tileElementsInUseStash;
+        gameState.banners = std::move(_bannersStash);
     }
 
     CoordsXY GetMapSizeUnits()
