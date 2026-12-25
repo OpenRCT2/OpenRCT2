@@ -75,9 +75,7 @@ namespace OpenRCT2::Ui::Windows
         makeWidget     ({ 7,  19}, {24, 24}, WidgetType::flatBtn,   WindowColour::secondary, ImageId(SPR_RIDE_CONSTRUCTION_SLOPE_UP), STR_ENABLE_MOUNTAIN_TOOL_TIP), // mountain mode
         makeWidget     ({37,  19}, {24, 24}, WidgetType::flatBtn,   WindowColour::secondary, ImageId(SPR_PAINTBRUSH),                 STR_DISABLE_ELEVATION),        // paint mode
         makeWidget     ({67,  19}, {24, 24}, WidgetType::flatBtn,   WindowColour::secondary, ImageId(SPR_G2_EYEDROPPER),              STR_STYLE_EYEDROPPER_TIP),     // picker
-        makeWidget     ({27,  48}, {44, 32}, WidgetType::imgBtn,    WindowColour::primary,   ImageId(SPR_LAND_TOOL_SIZE_0),           kStringIdNone),                // preview box
-        makeRemapWidget({28,  49}, {16, 16}, WidgetType::trnBtn,    WindowColour::secondary, SPR_LAND_TOOL_DECREASE,                  STR_ADJUST_SMALLER_LAND_TIP),  // decrement size
-        makeRemapWidget({54,  63}, {16, 16}, WidgetType::trnBtn,    WindowColour::secondary, SPR_LAND_TOOL_INCREASE,                  STR_ADJUST_LARGER_LAND_TIP),   // increment size
+        LandTool::makeToolSizeWidgets({ 27, 48 }, WindowColour::secondary), // NB: 3 widgets
         makeWidget     ({ 2, 106}, {47, 36}, WidgetType::flatBtn,   WindowColour::secondary, 0xFFFFFFFF,                              STR_CHANGE_BASE_LAND_TIP),     // floor texture
         makeWidget     ({49, 106}, {47, 36}, WidgetType::flatBtn,   WindowColour::secondary, 0xFFFFFFFF,                              STR_CHANGE_VERTICAL_LAND_TIP), // wall texture
         makeWidget     ({20, 146}, {12, 12}, WidgetType::colourBtn, WindowColour::secondary, 0xFFFFFFFF,                              STR_SELECT_COLOUR),            // surface colour 1

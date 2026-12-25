@@ -48,9 +48,7 @@ namespace OpenRCT2::Ui::Windows
     // clang-format off
     static constexpr auto window_clear_scenery_widgets = makeWidgets(
         makeWindowShim(kWindowTitle, kWindowSize),
-        makeWidget     ({ 27, 17 }, { 44, 32 },              WidgetType::imgBtn,  WindowColour::primary,   SPR_LAND_TOOL_SIZE_0,         kStringIdNone                                  ), // preview box
-        makeRemapWidget({ 28, 18 }, { 16, 16 },              WidgetType::trnBtn,  WindowColour::secondary, SPR_LAND_TOOL_DECREASE,       STR_ADJUST_SMALLER_LAND_TIP                    ), // decrement size
-        makeRemapWidget({ 54, 32 }, { 16, 16 },              WidgetType::trnBtn,  WindowColour::secondary, SPR_LAND_TOOL_INCREASE,       STR_ADJUST_LARGER_LAND_TIP                     ), // increment size
+        LandTool::makeToolSizeWidgets({ 27, 17 }, WindowColour::secondary), // NB: 3 widgets
         makeRemapWidget({  7, 53 }, kClearSceneryButtonSize, WidgetType::flatBtn, WindowColour::secondary, SPR_G2_BUTTON_TREES,          STR_CLEAR_SCENERY_REMOVE_SMALL_SCENERY_TIP     ), // small scenery
         makeRemapWidget({ 37, 53 }, kClearSceneryButtonSize, WidgetType::flatBtn, WindowColour::secondary, SPR_G2_BUTTON_LARGE_SCENERY,  STR_CLEAR_SCENERY_REMOVE_LARGE_SCENERY_TIP     ), // large scenery
         makeRemapWidget({ 22, 83 }, kClearSceneryButtonSize, WidgetType::flatBtn, WindowColour::secondary, SPR_G2_BUTTON_FOOTPATH,       STR_CLEAR_SCENERY_REMOVE_FOOTPATHS_TIP         ), // footpaths
