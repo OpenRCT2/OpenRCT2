@@ -65,12 +65,12 @@ namespace OpenRCT2::Scripting
     ListViewColumn ListViewColumnFromJS(JSContext* ctx, JSValue d)
     {
         ListViewColumn result;
-        result.CanSort = AsOrDefault(ctx, d, "canSort", false);
+        result.CanSort = JSToOptionalBool(ctx, d, "canSort").value_or(false);
         JSValue sortOrderVal = JS_GetPropertyStr(ctx, d, "sortOrder");
         result.SortOrder = ColumnSortOrderFromJS(ctx, sortOrderVal);
         JS_FreeValue(ctx, sortOrderVal);
-        result.Header = AsOrDefault(ctx, d, "header", "");
-        result.HeaderTooltip = AsOrDefault(ctx, d, "headerTooltip", "");
+        result.Header = JSToOptionalStdString(ctx, d, "header").value_or("");
+        result.HeaderTooltip = JSToOptionalStdString(ctx, d, "headerTooltip").value_or("");
         result.MinWidth = JSToOptionalInt(ctx, d, "minWidth");
         result.MaxWidth = JSToOptionalInt(ctx, d, "maxWidth");
         result.RatioWidth = JSToOptionalInt(ctx, d, "ratioWidth");

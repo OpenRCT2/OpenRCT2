@@ -48,7 +48,7 @@ namespace OpenRCT2::GameActions
             // Call the subscriptions
             hookEngine.Call(Scripting::HookType::actionLocation, obj, true, true);
 
-            auto scriptResult = Scripting::AsOrDefault(ctx, obj, "result", true);
+            auto scriptResult = Scripting::JSToOptionalBool(ctx, obj, "result").value_or(true);
             JS_FreeValue(ctx, obj);
 
             return scriptResult;

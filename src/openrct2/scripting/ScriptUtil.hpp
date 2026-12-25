@@ -284,89 +284,6 @@ namespace OpenRCT2::Scripting
         return output;
     }
 
-    inline bool AsOrDefault(JSContext* ctx, JSValue obj, const char* property, bool def)
-    {
-        JSValue val = JS_GetPropertyStr(ctx, obj, property);
-        bool output;
-        if (JS_IsBool(val))
-        {
-            int result = JS_ToBool(ctx, val);
-            output = result >= 0 ? result : def;
-        }
-        else
-        {
-            output = def;
-        }
-        JS_FreeValue(ctx, val);
-        return output;
-    }
-
-    inline int32_t AsOrDefault(JSContext* ctx, JSValue obj, const char* property, int32_t def)
-    {
-        JSValue val = JS_GetPropertyStr(ctx, obj, property);
-        int32_t output;
-        if (!JS_IsNumber(val))
-        {
-            output = def;
-        }
-        else if (JS_ToInt32(ctx, &output, val) < 0)
-        {
-            output = def;
-        }
-        JS_FreeValue(ctx, val);
-        return output;
-    }
-
-    inline uint32_t AsOrDefault(JSContext* ctx, JSValue obj, const char* property, uint32_t def)
-    {
-        JSValue val = JS_GetPropertyStr(ctx, obj, property);
-        uint32_t output;
-        if (!JS_IsNumber(val))
-        {
-            output = def;
-        }
-        else if (JS_ToUint32(ctx, &output, val) < 0)
-        {
-            output = def;
-        }
-        JS_FreeValue(ctx, val);
-        return output;
-    }
-
-    inline int64_t AsOrDefault(JSContext* ctx, JSValue obj, const char* property, int64_t def)
-    {
-        JSValue val = JS_GetPropertyStr(ctx, obj, property);
-        int64_t output;
-        if (!JS_IsNumber(val))
-        {
-            output = def;
-        }
-        else if (JS_ToInt64(ctx, &output, val) < 0)
-        {
-            output = def;
-        }
-        JS_FreeValue(ctx, val);
-        return output;
-    }
-
-    // Note the default parameter needs to be const char*
-    // If you use a type like string_view, calls can instead resolve to the boolean version of the function.
-    inline std::string AsOrDefault(JSContext* ctx, JSValue obj, const char* property, const char* def)
-    {
-        JSValue val = JS_GetPropertyStr(ctx, obj, property);
-        std::string output;
-        if (!JS_IsString(val))
-        {
-            output = std::string(def);
-        }
-        else
-        {
-            output = JSToStdString(ctx, val);
-        }
-        JS_FreeValue(ctx, val);
-        return output;
-    }
-
     inline void JSIterateArray(JSContext* ctx, JSValue val, const std::function<void(JSContext*, JSValue)>& callback)
     {
         if (JS_IsArray(val))
@@ -446,7 +363,7 @@ namespace OpenRCT2::Scripting
 
     inline CoordsXY JStoCoordsXY(JSContext* ctx, JSValue obj)
     {
-        return { AsOrDefault(ctx, obj, "x", 0), AsOrDefault(ctx, obj, "y", 0) };
+        return { JSToOptionalInt(ctx, obj, "x").value_or(0), JSToOptionalInt(ctx, obj, "y").value_or(0) };
     }
 
     inline CoordsXY JSToCoordXY(JSContext* ctx, JSValue obj, const char* property)
@@ -462,9 +379,9 @@ namespace OpenRCT2::Scripting
         CoordsXYZ result;
         if (JS_IsObject(obj))
         {
-            result.x = AsOrDefault(ctx, obj, "x", 0);
-            result.y = AsOrDefault(ctx, obj, "y", 0);
-            result.z = AsOrDefault(ctx, obj, "z", 0);
+            result.x = JSToOptionalInt(ctx, obj, "x").value_or(0);
+            result.y = JSToOptionalInt(ctx, obj, "y").value_or(0);
+            result.z = JSToOptionalInt(ctx, obj, "z").value_or(0);
         }
         else
         {
@@ -478,7 +395,7 @@ namespace OpenRCT2::Scripting
         CoordsXYZD result;
         if (JS_IsObject(obj))
         {
-            result = CoordsXYZD(JStoCoordsXYZ(ctx, obj), AsOrDefault(ctx, obj, "direction", 0));
+            result = CoordsXYZD(JStoCoordsXYZ(ctx, obj), JSToOptionalInt(ctx, obj, "direction").value_or(0));
         }
         else
         {

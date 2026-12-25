@@ -49,7 +49,7 @@ namespace OpenRCT2::Scripting
         int32_t Height;
         int32_t Stride;
         PixelDataPaletteKind Palette;
-        JSValue Data;
+        JSScopedValue Data;
     };
 
     struct AllocatedImageList
@@ -151,26 +151,26 @@ namespace OpenRCT2::Scripting
             return JS_UNDEFINED;
         }
 
-        JSValue obj = JS_NewObject(ctx);
-        JS_SetPropertyStr(ctx, obj, "id", JS_NewInt32(ctx, id));
-        JS_SetPropertyStr(ctx, obj, "offset", ToJSValue(ctx, ScreenCoordsXY{ g1->xOffset, g1->yOffset }));
-        JS_SetPropertyStr(ctx, obj, "width", JS_NewInt32(ctx, g1->width));
-        JS_SetPropertyStr(ctx, obj, "height", JS_NewInt32(ctx, g1->height));
+        JSScopedValue obj(ctx, JS_NewObject(ctx));
+        JS_SetPropertyStr(ctx, obj.get(), "id", JS_NewInt32(ctx, id));
+        JS_SetPropertyStr(ctx, obj.get(), "offset", ToJSValue(ctx, ScreenCoordsXY{ g1->xOffset, g1->yOffset }));
+        JS_SetPropertyStr(ctx, obj.get(), "width", JS_NewInt32(ctx, g1->width));
+        JS_SetPropertyStr(ctx, obj.get(), "height", JS_NewInt32(ctx, g1->height));
 
-        JS_SetPropertyStr(ctx, obj, "hasTransparent", JS_NewBool(ctx, g1->flags.has(G1Flag::hasTransparency)));
-        JS_SetPropertyStr(ctx, obj, "isRLE", JS_NewBool(ctx, g1->flags.has(G1Flag::hasRLECompression)));
-        JS_SetPropertyStr(ctx, obj, "isPalette", JS_NewBool(ctx, g1->flags.has(G1Flag::isPalette)));
-        JS_SetPropertyStr(ctx, obj, "noZoom", JS_NewBool(ctx, g1->flags.has(G1Flag::noZoomDraw)));
+        JS_SetPropertyStr(ctx, obj.get(), "hasTransparent", JS_NewBool(ctx, g1->flags.has(G1Flag::hasTransparency)));
+        JS_SetPropertyStr(ctx, obj.get(), "isRLE", JS_NewBool(ctx, g1->flags.has(G1Flag::hasRLECompression)));
+        JS_SetPropertyStr(ctx, obj.get(), "isPalette", JS_NewBool(ctx, g1->flags.has(G1Flag::isPalette)));
+        JS_SetPropertyStr(ctx, obj.get(), "noZoom", JS_NewBool(ctx, g1->flags.has(G1Flag::noZoomDraw)));
 
         if (g1->flags.has(G1Flag::hasZoomSprite))
         {
-            JS_SetPropertyStr(ctx, obj, "nextZoomId", JS_NewInt32(ctx, id - g1->zoomedOffset));
+            JS_SetPropertyStr(ctx, obj.get(), "nextZoomId", JS_NewInt32(ctx, id - g1->zoomedOffset));
         }
         else
         {
-            JS_SetPropertyStr(ctx, obj, "nextZoomId", JS_UNDEFINED);
+            JS_SetPropertyStr(ctx, obj.get(), "nextZoomId", JS_UNDEFINED);
         }
-        return obj;
+        return obj.release();
     }
 
     static std::string_view GetPixelDataTypeForG1(const G1Element& g1)
@@ -193,14 +193,14 @@ namespace OpenRCT2::Scripting
         auto type = GetPixelDataTypeForG1(*g1);
 
         // Copy the G1 data to a JS buffer wrapped in a Uint8Array
-        JSValue data = JS_NewUint8ArrayCopy(ctx, g1->offset, dataSize);
+        JSScopedValue data(ctx, JS_NewUint8ArrayCopy(ctx, g1->offset, dataSize));
 
-        JSValue obj = JS_NewObject(ctx);
-        JS_SetPropertyStr(ctx, obj, "type", JSFromStdString(ctx, type));
-        JS_SetPropertyStr(ctx, obj, "width", JS_NewInt32(ctx, g1->width));
-        JS_SetPropertyStr(ctx, obj, "height", JS_NewInt32(ctx, g1->height));
-        JS_SetPropertyStr(ctx, obj, "data", data);
-        return obj;
+        JSScopedValue obj(ctx, JS_NewObject(ctx));
+        JS_SetPropertyStr(ctx, obj.get(), "type", JSFromStdString(ctx, type));
+        JS_SetPropertyStr(ctx, obj.get(), "width", JS_NewInt32(ctx, g1->width));
+        JS_SetPropertyStr(ctx, obj.get(), "height", JS_NewInt32(ctx, g1->height));
+        JS_SetPropertyStr(ctx, obj.get(), "data", data.release());
+        return obj.release();
     }
 
     static std::vector<uint8_t> GetDataFromBufferLikeObject(JSContext* ctx, JSValue data)
@@ -271,7 +271,7 @@ namespace OpenRCT2::Scripting
         {
             case PixelDataKind::raw:
             {
-                auto data = GetDataFromBufferLikeObject(ctx, pixelData.Data);
+                auto data = GetDataFromBufferLikeObject(ctx, pixelData.Data.get());
                 if (pixelData.Stride != pixelData.Width)
                 {
                     // Make sure data is expected size for RemovePadding
@@ -286,7 +286,7 @@ namespace OpenRCT2::Scripting
             }
             case PixelDataKind::rle:
             {
-                imageData = GetDataFromBufferLikeObject(ctx, pixelData.Data);
+                imageData = GetDataFromBufferLikeObject(ctx, pixelData.Data.get());
                 break;
             }
             case PixelDataKind::png:
@@ -294,7 +294,7 @@ namespace OpenRCT2::Scripting
                 auto imageFormat = pixelData.Palette == PixelDataPaletteKind::keep ? ImageFormat::png : ImageFormat::png32;
                 auto palette = pixelData.Palette == PixelDataPaletteKind::keep ? Palette::keepIndices : Palette::openRCT2;
                 auto importMode = getImportModeFromPalette(pixelData.Palette);
-                auto pngData = GetDataFromBufferLikeObject(ctx, pixelData.Data);
+                auto pngData = GetDataFromBufferLikeObject(ctx, pixelData.Data.get());
                 auto image = Imaging::ReadFromBuffer(pngData, imageFormat);
                 constexpr ImportFlags flags = { ImportFlag::rle };
                 ImageImportMeta meta = { { 0, 0 }, palette, flags, importMode };
@@ -344,11 +344,10 @@ namespace OpenRCT2::Scripting
         PixelData pixelData;
         pixelData.Type = PixelDataKindFromJS(JSToStdString(ctx, jsPixelData, "type"));
         pixelData.Palette = PixelDataPaletteKindFromJS(JSToStdString(ctx, jsPixelData, "palette"));
-        pixelData.Width = AsOrDefault(ctx, jsPixelData, "width", static_cast<int32_t>(0));
-        pixelData.Height = AsOrDefault(ctx, jsPixelData, "height", static_cast<int32_t>(0));
-        pixelData.Stride = AsOrDefault(ctx, jsPixelData, "stride", static_cast<int32_t>(pixelData.Width));
-        // Note: this must be JS_FreeValued
-        pixelData.Data = JS_GetPropertyStr(ctx, jsPixelData, "data");
+        pixelData.Width = JSToOptionalInt(ctx, jsPixelData, "width").value_or(0);
+        pixelData.Height = JSToOptionalInt(ctx, jsPixelData, "height").value_or(0);
+        pixelData.Stride = JSToOptionalInt(ctx, jsPixelData, "stride").value_or(pixelData.Width);
+        pixelData.Data = JSScopedValue(ctx, JS_GetPropertyStr(ctx, jsPixelData, "data"));
         return pixelData;
     }
 
@@ -384,7 +383,6 @@ namespace OpenRCT2::Scripting
         auto pixelData = GetPixelDataFromJS(ctx, jsPixelData);
         auto newData = GetBufferFromPixelData(ctx, pixelData);
         ReplacePixelDataForImage(id, pixelData, std::move(newData));
-        JS_FreeValue(ctx, pixelData.Data);
     }
 
     void JSDrawCustomImage(

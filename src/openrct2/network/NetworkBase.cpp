@@ -1925,7 +1925,7 @@ namespace OpenRCT2::Network
             hookEngine.Call(HookType::networkAuthenticate, obj, false, true);
 
             // Check if any hook has cancelled the join
-            const bool canceled = AsOrDefault(ctx, obj, "cancel", false);
+            const bool canceled = JSToOptionalBool(ctx, obj, "cancel").value_or(false);
             JS_FreeValue(ctx, obj);
             if (canceled)
             {

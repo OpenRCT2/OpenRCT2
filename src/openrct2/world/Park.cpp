@@ -140,21 +140,23 @@ namespace OpenRCT2::Park
             suggestedMaxGuests += difficultGenerationBonus;
         }
 
-        suggestedMaxGuests = std::min<uint32_t>(suggestedMaxGuests, 65535);
+        suggestedMaxGuests = std::min<uint32_t>(suggestedMaxGuests, UINT16_MAX);
 
 #ifdef ENABLE_SCRIPTING
         auto& hookEngine = GetContext()->GetScriptEngine().GetHookEngine();
         if (hookEngine.HasSubscriptions(HookType::parkCalculateGuestCap))
         {
             JSContext* ctx = GetContext()->GetScriptEngine().GetContext();
-            JSValue obj = JS_NewObject(ctx);
-            JS_SetPropertyStr(ctx, obj, "suggestedGuestMaximum", JS_NewInt64(ctx, suggestedMaxGuests));
-            hookEngine.Call(HookType::parkCalculateGuestCap, obj, true, true);
+            JSScopedValue obj(ctx, JS_NewObject(ctx));
+            JS_SetPropertyStr(ctx, obj.get(), "suggestedGuestMaximum", JS_NewUint32(ctx, suggestedMaxGuests));
+            hookEngine.Call(HookType::parkCalculateGuestCap, obj.get(), true, true);
 
-            suggestedMaxGuests = AsOrDefault(ctx, obj, "suggestedGuestMaximum", static_cast<int32_t>(suggestedMaxGuests));
+            if (const auto suggestedGuestMaximum = JSToOptionalUint(ctx, obj.get(), "suggestedGuestMaximum");
+                suggestedGuestMaximum.has_value())
+            {
+                suggestedMaxGuests = suggestedGuestMaximum.value();
+            }
             suggestedMaxGuests = std::clamp<uint16_t>(suggestedMaxGuests, 0, UINT16_MAX);
-
-            JS_FreeValue(ctx, obj);
         }
 #endif
         return suggestedMaxGuests;

@@ -1414,11 +1414,11 @@ GameActions::Result ScriptEngine::JSToGameActionResult(JSContext* ctx, JSValue d
     auto result = GameActions::Result();
     if (JS_IsObject(d))
     {
-        result.error = static_cast<GameActions::Status>(AsOrDefault(ctx, d, "error", int32_t()));
-        result.errorTitle = AsOrDefault(ctx, d, "errorTitle", "");
-        result.errorMessage = AsOrDefault(ctx, d, "errorMessage", "");
-        result.cost = AsOrDefault(ctx, d, "cost", int64_t());
-        auto expenditureType = AsOrDefault(ctx, d, "expenditureType", "");
+        result.error = static_cast<GameActions::Status>(JSToOptionalInt(ctx, d, "error").value_or(0));
+        result.errorTitle = JSToOptionalStdString(ctx, d, "errorTitle").value_or("");
+        result.errorMessage = JSToOptionalStdString(ctx, d, "errorMessage").value_or("");
+        result.cost = JSToOptionalInt64(ctx, d, "cost").value_or(0);
+        auto expenditureType = JSToOptionalStdString(ctx, d, "expenditureType").value_or("");
         if (!expenditureType.empty())
         {
             auto expenditure = StringToExpenditureType(expenditureType);
@@ -1816,12 +1816,12 @@ void ScriptEngine::RunGameActionHooks(const GameActions::GameAction& action, Gam
             JSScopedValue jsResult(ctx, JS_GetPropertyStr(ctx, obj.get(), "result"));
             if (JS_IsObject(jsResult.get()))
             {
-                int32_t error = AsOrDefault(ctx, jsResult.get(), "error", int32_t());
+                int32_t error = JSToOptionalInt(ctx, jsResult.get(), "error").value_or(0);
                 if (error != 0)
                 {
                     result.error = static_cast<GameActions::Status>(error);
-                    result.errorTitle = AsOrDefault(ctx, jsResult.get(), "errorTitle", "");
-                    result.errorMessage = AsOrDefault(ctx, jsResult.get(), "errorMessage", "");
+                    result.errorTitle = JSToOptionalStdString(ctx, jsResult.get(), "errorTitle").value_or("");
+                    result.errorMessage = JSToOptionalStdString(ctx, jsResult.get(), "errorMessage").value_or("");
                 }
             }
         }

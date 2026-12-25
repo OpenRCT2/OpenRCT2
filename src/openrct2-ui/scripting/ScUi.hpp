@@ -273,8 +273,8 @@ namespace OpenRCT2::Scripting
 
             auto title = JSToStdString(ctx, desc, "title");
             auto description = JSToStdString(ctx, desc, "description");
-            auto initialValue = AsOrDefault(ctx, desc, "initialValue", "");
-            auto maxLength = AsOrDefault(ctx, desc, "maxLength", kMaxLengthAllowed);
+            auto initialValue = JSToOptionalStdString(ctx, desc, "initialValue").value_or("");
+            auto maxLength = JSToOptionalInt(ctx, desc, "maxLength").value_or(kMaxLengthAllowed);
             auto callback = JSToCallback(ctx, desc, "callback");
             Ui::Windows::WindowTextInputOpen(
                 title, description, initialValue, std::clamp(maxLength, 0, kMaxLengthAllowed),
@@ -299,7 +299,7 @@ namespace OpenRCT2::Scripting
 
             auto type = JSToStdString(ctx, desc, "type");
             auto fileType = JSToStdString(ctx, desc, "fileType");
-            auto defaultPath = AsOrDefault(ctx, desc, "defaultPath", "");
+            auto defaultPath = JSToOptionalStdString(ctx, desc, "defaultPath").value_or("");
             auto callback = JSToCallback(ctx, desc, "callback");
 
             auto loadSaveAction = LoadSaveAction::load;

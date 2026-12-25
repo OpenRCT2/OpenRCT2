@@ -344,8 +344,9 @@ namespace OpenRCT2::Scripting
             return JS_UNDEFINED;
         }
 
-        auto entityPos = CoordsXYZ{ AsOrDefault(ctx, initializer, "x", 0), AsOrDefault(ctx, initializer, "y", 0),
-                                    AsOrDefault(ctx, initializer, "z", 0) };
+        auto entityPos = CoordsXYZ{ JSToOptionalInt(ctx, initializer, "x").value_or(0),
+                                    JSToOptionalInt(ctx, initializer, "y").value_or(0),
+                                    JSToOptionalInt(ctx, initializer, "z").value_or(0) };
         entity->moveTo(entityPos);
 
         return TScriptType::New(ctx, entity->id);
@@ -367,8 +368,9 @@ namespace OpenRCT2::Scripting
             }
             else
             {
-                auto entityPos = CoordsXYZ{ AsOrDefault(ctx, initializer, "x", 0), AsOrDefault(ctx, initializer, "y", 0),
-                                            AsOrDefault(ctx, initializer, "z", 0) };
+                auto entityPos = CoordsXYZ{ JSToOptionalInt(ctx, initializer, "x").value_or(0),
+                                            JSToOptionalInt(ctx, initializer, "y").value_or(0),
+                                            JSToOptionalInt(ctx, initializer, "z").value_or(0) };
                 entity->moveTo(entityPos);
 
                 // Reset some important vehicle vars to their null values
@@ -456,10 +458,10 @@ namespace OpenRCT2::Scripting
         if (!JS_IsObject(obj))
             return options;
 
-        options.respectBanners = AsOrDefault(ctx, obj, "respectBanners", false);
-        options.includeGhosts = AsOrDefault(ctx, obj, "includeGhosts", false);
-        options.includeQueues = AsOrDefault(ctx, obj, "includeQueues", false);
-        options.includeWidePaths = AsOrDefault(ctx, obj, "includeWidePaths", false);
+        options.respectBanners = JSToOptionalBool(ctx, obj, "respectBanners").value_or(false);
+        options.includeGhosts = JSToOptionalBool(ctx, obj, "includeGhosts").value_or(false);
+        options.includeQueues = JSToOptionalBool(ctx, obj, "includeQueues").value_or(false);
+        options.includeWidePaths = JSToOptionalBool(ctx, obj, "includeWidePaths").value_or(false);
         return options;
     }
 

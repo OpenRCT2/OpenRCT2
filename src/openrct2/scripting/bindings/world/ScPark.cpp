@@ -375,7 +375,7 @@ namespace OpenRCT2::Scripting
         size_t archiveIndex = 0;
         auto& newsItems = getGameState().park.newsItems;
         JSIterateArray(ctx, value, [&queueIndex, &archiveIndex, &newsItems](JSContext* ctx2, JSValue item) {
-            auto isArchived = AsOrDefault(ctx2, item, "isArchived", false);
+            auto isArchived = JSToOptionalBool(ctx2, item, "isArchived").value_or(false);
             auto newsItem = NewsItemFromJS(ctx2, item);
             if (isArchived)
             {

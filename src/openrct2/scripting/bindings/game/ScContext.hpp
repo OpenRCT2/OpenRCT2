@@ -131,22 +131,21 @@ namespace OpenRCT2::Scripting
                 }
 
                 CaptureOptions captureOptions;
-                captureOptions.Filename = fs::u8path(AsOrDefault(ctx, options, "filename", ""));
+                captureOptions.Filename = fs::u8path(JSToOptionalStdString(ctx, options, "filename").value_or(""));
                 captureOptions.Rotation = rotation.value() & 3;
                 captureOptions.Zoom = ZoomLevel(zoom.value());
-                captureOptions.Transparent = AsOrDefault(ctx, options, "transparent", false);
+                captureOptions.Transparent = JSToOptionalBool(ctx, options, "transparent").value_or(false);
 
-                JSValue jsPosition = JS_GetPropertyStr(ctx, options, "position");
-                if (JS_IsObject(jsPosition))
+                JSScopedValue jsPosition(ctx, JS_GetPropertyStr(ctx, options, "position"));
+                if (JS_IsObject(jsPosition.get()))
                 {
                     auto width = JSToOptionalInt(ctx, options, "width");
                     auto height = JSToOptionalInt(ctx, options, "height");
-                    auto x = JSToOptionalInt(ctx, jsPosition, "x");
-                    auto y = JSToOptionalInt(ctx, jsPosition, "y");
+                    auto x = JSToOptionalInt(ctx, jsPosition.get(), "x");
+                    auto y = JSToOptionalInt(ctx, jsPosition.get(), "y");
 
                     if (!width.has_value() || !height.has_value() || !x.has_value() || !y.has_value())
                     {
-                        JS_FreeValue(ctx, jsPosition);
                         return JS_ThrowPlainError(ctx, "Invalid options.");
                     }
 
@@ -157,7 +156,6 @@ namespace OpenRCT2::Scripting
                     view.Position.y = y.value();
                     captureOptions.View = view;
                 }
-                JS_FreeValue(ctx, jsPosition);
 
                 CaptureImage(captureOptions);
             }
@@ -440,7 +438,7 @@ namespace OpenRCT2::Scripting
             JS_THROW_IF_GAME_STATE_NOT_MUTABLE();
             if (argc > 0 && JS_IsObject(argv[0]))
             {
-                auto filename = AsOrDefault(ctx, argv[0], "filename", "");
+                auto filename = JSToOptionalStdString(ctx, argv[0], "filename").value_or("");
                 if (!filename.empty())
                 {
                     SaveGameCmd(filename);
