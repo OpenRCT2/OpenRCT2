@@ -95,9 +95,7 @@ namespace OpenRCT2::Ui::Windows
 
     static constexpr StringId kWindowTitle = STR_THEMES_TITLE;
     static constexpr ScreenSize kWindowSize = { 420, 130 };
-
-    const uint16_t kWindowHeaderWidth = 210;
-    const uint16_t kRowSeparatorPadding = 4;
+    static constexpr uint16_t kWindowHeaderWidth = 210;
 
     // clang-format off
     static constexpr auto _themesWidgets = makeWidgets(
@@ -281,11 +279,15 @@ namespace OpenRCT2::Ui::Windows
         int8_t _selectedColourIndex = -1;
         uint8_t _selectedTab = 0;
 
-        static constexpr uint8_t kMaxRowHeight = 56;
         static constexpr uint8_t kButtonSize = 12;
         static constexpr uint8_t kCheckboxSize = 10;
-        static constexpr ScreenCoordsXY kButtonOffset = { 215, 3 };
-        static constexpr ScreenCoordsXY kCheckboxOffset = { 315, 3 };
+        static constexpr uint8_t kRowSeparatorPadding = 4;
+        static constexpr uint8_t kSeparatorHeight = 2;
+        static constexpr uint8_t kMaxColours = 4;
+        static constexpr uint8_t kMaxRowHeight = kMaxColours * kButtonSize + kSeparatorHeight + kRowSeparatorPadding * 2;
+
+        static constexpr ScreenCoordsXY kButtonOffset = { 215, kRowSeparatorPadding };
+        static constexpr ScreenCoordsXY kCheckboxOffset = { 315, kRowSeparatorPadding };
 
     public:
 #pragma region Window Override Events
@@ -638,15 +640,46 @@ namespace OpenRCT2::Ui::Windows
             }
         }
 
+        constexpr int32_t getRowHeight(size_t numColours) const
+        {
+            return numColours * kButtonSize + kSeparatorHeight + kRowSeparatorPadding * 2;
+        }
+
+        constexpr int32_t getHeightForScheme(WindowClass wc) const
+        {
+            int32_t numColours = ThemeDescGetNumColours(wc);
+            return getRowHeight(numColours);
+        }
+
+        constexpr int32_t getOffsetForClass(WindowClass wc) const
+        {
+            auto& windowClasses = kThemeTabInfo[_selectedTab].windowClasses;
+            int32_t offset = 0;
+            for (WindowClass precedingClass : windowClasses)
+            {
+                if (precedingClass == wc)
+                    break;
+
+                offset += getHeightForScheme(precedingClass);
+            }
+            return offset;
+        }
+
+        constexpr int32_t getTotalHeight() const
+        {
+            return getOffsetForClass(WindowClass::null);
+        }
+
         ScreenSize onScrollGetSize(int32_t scrollIndex) override
         {
             if (_selectedTab == WINDOW_THEMES_TAB_SETTINGS || _selectedTab == WINDOW_THEMES_TAB_FEATURES)
                 return {};
 
-            const auto numColourRows = getNumColourSchemesForTab();
-            const auto heightByWindowClass = numColourRows * kRowSeparatorPadding;
-            const auto heightForAllButtons = GetTotalColoursUpTo(numColourRows) * (kButtonSize + 2);
-            const auto scrollHeight = heightByWindowClass + heightForAllButtons;
+            // const auto numColourRows = getNumColourSchemesForTab();
+            // const auto heightByWindowClass = numColourRows * kRowSeparatorPadding;
+            // const auto heightForAllButtons = GetTotalColoursUpTo(numColourRows) * (kButtonSize + 2);
+            const auto scrollHeight = getTotalHeight();
+            printf("\rscrollHeight = %d\n", scrollHeight);
             const auto& list = widgets[WIDX_THEMES_LIST];
 
             int32_t i = scrollHeight - list.bottom + list.top + 21;
@@ -692,16 +725,18 @@ namespace OpenRCT2::Ui::Windows
             const int32_t buttonTop = isPaletteColumn ? kButtonOffset.y + 1 : kCheckboxOffset.y;
             if (y2 < buttonTop)
             {
+                _selectedClass = WindowClass::null;
                 _selectedColourIndex = -1;
                 return;
             }
-            _selectedColourIndex = (y2 - buttonTop) / kButtonSize;
 
             if (ThemeGetFlags() & UITHEME_FLAG_PREDEFINED)
             {
                 ContextShowError(STR_THEMES_ERR_CANT_CHANGE_THIS_THEME, STR_THEMES_DESC_CANT_CHANGE_THIS_THEME, {});
                 return;
             }
+
+            _selectedColourIndex = (y2 - buttonTop) / kButtonSize;
 
             if (_selectedColourIndex < numColours)
             {
@@ -753,17 +788,16 @@ namespace OpenRCT2::Ui::Windows
                 }
                 if (screenCoords.y + kMaxRowHeight < rt.y)
                 {
-                    screenCoords.y += (kButtonSize + 2) * numColours + kRowSeparatorPadding * 2;
+                    screenCoords.y += kButtonSize * numColours + kSeparatorHeight + kRowSeparatorPadding * 2;
                     continue;
                 }
 
                 if (wc != windowClasses.back())
                 {
-                    int8_t colorOffset = (kButtonSize + 2) * (4 - numColours);
-
-                    auto leftTop = screenCoords + ScreenCoordsXY{ 0, kMaxRowHeight - colorOffset + kRowSeparatorPadding };
+                    auto leftTop = screenCoords
+                        + ScreenCoordsXY{ 0, kButtonSize * numColours + kRowSeparatorPadding * 2 + kSeparatorHeight - 1 };
                     auto rightBottom = leftTop + ScreenCoordsXY{ widgets[WIDX_THEMES_LIST].right, 0 };
-                    auto yPixelOffset = ScreenCoordsXY{ 0, 1 };
+                    auto yPixelOffset = ScreenCoordsXY{ 0, kSeparatorHeight - 1 };
 
                     // Draw separator
                     auto colour = colours[1];
@@ -816,7 +850,7 @@ namespace OpenRCT2::Ui::Windows
                     }
                 }
 
-                screenCoords.y += (kButtonSize + 2) * numColours + kRowSeparatorPadding * 2;
+                screenCoords.y += kButtonSize * numColours + kSeparatorHeight + kRowSeparatorPadding * 2;
             }
         }
 
@@ -876,11 +910,6 @@ namespace OpenRCT2::Ui::Windows
             for (int32_t i = 0; i < index; ++i)
             {
                 uint8_t numColours = ThemeDescGetNumColours(GetWindowClassTabIndex(i));
-
-                if (numColours == 1 && GetTextWidth(i) >= kWindowHeaderWidth)
-                {
-                    numColours++;
-                }
 
                 numRows += numColours;
             }
