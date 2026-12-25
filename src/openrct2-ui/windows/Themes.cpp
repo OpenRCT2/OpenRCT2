@@ -352,7 +352,7 @@ namespace OpenRCT2::Ui::Windows
             }
 
             widgets[WIDX_THEMES_LIST].right = width - 4;
-            widgets[WIDX_THEMES_LIST].bottom = height - 0x0F;
+            widgets[WIDX_THEMES_LIST].bottom = height - 15;
 
             const bool isSettings = _selectedTab == WINDOW_THEMES_TAB_SETTINGS;
             const bool isFeatures = _selectedTab == WINDOW_THEMES_TAB_FEATURES;
@@ -642,7 +642,7 @@ namespace OpenRCT2::Ui::Windows
             if (_selectedTab == WINDOW_THEMES_TAB_SETTINGS || _selectedTab == WINDOW_THEMES_TAB_FEATURES)
                 return {};
 
-            const auto numColourRows = GetColourSchemeTabCount();
+            const auto numColourRows = getNumColourSchemesForTab();
             const auto heightByWindowClass = numColourRows * kRowSeparatorPadding;
             const auto heightForAllButtons = GetTotalColoursUpTo(numColourRows) * (kButtonSize + 2);
             const auto scrollHeight = heightByWindowClass + heightForAllButtons;
@@ -663,7 +663,7 @@ namespace OpenRCT2::Ui::Windows
 
         void onScrollMouseDown(int32_t scrollIndex, const ScreenCoordsXY& screenCoords) override
         {
-            if (screenCoords.y / kMaxRowHeight < GetColourSchemeTabCount())
+            if (screenCoords.y / kMaxRowHeight < getNumColourSchemesForTab())
             {
                 _classIndex = GetClassIndex(screenCoords.y);
 
@@ -736,16 +736,14 @@ namespace OpenRCT2::Ui::Windows
 
         void onScrollDraw(int32_t scrollIndex, RenderTarget& rt) override
         {
-            ScreenCoordsXY screenCoords;
-
             if (_selectedTab == WINDOW_THEMES_TAB_SETTINGS || _selectedTab == WINDOW_THEMES_TAB_FEATURES)
                 return;
 
             if (!colours[1].flags.has(ColourFlag::translucent))
                 GfxClear(rt, getColourMap(colours[1].colour).midLight);
 
-            screenCoords.y = 0;
-            for (int32_t i = 0; i < GetColourSchemeTabCount(); i++)
+            ScreenCoordsXY screenCoords{};
+            for (int32_t i = 0; i < getNumColourSchemesForTab(); i++)
             {
                 WindowClass wc = GetWindowClassTabIndex(i);
                 int32_t numColours = ThemeDescGetNumColours(wc);
@@ -767,7 +765,7 @@ namespace OpenRCT2::Ui::Windows
                 }
                 if (screenCoords.y + kMaxRowHeight >= rt.y)
                 {
-                    if (i + 1 < GetColourSchemeTabCount())
+                    if (i + 1 < getNumColourSchemesForTab())
                     {
                         auto colour = colours[1];
 
@@ -854,7 +852,7 @@ namespace OpenRCT2::Ui::Windows
         int8_t GetClassIndex(int32_t y)
         {
             int8_t numRows = 0;
-            for (int32_t i = 0; i < GetColourSchemeTabCount(); ++i)
+            for (int32_t i = 0; i < getNumColourSchemesForTab(); ++i)
             {
                 int32_t numColours = ThemeDescGetNumColours(GetWindowClassTabIndex(i));
 
@@ -900,7 +898,7 @@ namespace OpenRCT2::Ui::Windows
             return numRows;
         }
 
-        int32_t GetColourSchemeTabCount()
+        int32_t getNumColourSchemesForTab()
         {
             auto& tabInfo = kThemeTabInfo[_selectedTab];
             return static_cast<int32_t>(tabInfo.windowClasses.size());
