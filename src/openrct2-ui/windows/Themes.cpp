@@ -294,9 +294,10 @@ namespace OpenRCT2::Ui::Windows
         {
             setWidgets(_themesWidgets);
 
-            WindowThemesInitVars();
             WindowInitScrollWidgets(*this);
             WindowSetResize(*this, kWindowSize, kWindowSize);
+
+            _selectedTab = WINDOW_THEMES_TAB_SETTINGS;
             updatePressedTab();
 
             listInformationType = 0;
@@ -827,11 +828,6 @@ namespace OpenRCT2::Ui::Windows
         }
 
 #pragma endregion
-
-        void WindowThemesInitVars()
-        {
-            _selectedTab = WINDOW_THEMES_TAB_SETTINGS;
-        }
 
         WindowClass GetWindowClassTabIndex(int32_t index)
         {
