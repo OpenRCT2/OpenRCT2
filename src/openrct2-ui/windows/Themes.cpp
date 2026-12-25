@@ -664,6 +664,20 @@ namespace OpenRCT2::Ui::Windows
 
         void onScrollMouseDown(int32_t scrollIndex, const ScreenCoordsXY& screenCoords) override
         {
+            // The palette buttons and checkboxes are drawn at different horizontal offsets
+            // We first work out the column, then see if we need to match a row
+            const bool isPaletteColumn = screenCoords.x >= kButtonOffset.x && screenCoords.x < kButtonOffset.x + kButtonSize;
+            const bool isTransparencyColumn = screenCoords.x >= kCheckboxOffset.x
+                && screenCoords.x < kCheckboxOffset.x + kCheckboxSize;
+
+            // No click target? Let's bow out
+            if (!isPaletteColumn && !isTransparencyColumn)
+            {
+                _selectedClass = WindowClass::null;
+                _selectedColourIndex = -1;
+                return;
+            }
+
             if (screenCoords.y / kMaxRowHeight >= getNumColourSchemesForTab())
                 return;
 
@@ -671,15 +685,9 @@ namespace OpenRCT2::Ui::Windows
             _selectedClass = GetWindowClassTabIndex(classIndex);
             int32_t numColours = ThemeDescGetNumColours(_selectedClass);
 
-            numColours = AddGap(numColours, classIndex);
-
             // position of y relative to the current class
             int32_t y2 = screenCoords.y - (GetTotalColoursUpTo(classIndex + 1) - numColours) * (kButtonSize + 2);
 
-            // The palette buttons and checkboxes are drawn at different vertical offsets,
-            // so work out the row from the offset of the column that was clicked.
-            const bool isPaletteColumn = screenCoords.x >= kButtonOffset.x
-                && screenCoords.x < kButtonOffset.x + (kButtonSize + 2);
             const int32_t buttonTop = isPaletteColumn ? kButtonOffset.y + 1 : kCheckboxOffset.y;
             if (y2 < buttonTop)
             {
