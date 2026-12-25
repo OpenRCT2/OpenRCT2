@@ -703,7 +703,7 @@ namespace OpenRCT2::Ui::Windows
                 invalidate();
             }
 
-            return { 420, scrollHeight };
+            return { kWindowSize.width, scrollHeight };
         }
 
         void onScrollMouseDown(int32_t scrollIndex, const ScreenCoordsXY& screenCoords) override
