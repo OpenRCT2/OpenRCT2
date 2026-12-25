@@ -645,13 +645,13 @@ namespace OpenRCT2::Ui::Windows
             return numColours * kButtonSize + kSeparatorHeight + kRowSeparatorPadding * 2;
         }
 
-        constexpr int32_t getHeightForClass(WindowClass wc) const
+        int32_t getHeightForClass(WindowClass wc) const
         {
             int32_t numColours = ThemeDescGetNumColours(wc);
             return getRowHeight(numColours);
         }
 
-        constexpr int32_t getOffsetForClass(WindowClass wc) const
+        int32_t getOffsetForClass(WindowClass wc) const
         {
             auto& windowClasses = kThemeTabInfo[_selectedTab].windowClasses;
             int32_t offset = 0;
@@ -665,7 +665,7 @@ namespace OpenRCT2::Ui::Windows
             return offset;
         }
 
-        constexpr int32_t getTotalHeight() const
+        int32_t getTotalHeight() const
         {
             return getOffsetForClass(WindowClass::null);
         }
