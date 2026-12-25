@@ -25,6 +25,7 @@
 - Fix: [#27601] Mechanics keep repairing a ride after its breakdown is cleared by a cheat, plugin or debugging tool.
 - Fix: [#27606] Crash when executing invalid custom actions from the interactive terminal.
 - Fix: [#27611] Multiplayer desync on crowded paths when players have their view rotated differently.
+- Fix: [#27622] Instability caused by plugins failing to register themselves because of missing metadata.
 
 0.5.8 (2026-12-06)
 ------------------------------------------------------------------------

@@ -88,7 +88,7 @@ namespace OpenRCT2::Scripting
             return _metadata;
         }
 
-        void SetMetadata(JSValue obj);
+        JSValue SetMetadata(JSContext* ctx, JSValue* argv);
 
         const std::string& GetCode() const
         {
