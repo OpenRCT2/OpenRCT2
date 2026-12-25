@@ -31,7 +31,7 @@ namespace OpenRCT2
     }
 } // namespace OpenRCT2
 
-namespace OpenRCT2::LandTool
+namespace OpenRCT2::Ui::LandTool
 {
     uint32_t SizeToSpriteIndex(uint16_t size);
     void ShowSurfaceStyleDropdown(WindowBase* w, Widget* widget, ObjectEntryIndex currentSurfaceType);
@@ -40,4 +40,4 @@ namespace OpenRCT2::LandTool
     ObjectEntryIndex GetEdgeStyleFromDropdownIndex(size_t index);
     void resetSurfaceColourSelection(ObjectEntryIndex selectedSurfaceIndex, Drawing::Colour& surfaceColour1, bool& hasColour);
     void resetEdgeColourSelection(ObjectEntryIndex selectedEdgeIndex, Drawing::Colour& edgeColour1, bool& hasColour);
-} // namespace OpenRCT2::LandTool
+} // namespace OpenRCT2::Ui::LandTool
