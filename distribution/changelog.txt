@@ -16,6 +16,7 @@
 - Fix: [#26023] Saving a track design of a ride whose name contains characters not allowed in file names creates an empty file.
 - Fix: [#26900] Raising land below a very high coaster can sometimes fail with ‘Supports for track above can’t be extended any further!’.
 - Fix: [#27165] Progress window keeps showing the previous stage’s progress count.
+- Fix: [#27253] Crash when demolishing a sign from its window after the sign was replaced by another kind of sign.
 - Fix: [#27565] Object Selection tool cannot focus on subtabs when reporting a selection error (e.g. no Stations selected).
 - Fix: [#27568] Crashes caused by plugins registering resources during the plugin metadata discovery phase.
 - Fix: [#27575] Track Designs Manager does not allow managing designs for flat rides.
