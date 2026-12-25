@@ -670,6 +670,21 @@ namespace OpenRCT2::Ui::Windows
             return getOffsetForClass(WindowClass::null);
         }
 
+        constexpr WindowClass getClassFromYPos(int32_t yPos) const
+        {
+            auto& windowClasses = kThemeTabInfo[_selectedTab].windowClasses;
+            int32_t offset = 0;
+            for (WindowClass wc : windowClasses)
+            {
+                auto height = getHeightForClass(wc);
+                if (yPos > offset && yPos < offset + height)
+                    return wc;
+
+                offset += height;
+            }
+            return WindowClass::null;
+        }
+
         ScreenSize onScrollGetSize(int32_t scrollIndex) override
         {
             if (_selectedTab == WINDOW_THEMES_TAB_SETTINGS || _selectedTab == WINDOW_THEMES_TAB_FEATURES)
@@ -711,19 +726,14 @@ namespace OpenRCT2::Ui::Windows
                 return;
             }
 
-            // !!! irrelevant check?
-            if (screenCoords.y / kMaxRowHeight >= getNumColourSchemesForTab())
-                return;
+            _selectedClass = getClassFromYPos(screenCoords.y);
+            int32_t classOffsetY = getOffsetForClass(_selectedClass);
+            const int32_t buttonTop = isPaletteColumn ? kButtonOffset.y : kCheckboxOffset.y;
+            int32_t y2 = screenCoords.y - classOffsetY - buttonTop;
 
-            auto classIndex = GetClassIndex(screenCoords.y);
-            _selectedClass = GetWindowClassTabIndex(classIndex);
+            int32_t currentRow = y2 / kButtonSize;
             int32_t numColours = ThemeDescGetNumColours(_selectedClass);
-
-            // position of y relative to the current class
-            int32_t y2 = screenCoords.y - (GetTotalColoursUpTo(classIndex + 1) - numColours) * (kButtonSize + 2);
-
-            const int32_t buttonTop = isPaletteColumn ? kButtonOffset.y + 1 : kCheckboxOffset.y;
-            if (y2 < buttonTop)
+            if (currentRow >= numColours)
             {
                 _selectedClass = WindowClass::null;
                 _selectedColourIndex = -1;
@@ -736,34 +746,30 @@ namespace OpenRCT2::Ui::Windows
                 return;
             }
 
-            _selectedColourIndex = (y2 - buttonTop) / kButtonSize;
-
-            if (_selectedColourIndex < numColours)
+            _selectedColourIndex = currentRow;
+            if (isPaletteColumn)
             {
-                if (isPaletteColumn && y2 >= kButtonOffset.y && y2 < kButtonOffset.y + (kButtonSize + 2) * 6)
-                {
-                    auto& colourButton = widgets[WIDX_THEMES_COLOURBTN_MASK];
-                    colourButton.setVisible();
-                    colourButton.left = kButtonOffset.x + widgets[WIDX_THEMES_LIST].left + kButtonSize;
-                    colourButton.top = GetTotalColoursUpTo(classIndex) * (kButtonSize + 2) - kButtonOffset.y - 4
-                        + kButtonSize * _selectedColourIndex - scrolls[0].contentOffsetY + widgets[WIDX_THEMES_LIST].top;
-                    colourButton.right = colourButton.left + 12;
-                    colourButton.bottom = colourButton.top + 12;
+                auto& colourButton = widgets[WIDX_THEMES_COLOURBTN_MASK];
+                colourButton.setVisible();
+                colourButton.left = kButtonOffset.x + 1 + widgets[WIDX_THEMES_LIST].left + kButtonSize;
+                colourButton.top = classOffsetY - kButtonOffset.y - 3 + kButtonSize * _selectedColourIndex
+                    - scrolls[0].contentOffsetY + widgets[WIDX_THEMES_LIST].top;
+                colourButton.right = colourButton.left + kButtonSize;
+                colourButton.bottom = colourButton.top + kButtonSize;
 
-                    auto colour = ThemeGetColour(_selectedClass, _selectedColourIndex);
-                    WindowDropdownShowColour(this, &(widgets[WIDX_THEMES_COLOURBTN_MASK]), colours[1], colour.colour, true);
-                    invalidateWidget(WIDX_THEMES_LIST);
-                }
-                else if (isTransparencyColumn && y2 >= kCheckboxOffset.y && y2 < kCheckboxOffset.y + kButtonSize * 6 - 1)
-                {
-                    auto colour = ThemeGetColour(_selectedClass, _selectedColourIndex);
-                    colour.flags.flip(ColourFlag::translucent);
-                    ThemeSetColour(_selectedClass, _selectedColourIndex, colour);
-                    ColourSchemeUpdateAll();
+                auto colour = ThemeGetColour(_selectedClass, _selectedColourIndex);
+                WindowDropdownShowColour(this, &(widgets[WIDX_THEMES_COLOURBTN_MASK]), colours[1], colour.colour, true);
+                invalidateWidget(WIDX_THEMES_LIST);
+            }
+            else if (isTransparencyColumn)
+            {
+                auto colour = ThemeGetColour(_selectedClass, _selectedColourIndex);
+                colour.flags.flip(ColourFlag::translucent);
+                ThemeSetColour(_selectedClass, _selectedColourIndex, colour);
+                ColourSchemeUpdateAll();
 
-                    auto* windowMgr = GetWindowManager();
-                    windowMgr->InvalidateAll();
-                }
+                auto* windowMgr = GetWindowManager();
+                windowMgr->InvalidateAll();
             }
         }
 
