@@ -11,6 +11,7 @@
 - Fix: [#12717] ‘Minimise fullscreen on focus loss’ only takes effect after restarting the game.
 - Fix: [#15937] Signs placed in multiplayer cannot be edited after previewing a track design that contains a sign.
 - Fix: [#21973] The mouse pointer is misaligned on macOS when the game window is larger than the screen allows, e.g. after using fullscreen.
+- Fix: [#22792] Clicking the minimap centres the view on the wrong tile.
 - Fix: [#22947, #26375] Game freezes when the backs of two stations of the same coaster touch (original bug).
 - Fix: [#24546] Crash when opening the scenery window when no scenery objects are available.
 - Fix: [#26023] Saving a track design of a ride whose name contains characters not allowed in file names creates an empty file.
