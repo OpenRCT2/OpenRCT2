@@ -676,11 +676,11 @@ namespace OpenRCT2::Ui::Windows
             int32_t offset = 0;
             for (WindowClass wc : windowClasses)
             {
-                auto height = getHeightForClass(wc);
-                if (yPos > offset && yPos < offset + height)
+                auto classHeight = getHeightForClass(wc);
+                if (yPos > offset && yPos < offset + classHeight)
                     return wc;
 
-                offset += height;
+                offset += classHeight;
             }
             return WindowClass::null;
         }
