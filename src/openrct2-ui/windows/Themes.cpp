@@ -280,7 +280,7 @@ namespace OpenRCT2::Ui::Windows
         uint8_t _selectedTab = 0;
 
         static constexpr uint8_t kButtonSize = 12;
-        static constexpr uint8_t kCheckboxSize = 10;
+        static constexpr uint8_t kCheckboxSize = 9;
         static constexpr uint8_t kRowSeparatorPadding = 4;
         static constexpr uint8_t kSeparatorHeight = 2;
         static constexpr uint8_t kMaxColours = 4;
@@ -810,9 +810,9 @@ namespace OpenRCT2::Ui::Windows
                     auto image = ImageId(isPressed ? SPR_PALETTE_BTN_PRESSED : SPR_PALETTE_BTN, colour.colour);
                     GfxDrawSprite(rt, image, screenCoords + kButtonOffset + ScreenCoordsXY{ 0, kButtonSize * j + 1 });
 
-                    // Draw checkbox rectangle
-                    auto topLeft = screenCoords + kCheckboxOffset + ScreenCoordsXY{ 0, kButtonSize * j };
-                    auto bottomRight = topLeft + ScreenCoordsXY{ kCheckboxSize, kCheckboxSize + 1 };
+                    // Draw checkbox rectangle (NB: offsetting against button size)
+                    auto topLeft = screenCoords + kCheckboxOffset + ScreenCoordsXY{ 0, kButtonSize * j + 1 };
+                    auto bottomRight = topLeft + ScreenCoordsXY{ kCheckboxSize, kCheckboxSize };
                     Rectangle::fillInset(
                         rt, { topLeft, bottomRight }, colours[1], Rectangle::BorderStyle::inset,
                         Rectangle::FillBrightness::dark, Rectangle::FillMode::dontLightenWhenInset);
@@ -820,9 +820,7 @@ namespace OpenRCT2::Ui::Windows
                     // Draw checkmark if selected
                     if (colour.flags.has(ColourFlag::translucent))
                     {
-                        drawText(
-                            rt, topLeft + ScreenCoordsXY{ 1, 1 }, kCheckMarkString,
-                            { colours[1].colour, FontStyle::medium, TextDarkness::dark });
+                        drawText(rt, topLeft, kCheckMarkString, { colours[1].colour, FontStyle::medium, TextDarkness::dark });
                     }
                 }
 
