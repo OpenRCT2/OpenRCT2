@@ -281,11 +281,10 @@ namespace OpenRCT2::Ui::Windows
         int16_t _classIndex = -1;
         int8_t _buttonIndex = -1;
         static constexpr uint8_t kMaxRowHeight = 56;
-        static constexpr uint8_t kButtonOffsetX = 215;
-        static constexpr uint8_t kButtonOffsetY = 3;
         static constexpr uint8_t kButtonSize = 12;
-        static constexpr uint8_t kCheckboxOffsetY = 3;
-        static constexpr uint16_t kCheckboxOffsetX = 315;
+        static constexpr uint8_t kCheckboxSize = 10;
+        static constexpr ScreenCoordsXY kButtonOffset = { 215, 3 };
+        static constexpr ScreenCoordsXY kCheckboxOffset = { 315, 3 };
 
     public:
 #pragma region Window Override Events
@@ -679,9 +678,9 @@ namespace OpenRCT2::Ui::Windows
 
             // The palette buttons and checkboxes are drawn at different vertical offsets,
             // so work out the row from the offset of the column that was clicked.
-            const bool isPaletteColumn = screenCoords.x >= kButtonOffsetX
-                && screenCoords.x < kButtonOffsetX + (kButtonSize + 2);
-            const int32_t buttonTop = isPaletteColumn ? kButtonOffsetY + 1 : kCheckboxOffsetY;
+            const bool isPaletteColumn = screenCoords.x >= kButtonOffset.x
+                && screenCoords.x < kButtonOffset.x + (kButtonSize + 2);
+            const int32_t buttonTop = isPaletteColumn ? kButtonOffset.y + 1 : kCheckboxOffset.y;
             if (y2 < buttonTop)
             {
                 _buttonIndex = -1;
@@ -691,7 +690,7 @@ namespace OpenRCT2::Ui::Windows
 
             if (_buttonIndex < numColours)
             {
-                if (isPaletteColumn && y2 >= kButtonOffsetY && y2 < kButtonOffsetY + (kButtonSize + 2) * 6)
+                if (isPaletteColumn && y2 >= kButtonOffset.y && y2 < kButtonOffset.y + (kButtonSize + 2) * 6)
                 {
                     if (ThemeGetFlags() & UITHEME_FLAG_PREDEFINED)
                     {
@@ -701,8 +700,8 @@ namespace OpenRCT2::Ui::Windows
                     {
                         auto& colourButton = widgets[WIDX_THEMES_COLOURBTN_MASK];
                         colourButton.setVisible();
-                        colourButton.left = kButtonOffsetX + widgets[WIDX_THEMES_LIST].left + kButtonSize;
-                        colourButton.top = GetTotalColoursUpTo(_classIndex) * (kButtonSize + 2) - kButtonOffsetY - 4
+                        colourButton.left = kButtonOffset.x + widgets[WIDX_THEMES_LIST].left + kButtonSize;
+                        colourButton.top = GetTotalColoursUpTo(_classIndex) * (kButtonSize + 2) - kButtonOffset.y - 4
                             + kButtonSize * _buttonIndex - scrolls[0].contentOffsetY + widgets[WIDX_THEMES_LIST].top;
                         colourButton.right = colourButton.left + 12;
                         colourButton.bottom = colourButton.top + 12;
@@ -713,8 +712,8 @@ namespace OpenRCT2::Ui::Windows
                     }
                 }
                 else if (
-                    screenCoords.x >= kCheckboxOffsetX && screenCoords.x < kCheckboxOffsetX + kButtonSize
-                    && y2 >= kCheckboxOffsetY && y2 < kCheckboxOffsetY + kButtonSize * 6 - 1)
+                    screenCoords.x >= kCheckboxOffset.x && screenCoords.x < kCheckboxOffset.x + kButtonSize
+                    && y2 >= kCheckboxOffset.y && y2 < kCheckboxOffset.y + kButtonSize * 6 - 1)
                 {
                     if (ThemeGetFlags() & UITHEME_FLAG_PREDEFINED)
                     {
@@ -742,22 +741,12 @@ namespace OpenRCT2::Ui::Windows
             if (!colours[1].flags.has(ColourFlag::translucent))
                 GfxClear(rt, getColourMap(colours[1].colour).midLight);
 
+            auto& windowClasses = kThemeTabInfo[_selectedTab].windowClasses;
+
             ScreenCoordsXY screenCoords{};
-            for (int32_t i = 0; i < getNumColourSchemesForTab(); i++)
+            for (WindowClass wc : windowClasses)
             {
-                WindowClass wc = GetWindowClassTabIndex(i);
                 int32_t numColours = ThemeDescGetNumColours(wc);
-
-                // If the window description wraps, make sure the row is high enough.
-                bool emptyRow = false;
-
-                int32_t newNumColours = AddGap(numColours, i);
-
-                if (newNumColours != numColours)
-                {
-                    numColours = newNumColours;
-                    emptyRow = true;
-                }
 
                 if (screenCoords.y > rt.y + rt.height)
                 {
@@ -769,19 +758,19 @@ namespace OpenRCT2::Ui::Windows
                     continue;
                 }
 
-                if (i + 1 < getNumColourSchemesForTab())
+                if (wc != windowClasses.back())
                 {
-                    auto colour = colours[1];
-
                     int8_t colorOffset = (kButtonSize + 2) * (4 - numColours);
 
-                    auto leftTop = ScreenCoordsXY{ 0, screenCoords.y + kMaxRowHeight - colorOffset + kRowSeparatorPadding };
+                    auto leftTop = screenCoords + ScreenCoordsXY{ 0, kMaxRowHeight - colorOffset + kRowSeparatorPadding };
                     auto rightBottom = leftTop + ScreenCoordsXY{ widgets[WIDX_THEMES_LIST].right, 0 };
                     auto yPixelOffset = ScreenCoordsXY{ 0, 1 };
 
+                    // Draw separator
+                    auto colour = colours[1];
                     if (colour.flags.has(ColourFlag::translucent))
                     {
-                        TranslucentWindowPalette windowPalette = kTranslucentWindowPalettes[EnumValue(colour.colour)];
+                        auto& windowPalette = kTranslucentWindowPalettes[EnumValue(colour.colour)];
 
                         Rectangle::filter(rt, { leftTop, rightBottom }, windowPalette.highlight);
                         Rectangle::filter(rt, { leftTop + yPixelOffset, rightBottom + yPixelOffset }, windowPalette.shadow);
@@ -798,28 +787,32 @@ namespace OpenRCT2::Ui::Windows
 
                 for (uint8_t j = 0; j < numColours; j++)
                 {
-                    drawTextWrapped(rt, { 2, screenCoords.y + 4 }, kWindowHeaderWidth, ThemeDescGetName(wc), { colours[1] });
-
-                    // Don't draw the empty row
-                    if (emptyRow && j == 1)
+                    // Draw label, if this is the first colour for this colour scheme
+                    if (j == 0)
                     {
-                        break;
+                        auto schemeStringId = ThemeDescGetName(wc);
+                        drawTextEllipsised(rt, { 2, screenCoords.y + 4 }, kWindowHeaderWidth, schemeStringId, { colours[1] });
                     }
 
+                    // Draw colour button
                     auto colour = ThemeGetColour(wc, j);
-                    const bool isPressed = (i == _classIndex && j == _buttonIndex);
+                    const bool isPressed = false; //(i == _classIndex && j == _buttonIndex);
                     auto image = ImageId(isPressed ? SPR_PALETTE_BTN_PRESSED : SPR_PALETTE_BTN, colour.colour);
-                    GfxDrawSprite(rt, image, { kButtonOffsetX, screenCoords.y + kButtonOffsetY + kButtonSize * j + 1 });
+                    GfxDrawSprite(rt, image, screenCoords + kButtonOffset + ScreenCoordsXY{ 0, kButtonSize * j + 1 });
 
-                    ScreenCoordsXY topLeft{ kCheckboxOffsetX, screenCoords.y + kCheckboxOffsetY + kButtonSize * j };
-                    ScreenCoordsXY bottomRight{ kCheckboxOffsetX + 10,
-                                                screenCoords.y + kCheckboxOffsetY + 11 + kButtonSize * j };
+                    // Draw checkbox rectangle
+                    auto topLeft = screenCoords + kCheckboxOffset + ScreenCoordsXY{ 0, kButtonSize * j };
+                    auto bottomRight = topLeft + ScreenCoordsXY{ kCheckboxSize, kCheckboxSize + 1 };
                     Rectangle::fillInset(
                         rt, { topLeft, bottomRight }, colours[1], Rectangle::BorderStyle::inset,
                         Rectangle::FillBrightness::dark, Rectangle::FillMode::dontLightenWhenInset);
+
+                    // Draw checkmark if selected
                     if (colour.flags.has(ColourFlag::translucent))
                     {
-                        drawText(rt, topLeft, kCheckMarkString, { colours[1].colour, FontStyle::medium, TextDarkness::dark });
+                        drawText(
+                            rt, topLeft + ScreenCoordsXY{ 1, 1 }, kCheckMarkString,
+                            { colours[1].colour, FontStyle::medium, TextDarkness::dark });
                     }
                 }
 
