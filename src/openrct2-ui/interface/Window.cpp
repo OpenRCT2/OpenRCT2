@@ -214,17 +214,26 @@ namespace OpenRCT2::Ui
         const auto entryWidgetType = w.widgets[*spinnerGroupIndex].type;
         auto targetWidgetIndex = *spinnerGroupIndex;
 
+        // May be combined with either a triangular - or + buttons, or regular buttons with - or + dingbats.
         if (entryWidgetType == WidgetType::imgBtn)
         {
-            auto expectedContent1 = ImageId(SPR_LAND_TOOL_DECREASE, FilterPaletteID::paletteNull);
-            auto expectedContent2 = ImageId(SPR_LAND_TOOL_INCREASE, FilterPaletteID::paletteNull);
-
-            auto button1Image = w.widgets[*spinnerGroupIndex + 1].image;
-            auto button2Image = w.widgets[*spinnerGroupIndex + 2].image;
-            if (button1Image != expectedContent1 || button2Image != expectedContent2)
-            {
+            const auto& decreaseButton = w.widgets[*spinnerGroupIndex + 1];
+            const auto& increaseButton = w.widgets[*spinnerGroupIndex + 2];
+            
+            bool decreaseButtonMatches = false;
+            if (decreaseButton.type == WidgetType::trnBtn && decreaseButton.image.GetIndex() == SPR_LAND_TOOL_DECREASE)
+                decreaseButtonMatches = true;
+            else if (decreaseButton.type == WidgetType::button && decreaseButton.text == STR_NUMERIC_DOWN)
+                decreaseButtonMatches = true;
+            
+            bool increaseButtonMatches = false;
+            if (increaseButton.type == WidgetType::trnBtn && increaseButton.image.GetIndex() == SPR_LAND_TOOL_INCREASE)
+                increaseButtonMatches = true;
+            else if (increaseButton.type == WidgetType::button && increaseButton.text == STR_NUMERIC_UP)
+                increaseButtonMatches = true;
+            
+            if (!decreaseButtonMatches || !increaseButtonMatches)
                 return false;
-            }
 
             // Expected widget order: decrease, increase
             targetWidgetIndex += wheel < 0 ? 2 : 1;

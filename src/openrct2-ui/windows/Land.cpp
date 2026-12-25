@@ -24,6 +24,7 @@
 #include <openrct2/actions/terraform/LandRaiseAction.h>
 #include <openrct2/actions/terraform/LandSmoothAction.h>
 #include <openrct2/actions/terraform/SurfaceSetStyleAction.h>
+#include <openrct2/config/Config.h>
 #include <openrct2/drawing/Drawing.h>
 #include <openrct2/drawing/Text.h>
 #include <openrct2/interface/Viewport.h>
@@ -44,7 +45,12 @@ namespace OpenRCT2::Ui::Windows
     static Drawing::Colour _edgeColour1 = Drawing::Colour::black;
 
     static constexpr StringId kWindowTitle = STR_LAND;
-    static constexpr ScreenSize kWindowSize = { 98, 180 };
+    static constexpr ScreenSize kWindowSize = { 108, 180 };
+    static constexpr uint16_t kWindowPadding = 7;
+    static constexpr uint16_t kInnerBodyWidth = kWindowSize.width - (2 * kWindowPadding);
+    static constexpr ScreenSize kPreviewSize = { 44, 32 };
+    static constexpr ScreenSize kLandStyleButtonSize = { kInnerBodyWidth / 2, 36 };
+    static constexpr ScreenSize kTriangleButtonSize = { 16, 16 };
 
     enum WindowLandWidgetIdx : WidgetIndex
     {
@@ -70,18 +76,18 @@ namespace OpenRCT2::Ui::Windows
     };
 
     // clang-format off
-    static constexpr auto window_land_widgets = makeWidgets(
+    static constexpr auto kLandWindowWidgets = makeWidgets(
         makeWindowShim(kWindowTitle, kWindowSize),
         makeWidget     ({ 7,  19}, {24, 24}, WidgetType::flatBtn,   WindowColour::secondary, ImageId(SPR_RIDE_CONSTRUCTION_SLOPE_UP), STR_ENABLE_MOUNTAIN_TOOL_TIP), // mountain mode
-        makeWidget     ({37,  19}, {24, 24}, WidgetType::flatBtn,   WindowColour::secondary, ImageId(SPR_PAINTBRUSH),                 STR_DISABLE_ELEVATION),        // paint mode
-        makeWidget     ({67,  19}, {24, 24}, WidgetType::flatBtn,   WindowColour::secondary, ImageId(SPR_G2_EYEDROPPER),              STR_STYLE_EYEDROPPER_TIP),     // picker
-        makeWidget     ({27,  48}, {44, 32}, WidgetType::imgBtn,    WindowColour::primary,   ImageId(SPR_LAND_TOOL_SIZE_0),           kStringIdNone),                // preview box
-        makeRemapWidget({28,  49}, {16, 16}, WidgetType::trnBtn,    WindowColour::secondary, SPR_LAND_TOOL_DECREASE,                  STR_ADJUST_SMALLER_LAND_TIP),  // decrement size
-        makeRemapWidget({54,  63}, {16, 16}, WidgetType::trnBtn,    WindowColour::secondary, SPR_LAND_TOOL_INCREASE,                  STR_ADJUST_LARGER_LAND_TIP),   // increment size
-        makeWidget     ({ 2, 106}, {47, 36}, WidgetType::flatBtn,   WindowColour::secondary, 0xFFFFFFFF,                              STR_CHANGE_BASE_LAND_TIP),     // floor texture
-        makeWidget     ({49, 106}, {47, 36}, WidgetType::flatBtn,   WindowColour::secondary, 0xFFFFFFFF,                              STR_CHANGE_VERTICAL_LAND_TIP), // wall texture
-        makeWidget     ({20, 146}, {12, 12}, WidgetType::colourBtn, WindowColour::secondary, 0xFFFFFFFF,                              STR_SELECT_COLOUR),            // surface colour 1
-        makeWidget     ({67, 146}, {12, 12}, WidgetType::colourBtn, WindowColour::secondary, 0xFFFFFFFF,                              STR_SELECT_COLOUR)             // edge colour 1
+        makeWidget     ({42,  19}, {24, 24}, WidgetType::flatBtn,   WindowColour::secondary, ImageId(SPR_PAINTBRUSH),                 STR_DISABLE_ELEVATION),        // paint mode
+        makeWidget     ({77,  19}, {24, 24}, WidgetType::flatBtn,   WindowColour::secondary, ImageId(SPR_G2_EYEDROPPER),              STR_STYLE_EYEDROPPER_TIP),     // picker
+        makeWidget     ({32,  48}, kPreviewSize,         WidgetType::imgBtn,    WindowColour::primary,   ImageId(SPR_LAND_TOOL_SIZE_0),           kStringIdNone),                // preview box
+        makeRemapWidget({33,  49}, kTriangleButtonSize,  WidgetType::trnBtn,    WindowColour::secondary, SPR_LAND_TOOL_DECREASE,                  STR_ADJUST_SMALLER_LAND_TIP),  // decrement size
+        makeRemapWidget({59,  63}, kTriangleButtonSize,  WidgetType::trnBtn,    WindowColour::secondary, SPR_LAND_TOOL_INCREASE,                  STR_ADJUST_LARGER_LAND_TIP),   // increment size
+        makeWidget     ({ 7, 106}, kLandStyleButtonSize, WidgetType::flatBtn,   WindowColour::secondary, 0xFFFFFFFF,                              STR_CHANGE_BASE_LAND_TIP),     // floor texture
+        makeWidget     ({54, 106}, kLandStyleButtonSize, WidgetType::flatBtn,   WindowColour::secondary, 0xFFFFFFFF,                              STR_CHANGE_VERTICAL_LAND_TIP), // wall texture
+        makeWidget     ({25, 146}, {12, 12}, WidgetType::colourBtn, WindowColour::secondary, 0xFFFFFFFF,                              STR_SELECT_COLOUR),            // surface colour 1
+        makeWidget     ({72, 146}, {12, 12}, WidgetType::colourBtn, WindowColour::secondary, 0xFFFFFFFF,                              STR_SELECT_COLOUR)             // edge colour 1
     );
     // clang-format on
 
@@ -114,10 +120,9 @@ namespace OpenRCT2::Ui::Windows
     public:
         void onOpen() override
         {
-            setWidgets(window_land_widgets);
+            setWidgets(kLandWindowWidgets);
 
             widgetsSetHoldable(*this, { WIDX_DECREMENT, WIDX_INCREMENT });
-            setWidgetPressed(WIDX_PREVIEW, true);
             WindowInitScrollWidgets(*this);
             WindowPushOthersBelow(*this);
 
@@ -312,6 +317,52 @@ namespace OpenRCT2::Ui::Windows
                 close();
         }
 
+        static void updateLandPreviewForEnlargedUI(Widget& previewWidget, Widget& decreaseWidget, Widget& increaseWidget)
+        {
+            if (Config::Get().interface.enlargedUi)
+            {
+                auto buttonWidth = (kInnerBodyWidth - kPreviewSize.width) / 2;
+                auto buttonHeight = kPreviewSize.height;
+                ScreenSize buttonSize = { buttonWidth, buttonHeight };
+
+                decreaseWidget.type = WidgetType::button;
+                decreaseWidget.text = STR_NUMERIC_DOWN;
+
+                increaseWidget.type = WidgetType::button;
+                increaseWidget.text = STR_NUMERIC_UP;
+
+                previewWidget.flags.unset(WidgetFlag::isPressed);
+
+                decreaseWidget.left = kWindowPadding;
+                decreaseWidget.top = previewWidget.top;
+                decreaseWidget.setSize(buttonSize);
+
+                increaseWidget.left = previewWidget.right + 1;
+                increaseWidget.top = previewWidget.top;
+                increaseWidget.setSize(buttonSize);
+            }
+            else
+            {
+                constexpr auto margin = 1;
+
+                decreaseWidget.type = WidgetType::trnBtn;
+                decreaseWidget.image = ImageId(SPR_LAND_TOOL_DECREASE);
+
+                increaseWidget.type = WidgetType::trnBtn;
+                increaseWidget.image = ImageId(SPR_LAND_TOOL_INCREASE);
+
+                previewWidget.flags.set(WidgetFlag::isPressed);
+
+                decreaseWidget.setSize(kTriangleButtonSize);
+                decreaseWidget.alignLeftOn(previewWidget, margin);
+                decreaseWidget.alignTopOn(previewWidget, margin);
+
+                increaseWidget.setSize(kTriangleButtonSize);
+                increaseWidget.alignRightOn(previewWidget, margin);
+                increaseWidget.alignBottomOn(previewWidget, margin);
+            }
+        }
+
         void onPrepareDraw() override
         {
             auto surfaceButtonSelected = gLandToolTerrainSurface != kObjectEntryIndexNull;
@@ -330,6 +381,8 @@ namespace OpenRCT2::Ui::Windows
 
             widgets[WIDX_SURFACE_COLOUR_1].image = getColourButtonImage(_surfaceColour1);
             widgets[WIDX_EDGE_COLOUR_1].image = getColourButtonImage(_edgeColour1);
+
+            updateLandPreviewForEnlargedUI(widgets[WIDX_PREVIEW], widgets[WIDX_DECREMENT], widgets[WIDX_INCREMENT]);
         }
 
         void onDraw(Drawing::RenderTarget& rt) override
@@ -345,10 +398,11 @@ namespace OpenRCT2::Ui::Windows
             // Draw number for tool sizes bigger than 7
             if (gLandToolSize > kLandToolMaximumSizeWithSprite)
             {
+                auto lineHeight = FontGetLineHeight(FontStyle::medium);
                 auto ft = Formatter();
                 ft.Add<uint16_t>(gLandToolSize);
-                screenCoords = { windowPos.x + previewWidget->midX(), windowPos.y + previewWidget->midY() };
-                drawText(rt, screenCoords - ScreenCoordsXY{ 0, 2 }, STR_LAND_TOOL_SIZE_VALUE, ft, { TextAlignment::centre });
+                screenCoords = { windowPos.x + previewWidget->midX(), windowPos.y + previewWidget->midY() - (lineHeight / 2) };
+                drawText(rt, screenCoords, STR_LAND_TOOL_SIZE_VALUE, ft, { TextAlignment::centre });
             }
             else if (_landToolMountainMode)
             {
