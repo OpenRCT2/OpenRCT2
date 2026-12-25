@@ -1139,20 +1139,22 @@ namespace OpenRCT2::Ui::Windows
 
         CoordsXY ScreenToMap(ScreenCoordsXY screenCoords)
         {
-            screenCoords.x = ((screenCoords.x + 8) - getPracticalMapSize()) / 2;
-            screenCoords.y = ((screenCoords.y + 8)) / 2;
-            auto location = TileCoordsXY(screenCoords.y - screenCoords.x, screenCoords.x + screenCoords.y).toCoordsXY();
+            // SetMapPixels draws tile (x, y) at (size - x + y - 1, x + y) and the pixel to its right.
+            // Divide after combining the axes so both pixels select the same tile.
+            const auto offsetX = screenCoords.x - getPracticalMapSize();
+            const auto tile = TileCoordsXY{ (screenCoords.y - offsetX) / 2, (screenCoords.y + offsetX + 1) / 2 };
+            const auto location = tile.toCoordsXY().toTileCentre();
 
             switch (GetCurrentRotation())
             {
                 case 0:
                     return location;
                 case 1:
-                    return { getPracticalMapSizeBig() - 1 - location.y, location.x };
+                    return { getPracticalMapSizeBig() - location.y, location.x };
                 case 2:
-                    return { getPracticalMapSizeBig() - 1 - location.x, getPracticalMapSizeBig() - 1 - location.y };
+                    return { getPracticalMapSizeBig() - location.x, getPracticalMapSizeBig() - location.y };
                 case 3:
-                    return { location.y, getPracticalMapSizeBig() - 1 - location.x };
+                    return { location.y, getPracticalMapSizeBig() - location.x };
             }
 
             return { 0, 0 }; // unreachable
