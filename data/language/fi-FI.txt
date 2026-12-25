@@ -2431,14 +2431,6 @@ STR_5224    :Laitteen romutus -kehote
 STR_5225    :Henkilöstön irtisanomiskehote
 STR_5226    :Radan romutus -kehote
 STR_5227    :Tallennuksen ylikirjoitus -kehote
-STR_5228    :Pääkäyttöliittymä
-STR_5229    :Puisto
-STR_5230    :Työkalut
-STR_5231    :Laitteet ja kävijät
-STR_5232    :Muokkaimet
-STR_5233    :Sekalaiset
-STR_5234    :Kehotteet
-STR_5235    :Asetukset
 STR_5236    :Ikkuna
 STR_5237    :Väripaletti
 STR_5238    :Nykyinen teema:

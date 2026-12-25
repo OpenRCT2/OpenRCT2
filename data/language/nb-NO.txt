@@ -2422,14 +2422,6 @@ STR_5224    :Riv Attraksjon-markør
 STR_5225    :Spark personale-markør
 STR_5226    :Slett spor-markør
 STR_5227    :Overskriv lagret spill-markør
-STR_5228    :Hoved UI
-STR_5229    :Park
-STR_5230    :Verktøy
-STR_5231    :Attraksjoner og Gjester
-STR_5232    :Redigeringsverktøy
-STR_5233    :Diverse
-STR_5234    :Markører
-STR_5235    :Innstillinger
 STR_5236    :Vindu
 STR_5237    :Palett
 STR_5238    :Nåværende Tema:

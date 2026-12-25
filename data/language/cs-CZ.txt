@@ -2433,14 +2433,6 @@ STR_5224    :Výzva k odstranění atrakce
 STR_5225    :Výzva k vyhazovu personálu
 STR_5226    :Výzva k odstranění trati
 STR_5227    :Výzva k přepisu uložené hry
-STR_5228    :Hlavní UI
-STR_5229    :Park
-STR_5230    :Nástroje
-STR_5231    :Atrakce a návštěvníci
-STR_5232    :Editory
-STR_5233    :Ostatní
-STR_5234    :Výzvy
-STR_5235    :Nastavení
 STR_5236    :Okno
 STR_5237    :Paleta
 STR_5238    :Aktuální motiv:

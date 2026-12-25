@@ -2374,14 +2374,6 @@ STR_5224    :Nhắc phá hủy trò chơi
 STR_5225    :Nhắc sa thải nhân viên
 STR_5226    :Nhắc xóa đường ray
 STR_5227    :Nhắc ghi đè lưu
-STR_5228    :Giao diện người dùng chính
-STR_5229    :Công viên
-STR_5230    :Công cụ
-STR_5231    :Trò chơi và khách
-STR_5232    :Trình chỉnh sửa
-STR_5233    :Khác
-STR_5234    :Lời nhắc
-STR_5235    :Cài đặt
 STR_5236    :Cửa sổ
 STR_5237    :Bảng màu
 STR_5238    :Chủ đề hiện tại:

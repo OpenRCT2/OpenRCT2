@@ -2433,14 +2433,6 @@ STR_5224    :Riv åktur-fönster
 STR_5225    :Avskeda personal-fönster
 STR_5226    :Radera spår-fönster
 STR_5227    :Sparfilöverskrivningsfönster
-STR_5228    :Huvudgränssnitt
-STR_5229    :Park
-STR_5230    :Verktyg
-STR_5231    :Åkturer och besökare
-STR_5232    :Redigerare
-STR_5233    :Övrigt
-STR_5234    :Hanterare
-STR_5235    :Inställningar
 STR_5236    :Fönster
 STR_5237    :Palett
 STR_5238    :Nuvarande tema:

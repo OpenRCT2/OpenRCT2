@@ -2416,14 +2416,6 @@ STR_5224    :Alet/Dükkan silme
 STR_5225    :İşçi Kovma
 STR_5226    :Hızlı alet silme
 STR_5227    :Kayıtlı Oyunu Değiştirme
-STR_5228    :Ana kullanıcı arayüzü
-STR_5229    :Park
-STR_5230    :Araçlar
-STR_5231    :Aletler ve Müşteriler
-STR_5232    :Oyun Araçları
-STR_5233    :Diğer
-STR_5234    :Kısaltmalar
-STR_5235    :Seçenekler
 STR_5236    :Pencereler
 STR_5237    :Renkler
 STR_5238    :Şu an kullanılan tema:

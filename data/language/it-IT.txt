@@ -2431,14 +2431,6 @@ STR_5224    :Conferma demolizione attrazione
 STR_5225    :Conferma licenziamento personale
 STR_5226    :Conferma eliminazione percorso
 STR_5227    :Conferma sovrascrittura salvataggio
-STR_5228    :Interfaccia
-STR_5229    :Parco
-STR_5230    :Strumenti
-STR_5231    :Percorsi e visitatori
-STR_5232    :Editor
-STR_5233    :Altro
-STR_5234    :Conferme
-STR_5235    :Impostazioni
 STR_5236    :Finestra
 STR_5237    :Tavolozza
 STR_5238    :Tema attuale:
