@@ -278,8 +278,8 @@ namespace OpenRCT2::Ui::Windows
     {
     private:
         WindowClass _selectedClass = WindowClass::null;
+        int8_t _selectedColourIndex = -1;
         uint8_t _selectedTab = 0;
-        int8_t _buttonIndex = -1;
 
         static constexpr uint8_t kMaxRowHeight = 56;
         static constexpr uint8_t kButtonSize = 12;
@@ -302,7 +302,7 @@ namespace OpenRCT2::Ui::Windows
 
             listInformationType = 0;
             _selectedClass = WindowClass::null;
-            _buttonIndex = -1;
+            _selectedColourIndex = -1;
         }
 
         void updatePressedTab()
@@ -349,7 +349,7 @@ namespace OpenRCT2::Ui::Windows
             if (windowMgr->FindByClass(WindowClass::dropdown) == nullptr)
             {
                 _selectedClass = WindowClass::null;
-                _buttonIndex = -1;
+                _selectedColourIndex = -1;
             }
 
             widgets[WIDX_THEMES_LIST].right = width - 4;
@@ -580,17 +580,17 @@ namespace OpenRCT2::Ui::Windows
                     if (selectedIndex != -1)
                     {
                         ColourWithFlags newColour = { ColourDropDownIndexToColour(selectedIndex) };
-                        auto oldColour = ThemeGetColour(_selectedClass, _buttonIndex);
+                        auto oldColour = ThemeGetColour(_selectedClass, _selectedColourIndex);
                         newColour.flags = oldColour.flags;
 
-                        ThemeSetColour(_selectedClass, _buttonIndex, newColour);
+                        ThemeSetColour(_selectedClass, _selectedColourIndex, newColour);
                         ColourSchemeUpdateAll();
 
                         auto* windowMgr = GetWindowManager();
                         windowMgr->InvalidateAll();
 
                         _selectedClass = WindowClass::null;
-                        _buttonIndex = -1;
+                        _selectedColourIndex = -1;
                     }
                     break;
                 case WIDX_THEMES_PRESETS_DROPDOWN:
@@ -683,12 +683,12 @@ namespace OpenRCT2::Ui::Windows
             const int32_t buttonTop = isPaletteColumn ? kButtonOffset.y + 1 : kCheckboxOffset.y;
             if (y2 < buttonTop)
             {
-                _buttonIndex = -1;
+                _selectedColourIndex = -1;
                 return;
             }
-            _buttonIndex = (y2 - buttonTop) / kButtonSize;
+            _selectedColourIndex = (y2 - buttonTop) / kButtonSize;
 
-            if (_buttonIndex < numColours)
+            if (_selectedColourIndex < numColours)
             {
                 if (isPaletteColumn && y2 >= kButtonOffset.y && y2 < kButtonOffset.y + (kButtonSize + 2) * 6)
                 {
@@ -702,11 +702,11 @@ namespace OpenRCT2::Ui::Windows
                         colourButton.setVisible();
                         colourButton.left = kButtonOffset.x + widgets[WIDX_THEMES_LIST].left + kButtonSize;
                         colourButton.top = GetTotalColoursUpTo(classIndex) * (kButtonSize + 2) - kButtonOffset.y - 4
-                            + kButtonSize * _buttonIndex - scrolls[0].contentOffsetY + widgets[WIDX_THEMES_LIST].top;
+                            + kButtonSize * _selectedColourIndex - scrolls[0].contentOffsetY + widgets[WIDX_THEMES_LIST].top;
                         colourButton.right = colourButton.left + 12;
                         colourButton.bottom = colourButton.top + 12;
 
-                        auto colour = ThemeGetColour(_selectedClass, _buttonIndex);
+                        auto colour = ThemeGetColour(_selectedClass, _selectedColourIndex);
                         WindowDropdownShowColour(this, &(widgets[WIDX_THEMES_COLOURBTN_MASK]), colours[1], colour.colour, true);
                         invalidateWidget(WIDX_THEMES_LIST);
                     }
@@ -721,9 +721,9 @@ namespace OpenRCT2::Ui::Windows
                     }
                     else
                     {
-                        auto colour = ThemeGetColour(_selectedClass, _buttonIndex);
+                        auto colour = ThemeGetColour(_selectedClass, _selectedColourIndex);
                         colour.flags.flip(ColourFlag::translucent);
-                        ThemeSetColour(_selectedClass, _buttonIndex, colour);
+                        ThemeSetColour(_selectedClass, _selectedColourIndex, colour);
                         ColourSchemeUpdateAll();
 
                         auto* windowMgr = GetWindowManager();
@@ -797,7 +797,7 @@ namespace OpenRCT2::Ui::Windows
 
                     // Draw colour button
                     auto colour = ThemeGetColour(wc, j);
-                    const bool isPressed = wc == _selectedClass && j == _buttonIndex;
+                    const bool isPressed = wc == _selectedClass && j == _selectedColourIndex;
                     auto image = ImageId(isPressed ? SPR_PALETTE_BTN_PRESSED : SPR_PALETTE_BTN, colour.colour);
                     GfxDrawSprite(rt, image, screenCoords + kButtonOffset + ScreenCoordsXY{ 0, kButtonSize * j + 1 });
 
