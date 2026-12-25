@@ -173,11 +173,11 @@ void Vehicle::UpdateLandscapeDoors(const int32_t previousTrackHeight) const
     }
 
     const CoordsXYZ previousTrackLocation = CoordsXYZ(x, y, previousTrackHeight).toTileStart();
-    auto* const previousTrackElement = MapGetTrackElementAtBeforeSurfaceFromRide(previousTrackLocation, ride);
-    auto* const currentTrackElement = MapGetTrackElementAtBeforeSurfaceFromRide(TrackLocation, ride);
+    auto* previousTrackElement = MapGetTrackElementAtBeforeSurfaceFromRide(previousTrackLocation, ride);
+    auto* currentTrackElement = MapGetTrackElementAtBeforeSurfaceFromRide(TrackLocation, ride);
     if (previousTrackElement != nullptr && currentTrackElement == nullptr)
     {
-        const auto* const surfaceElement = GetSurfaceElementAfterElement(previousTrackElement);
+        const auto* surfaceElement = GetSurfaceElementAfterElement(previousTrackElement->as<TileElement>());
         if (surfaceElement != nullptr && surfaceElement->getBaseZ() > previousTrackLocation.z)
         {
             const auto* const edgeObject = surfaceElement->getEdgeObject();
@@ -191,7 +191,7 @@ void Vehicle::UpdateLandscapeDoors(const int32_t previousTrackHeight) const
     }
     else if (previousTrackElement == nullptr && currentTrackElement != nullptr)
     {
-        const auto* const surfaceElement = GetSurfaceElementAfterElement(currentTrackElement);
+        auto* surfaceElement = GetSurfaceElementAfterElement(currentTrackElement->as<TileElement>());
         if (surfaceElement != nullptr && surfaceElement->getBaseZ() > TrackLocation.z)
         {
             const auto* const edgeObject = surfaceElement->getEdgeObject();
