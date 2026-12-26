@@ -1181,7 +1181,7 @@ namespace OpenRCT2::Network
             throw std::runtime_error("strftime failed");
         }
 
-        auto directoryMidName = Path::Combine(directory, midName);
+        auto directoryMidName = Path::Combine(directory, Platform::SanitiseFilename(midName));
         Path::CreateDirectory(directoryMidName);
         return Path::Combine(directoryMidName, filename);
     }
