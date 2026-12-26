@@ -212,7 +212,10 @@ namespace OpenRCT2::Ui::Windows
                 if (y > rt.y + rt.height)
                     break;
                 if (y + 11 < rt.y)
+                {
+                    y += ItemHeight;
                     continue;
+                }
 
                 auto isSelected = i == _selectedIndex;
                 auto isHighlighted = i == _highlightedIndex;
