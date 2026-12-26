@@ -713,9 +713,10 @@ namespace OpenRCT2::Ui::Windows
             const bool isPaletteColumn = screenCoords.x >= kButtonOffset.x && screenCoords.x < kButtonOffset.x + kButtonSize;
             const bool isTransparencyColumn = screenCoords.x >= kCheckboxOffset.x
                 && screenCoords.x < kCheckboxOffset.x + kCheckboxSize;
+            const int32_t buttonTop = isPaletteColumn ? kButtonOffset.y : kCheckboxOffset.y;
 
             // No click target? Let's bow out
-            if (!isPaletteColumn && !isTransparencyColumn)
+            if (!(isPaletteColumn || isTransparencyColumn) || screenCoords.y <= buttonTop)
             {
                 _selectedClass = WindowClass::null;
                 _selectedColourIndex = -1;
@@ -724,7 +725,6 @@ namespace OpenRCT2::Ui::Windows
 
             _selectedClass = getClassFromYPos(screenCoords.y);
             int32_t classOffsetY = getOffsetForClass(_selectedClass);
-            const int32_t buttonTop = isPaletteColumn ? kButtonOffset.y : kCheckboxOffset.y;
             int32_t y2 = screenCoords.y - classOffsetY - buttonTop - 1;
 
             int32_t currentRow = y2 / kButtonSize;
