@@ -159,7 +159,7 @@ namespace OpenRCT2
         if (ride.flags.hasAny(RideFlag::brokenDown, RideFlag::crashed)
             || (ride.status == RideStatus::closed && ride.numRiders == 0))
         {
-            if (time != 0 && time != 127 && !(currentTicks & 7))
+            if (time != 0 && !(currentTicks & 7))
                 time--;
 
             station.depart = time;
@@ -174,7 +174,7 @@ namespace OpenRCT2
             }
             else
             {
-                if (time != 127 && !(currentTicks & 31))
+                if (!(currentTicks & 31))
                     time--;
 
                 station.depart = time;
