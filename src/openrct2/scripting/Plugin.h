@@ -11,10 +11,10 @@
 
 #ifdef ENABLE_SCRIPTING
 
+    #include "QuickJS.hpp"
     #include "ScriptUtil.hpp"
 
     #include <optional>
-    #include <quickjs.h>
     #include <string>
     #include <string_view>
     #include <vector>

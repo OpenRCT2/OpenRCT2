@@ -15,13 +15,13 @@
     #include "../management/Finance.h"
     #include "HookEngine.h"
     #include "Plugin.h"
+    #include "QuickJS.hpp"
     #include "ScriptUtil.hpp"
 
     #include <future>
     #include <memory>
     #include <mutex>
     #include <queue>
-    #include <quickjs.h>
     #include <string>
     #include <unordered_map>
     #include <unordered_set>

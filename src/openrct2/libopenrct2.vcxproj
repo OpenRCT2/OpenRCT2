@@ -695,6 +695,7 @@
     <ClInclude Include="scripting\HookEngine.h" />
     <ClInclude Include="scripting\IconNames.hpp" />
     <ClInclude Include="scripting\Plugin.h" />
+    <ClInclude Include="scripting\QuickJS.hpp" />
     <ClInclude Include="scripting\ScriptEngine.h" />
     <ClInclude Include="scripting\ScriptUtil.hpp" />
     <ClInclude Include="scripting\SoundNames.hpp" />

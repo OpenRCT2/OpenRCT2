@@ -13,9 +13,9 @@
 
     #include "../interface/ScreenCoords.hpp"
     #include "../world/Location.hpp"
+    #include "QuickJS.hpp"
 
     #include <optional>
-    #include <quickjs.h>
     #include <string>
     #include <string_view>
     #include <utility>

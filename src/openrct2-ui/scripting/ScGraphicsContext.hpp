@@ -20,7 +20,6 @@
     #include <openrct2/drawing/RenderTarget.h>
     #include <openrct2/drawing/Text.h>
     #include <openrct2/scripting/ScriptEngine.h>
-    #include <quickjs.h>
 
 namespace OpenRCT2::Scripting
 {

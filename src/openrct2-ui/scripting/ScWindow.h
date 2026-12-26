@@ -12,7 +12,6 @@
 #ifdef ENABLE_SCRIPTING
 
     #include <openrct2/scripting/ScriptEngine.h>
-    #include <quickjs.h>
 
 namespace OpenRCT2
 {
