@@ -727,9 +727,11 @@ namespace OpenRCT2::Ui::Windows
             int32_t classOffsetY = getOffsetForClass(_selectedClass);
             int32_t y2 = screenCoords.y - classOffsetY - buttonTop - 1;
 
+            // Current row is determined based on the buttons, but do check whether we're visually within the checkbox
             int32_t currentRow = y2 / kButtonSize;
             int32_t numColours = ThemeDescGetNumColours(_selectedClass);
-            if (currentRow >= numColours)
+            const bool outsideCheckbox = isTransparencyColumn && y2 >= currentRow * kButtonSize + kCheckboxSize + 1;
+            if (currentRow >= numColours || outsideCheckbox)
             {
                 _selectedClass = WindowClass::null;
                 _selectedColourIndex = -1;
@@ -811,7 +813,7 @@ namespace OpenRCT2::Ui::Windows
                     GfxDrawSprite(rt, image, screenCoords + kButtonOffset + ScreenCoordsXY{ 0, kButtonSize * j });
 
                     // Draw checkbox rectangle (NB: offsetting against button size)
-                    auto topLeft = screenCoords + kCheckboxOffset + ScreenCoordsXY{ 0, kButtonSize * j + 1 };
+                    auto topLeft = screenCoords + kCheckboxOffset + ScreenCoordsXY{ 0, kButtonSize * j };
                     auto bottomRight = topLeft + ScreenCoordsXY{ kCheckboxSize, kCheckboxSize };
                     Rectangle::fillInset(
                         rt, { topLeft, bottomRight }, colours[1], Rectangle::BorderStyle::inset,
