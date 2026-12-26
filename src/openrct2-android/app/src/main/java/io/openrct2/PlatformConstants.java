@@ -6,9 +6,6 @@ package io.openrct2;
  * the same definitions are used in both languages.
  */
 public class PlatformConstants {
-    static {
-        System.loadLibrary("openrct2");
-    }
 
     /**
      * Android asset path prefix.

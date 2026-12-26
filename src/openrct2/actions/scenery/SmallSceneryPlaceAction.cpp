@@ -280,7 +280,7 @@ namespace OpenRCT2::GameActions
 
         const auto clearanceData = canBuild.getData<ConstructClearResult>();
         const uint8_t groundFlags = clearanceData.GroundFlags & (ELEMENT_IS_ABOVE_GROUND | ELEMENT_IS_UNDERGROUND);
-        res.setData(SmallSceneryPlaceActionResult{ groundFlags, 0, 0 });
+        res.setData<SmallSceneryPlaceActionResult>(groundFlags, 0, 0);
 
         res.expenditure = ExpenditureType::landscaping;
         res.cost = sceneryEntry->price + canBuild.cost;
@@ -444,8 +444,8 @@ namespace OpenRCT2::GameActions
 
         const auto clearanceData = canBuild.getData<ConstructClearResult>();
         const uint8_t groundFlags = clearanceData.GroundFlags & (ELEMENT_IS_ABOVE_GROUND | ELEMENT_IS_UNDERGROUND);
-        res.setData(
-            SmallSceneryPlaceActionResult{ groundFlags, sceneryElement->getBaseZ(), sceneryElement->getSceneryQuadrant() });
+        res.setData<SmallSceneryPlaceActionResult>(
+            groundFlags, sceneryElement->getBaseZ(), sceneryElement->getSceneryQuadrant());
 
         MapInvalidateTileFull(_loc);
         if (sceneryEntry->flags.has(SmallSceneryFlag::isClock))

@@ -18,6 +18,7 @@
 #include <limits>
 #include <string>
 #include <type_traits>
+#include <utility>
 #include <variant>
 
 namespace OpenRCT2::GameActions
@@ -63,15 +64,7 @@ namespace OpenRCT2::GameActions
         CoordsXYZ position = { kLocationNull, kLocationNull, kLocationNull };
         money64 cost = 0;
         ExpenditureType expenditure = ExpenditureType::count;
-
-#ifdef __ANDROID__
-        // Any_cast throws a bad_any_cast exception on Android
-        // To avoid this in the Android release, a shared void pointer is used to store the result data.
-        std::shared_ptr<void> resultData;
-#else
-        // Other platforms still use Any as this provides type checks
         std::any resultData;
-#endif
 
         Result() = default;
         Result(Status status, StringId title, StringId message, uint8_t* args = nullptr);
@@ -81,26 +74,17 @@ namespace OpenRCT2::GameActions
 
         // It is recommended to use strong types since a type alias such as 'using MyType = uint32_t'
         // is still just uint32_t, this guarantees the data is associated with the correct type.
-        template<typename T>
-        void setData(const T&& data)
+        template<typename T, typename... Args>
+        auto& setData(Args&&... args)
         {
-#ifdef __ANDROID__
-            resultData = std::make_shared<T>(data);
-#else
-            resultData = std::forward<const T&&>(data);
-#endif
+            return resultData.emplace<T>(std::forward<Args>(args)...);
         }
 
         template<typename T>
-        T getData() const
+        const T& getData() const
         {
-#ifdef __ANDROID__
-            return *static_cast<T*>(resultData.get());
-            ;
-#else
             // This function will throw std::bad_any_cast if the type mismatches.
-            return std::any_cast<T>(resultData);
-#endif
+            return std::any_cast<const T&>(resultData);
         }
     };
 
