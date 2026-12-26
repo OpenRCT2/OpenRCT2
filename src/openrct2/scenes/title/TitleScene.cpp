@@ -160,8 +160,6 @@ void TitleScene::Tick()
 
     gInputFlags.unset(InputFlag::viewportScrolling);
 
-    ContextHandleInput();
-
     gInUpdateCode = false;
 }
 

@@ -75,14 +75,13 @@ NewVersionInfo GetLatestVersion()
 {
     // If the check doesn't succeed, provide current version so we don't bother user
     // with invalid data.
-    std::string tag = gVersionInfoTag;
-    NewVersionInfo verinfo{ tag, "", "" };
+    NewVersionInfo verinfo{ gVersionInfoTag, "", "" };
 #if !defined(DISABLE_HTTP) && !defined(DISABLE_VERSION_CHECKER)
-    auto now = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
-    auto then = Config::Get().general.lastVersionCheckTime;
     using namespace std::chrono_literals;
 
-    if (then < now - std::chrono::seconds(24h).count())
+    const auto now = std::chrono::system_clock::now();
+    const auto then = std::chrono::sys_seconds(std::chrono::seconds(Config::Get().general.lastVersionCheckTime));
+    if (then < now - 24h)
     {
         Http::Request request;
         request.url = "https://api.github.com/repos/OpenRCT2/OpenRCT2/releases/latest";
@@ -107,7 +106,8 @@ NewVersionInfo GetLatestVersion()
         verinfo.name = Json::GetString(root["name"]);
         verinfo.changelog = Json::GetString(root["body"]);
 
-        Config::Get().general.lastVersionCheckTime = now;
+        Config::Get().general.lastVersionCheckTime = std::chrono::duration_cast<std::chrono::seconds>(now.time_since_epoch())
+                                                         .count();
         Config::Save();
     }
 #endif
