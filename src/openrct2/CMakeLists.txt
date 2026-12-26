@@ -202,6 +202,11 @@ if (NOT MINGW AND NOT MSVC AND NOT EMSCRIPTEN)
     # For unicode code page conversion.
     find_package(ICU 59.0 REQUIRED COMPONENTS uc)
 
+    if (APPLE AND NOT STATIC)
+        include("${ROOT_DIR}/cmake/check_icu.cmake")
+        openrct2_check_icu_linkage()
+    endif ()
+
     target_include_directories(libopenrct2 SYSTEM PRIVATE ${ICU_INCLUDE_DIRS})
 
     if (STATIC)
