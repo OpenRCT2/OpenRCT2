@@ -2657,11 +2657,11 @@ declare global {
         readonly numHoles: number;
 
         /**
-         * Number of sheltered eighths of the tested track, clamped to the range
-         * 0 to 7. This is the value used by the unsheltered ride rating
-         * requirement and is only meaningful after the ride has been tested.
+         * Number of sheltered eighths of the tested track, from 0 to 7. This is the value
+         * used by the unsheltered ride rating requirement. NULL if the ride has no measured
+         * track length, such as untested rides, stalls and flat rides without track.
          */
-        readonly trackShelteredEighths: number;
+        readonly trackShelteredEighths: number | null;
 
         /**
          * Whether testing detected a water splash or spinning tunnel element.

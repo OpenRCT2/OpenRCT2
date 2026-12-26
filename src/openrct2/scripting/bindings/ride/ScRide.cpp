@@ -921,7 +921,11 @@ namespace OpenRCT2::Scripting
     JSValue ScRide::trackShelteredEighths_get(JSContext* ctx, JSValue thisVal)
     {
         auto ride = GetRide(thisVal);
-        return JS_NewUint32(ctx, ride != nullptr ? ride->getTrackShelteredEighths() : 0);
+        // Without a measured track length (untested rides, stalls, flat rides without track) there is nothing to divide
+        // into eighths, and the calculation would report every eighth as sheltered.
+        if (ride == nullptr || ride->getTotalLength() < 8)
+            return JS_NULL;
+        return JS_NewUint32(ctx, ride->getTrackShelteredEighths());
     }
 
     JSValue ScRide::hasWaterSplashOrSpinningTunnel_get(JSContext* ctx, JSValue thisVal)
