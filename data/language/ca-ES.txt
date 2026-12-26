@@ -2675,8 +2675,8 @@ STR_5582    :Mantén el punter dins la finestra
 STR_5583    :{COMMA1DP16}m/s
 STR_5584    :Sistema internacional
 STR_5585    :Desbloca els límits operatius de funcionament, permetent que les cadenes d’elevació puguin funcionar a {VELOCITY}.
-STR_5586    :Obre automàticament estands i botigues
-STR_5587    :Els estands i botigues obriran automàticament després de construir-los.
+STR_5586    :Obre i tanca automàticament estands i botigues
+STR_5587    :Els estands i botigues obriran automàticament després de construir-los i es tancaran automàticament durant les reformes (com quan es fa un canvi de lloc o gir).
 STR_5588    :Juga amb altres jugadors.
 STR_5589    :Configuració de notificacions
 STR_5590    :Premis del parc
@@ -3592,7 +3592,7 @@ STR_6611    :L’element de mur no s’ha trobat
 STR_6612    :L’element de text de cartell no s’ha trobat
 STR_6613    :Recarrega l’objecte
 STR_6614    :El preu de l’entrada al parc no es pot canviar
-STR_6615    :La via d'aquesta casella necessita aigua
+STR_6615    :La via d’aquesta casella necessita aigua
 STR_6616    :L’acció no és vàlida per a aquest tipus d’empleat
 STR_6617    :No es pot intercanviar l’element de la casella amb si mateix
 STR_6618    :No es pot restringir ni traure la restricció de l’objecte…
@@ -3792,7 +3792,7 @@ STR_7011    :No s’ha pogut iniciar la repetició.
 STR_7012    :Złoty polonès (PLN)
 STR_7013    :Construeix àrees de camins
 STR_7014    :Tinc el joc a l’Steam, però no el tinc instal·lat.
-STR_7015    :Tanqueu l'Steam si està en execució i després premeu «D’acord».
+STR_7015    :Tanqueu l’Steam si està en execució i després premeu «D’acord».
 STR_7016    :L’OpenRCT2 ha intentat executar una descàrrega a l’Steam. Executeu l’Steam i deixeu que descarregui el joc. Quan hagi acabat, premeu «D’acord».
 STR_7017    :Surt
 STR_7023    :Fes invisible
@@ -3810,3 +3810,77 @@ STR_7035    :Estil de botiga
 STR_7036    :Estil de vehicle
 STR_7037    :Mode d’operació
 STR_7038    :Espera i carrega
+STR_7039    :Tipus d’atracció
+STR_7040    :Addicions dels camins
+STR_7041    :Panell d’informació del parc
+STR_7042    :Data del panell d’informació
+STR_7043    :No es pot canviar l’altura del terreny…
+STR_7044    :Barra de notícies
+STR_7045    :Estil de la barra d’estat del RCT1
+STR_7046    :Barra d’estat (estil RCT1)
+STR_7047    :Control d’inclinació (dissenyador de vies)
+STR_7048    :Control d’inclinació (editor d’escenaris)
+STR_7049    :OpenRCT2
+STR_7050    :Visitants caminant
+STR_7051    :Visitants que van cap a {STRINGID}
+STR_7052    :Visitants que fan cua a {STRINGID}
+STR_7053    :Visitants que s’ofeguen
+STR_7054    :Visitants dins de {STRINGID}
+STR_7055    :Visitants en {STRINGID}
+STR_7056    :Visitants en {STRINGID}
+STR_7057    :Visitants asseguts
+STR_7058    :Visitants recollits
+STR_7059    :Visitants que miren {STRINGID}
+STR_7060    :Visitants que miren la construcció de {STRINGID}
+STR_7061    :Visitants que miren el paisatge
+STR_7062    :Visitants que se’n van del parc
+STR_7063    :Visitants que miren com es construeix una atracció nova
+STR_7064    :Daurat
+STR_7065    :Ambre
+STR_7066    :Ametista
+STR_7067    :Verd espàrrec
+STR_7068    :Marró
+STR_7069    :Rosa cremat
+STR_7070    :Verd cactus
+STR_7071    :Caramel
+STR_7072    :Coure
+STR_7073    :Carmesí
+STR_7074    :Aigua més fosca
+STR_7075    :Maragda
+STR_7076    :Indi
+STR_7077    :Verd pesto
+STR_7078    :Verd pi
+STR_7079    :Robí
+STR_7080    :Blau profund
+STR_7081    :Plata
+STR_7082    :Disseny de via instal·lat correctament
+STR_7083    :El disseny de via s’ha instal·lat correctament.
+STR_7084    :Pipeta de l’estil del terreny. Feu clic en una casella del mapa per a seleccionar i fer servir l’estil per a terraformar.
+STR_7085    :Uniu-vos a un servidor multijugador
+STR_7086    :Inicia un servidor nou
+STR_7087    :Inicia des d’un escenari…
+STR_7088    :Inicia des d’una partida desada…
+STR_7089    :Anuncia de manera pública el servidor a la llista de servidors de l’OpenRCT2
+STR_7090    :Jugadors en línia: {BLACK}{COMMA32}
+STR_7091    :Nou
+STR_7092    :Trau
+STR_7093    :Canvia el nom
+STR_7094    :Edita els permisos del grup:
+STR_7095    :Gestiona els grups:
+STR_7096    :Grup per defecte per als jugadors nous:
+STR_7097    :Obre la finestra de recerca per a desenvolupar més atraccions i decoracions i establir-ne les prioritats i el finançament.
+STR_7098    :Estableix les prioritats d’investigació i desenvolupament
+STR_7099    :Estableix el finançament per a la investigació i desenvolupament
+STR_7100    :Aquest fitxer no es pot desar…
+STR_7101    :Configuració del tema
+STR_7102    :Finestres generals
+STR_7103    :Finestres de càrrega/desades
+STR_7104    :Finestres de parc
+STR_7105    :Finestres d’eines
+STR_7106    :Finestres d’atraccions
+STR_7107    :Finestres de visitants/empleats
+STR_7108    :Finestres d’opcions
+STR_7109    :Finestres de trampes/depuració
+STR_7110    :Finestres de multijugador
+STR_7111    :Finestres de l’editor
+STR_7112    :Finestres de pregunta
