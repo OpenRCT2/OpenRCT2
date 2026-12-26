@@ -42,17 +42,19 @@ struct BoundBoxXYZ
 
 constexpr BoundBoxXYZ kBoundingBoxUnimplemented{};
 
-template<size_t trackSequenceCount, size_t spriteCount>
-constexpr std::array<std::array<std::array<BoundBoxXYZ, spriteCount>, trackSequenceCount>, kNumOrthogonalDirections>
-    flipTrackSequenceBoundBoxesXAxis(
-        const std::array<std::array<std::array<BoundBoxXYZ, spriteCount>, trackSequenceCount>, kNumOrthogonalDirections>&
-            boundBoxes)
+template<const size_t sequenceCount, const size_t spriteCount>
+using TrackBoundingBoxes = std::array<
+    std::array<std::array<BoundBoxXYZ, spriteCount>, sequenceCount>, kNumOrthogonalDirections>;
+
+template<const size_t sequenceCount, const size_t spriteCount, const std::array<uint8_t, kNumOrthogonalDirections> directionMap>
+constexpr TrackBoundingBoxes<sequenceCount, spriteCount> flipTrackSequenceBoundBoxes(
+    const TrackBoundingBoxes<sequenceCount, spriteCount>& boundBoxes)
 {
     auto flippedBoundBoxes = boundBoxes;
-    flippedBoundBoxes[0] = boundBoxes[3];
-    flippedBoundBoxes[1] = boundBoxes[2];
-    flippedBoundBoxes[2] = boundBoxes[1];
-    flippedBoundBoxes[3] = boundBoxes[0];
+    for (const Direction direction : kAllDirections)
+    {
+        flippedBoundBoxes[direction] = boundBoxes[directionMap[direction]];
+    }
     for (auto& view : flippedBoundBoxes)
     {
         for (auto& trackSequence : view)
@@ -65,4 +67,21 @@ constexpr std::array<std::array<std::array<BoundBoxXYZ, spriteCount>, trackSeque
         }
     }
     return flippedBoundBoxes;
+}
+
+static constexpr std ::array<uint8_t, kNumOrthogonalDirections> kDirectionMapFlipX = { 3, 2, 1, 0 };
+static constexpr std ::array<uint8_t, kNumOrthogonalDirections> kDirectionMapFlipDiagonal = { 2, 1, 0, 3 };
+
+template<const size_t sequenceCount, const size_t spriteCount>
+constexpr TrackBoundingBoxes<sequenceCount, spriteCount> flipTrackSequenceBoundBoxesXAxis(
+    const TrackBoundingBoxes<sequenceCount, spriteCount>& boundBoxes)
+{
+    return flipTrackSequenceBoundBoxes<sequenceCount, spriteCount, kDirectionMapFlipX>(boundBoxes);
+}
+
+template<const size_t sequenceCount, const size_t spriteCount>
+constexpr TrackBoundingBoxes<sequenceCount, spriteCount> flipTrackSequenceBoundBoxesDiagonal(
+    const TrackBoundingBoxes<sequenceCount, spriteCount>& boundBoxes)
+{
+    return flipTrackSequenceBoundBoxes<sequenceCount, spriteCount, kDirectionMapFlipDiagonal>(boundBoxes);
 }
