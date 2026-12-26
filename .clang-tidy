@@ -20,6 +20,10 @@ CheckOptions:
       value: 'CamelCase'
     - key: readability-identifier-naming.ConstexprVariablePrefix
       value: 'k'
+    - key: readability-identifier-naming.LocalConstexprVariableCase
+      value: 'camelBack'
+    - key: readability-identifier-naming.LocalConstexprVariablePrefix
+      value: ''
     - key: readability-identifier-naming.EnumCase
       value: 'CamelCase'
     - key: readability-identifier-naming.ScopedEnumConstantCase
