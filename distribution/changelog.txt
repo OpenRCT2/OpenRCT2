@@ -1,5 +1,6 @@
 0.5.9 (in development)
 ------------------------------------------------------------------------
+- Feature: [#26612] [Plugin] Add `numInversions`, `numHoles`, `trackShelteredEighths` and `hasWaterSplashOrSpinningTunnel` to ride API.
 - Feature: [#27496] [Plugin] Add `customerHistory` to ride API.
 - Feature: [#27509] [Plugin] Add `isFocused` getter for textbox widgets.
 - Feature: [#27529] [Plugin] Add `itemsSold` to ride API.
