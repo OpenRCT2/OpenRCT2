@@ -12,7 +12,10 @@
 #ifdef ENABLE_SCRIPTING
 
     #include <exception>
+    #include <format>
     #include <quickjs.h>
+    #include <string_view>
+    #include <utility>
 
     // We redefine JS_CFUNC_DEF and JS_CGETSET_DEF from QuickJS so we can automatically wrap every native call without modifying
     // hundreds of macro uses. If OpenRCT2 ever uses more JS_x_DEF, the same should be done.
@@ -21,11 +24,74 @@
 
 namespace OpenRCT2::Scripting
 {
+    class JSException
+    {
+    public:
+        JSException() noexcept = default;
+
+        JSValue extract(JSContext* ctx) const noexcept
+        {
+            return JS_GetException(ctx);
+        }
+
+        JSValue propagate(JSContext* /*ctx*/) const noexcept
+        {
+            // For now this just returns a constant value, but this may change in the future (if JSException gets generalized to
+            // transport errors too).
+            return JS_EXCEPTION;
+        }
+    };
+
+    // Those exception subclasses roughly correspond to JS error types, but they do not map 1:1.
+    // Since we can't cleanly infer the error type from errors thrown by the JS runtime internally, we always throw them as
+    // JSInternalException even if they are of different error type. Exceptions thrown by us directly map 1:1 to JS error types.
+    // Unlike JS error types using printf format style, our constructors use std::format style.
+
+    class JSInternalException : public JSException
+    {
+    public:
+        using JSException::JSException;
+
+        JSInternalException(JSContext* ctx, std::string_view message) noexcept
+        {
+            JS_ThrowInternalError(ctx, "%.*s", static_cast<int>(message.size()), message.empty() ? "" : message.data());
+        }
+
+        template<typename... Args>
+            requires(sizeof...(Args) > 0)
+        JSInternalException(JSContext* ctx, std::format_string<Args...> message, Args&&... args)
+        {
+            JS_ThrowInternalError(ctx, "%s", std::format(message, std::forward<Args>(args)...).c_str());
+        }
+    };
+
+    class JSTypeException : public JSException
+    {
+    public:
+        using JSException::JSException;
+
+        JSTypeException(JSContext* ctx, std::string_view message) noexcept
+        {
+            JS_ThrowTypeError(ctx, "%.*s", static_cast<int>(message.size()), message.empty() ? "" : message.data());
+        }
+
+        template<typename... Args>
+            requires(sizeof...(Args) > 0)
+        JSTypeException(JSContext* ctx, std::format_string<Args...> message, Args&&... args)
+        {
+            JS_ThrowTypeError(ctx, "%s", std::format(message, std::forward<Args>(args)...).c_str());
+        }
+    };
+
     template<JSCFunction* Fn>
     inline JSValue JSCFuncExceptionWrapper(JSContext* ctx, JSValueConst thisVal, int argc, JSValueConst* argv) noexcept
     try
     {
         return Fn(ctx, thisVal, argc, argv);
+    }
+    catch (const JSException& e)
+    {
+        return e.propagate(ctx);
     }
     catch (const std::exception& e)
     {
@@ -42,6 +108,10 @@ namespace OpenRCT2::Scripting
     {
         return Getter(ctx, thisVal);
     }
+    catch (const JSException& e)
+    {
+        return e.propagate(ctx);
+    }
     catch (const std::exception& e)
     {
         return JS_ThrowInternalError(ctx, "Native exception: %s", e.what());
@@ -56,6 +126,10 @@ namespace OpenRCT2::Scripting
     try
     {
         return Setter(ctx, thisVal, value);
+    }
+    catch (const JSException& e)
+    {
+        return e.propagate(ctx);
     }
     catch (const std::exception& e)
     {
