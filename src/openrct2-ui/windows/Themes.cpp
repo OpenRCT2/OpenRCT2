@@ -95,8 +95,7 @@ namespace OpenRCT2::Ui::Windows
 
     static constexpr StringId kWindowTitle = STR_THEMES_TITLE;
     static constexpr ScreenSize kWindowSize = { 420, 130 };
-
-    const uint16_t kWindowHeaderWidth = 210;
+    static constexpr uint16_t kWindowHeaderWidth = 210;
 
     // clang-format off
     static constexpr auto _themesWidgets = makeWidgets(
@@ -276,15 +275,19 @@ namespace OpenRCT2::Ui::Windows
     class ThemesWindow final : public Window
     {
     private:
+        WindowClass _selectedClass = WindowClass::null;
+        int8_t _selectedColourIndex = -1;
         uint8_t _selectedTab = 0;
-        int16_t _classIndex = -1;
-        int8_t _buttonIndex = -1;
-        static constexpr uint8_t kMaxRowHeight = 56;
-        static constexpr uint8_t kButtonOffsetX = 215;
-        static constexpr uint8_t kButtonOffsetY = 3;
+
         static constexpr uint8_t kButtonSize = 12;
-        static constexpr uint8_t kCheckboxOffsetY = 3;
-        static constexpr uint16_t kCheckboxOffsetX = 315;
+        static constexpr uint8_t kCheckboxSize = 9;
+        static constexpr uint8_t kRowSeparatorPadding = 4;
+        static constexpr uint8_t kSeparatorHeight = 2;
+        static constexpr uint8_t kMaxColours = 4;
+        static constexpr uint8_t kMaxRowHeight = kMaxColours * kButtonSize + kSeparatorHeight + kRowSeparatorPadding * 2;
+
+        static constexpr ScreenCoordsXY kButtonOffset = { 215, kRowSeparatorPadding };
+        static constexpr ScreenCoordsXY kCheckboxOffset = { 315, kRowSeparatorPadding };
 
     public:
 #pragma region Window Override Events
@@ -293,14 +296,15 @@ namespace OpenRCT2::Ui::Windows
         {
             setWidgets(_themesWidgets);
 
-            WindowThemesInitVars();
             WindowInitScrollWidgets(*this);
             WindowSetResize(*this, kWindowSize, kWindowSize);
+
+            _selectedTab = WINDOW_THEMES_TAB_SETTINGS;
             updatePressedTab();
 
             listInformationType = 0;
-            _classIndex = -1;
-            _buttonIndex = -1;
+            _selectedClass = WindowClass::null;
+            _selectedColourIndex = -1;
         }
 
         void updatePressedTab()
@@ -346,12 +350,12 @@ namespace OpenRCT2::Ui::Windows
             auto* windowMgr = GetWindowManager();
             if (windowMgr->FindByClass(WindowClass::dropdown) == nullptr)
             {
-                _classIndex = -1;
-                _buttonIndex = -1;
+                _selectedClass = WindowClass::null;
+                _selectedColourIndex = -1;
             }
 
             widgets[WIDX_THEMES_LIST].right = width - 4;
-            widgets[WIDX_THEMES_LIST].bottom = height - 0x0F;
+            widgets[WIDX_THEMES_LIST].bottom = height - 15;
 
             const bool isSettings = _selectedTab == WINDOW_THEMES_TAB_SETTINGS;
             const bool isFeatures = _selectedTab == WINDOW_THEMES_TAB_FEATURES;
@@ -578,17 +582,17 @@ namespace OpenRCT2::Ui::Windows
                     if (selectedIndex != -1)
                     {
                         ColourWithFlags newColour = { ColourDropDownIndexToColour(selectedIndex) };
-                        WindowClass wc = GetWindowClassTabIndex(_classIndex);
-                        auto oldColour = ThemeGetColour(wc, _buttonIndex);
+                        auto oldColour = ThemeGetColour(_selectedClass, _selectedColourIndex);
                         newColour.flags = oldColour.flags;
-                        ThemeSetColour(wc, _buttonIndex, newColour);
+
+                        ThemeSetColour(_selectedClass, _selectedColourIndex, newColour);
                         ColourSchemeUpdateAll();
 
                         auto* windowMgr = GetWindowManager();
                         windowMgr->InvalidateAll();
 
-                        _classIndex = -1;
-                        _buttonIndex = -1;
+                        _selectedClass = WindowClass::null;
+                        _selectedColourIndex = -1;
                     }
                     break;
                 case WIDX_THEMES_PRESETS_DROPDOWN:
@@ -636,269 +640,223 @@ namespace OpenRCT2::Ui::Windows
             }
         }
 
+        constexpr int32_t getRowHeight(int32_t numColours) const
+        {
+            return numColours * kButtonSize + kSeparatorHeight + kRowSeparatorPadding * 2;
+        }
+
+        int32_t getHeightForClass(WindowClass wc) const
+        {
+            int32_t numColours = ThemeDescGetNumColours(wc);
+            return getRowHeight(numColours);
+        }
+
+        int32_t getOffsetForClass(WindowClass wc) const
+        {
+            auto& windowClasses = kThemeTabInfo[_selectedTab].windowClasses;
+            int32_t offset = 0;
+            for (WindowClass precedingClass : windowClasses)
+            {
+                if (precedingClass == wc)
+                    break;
+
+                offset += getHeightForClass(precedingClass);
+            }
+            return offset;
+        }
+
+        int32_t getTotalHeight() const
+        {
+            return getOffsetForClass(WindowClass::null);
+        }
+
+        constexpr WindowClass getClassFromYPos(int32_t yPos) const
+        {
+            auto& windowClasses = kThemeTabInfo[_selectedTab].windowClasses;
+            int32_t offset = 0;
+            for (WindowClass wc : windowClasses)
+            {
+                auto classHeight = getHeightForClass(wc);
+                if (yPos > offset && yPos < offset + classHeight)
+                    return wc;
+
+                offset += classHeight;
+            }
+            return WindowClass::null;
+        }
+
         ScreenSize onScrollGetSize(int32_t scrollIndex) override
         {
             if (_selectedTab == WINDOW_THEMES_TAB_SETTINGS || _selectedTab == WINDOW_THEMES_TAB_FEATURES)
                 return {};
 
-            int32_t scrollHeight = GetTotalColoursUpTo(GetColourSchemeTabCount()) * (kButtonSize + 2);
-            int32_t i = scrollHeight - widgets[WIDX_THEMES_LIST].bottom + widgets[WIDX_THEMES_LIST].top + 21;
+            const auto scrollHeight = getTotalHeight();
+            const auto& list = widgets[WIDX_THEMES_LIST];
+
+            int32_t i = scrollHeight - list.bottom + list.top + 21;
             if (i < 0)
                 i = 0;
+
             if (i < scrolls[0].contentOffsetY)
             {
                 scrolls[0].contentOffsetY = i;
                 invalidate();
             }
 
-            return { 420, scrollHeight };
+            return { kWindowSize.width, scrollHeight };
         }
 
         void onScrollMouseDown(int32_t scrollIndex, const ScreenCoordsXY& screenCoords) override
         {
-            if (screenCoords.y / kMaxRowHeight < GetColourSchemeTabCount())
+            // The palette buttons and checkboxes are drawn at different horizontal offsets
+            // We first work out the column, then see if we need to match a row
+            const bool isPaletteColumn = screenCoords.x >= kButtonOffset.x && screenCoords.x < kButtonOffset.x + kButtonSize;
+            const bool isTransparencyColumn = screenCoords.x >= kCheckboxOffset.x
+                && screenCoords.x < kCheckboxOffset.x + kCheckboxSize;
+            const int32_t buttonTop = isPaletteColumn ? kButtonOffset.y : kCheckboxOffset.y;
+
+            // No click target? Let's bow out
+            if (!(isPaletteColumn || isTransparencyColumn) || screenCoords.y <= buttonTop)
             {
-                _classIndex = GetClassIndex(screenCoords.y);
+                _selectedClass = WindowClass::null;
+                _selectedColourIndex = -1;
+                return;
+            }
 
-                WindowClass wc = GetWindowClassTabIndex(_classIndex);
-                int32_t numColours = ThemeDescGetNumColours(wc);
+            _selectedClass = getClassFromYPos(screenCoords.y);
+            int32_t classOffsetY = getOffsetForClass(_selectedClass);
+            int32_t y2 = screenCoords.y - classOffsetY - buttonTop - 1;
 
-                numColours = AddGap(numColours, _classIndex);
+            // Current row is determined based on the buttons, but do check whether we're visually within the checkbox
+            int32_t currentRow = y2 / kButtonSize;
+            int32_t numColours = ThemeDescGetNumColours(_selectedClass);
+            const bool outsideCheckbox = isTransparencyColumn && y2 >= currentRow * kButtonSize + kCheckboxSize + 1;
+            if (currentRow >= numColours || outsideCheckbox)
+            {
+                _selectedClass = WindowClass::null;
+                _selectedColourIndex = -1;
+                return;
+            }
 
-                // position of y relative to the current class
-                int32_t y2 = screenCoords.y - (GetTotalColoursUpTo(_classIndex + 1) - numColours) * (kButtonSize + 2);
+            if (ThemeGetFlags() & UITHEME_FLAG_PREDEFINED)
+            {
+                ContextShowError(STR_THEMES_ERR_CANT_CHANGE_THIS_THEME, STR_THEMES_DESC_CANT_CHANGE_THIS_THEME, {});
+                return;
+            }
 
-                // The palette buttons and checkboxes are drawn at different vertical offsets,
-                // so work out the row from the offset of the column that was clicked.
-                const bool isPaletteColumn = screenCoords.x >= kButtonOffsetX
-                    && screenCoords.x < kButtonOffsetX + (kButtonSize + 2);
-                const int32_t buttonTop = isPaletteColumn ? kButtonOffsetY + 1 : kCheckboxOffsetY;
-                if (y2 < buttonTop)
-                {
-                    _buttonIndex = -1;
-                    return;
-                }
-                _buttonIndex = (y2 - buttonTop) / kButtonSize;
+            _selectedColourIndex = currentRow;
+            if (isPaletteColumn)
+            {
+                auto& colourButton = widgets[WIDX_THEMES_COLOURBTN_MASK];
+                colourButton.setVisible();
+                colourButton.left = kButtonOffset.x + 1 + widgets[WIDX_THEMES_LIST].left + kButtonSize;
+                colourButton.top = classOffsetY + kButtonSize * _selectedColourIndex - kButtonOffset.y - kRowSeparatorPadding
+                    - scrolls[0].contentOffsetY + widgets[WIDX_THEMES_LIST].top;
+                colourButton.right = colourButton.left + kButtonSize;
+                colourButton.bottom = colourButton.top + kButtonSize;
 
-                if (_buttonIndex < numColours)
-                {
-                    if (isPaletteColumn && y2 >= kButtonOffsetY && y2 < kButtonOffsetY + (kButtonSize + 2) * 6)
-                    {
-                        if (ThemeGetFlags() & UITHEME_FLAG_PREDEFINED)
-                        {
-                            ContextShowError(STR_THEMES_ERR_CANT_CHANGE_THIS_THEME, STR_THEMES_DESC_CANT_CHANGE_THIS_THEME, {});
-                        }
-                        else
-                        {
-                            auto& colourButton = widgets[WIDX_THEMES_COLOURBTN_MASK];
-                            colourButton.setVisible();
-                            colourButton.left = kButtonOffsetX + widgets[WIDX_THEMES_LIST].left + kButtonSize;
-                            colourButton.top = GetTotalColoursUpTo(_classIndex) * (kButtonSize + 2) - kButtonOffsetY - 4
-                                + kButtonSize * _buttonIndex - scrolls[0].contentOffsetY + widgets[WIDX_THEMES_LIST].top;
-                            colourButton.right = colourButton.left + 12;
-                            colourButton.bottom = colourButton.top + 12;
+                auto colour = ThemeGetColour(_selectedClass, _selectedColourIndex);
+                WindowDropdownShowColour(this, &(widgets[WIDX_THEMES_COLOURBTN_MASK]), colours[1], colour.colour, true);
+                invalidateWidget(WIDX_THEMES_LIST);
+            }
+            else if (isTransparencyColumn)
+            {
+                auto colour = ThemeGetColour(_selectedClass, _selectedColourIndex);
+                colour.flags.flip(ColourFlag::translucent);
+                ThemeSetColour(_selectedClass, _selectedColourIndex, colour);
+                ColourSchemeUpdateAll();
 
-                            auto colour = ThemeGetColour(wc, _buttonIndex);
-                            WindowDropdownShowColour(
-                                this, &(widgets[WIDX_THEMES_COLOURBTN_MASK]), colours[1], colour.colour, true);
-                            invalidateWidget(WIDX_THEMES_LIST);
-                        }
-                    }
-                    else if (
-                        screenCoords.x >= kCheckboxOffsetX && screenCoords.x < kCheckboxOffsetX + kButtonSize
-                        && y2 >= kCheckboxOffsetY && y2 < kCheckboxOffsetY + kButtonSize * 6 - 1)
-                    {
-                        if (ThemeGetFlags() & UITHEME_FLAG_PREDEFINED)
-                        {
-                            ContextShowError(STR_THEMES_ERR_CANT_CHANGE_THIS_THEME, STR_THEMES_DESC_CANT_CHANGE_THIS_THEME, {});
-                        }
-                        else
-                        {
-                            auto colour = ThemeGetColour(wc, _buttonIndex);
-                            colour.flags.flip(ColourFlag::translucent);
-                            ThemeSetColour(wc, _buttonIndex, colour);
-                            ColourSchemeUpdateAll();
-
-                            auto* windowMgr = GetWindowManager();
-                            windowMgr->InvalidateAll();
-                        }
-                    }
-                }
+                auto* windowMgr = GetWindowManager();
+                windowMgr->InvalidateAll();
             }
         }
 
         void onScrollDraw(int32_t scrollIndex, RenderTarget& rt) override
         {
-            ScreenCoordsXY screenCoords;
-
             if (_selectedTab == WINDOW_THEMES_TAB_SETTINGS || _selectedTab == WINDOW_THEMES_TAB_FEATURES)
                 return;
 
             if (!colours[1].flags.has(ColourFlag::translucent))
                 GfxClear(rt, getColourMap(colours[1].colour).midLight);
 
-            screenCoords.y = 0;
-            for (int32_t i = 0; i < GetColourSchemeTabCount(); i++)
+            auto& windowClasses = kThemeTabInfo[_selectedTab].windowClasses;
+
+            ScreenCoordsXY screenCoords{};
+            for (WindowClass wc : windowClasses)
             {
-                WindowClass wc = GetWindowClassTabIndex(i);
                 int32_t numColours = ThemeDescGetNumColours(wc);
-
-                // If the window description wraps, make sure the row is high enough.
-                bool emptyRow = false;
-
-                int32_t newNumColours = AddGap(numColours, i);
-
-                if (newNumColours != numColours)
-                {
-                    numColours = newNumColours;
-                    emptyRow = true;
-                }
 
                 if (screenCoords.y > rt.y + rt.height)
                 {
                     break;
                 }
-                if (screenCoords.y + kMaxRowHeight >= rt.y)
+                if (screenCoords.y + kMaxRowHeight < rt.y)
                 {
-                    if (i + 1 < GetColourSchemeTabCount())
+                    screenCoords.y += kButtonSize * numColours + kSeparatorHeight + kRowSeparatorPadding * 2;
+                    continue;
+                }
+
+                for (uint8_t j = 0; j < numColours; j++)
+                {
+                    // Draw label, if this is the first colour for this colour scheme
+                    if (j == 0)
                     {
-                        auto colour = colours[1];
-
-                        int8_t colorOffset = (kButtonSize + 2) * (4 - numColours);
-
-                        auto leftTop = ScreenCoordsXY{ 0, screenCoords.y + kMaxRowHeight - colorOffset + 1 };
-                        auto rightBottom = ScreenCoordsXY{ widgets[WIDX_THEMES_LIST].right,
-                                                           screenCoords.y + kMaxRowHeight - colorOffset + 1 };
-                        auto yPixelOffset = ScreenCoordsXY{ 0, 1 };
-
-                        if (colour.flags.has(ColourFlag::translucent))
-                        {
-                            TranslucentWindowPalette windowPalette = kTranslucentWindowPalettes[EnumValue(colour.colour)];
-
-                            Rectangle::filter(rt, { leftTop, rightBottom }, windowPalette.highlight);
-                            Rectangle::filter(rt, { leftTop + yPixelOffset, rightBottom + yPixelOffset }, windowPalette.shadow);
-                        }
-                        else
-                        {
-                            auto fillColour = getColourMap(colours[1].colour).midDark;
-                            Rectangle::fill(rt, { leftTop, rightBottom }, fillColour);
-
-                            fillColour = getColourMap(colours[1].colour).lightest;
-                            Rectangle::fill(rt, { leftTop + yPixelOffset, rightBottom + yPixelOffset }, fillColour);
-                        }
+                        auto schemeStringId = ThemeDescGetName(wc);
+                        auto textCoords = screenCoords + ScreenCoordsXY{ 2, kRowSeparatorPadding };
+                        drawTextEllipsised(rt, textCoords, kWindowHeaderWidth, schemeStringId, { colours[1] });
                     }
 
-                    for (uint8_t j = 0; j < numColours; j++)
+                    // Draw colour button
+                    auto colour = ThemeGetColour(wc, j);
+                    const bool isPressed = wc == _selectedClass && j == _selectedColourIndex;
+                    auto image = ImageId(isPressed ? SPR_PALETTE_BTN_PRESSED : SPR_PALETTE_BTN, colour.colour);
+                    GfxDrawSprite(rt, image, screenCoords + kButtonOffset + ScreenCoordsXY{ 0, kButtonSize * j });
+
+                    // Draw checkbox rectangle (NB: offsetting against button size)
+                    auto topLeft = screenCoords + kCheckboxOffset + ScreenCoordsXY{ 0, kButtonSize * j };
+                    auto bottomRight = topLeft + ScreenCoordsXY{ kCheckboxSize, kCheckboxSize };
+                    Rectangle::fillInset(
+                        rt, { topLeft, bottomRight }, colours[1], Rectangle::BorderStyle::inset,
+                        Rectangle::FillBrightness::dark, Rectangle::FillMode::dontLightenWhenInset);
+
+                    // Draw checkmark if selected
+                    if (colour.flags.has(ColourFlag::translucent))
                     {
-                        drawTextWrapped(
-                            rt, { 2, screenCoords.y + 4 }, kWindowHeaderWidth, ThemeDescGetName(wc), { colours[1] });
-
-                        // Don't draw the empty row
-                        if (emptyRow && j == 1)
-                        {
-                            break;
-                        }
-
-                        auto colour = ThemeGetColour(wc, j);
-                        const bool isPressed = (i == _classIndex && j == _buttonIndex);
-                        auto image = ImageId(isPressed ? SPR_PALETTE_BTN_PRESSED : SPR_PALETTE_BTN, colour.colour);
-                        GfxDrawSprite(rt, image, { kButtonOffsetX, screenCoords.y + kButtonOffsetY + kButtonSize * j + 1 });
-
-                        ScreenCoordsXY topLeft{ kCheckboxOffsetX, screenCoords.y + kCheckboxOffsetY + kButtonSize * j };
-                        ScreenCoordsXY bottomRight{ kCheckboxOffsetX + 10,
-                                                    screenCoords.y + kCheckboxOffsetY + 11 + kButtonSize * j };
-                        Rectangle::fillInset(
-                            rt, { topLeft, bottomRight }, colours[1], Rectangle::BorderStyle::inset,
-                            Rectangle::FillBrightness::dark, Rectangle::FillMode::dontLightenWhenInset);
-                        if (colour.flags.has(ColourFlag::translucent))
-                        {
-                            drawText(
-                                rt, topLeft, kCheckMarkString, { colours[1].colour, FontStyle::medium, TextDarkness::dark });
-                        }
+                        drawText(rt, topLeft, kCheckMarkString, { colours[1].colour, FontStyle::medium, TextDarkness::dark });
                     }
                 }
 
-                screenCoords.y += (kButtonSize + 2) * numColours;
+                if (wc != windowClasses.back())
+                {
+                    auto leftTop = screenCoords
+                        + ScreenCoordsXY{ 0, kButtonSize * numColours + kRowSeparatorPadding * 2 + kSeparatorHeight - 1 };
+                    auto rightBottom = leftTop + ScreenCoordsXY{ widgets[WIDX_THEMES_LIST].right, 0 };
+                    auto yPixelOffset = ScreenCoordsXY{ 0, kSeparatorHeight - 1 };
+
+                    // Draw separator
+                    auto colour = colours[1];
+                    if (colour.flags.has(ColourFlag::translucent))
+                    {
+                        auto& windowPalette = kTranslucentWindowPalettes[EnumValue(colour.colour)];
+
+                        Rectangle::filter(rt, { leftTop, rightBottom }, windowPalette.highlight);
+                        Rectangle::filter(rt, { leftTop + yPixelOffset, rightBottom + yPixelOffset }, windowPalette.shadow);
+                    }
+                    else
+                    {
+                        auto fillColour = getColourMap(colours[1].colour).midDark;
+                        Rectangle::fill(rt, { leftTop, rightBottom }, fillColour);
+
+                        fillColour = getColourMap(colours[1].colour).lightest;
+                        Rectangle::fill(rt, { leftTop + yPixelOffset, rightBottom + yPixelOffset }, fillColour);
+                    }
+                }
+
+                screenCoords.y += kButtonSize * numColours + kSeparatorHeight + kRowSeparatorPadding * 2;
             }
         }
 
 #pragma endregion
-
-        void WindowThemesInitVars()
-        {
-            _selectedTab = WINDOW_THEMES_TAB_SETTINGS;
-        }
-
-        WindowClass GetWindowClassTabIndex(int32_t index)
-        {
-            auto classes = kThemeTabInfo[_selectedTab].windowClasses;
-            return classes[index];
-        }
-
-        // If the window description wraps, make sure the row is high enough.
-        int32_t AddGap(int32_t numColours, int8_t index)
-        {
-            if (numColours == 1 && GetTextWidth(index) >= kWindowHeaderWidth)
-            {
-                numColours++;
-            }
-            return numColours;
-        }
-
-        int8_t GetClassIndex(int32_t y)
-        {
-            int8_t numRows = 0;
-            for (int32_t i = 0; i < GetColourSchemeTabCount(); ++i)
-            {
-                int32_t numColours = ThemeDescGetNumColours(GetWindowClassTabIndex(i));
-
-                numColours = AddGap(numColours, i);
-
-                numRows += numColours;
-
-                if ((numRows * (kButtonSize + 2)) > y)
-                {
-                    return i;
-                }
-            }
-            return -1;
-        }
-
-        int32_t GetTextWidth(int8_t index)
-        {
-            WindowClass wc = GetWindowClassTabIndex(index);
-            Formatter ft{};
-
-            const void* args{};
-            StringId format = ThemeDescGetName(wc);
-
-            std::string str = FormatStringIDLegacy(format, args);
-
-            return getStringWidth(str, FontStyle::medium);
-        }
-
-        int8_t GetTotalColoursUpTo(int8_t index)
-        {
-            int8_t numRows = 0;
-            for (int32_t i = 0; i < index; ++i)
-            {
-                uint8_t numColours = ThemeDescGetNumColours(GetWindowClassTabIndex(i));
-
-                if (numColours == 1 && GetTextWidth(i) >= kWindowHeaderWidth)
-                {
-                    numColours++;
-                }
-
-                numRows += numColours;
-            }
-            return numRows;
-        }
-
-        int32_t GetColourSchemeTabCount()
-        {
-            auto& tabInfo = kThemeTabInfo[_selectedTab];
-            return static_cast<int32_t>(tabInfo.windowClasses.size());
-        }
 
         void WindowThemesDrawTabImages(RenderTarget& rt)
         {
