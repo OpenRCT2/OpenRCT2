@@ -328,7 +328,7 @@ namespace OpenRCT2::Scripting
         return PixelDataKind::unknown;
     }
 
-    static PixelDataPaletteKind PixelDataPaletteKindFromJS(const std::string& s)
+    static PixelDataPaletteKind PixelDataPaletteKindFromJS(const std::optional<std::string>& s)
     {
         if (s == "keep")
             return PixelDataPaletteKind::keep;
@@ -343,7 +343,7 @@ namespace OpenRCT2::Scripting
     {
         PixelData pixelData;
         pixelData.Type = PixelDataKindFromJS(JSToStdString(ctx, jsPixelData, "type"));
-        pixelData.Palette = PixelDataPaletteKindFromJS(JSToStdString(ctx, jsPixelData, "palette"));
+        pixelData.Palette = PixelDataPaletteKindFromJS(JSToOptionalStdString(ctx, jsPixelData, "palette"));
         pixelData.Width = JSToOptionalInt(ctx, jsPixelData, "width").value_or(0);
         pixelData.Height = JSToOptionalInt(ctx, jsPixelData, "height").value_or(0);
         pixelData.Stride = JSToOptionalInt(ctx, jsPixelData, "stride").value_or(pixelData.Width);

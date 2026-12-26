@@ -97,11 +97,11 @@ namespace OpenRCT2::Scripting
         JS_SetPropertyStr(ctx, obj, "header", JSFromStdString(ctx, value.Header));
         JS_SetPropertyStr(ctx, obj, "headerTooltip", JSFromStdString(ctx, value.HeaderTooltip));
         JS_SetPropertyStr(
-            ctx, obj, "minWidth", value.MinWidth.has_value() ? JS_NewInt32(ctx, value.MinWidth.value()) : JS_NULL);
+            ctx, obj, "minWidth", value.MinWidth.has_value() ? JS_NewInt32(ctx, value.MinWidth.value()) : JS_UNDEFINED);
         JS_SetPropertyStr(
-            ctx, obj, "maxWidth", value.MaxWidth.has_value() ? JS_NewInt32(ctx, value.MaxWidth.value()) : JS_NULL);
+            ctx, obj, "maxWidth", value.MaxWidth.has_value() ? JS_NewInt32(ctx, value.MaxWidth.value()) : JS_UNDEFINED);
         JS_SetPropertyStr(
-            ctx, obj, "ratioWidth", value.RatioWidth.has_value() ? JS_NewInt32(ctx, value.RatioWidth.value()) : JS_NULL);
+            ctx, obj, "ratioWidth", value.RatioWidth.has_value() ? JS_NewInt32(ctx, value.RatioWidth.value()) : JS_UNDEFINED);
         JS_SetPropertyStr(ctx, obj, "width", JS_NewInt32(ctx, value.Width));
         return obj;
     }

@@ -50,7 +50,7 @@ namespace OpenRCT2::Scripting
     {
         News::Item result{};
         result.type = GetParkMessageType(JSToStdString(ctx, value, "type"));
-        result.assoc = JSToUint(ctx, value, "subject");
+        result.assoc = JSToOptionalUint(ctx, value, "subject").value_or(0);
         result.ticks = JSToUint(ctx, value, "tickCount");
         result.monthYear = JSToUint(ctx, value, "month");
         result.day = JSToUint(ctx, value, "day");
