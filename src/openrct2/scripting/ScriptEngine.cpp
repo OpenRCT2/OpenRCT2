@@ -950,34 +950,29 @@ void ScriptEngine::LoadTransientPlugins()
     _transientPluginsEnabled = true;
 }
 
-void ScriptEngine::LoadPlugin(const std::string& path)
-{
-    auto plugin = std::make_shared<Plugin>(path);
-    LoadPlugin(plugin);
-}
-
 void ScriptEngine::LoadPlugin(std::shared_ptr<Plugin>& plugin)
 {
-    try
+    if (!plugin->IsLoaded())
     {
-        if (!plugin->IsLoaded())
+        const auto& metadata = plugin->GetMetadata();
+        if (metadata.MinApiVersion <= kPluginApiVersion)
         {
-            const auto& metadata = plugin->GetMetadata();
-            if (metadata.MinApiVersion <= kPluginApiVersion)
+            try
             {
                 ScriptExecutionInfo::PluginScope scope(_execInfo, plugin, false);
                 plugin->Load();
                 LogPluginInfo(plugin, "Loaded");
             }
-            else
+            catch (const std::exception& e)
             {
-                LogPluginInfo(plugin, "Requires newer API version: v" + std::to_string(metadata.MinApiVersion));
+                _console.WriteLineError(e.what());
+                StopPlugin(plugin, true); // Unregister all resources this plugin may have added
             }
         }
-    }
-    catch (const std::exception& e)
-    {
-        _console.WriteLineError(e.what());
+        else
+        {
+            LogPluginInfo(plugin, "Requires newer API version: v" + std::to_string(metadata.MinApiVersion));
+        }
     }
 }
 
@@ -1035,10 +1030,19 @@ void ScriptEngine::StopPlugin(std::shared_ptr<Plugin> plugin, bool unregistering
 void ScriptEngine::ReloadPlugin(std::shared_ptr<Plugin> plugin)
 {
     StopPlugin(plugin);
+    try
     {
+        plugin->Unload();
+
         ScriptExecutionInfo::PluginScope scope(_execInfo, plugin, false);
         plugin->Load();
         LogPluginInfo(plugin, "Reloaded");
+    }
+    catch (const std::exception& e)
+    {
+        _console.WriteLineError(e.what());
+        StopPlugin(plugin, true);
+        return;
     }
     StartPlugin(plugin);
 }
@@ -1089,15 +1093,7 @@ void ScriptEngine::AutoReloadPlugins()
             });
             if (findResult != _plugins.end())
             {
-                auto& plugin = *findResult;
-                try
-                {
-                    ReloadPlugin(plugin);
-                }
-                catch (const std::exception& e)
-                {
-                    _console.WriteLineError(e.what());
-                }
+                ReloadPlugin(*findResult);
             }
         }
         _changedPluginFiles.clear();
