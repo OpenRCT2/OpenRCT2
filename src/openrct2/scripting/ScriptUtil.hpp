@@ -698,7 +698,7 @@ namespace OpenRCT2::Scripting::JS
 
     // NOLINTBEGIN(cppcoreguidelines-macro-usage)
     #define JS_THROW_IF_GAME_STATE_NOT_MUTABLE()                                                                               \
-        if (!Scripting::IsGameStateMutable())                                                                                  \
+        if (!Scripting::IsGameStateMutable()) [[unlikely]]                                                                     \
         {                                                                                                                      \
             return JS_ThrowPlainError(ctx, "Game state is not mutable in this context.");                                      \
         }
@@ -706,11 +706,11 @@ namespace OpenRCT2::Scripting::JS
     #define JS_NULL_DURING_METADATA_DISCOVERY(plugin)                                                                          \
         if (plugin)                                                                                                            \
         {                                                                                                                      \
-            if (plugin->IsStopping())                                                                                          \
+            if (plugin->IsStopping()) [[unlikely]]                                                                             \
             {                                                                                                                  \
                 return JS_ThrowPlainError(ctx, "Plugin is stopping.");                                                         \
             }                                                                                                                  \
-            if (plugin->IsMetadataDiscovery())                                                                                 \
+            if (plugin->IsMetadataDiscovery()) [[unlikely]]                                                                    \
             {                                                                                                                  \
                 return JS_NULL;                                                                                                \
             }                                                                                                                  \
@@ -719,11 +719,11 @@ namespace OpenRCT2::Scripting::JS
     #define JS_VOID_DURING_METADATA_DISCOVERY(plugin)                                                                          \
         if (plugin)                                                                                                            \
         {                                                                                                                      \
-            if (plugin->IsStopping())                                                                                          \
+            if (plugin->IsStopping()) [[unlikely]]                                                                             \
             {                                                                                                                  \
                 return JS_ThrowPlainError(ctx, "Plugin is stopping.");                                                         \
             }                                                                                                                  \
-            if (plugin->IsMetadataDiscovery())                                                                                 \
+            if (plugin->IsMetadataDiscovery()) [[unlikely]]                                                                    \
             {                                                                                                                  \
                 return JS_UNDEFINED;                                                                                           \
             }                                                                                                                  \
@@ -731,62 +731,62 @@ namespace OpenRCT2::Scripting::JS
 
     #define JS_UNPACK_INT32(var, ctx, val)                                                                                     \
         int32_t var;                                                                                                           \
-        if (!JS_IsNumber(val))                                                                                                 \
+        if (!JS_IsNumber(val)) [[unlikely]]                                                                                    \
         {                                                                                                                      \
             return JS_ThrowTypeError(ctx, "Expected number");                                                                  \
         }                                                                                                                      \
-        if (JS_ToInt32(ctx, &var, val) < 0)                                                                                    \
+        if (JS_ToInt32(ctx, &var, val) < 0) [[unlikely]]                                                                       \
         {                                                                                                                      \
             return JS_EXCEPTION;                                                                                               \
         }
 
     #define JS_UNPACK_INT64(var, ctx, val)                                                                                     \
         int64_t var;                                                                                                           \
-        if (!JS_IsNumber(val))                                                                                                 \
+        if (!JS_IsNumber(val)) [[unlikely]]                                                                                    \
         {                                                                                                                      \
             return JS_ThrowTypeError(ctx, "Expected number");                                                                  \
         }                                                                                                                      \
-        if (JS_ToInt64(ctx, &var, val) < 0)                                                                                    \
+        if (JS_ToInt64(ctx, &var, val) < 0) [[unlikely]]                                                                       \
         {                                                                                                                      \
             return JS_EXCEPTION;                                                                                               \
         }
 
     #define JS_UNPACK_UINT32(var, ctx, val)                                                                                    \
         uint32_t var;                                                                                                          \
-        if (!JS_IsNumber(val))                                                                                                 \
+        if (!JS_IsNumber(val)) [[unlikely]]                                                                                    \
         {                                                                                                                      \
             return JS_ThrowTypeError(ctx, "Expected number");                                                                  \
         }                                                                                                                      \
-        if (JS_ToUint32(ctx, &var, val) < 0)                                                                                   \
+        if (JS_ToUint32(ctx, &var, val) < 0) [[unlikely]]                                                                      \
         {                                                                                                                      \
             return JS_EXCEPTION;                                                                                               \
         }
 
     #define JS_UNPACK_MONEY64(var, ctx, val)                                                                                   \
         money64 var;                                                                                                           \
-        if (!JS_IsNumber(val))                                                                                                 \
+        if (!JS_IsNumber(val)) [[unlikely]]                                                                                    \
         {                                                                                                                      \
             return JS_ThrowTypeError(ctx, "Expected number");                                                                  \
         }                                                                                                                      \
-        if (JS_ToInt64(ctx, &var, val) < 0)                                                                                    \
+        if (JS_ToInt64(ctx, &var, val) < 0) [[unlikely]]                                                                       \
         {                                                                                                                      \
             return JS_EXCEPTION;                                                                                               \
         }
 
     #define JS_UNPACK_STR(var, ctx, val)                                                                                       \
         std::string var;                                                                                                       \
-        if (!JS_IsString(val))                                                                                                 \
+        if (!JS_IsString(val)) [[unlikely]]                                                                                    \
         {                                                                                                                      \
             return JS_ThrowTypeError(ctx, "Expected string");                                                                  \
         }                                                                                                                      \
         {                                                                                                                      \
             size_t len;                                                                                                        \
-            if (const char* buf = JS_ToCStringLen(ctx, &len, val))                                                             \
+            if (const char* buf = JS_ToCStringLen(ctx, &len, val)) [[likely]]                                                  \
             {                                                                                                                  \
                 var.assign(buf, len);                                                                                          \
                 JS_FreeCString(ctx, buf);                                                                                      \
             }                                                                                                                  \
-            else                                                                                                               \
+            else [[unlikely]]                                                                                                  \
             {                                                                                                                  \
                 return JS_EXCEPTION;                                                                                           \
             }                                                                                                                  \
@@ -794,13 +794,13 @@ namespace OpenRCT2::Scripting::JS
 
     #define JS_UNPACK_BOOL(var, ctx, val)                                                                                      \
         bool var;                                                                                                              \
-        if (!JS_IsBool(val))                                                                                                   \
+        if (!JS_IsBool(val)) [[unlikely]]                                                                                      \
         {                                                                                                                      \
             return JS_ThrowTypeError(ctx, "Expected boolean");                                                                 \
         }                                                                                                                      \
         {                                                                                                                      \
             const int result = JS_ToBool(ctx, val);                                                                            \
-            if (result < 0)                                                                                                    \
+            if (result < 0) [[unlikely]]                                                                                       \
             {                                                                                                                  \
                 return JS_EXCEPTION;                                                                                           \
             }                                                                                                                  \
@@ -808,22 +808,22 @@ namespace OpenRCT2::Scripting::JS
         }
 
     #define JS_UNPACK_ARRAY(var, ctx, val)                                                                                     \
-        JSValue var = val;                                                                                                     \
-        if (!JS_IsArray(val))                                                                                                  \
+        JSValueConst var = val;                                                                                                \
+        if (!JS_IsArray(val)) [[unlikely]]                                                                                     \
         {                                                                                                                      \
             return JS_ThrowTypeError(ctx, "Expected array");                                                                   \
         }
 
     #define JS_UNPACK_CALLBACK(var, ctx, val)                                                                                  \
         JS::Callback var(ctx, val);                                                                                            \
-        if (!var.IsValid())                                                                                                    \
+        if (!var.IsValid()) [[unlikely]]                                                                                       \
         {                                                                                                                      \
             return JS_ThrowTypeError(ctx, "Expected function");                                                                \
         }
 
     #define JS_UNPACK_OBJECT(var, ctx, val)                                                                                    \
-        JSValue var = val;                                                                                                     \
-        if (!JS_IsObject(var))                                                                                                 \
+        JSValueConst var = val;                                                                                                \
+        if (!JS_IsObject(var)) [[unlikely]]                                                                                    \
         {                                                                                                                      \
             return JS_ThrowTypeError(ctx, "Expected object");                                                                  \
         }
