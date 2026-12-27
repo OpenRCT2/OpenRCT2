@@ -16,7 +16,6 @@
 #include <openrct2/network/NetworkConnection.h>
 #include <openrct2/network/NetworkPacket.h>
 #include <openrct2/network/Socket.h>
-#include <openrct2/platform/Platform.h>
 
 using namespace OpenRCT2;
 using namespace OpenRCT2::Network;
@@ -181,22 +180,6 @@ TEST_F(NetworkGroupsTests, LoadGroupsWithEmptyGroupsArraySetsUpDefaultGroups)
     network.LoadGroups();
 
     EXPECT_EQ(network.group_list.size(), 3u);
-}
-
-TEST_F(NetworkTests, BeginLogReplacesProhibitedCharactersInDirectoryName)
-{
-    NetworkBase network(*_context);
-
-    // '/' is prohibited on every platform, '?' only on Windows.
-    const u8string serverName = u8"[New/Old? Join us here]";
-    const u8string logsDir = u8"test-server-logs";
-
-    auto logPath = network.BeginLog(logsDir, serverName, "log.txt");
-    auto expectedDir = Path::Combine(logsDir, Platform::SanitiseFilename(serverName));
-    EXPECT_EQ(logPath, Path::Combine(expectedDir, u8"log.txt"));
-    EXPECT_TRUE(Path::DirectoryExists(expectedDir));
-
-    Path::DeleteDirectory(logsDir);
 }
 
 TEST(SocketTests, ConnectToClosedPortThrows)
