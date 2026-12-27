@@ -151,7 +151,7 @@ namespace OpenRCT2::Ui::Windows
             else if (result.Type == "label")
             {
                 result.Text = ToOptionalStdString(ctx, desc, "text").value_or("");
-                if (ToStdString(ctx, desc, "textAlign") == "centred")
+                if (ToOptionalStdString(ctx, desc, "textAlign") == "centred")
                 {
                     result.TextAlign = TextAlignment::centre;
                 }
@@ -310,14 +310,15 @@ namespace OpenRCT2::Ui::Windows
 
             IterateArray(ctx, desc, "colours", [&result](JSContext* ctx2, JSValue x) {
                 ColourWithFlags c = { Colour::black };
-                if (JS_IsNumber(x))
+                if (!JS_IsNumber(x))
                 {
-                    int32_t xValue = ToInt(ctx2, x);
-                    uint8_t colour = (xValue & ~kLegacyColourFlagTranslucent) % kColourNumTotal;
-                    bool isTranslucent = (xValue & kLegacyColourFlagTranslucent);
-                    c.colour = static_cast<Colour>(colour);
-                    c.flags.set(ColourFlag::translucent, isTranslucent);
+                    throw TypeException(ctx2, "Expected number");
                 }
+                int32_t xValue = ToInt(ctx2, x);
+                uint8_t colour = (xValue & ~kLegacyColourFlagTranslucent) % kColourNumTotal;
+                bool isTranslucent = (xValue & kLegacyColourFlagTranslucent);
+                c.colour = static_cast<Colour>(colour);
+                c.flags.set(ColourFlag::translucent, isTranslucent);
                 result.Colours.push_back(c);
             });
 

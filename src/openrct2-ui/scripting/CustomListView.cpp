@@ -38,15 +38,20 @@ namespace OpenRCT2::Scripting
 
     ColumnSortOrder ColumnSortOrderFromJS(JSContext* ctx, JSValueConst d)
     {
-        if (JS_IsString(d))
+        if (JS_IsUndefined(d))
         {
-            auto s = JS::ToStdString(ctx, d);
-            if (s == "ascending")
-                return ColumnSortOrder::ascending;
-            if (s == "descending")
-                return ColumnSortOrder::descending;
+            return ColumnSortOrder::none;
         }
-        return ColumnSortOrder::none;
+
+        auto s = JS::ToStdString(ctx, d);
+        if (s == "none")
+            return ColumnSortOrder::none;
+        if (s == "ascending")
+            return ColumnSortOrder::ascending;
+        if (s == "descending")
+            return ColumnSortOrder::descending;
+
+        throw JS::TypeException(ctx, "Unknown column sort order '{}'", s);
     }
 
     static JS::ScopedValue ColumnSortOrderToJS(JSContext* ctx, ColumnSortOrder value)
@@ -131,10 +136,18 @@ namespace OpenRCT2::Scripting
             // This type was misspelt between 2020 and 2025.
             if (type == "separator" || type == "seperator")
             {
-                auto text = ToStdString(ctx, d, "text");
-                result = ListViewItem(text);
+                auto text = ToOptionalStdString(ctx, d, "text").value_or("");
+                result = ListViewItem(std::move(text));
                 result.IsSeparator = true;
             }
+            else
+            {
+                throw TypeException(ctx, "Unknown list view item type '{}'", type);
+            }
+        }
+        else
+        {
+            throw TypeException(ctx, "Expected string, string array or ListViewItemSeparator object");
         }
         return result;
     }
@@ -142,37 +155,29 @@ namespace OpenRCT2::Scripting
     std::vector<ListViewColumn> ListViewColumnVecFromJS(JSContext* ctx, JSValueConst d)
     {
         std::vector<ListViewColumn> result;
-        if (JS_IsArray(d))
-        {
-            JS::IterateArray(
-                ctx, d, [&result](JSContext* ctx2, JSValueConst x) { result.push_back(ListViewColumnFromJS(ctx2, x)); });
-        }
+        JS::IterateArray(
+            ctx, d, [&result](JSContext* ctx2, JSValueConst x) { result.push_back(ListViewColumnFromJS(ctx2, x)); });
         return result;
     }
 
     std::vector<ListViewItem> ListViewItemVecFromJS(JSContext* ctx, JSValueConst d)
     {
         std::vector<ListViewItem> result;
-        if (JS_IsArray(d))
-        {
-            JS::IterateArray(
-                ctx, d, [&result](JSContext* ctx2, JSValueConst x) { result.push_back(ListViewItemFromJS(ctx2, x)); });
-        }
+        JS::IterateArray(ctx, d, [&result](JSContext* ctx2, JSValueConst x) { result.push_back(ListViewItemFromJS(ctx2, x)); });
         return result;
     }
 
     std::optional<RowColumn> RowColumnFromJS(JSContext* ctx, JSValueConst d)
     {
-        if (JS_IsObject(d))
-        {
-            auto row = JS::ToOptionalInt(ctx, d, "row");
-            auto column = JS::ToOptionalInt(ctx, d, "column");
-            if (row.has_value() && column.has_value())
-            {
-                return RowColumn(row.value(), column.value());
-            }
-        }
-        return std::nullopt;
+        using namespace JS;
+
+        if (JS_IsUndefined(d) || JS_IsNull(d))
+            return std::nullopt;
+
+        if (!JS_IsObject(d))
+            throw TypeException(ctx, "Expected RowColumn object");
+
+        return RowColumn(ToInt(ctx, d, "row"), ToInt(ctx, d, "column"));
     }
 
     JS::ScopedValue RowColumnToJS(JSContext* ctx, const RowColumn value)
@@ -194,7 +199,10 @@ namespace OpenRCT2::Scripting
             return ScrollbarType::vertical;
         if (value == "both")
             return ScrollbarType::both;
-        return ScrollbarType::none;
+        if (value == "none")
+            return ScrollbarType::none;
+
+        throw JS::TypeException(ctx, "Unknown scrollbar type '{}'", value);
     }
 
     JS::ScopedValue ScrollbarTypeToJS(JSContext* ctx, const ScrollbarType value)

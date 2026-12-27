@@ -152,6 +152,8 @@ namespace OpenRCT2::Scripting
         {
             using namespace OpenRCT2::Ui::Windows;
 
+            JS_UNPACK_OBJECT(desc, ctx, argv[0]);
+
             ScriptEngine* scriptEngine = gScUi.GetOpaque<ScriptEngine*>(thisVal);
             if (!scriptEngine)
             {
@@ -163,7 +165,7 @@ namespace OpenRCT2::Scripting
 
             JS_NULL_DURING_METADATA_DISCOVERY(owner);
 
-            auto w = WindowCustomOpen(ctx, owner, argv[0]);
+            auto w = WindowCustomOpen(ctx, owner, desc);
             if (w != nullptr)
             {
                 return gScWindow.New(ctx, w);

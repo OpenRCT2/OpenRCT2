@@ -55,9 +55,9 @@ namespace OpenRCT2::Ui::Windows
         ColumnSortOrder SortOrder{};
         std::string Header;
         std::string HeaderTooltip;
-        std::optional<int32_t> RatioWidth{};
-        std::optional<int32_t> MinWidth{};
-        std::optional<int32_t> MaxWidth{};
+        std::optional<int32_t> RatioWidth;
+        std::optional<int32_t> MinWidth;
+        std::optional<int32_t> MaxWidth;
         int32_t Width{};
     };
 
@@ -67,9 +67,9 @@ namespace OpenRCT2::Ui::Windows
         std::vector<std::string> Cells;
 
         ListViewItem() = default;
-        explicit ListViewItem(std::string_view text)
+        explicit ListViewItem(std::string text)
+            : Cells({ std::move(text) })
         {
-            Cells.emplace_back(text);
         }
         explicit ListViewItem(std::vector<std::string>&& cells)
             : Cells(std::move(cells))
