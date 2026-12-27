@@ -85,7 +85,6 @@ public class GameActivity extends SDLActivity {
                 "icuuc",
                 "icui18n",
 
-                "openrct2",
                 "openrct2-ui"
         };
     }

@@ -104,7 +104,7 @@ namespace OpenRCT2::GameActions
             return Result(Status::invalidParameters, STR_CANT_POSITION_THIS_HERE, STR_ERR_BANNER_ELEMENT_NOT_FOUND);
         }
         res.cost = bannerEntry->price;
-        res.setData(BannerPlaceActionResult{});
+        res.setData<BannerPlaceActionResult>();
 
         return res;
     }
@@ -144,7 +144,7 @@ namespace OpenRCT2::GameActions
         banner->colour = _primaryColour;
         banner->position = TileCoordsXY(_loc);
 
-        res.setData(BannerPlaceActionResult{ banner->id });
+        res.setData<BannerPlaceActionResult>(banner->id);
         auto* bannerElement = TileElementInsert<BannerElement>({ _loc, _loc.z + (2 * kCoordsZStep) }, 0b0000);
         Guard::Assert(bannerElement != nullptr);
 
