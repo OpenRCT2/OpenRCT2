@@ -14,7 +14,6 @@
     #include "QuickJS.hpp"
     #include "ScriptUtil.hpp"
 
-    #include <optional>
     #include <string>
     #include <string_view>
     #include <vector>
@@ -49,7 +48,7 @@ namespace OpenRCT2::Scripting
         std::vector<std::string> Authors;
         PluginType Type{};
         int32_t MinApiVersion{};
-        std::optional<int32_t> TargetApiVersion{};
+        int32_t TargetApiVersion{};
         JS::Callback Main;
     };
 
@@ -64,8 +63,6 @@ namespace OpenRCT2::Scripting
         bool _hasStarted{};
         bool _isStopping{};
         bool _metadataOnly{};
-
-        std::string TryGetString(JSValue value, const char* property, const std::string& message) const;
 
     public:
         std::string_view GetPath() const
@@ -88,7 +85,7 @@ namespace OpenRCT2::Scripting
             return _metadata;
         }
 
-        JSValue SetMetadata(JSContext* ctx, JSValue* argv);
+        JSValue SetMetadata(JSContext* ctx, JSValueConst* argv);
 
         const std::string& GetCode() const
         {
@@ -136,8 +133,6 @@ namespace OpenRCT2::Scripting
     private:
         void LoadInternal(bool metadataOnly);
         void LoadCodeFromFile();
-
-        static PluginType ParsePluginType(std::string_view type);
     };
 } // namespace OpenRCT2::Scripting
 

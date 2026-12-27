@@ -28,7 +28,7 @@ void Plugin::SetCode(std::string_view code)
     _code = code;
 }
 
-static JSValue registerPlugin(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
+static JSValue registerPlugin(JSContext* ctx, JSValueConst thisVal, int argc, JSValueConst* argv)
 {
     Plugin* plugin = static_cast<Plugin*>(JS_GetContextOpaque(ctx));
     return plugin->SetMetadata(ctx, argv);
@@ -59,7 +59,7 @@ void Plugin::LoadInternal(bool metadataOnly)
     _context = scriptEngine.CreateContext();
     JS_SetContextOpaque(_context, this);
 
-    JSValue registerFunc = JS_NewCFunction(_context, registerPlugin, "registerPlugin", 1);
+    JSValue registerFunc = JS_NewCFunction(_context, JS::CFuncExceptionWrapper<registerPlugin>, "registerPlugin", 1);
     JSValue glb = JS_GetGlobalObject(_context);
     JS_SetPropertyStr(_context, glb, "registerPlugin", registerFunc);
     JS_FreeValue(_context, glb);
@@ -143,89 +143,7 @@ void Plugin::LoadCodeFromFile()
     _code = File::ReadAllText(_path);
 }
 
-std::string Plugin::TryGetString(const JSValue value, const char* property, const std::string& message) const
-{
-    const JSValue res = JS_GetPropertyStr(_context, value, property);
-    if (!JS_IsString(res))
-    {
-        JS_FreeValue(_context, res);
-        throw std::runtime_error(message);
-    }
-    std::string str = JS::ToStdString(_context, res);
-    JS_FreeValue(_context, res);
-    return str;
-}
-
-JSValue Plugin::SetMetadata(JSContext* ctx, JSValue* argv)
-{
-    JS_UNPACK_OBJECT(obj, ctx, argv[0]);
-
-    PluginMetadata metadata{};
-
-    try
-    {
-        metadata.Name = TryGetString(obj, "name", "Plugin name not specified.");
-        metadata.Version = TryGetString(obj, "version", "Plugin version not specified.");
-        metadata.Type = ParsePluginType(TryGetString(obj, "type", "Plugin type not specified."));
-    }
-    catch (const std::exception&)
-    {
-        return JS_EXCEPTION;
-    }
-
-    const JSValue licence = JS_GetPropertyStr(_context, obj, "licence");
-    int64_t licenceLen;
-    if (!JS_IsString(licence) || JS_GetLength(_context, licence, &licenceLen) < 0 || licenceLen == 0)
-    {
-        LOG_ERROR("Plugin %s does not specify a licence", _metadata.Name.c_str());
-    }
-    JS_FreeValue(_context, licence);
-
-    const JSValue minApiVersion = JS_GetPropertyStr(_context, obj, "minApiVersion");
-    if (JS_IsNumber(minApiVersion))
-    {
-        int64_t val = -1;
-        JS_ToInt64(_context, &val, minApiVersion);
-        metadata.MinApiVersion = val;
-    }
-    JS_FreeValue(_context, minApiVersion);
-
-    const JSValue targetApiVersion = JS_GetPropertyStr(_context, obj, "targetApiVersion");
-    if (JS_IsNumber(targetApiVersion))
-    {
-        int64_t val = -1;
-        JS_ToInt64(_context, &val, targetApiVersion);
-        metadata.TargetApiVersion = val;
-    }
-    else
-    {
-        LOG_ERROR(
-            u8"Plug-in “%s” does not specify a target API version or specifies it incorrectly. Emulating deprecated APIs.",
-            metadata.Name.c_str());
-    }
-    JS_FreeValue(_context, targetApiVersion);
-
-    const JSValue authors = JS_GetPropertyStr(_context, obj, "authors");
-    if (JS_IsArray(authors))
-    {
-        JS::IterateArray(_context, authors, [&metadata](JSContext* ctx2, JSValue val) {
-            if (JS_IsString(val))
-                metadata.Authors.emplace_back(JS::ToStdString(ctx2, val));
-        });
-    }
-    else if (JS_IsString(authors))
-    {
-        metadata.Authors = { JS::ToStdString(_context, authors) };
-    }
-    JS_FreeValue(_context, authors);
-
-    metadata.Main = JS::ToCallback(_context, obj, "main");
-    _metadata = std::move(metadata);
-
-    return JS_UNDEFINED;
-}
-
-PluginType Plugin::ParsePluginType(std::string_view type)
+static PluginType parsePluginType(JSContext* ctx, std::string_view type)
 {
     if (type == "local")
         return PluginType::local;
@@ -233,16 +151,64 @@ PluginType Plugin::ParsePluginType(std::string_view type)
         return PluginType::remote;
     if (type == "intransient")
         return PluginType::intransient;
-    throw std::invalid_argument("Unknown plugin type.");
+    throw JS::TypeException(ctx, "Unknown plugin type.");
+}
+
+JSValue Plugin::SetMetadata(JSContext* ctx, JSValueConst* argv)
+{
+    JS_UNPACK_OBJECT(obj, ctx, argv[0]);
+
+    using namespace JS;
+
+    PluginMetadata metadata{};
+
+    metadata.Name = ToStdString(ctx, obj, "name");
+    metadata.Version = ToStdString(ctx, obj, "version");
+    metadata.Type = parsePluginType(ctx, ToStdString(ctx, obj, "type"));
+
+    ScopedValue licence = GetPropertyStr(ctx, obj, "licence");
+    int64_t licenceLen;
+    if (!JS_IsString(licence.get()) || JS_GetLength(ctx, licence.get(), &licenceLen) < 0 || licenceLen == 0)
+    {
+        LOG_ERROR("Plugin %s does not specify a licence", _metadata.Name.c_str());
+    }
+
+    metadata.MinApiVersion = ToOptionalInt(ctx, obj, "minApiVersion").value_or(0);
+    if (const auto targetApiVersion = ToOptionalInt(ctx, obj, "targetApiVersion"); targetApiVersion.has_value())
+    {
+        metadata.TargetApiVersion = targetApiVersion.value();
+    }
+    else
+    {
+        LOG_ERROR(
+            u8"Plug-in “%s” does not specify a target API version or specifies it incorrectly. Emulating deprecated APIs.",
+            metadata.Name.c_str());
+
+        // If not specified, default to 33 since that is the API version from before 'targetAPIVersion' was introduced.
+        metadata.TargetApiVersion = 33;
+    }
+
+    ScopedValue authors = GetPropertyStr(ctx, obj, "authors");
+    if (JS_IsArray(authors.get()))
+    {
+        IterateArray(ctx, authors.get(), [&metadata](JSContext* ctx2, JSValueConst val) {
+            metadata.Authors.emplace_back(JS::ToStdString(ctx2, val));
+        });
+    }
+    else if (JS_IsString(authors.get()))
+    {
+        metadata.Authors = { ToStdString(ctx, authors.get()) };
+    }
+
+    metadata.Main = JS::ToCallback(ctx, obj, "main");
+    _metadata = std::move(metadata);
+
+    return JS_UNDEFINED;
 }
 
 int32_t Plugin::GetTargetAPIVersion() const
 {
-    if (_metadata.TargetApiVersion)
-        return *_metadata.TargetApiVersion;
-
-    // If not specified, default to 33 since that is the API version from before 'targetAPIVersion' was introduced.
-    return 33;
+    return _metadata.TargetApiVersion;
 }
 
 bool Plugin::IsTransient() const
