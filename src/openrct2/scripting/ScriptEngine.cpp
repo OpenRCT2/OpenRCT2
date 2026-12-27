@@ -68,6 +68,7 @@
     #include "bindings/world/ScWeather.hpp"
 
     #include <memory>
+    #include <span>
     #include <stdexcept>
     #include <string>
 
@@ -158,7 +159,7 @@ private:
             }
             else if (JS_IsError(val))
             {
-                StringifyError(val);
+                StringifyError(val, nestLevel);
             }
             else
             {
@@ -180,7 +181,7 @@ private:
         constexpr int64_t maxItemsToShow = 4;
 
         int64_t arrayLen;
-        if (JS_GetLength(_context, val, &arrayLen) == -1)
+        if (JS_GetLength(_context, val, &arrayLen) < 0)
         {
             _ss << "[error printing array]";
         }
@@ -191,7 +192,7 @@ private:
         else if (arrayLen == 1)
         {
             _ss << "[ ";
-            JS::ScopedValue prop(_context, JS_GetPropertyInt64(_context, val, 0));
+            JS::ScopedValue prop = CheckedProperty(JS_GetPropertyInt64(_context, val, 0));
             Stringify(prop.get(), false, nestLevel + 1);
             _ss << " ]";
         }
@@ -220,12 +221,12 @@ private:
                     }
                     else
                     {
-                        _ss << "... " << std::to_string(remainingItemsNotShown) << " more items";
+                        _ss << "... " << remainingItemsNotShown << " more items";
                     }
                     break;
                 }
 
-                JS::ScopedValue prop(_context, JS_GetPropertyInt64(_context, val, i));
+                JS::ScopedValue prop = CheckedProperty(JS_GetPropertyInt64(_context, val, i));
                 Stringify(prop.get(), false, nestLevel + 1);
             }
             _ss << " ]";
@@ -414,7 +415,7 @@ private:
         }
     }
 
-    void StringifyError(const JSValue val)
+    void StringifyError(const JSValue val, int32_t nestLevel)
     {
         const char* str = JS_ToCString(_context, val);
         if (str)
@@ -426,23 +427,38 @@ private:
         {
             _ss << "[error]";
         }
-        JS::ScopedValue stackVal(_context, JS_GetPropertyStr(_context, val, "stack"));
-        if (!JS_IsUndefined(stackVal.get()))
+
+        // Additional errors may be attached to this error
+        JS::ScopedValue errorsVal = CheckedProperty(JS_GetPropertyStr(_context, val, "errors"));
+        if (!JS_IsUndefined(errorsVal.get()))
         {
-            const char* stackStr = JS_ToCString(_context, stackVal.get());
-            if (stackStr)
+            PushIndent(2);
+            LineFeed();
+            Stringify(errorsVal.get(), false, nestLevel + 1);
+            PopIndent(2);
+        }
+
+        // Only print the call stack on the outermost level
+        if (nestLevel == 0)
+        {
+            JS::ScopedValue stackVal = CheckedProperty(JS_GetPropertyStr(_context, val, "stack"));
+            if (!JS_IsUndefined(stackVal.get()))
             {
-                LineFeed();
-                std::string_view view(stackStr);
-                if (view.ends_with('\n'))
-                    view = view.substr(0, view.length() - 1);
-                _ss << view;
-                JS_FreeCString(_context, stackStr);
-            }
-            else
-            {
-                LineFeed();
-                _ss << "[no stack trace]";
+                const char* stackStr = JS_ToCString(_context, stackVal.get());
+                if (stackStr)
+                {
+                    LineFeed();
+                    std::string_view view(stackStr);
+                    if (view.ends_with('\n'))
+                        view.remove_suffix(1);
+                    _ss << view;
+                    JS_FreeCString(_context, stackStr);
+                }
+                else
+                {
+                    LineFeed();
+                    _ss << "[no stack trace]";
+                }
             }
         }
     }
@@ -1604,15 +1620,15 @@ void ScriptEngine::RemoveCustomGameActions(const std::shared_ptr<Plugin>& plugin
     }
 }
 
-class JSToGameActionParameterVisitor : public GameActions::GameActionParameterVisitor
+class JSToGameActionParameterVisitor final : public GameActions::GameActionParameterVisitor
 {
 private:
-    JSValue _jsValue;
+    JSValueConst _jsValue;
     JSContext* _ctx;
-    bool _error = false;
+    std::vector<JS::ScopedValue> _errors;
 
 public:
-    JSToGameActionParameterVisitor(JSContext* ctx, JSValue jsValue)
+    JSToGameActionParameterVisitor(JSContext* ctx, JSValueConst jsValue)
         : _jsValue(jsValue)
         , _ctx(ctx)
     {
@@ -1620,45 +1636,57 @@ public:
 
     void Visit(std::string_view name, bool& param) override
     {
-        auto val = JS::ToOptionalBool(_ctx, _jsValue, name);
-        if (val.has_value())
-            param = val.value();
-        else
-            _error = true;
+        using namespace JS;
+        try
+        {
+            param = ToBool(_ctx, _jsValue, name);
+        }
+        catch (const TypeException& e)
+        {
+            _errors.emplace_back(e.extract(_ctx));
+        }
     }
 
     void Visit(std::string_view name, int32_t& param) override
     {
-        auto val = JS::ToOptionalInt(_ctx, _jsValue, name);
-        if (val.has_value())
-            param = val.value();
-        else
-            _error = true;
+        using namespace JS;
+        try
+        {
+            param = ToInt(_ctx, _jsValue, name);
+        }
+        catch (const TypeException& e)
+        {
+            _errors.emplace_back(e.extract(_ctx));
+        }
     }
 
     void Visit(std::string_view name, std::string& param) override
     {
-        auto val = JS::ToOptionalStdString(_ctx, _jsValue, name);
-        if (val.has_value())
-            param = val.value();
-        else
-            _error = true;
+        using namespace JS;
+        try
+        {
+            param = ToStdString(_ctx, _jsValue, name);
+        }
+        catch (const TypeException& e)
+        {
+            _errors.emplace_back(e.extract(_ctx));
+        }
     }
 
-    bool GetErrorFlag() const
+    std::span<JS::ScopedValue> getErrors()
     {
-        return _error;
+        return _errors;
     }
 };
 
-class JSFromGameActionParameterVisitor : public GameActions::GameActionParameterVisitor
+class JSFromGameActionParameterVisitor final : public GameActions::GameActionParameterVisitor
 {
 private:
-    JSValue _jsObject;
+    JSValueConst _jsObject;
     JSContext* _ctx;
 
 public:
-    JSFromGameActionParameterVisitor(JSContext* ctx, JSValue jsObject)
+    JSFromGameActionParameterVisitor(JSContext* ctx, JSValueConst jsObject)
         : _jsObject(jsObject)
         , _ctx(ctx)
     {
@@ -1863,7 +1891,7 @@ void ScriptEngine::RunGameActionHooks(const GameActions::GameAction& action, Gam
     }
 }
 
-std::pair<std::unique_ptr<GameActions::GameAction>, bool> ScriptEngine::CreateGameAction(
+std::unique_ptr<GameActions::GameAction> ScriptEngine::CreateGameAction(
     JSContext* ctx, std::string actionid, JSValue args, std::string sourceName)
 {
     auto action = CreateGameActionFromActionId(actionid);
@@ -1872,12 +1900,23 @@ std::pair<std::unique_ptr<GameActions::GameAction>, bool> ScriptEngine::CreateGa
         JSToGameActionParameterVisitor visitor(ctx, args);
         action->AcceptParameters(visitor);
 
-        JS::ScopedValue flags(ctx, JS_GetPropertyStr(ctx, args, "flags"));
-        if (JS_IsNumber(flags.get()))
+        JS::ScopedValue flags = JS::GetPropertyStr(ctx, args, "flags");
+        if (!JS_IsUndefined(flags.get()))
         {
             action->AcceptFlags(visitor);
         }
-        return { std::move(action), visitor.GetErrorFlag() };
+
+        auto errors = visitor.getErrors();
+        if (!errors.empty())
+        {
+            JS::ScopedValue error(ctx, JS_NewPlainError(ctx, "Invalid action parameters:"));
+            JS::SetPropertyStr(ctx, error.get(), "errors", JS::NewArray(ctx, errors));
+
+            JS_Throw(ctx, error.release());
+            throw JS::Exception();
+        }
+
+        return action;
     }
 
     // Serialise args to json so that it can be sent
@@ -1897,7 +1936,7 @@ std::pair<std::unique_ptr<GameActions::GameAction>, bool> ScriptEngine::CreateGa
     {
         customAction->SetPlayer(Network::GetCurrentPlayerId());
     }
-    return { std::move(customAction), false };
+    return customAction;
 }
 
 void ScriptEngine::InitSharedStorage()

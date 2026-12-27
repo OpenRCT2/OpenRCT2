@@ -324,10 +324,7 @@ namespace OpenRCT2::Scripting
 
             auto plugin = scriptEngine.GetExecInfo().GetCurrentPlugin();
             std::string sourceName = plugin ? plugin->GetMetadata().Name : GetCurrentScriptName(ctx);
-            const auto [action, error] = scriptEngine.CreateGameAction(ctx, actionid, args, std::move(sourceName));
-
-            if (error)
-                return JS_ThrowPlainError(ctx, "Invalid action parameters.");
+            auto action = scriptEngine.CreateGameAction(ctx, actionid, args, std::move(sourceName));
 
             if (action != nullptr)
             {

@@ -17,6 +17,7 @@
 
     #include <memory>
     #include <optional>
+    #include <span>
     #include <string>
     #include <string_view>
     #include <type_traits>
@@ -200,6 +201,11 @@ namespace OpenRCT2::Scripting::JS
         return ScopedValue(ctx, ret);
     }
 
+    inline ScopedValue GetPropertyUint32(JSContext* ctx, JSValueConst this_obj, uint32_t idx)
+    {
+        return ScopedValue(ctx, JS_GetPropertyUint32(ctx, this_obj, idx));
+    }
+
     inline ScopedValue GetPropertyInt64(JSContext* ctx, JSValueConst this_obj, int64_t idx)
     {
         return ScopedValue(ctx, JS_GetPropertyInt64(ctx, this_obj, idx));
@@ -216,6 +222,11 @@ namespace OpenRCT2::Scripting::JS
         ThrowIfFailed(result);
     }
 
+    inline void SetPropertyUint32(JSContext* ctx, JSValueConst this_obj, uint32_t idx, ScopedValue val)
+    {
+        ThrowIfFailed(JS_SetPropertyUint32(ctx, this_obj, idx, val.release()));
+    }
+
     inline void SetPropertyInt64(JSContext* ctx, JSValueConst this_obj, int64_t idx, ScopedValue val)
     {
         ThrowIfFailed(JS_SetPropertyInt64(ctx, this_obj, idx, val.release()));
@@ -229,6 +240,18 @@ namespace OpenRCT2::Scripting::JS
     inline ScopedValue NewArray(JSContext* ctx)
     {
         return ScopedValue(ctx, JS_NewArray(ctx));
+    }
+
+    inline ScopedValue NewArray(JSContext* ctx, std::span<ScopedValue> elems)
+    {
+        ScopedValue result = NewArray(ctx);
+
+        uint32_t index = 0;
+        for (auto& elem : elems)
+        {
+            SetPropertyUint32(ctx, result.get(), index++, std::move(elem));
+        }
+        return result;
     }
 
     inline ScopedValue NewBool(JSContext* ctx, bool val)
