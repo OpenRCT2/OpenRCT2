@@ -834,7 +834,7 @@ private:
         _platformUiContext->SetWindowIcon(_window);
 
         // Some platforms (Android) can have the window size stale, e.g. from different rotation.
-	// Query the actual window size.
+        // Query the actual window size.
         int32_t actualWidth = 0;
         int32_t actualHeight = 0;
         SDL_GetWindowSize(_window, &actualWidth, &actualHeight);
