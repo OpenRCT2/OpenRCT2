@@ -79,6 +79,11 @@ namespace OpenRCT2::Path
         return fs::u8path(path).filename().u8string();
     }
 
+    u8string getParentBasename(u8string_view path)
+    {
+        return fs::u8path(path).parent_path().filename().u8string();
+    }
+
     u8string GetFileNameWithoutExtension(u8string_view path)
     {
         return fs::u8path(path).stem().u8string();
