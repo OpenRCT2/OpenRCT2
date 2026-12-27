@@ -11,7 +11,8 @@
 
 #include "../Scene.h"
 
-#include <cstdint>
+#include <cstddef>
+#include <limits>
 
 struct ITitleSequencePlayer;
 
@@ -36,8 +37,8 @@ namespace OpenRCT2
 
     private:
         ITitleSequencePlayer* _sequencePlayer = nullptr;
-        size_t _loadedTitleSequenceId = SIZE_MAX;
-        size_t _currentSequence = SIZE_MAX;
+        size_t _loadedTitleSequenceId = std::numeric_limits<size_t>::max();
+        size_t _currentSequence = std::numeric_limits<size_t>::max();
         bool _previewingSequence = false;
 
         void TitleInitialise();

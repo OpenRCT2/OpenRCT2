@@ -1395,6 +1395,10 @@ namespace OpenRCT2::Ui::Windows
             // Draw object filename
             {
                 auto path = Path::GetFileName(listItem->repositoryItem->Path);
+                // This happens with unpacked JSON objects. Show the parent folder name to make them easier to distinguish.
+                if (path == "object.json")
+                    path = Path::getParentBasename(listItem->repositoryItem->Path);
+
                 auto ft = Formatter();
                 ft.Add<StringId>(STR_STRING);
                 ft.Add<const utf8*>(path.c_str());

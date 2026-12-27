@@ -9,8 +9,6 @@
 
 #pragma once
 
-#include <functional>
-
 namespace OpenRCT2
 {
     struct GameState_t;
@@ -21,14 +19,9 @@ namespace OpenRCT2
     public:
         virtual ~IScene() = default;
 
-        virtual GameState_t& getGameState() = 0;
-        virtual IContext& GetContext() = 0;
-
         virtual void Load() = 0;
         virtual void Tick() = 0;
         virtual void Stop() = 0;
-
-        virtual void SetOnComplete(std::function<void()>) = 0;
     };
 
     class Scene : public IScene
@@ -36,17 +29,12 @@ namespace OpenRCT2
     public:
         Scene(IContext& context);
 
-        GameState_t& getGameState() override;
-        IContext& GetContext() override;
-
-        void SetOnComplete(std::function<void()>) override;
-
     protected:
-        void FinishScene();
+        GameState_t& getGameState() const;
+        IContext& GetContext() const;
 
-    protected:
+    private:
         IContext& _context;
-        std::function<void()> _onComplete{};
     };
 
 } // namespace OpenRCT2

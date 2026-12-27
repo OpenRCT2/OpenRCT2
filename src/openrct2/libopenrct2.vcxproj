@@ -874,6 +874,7 @@
     <ClCompile Include="config\IniReader.cpp" />
     <ClCompile Include="config\IniWriter.cpp" />
     <ClCompile Include="Context.cpp" />
+    <ClCompile Include="core\BackgroundWorker.cpp" />
     <ClCompile Include="core\ChecksumStream.cpp" />
     <ClCompile Include="core\Compression.cpp" />
     <ClCompile Include="core\Console.cpp" />

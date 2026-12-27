@@ -16,16 +16,9 @@
 #include "../../OpenRCT2.h"
 #include "../../audio/Audio.h"
 #include "../../interface/Viewport.h"
-#include "../../ui/WindowManager.h"
 #include "../../world/Map.h"
 
 using namespace OpenRCT2;
-
-PreloaderScene::PreloaderScene(IContext& context)
-    : Scene(context)
-    , _jobs("Preloader", 1)
-{
-}
 
 void PreloaderScene::Load()
 {
@@ -43,27 +36,6 @@ void PreloaderScene::Load()
 
 void PreloaderScene::Tick()
 {
-    gInUpdateCode = true;
-
-    // Avoid race condition with background jobs modifying gWindowList.
-    const bool jobsRunning = _jobs.IsBusy();
-
-    if (!jobsRunning)
-    {
-        ContextHandleInput();
-        auto* windowMgr = Ui::GetWindowManager();
-        windowMgr->InvalidateAll();
-    }
-
-    gInUpdateCode = false;
-
-    if (!jobsRunning)
-    {
-        // Make sure the job is fully completed.
-        _jobs.Join();
-
-        FinishScene();
-    }
 }
 
 void PreloaderScene::Stop()

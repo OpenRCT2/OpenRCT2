@@ -915,13 +915,6 @@ public:
         wp->classification = cls;
         wp->flags = flags;
 
-        // Play sounds and flash the window
-        if (!flags.hasAny(WindowFlag::stickToBack, WindowFlag::stickToFront))
-        {
-            wp->flash();
-            Audio::Play(Audio::SoundId::windowOpen, 0, pos.x + (windowSize.width / 2));
-        }
-
         wp->windowPos = pos;
         wp->width = windowSize.width;
         wp->height = windowSize.height;
@@ -935,6 +928,14 @@ public:
         ColourSchemeUpdate(wp.get());
         wp->invalidate();
         wp->onOpen();
+
+        // Some windows, such as Scenery, move or resize during onOpen().
+        // Pan the opening sound using the window's final centre position.
+        if (!flags.hasAny(WindowFlag::stickToBack, WindowFlag::stickToFront))
+        {
+            wp->flash();
+            Audio::Play(Audio::SoundId::windowOpen, 0, wp->windowPos.x + (wp->width / 2));
+        }
 
         auto itNew = gWindowList.insert(itDestPos, std::move(wp));
         return itNew->get();

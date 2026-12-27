@@ -26,6 +26,7 @@ namespace OpenRCT2::Path
     bool DirectoryExists(u8string_view path);
     bool DeleteDirectory(u8string_view path);
     u8string GetFileName(u8string_view origPath);
+    u8string getParentBasename(u8string_view path);
     u8string GetFileNameWithoutExtension(u8string_view path);
     u8string GetExtension(u8string_view path);
     u8string WithExtension(u8string_view path, u8string_view newExtension);
