@@ -227,6 +227,8 @@ namespace OpenRCT2::Ui::Windows
         uint32_t _currentLine;
         uint16_t _landRightsToolSize;
         int32_t _firstColumnWidth;
+        // The minimum window width at which the labels on the rides tab fit
+        int32_t _minWindowWidth = kWindowSize.width;
         std::vector<PaletteIndex> _mapImageData;
 
         bool _mapWidthAndHeightLinked = true;
@@ -252,10 +254,9 @@ namespace OpenRCT2::Ui::Windows
             flags |= WindowFlag::resizable;
 
             SetInitialWindowDimensions();
-            ResetMaxWindowDimensions();
+            CalculateTextLayout();
             ResizeMiniMap();
             initScrollWidgets();
-            CalculateTextLayout();
 
             _rotation = GetCurrentRotation();
 
@@ -1218,7 +1219,8 @@ namespace OpenRCT2::Ui::Windows
 
         void ResetMaxWindowDimensions()
         {
-            auto newMaxWidth = std::clamp(getMiniMapWidth() + GetReservedRightSpace(), kWindowSize.width, ContextGetWidth());
+            auto newMaxWidth = std::max(
+                _minWindowWidth, std::min(getMiniMapWidth() + GetReservedRightSpace(), ContextGetWidth()));
             auto newMaxHeight = std::clamp(
                 getMiniMapWidth() + kReservedTopSpace + GetReservedBottomSpace(), kWindowSize.height, ContextGetHeight() - 68);
 
@@ -1226,7 +1228,7 @@ namespace OpenRCT2::Ui::Windows
             newMaxWidth += scrollbarSize;
             newMaxHeight += scrollbarSize;
 
-            WindowSetResize(*this, kWindowSize, { newMaxWidth, newMaxHeight });
+            WindowSetResize(*this, { _minWindowWidth, kWindowSize.height }, { newMaxWidth, newMaxHeight });
         }
 
         void ResizeMiniMap()
@@ -1246,13 +1248,13 @@ namespace OpenRCT2::Ui::Windows
             }
 
             textOffset += _firstColumnWidth + 4;
-            minWidth = kWindowSize.width;
+            _minWindowWidth = kWindowSize.width;
             for (uint32_t i = 4; i < std::size(MapLabels); i++)
             {
                 const auto* labelStr = LanguageGetString(MapLabels[i]);
-                minWidth = std::max(static_cast<int16_t>(textOffset + getStringWidth(labelStr, FontStyle::medium)), minWidth);
+                _minWindowWidth = std::max(textOffset + getStringWidth(labelStr, FontStyle::medium), _minWindowWidth);
             }
-            width = std::max(minWidth, width);
+            ResetMaxWindowDimensions();
             _recalculateScrollbars = true;
         }
     };
