@@ -24,15 +24,13 @@
 
 namespace OpenRCT2::Scripting::JS
 {
+    class ScopedValue;
     class Exception
     {
     public:
         Exception() noexcept = default;
 
-        JSValue extract(JSContext* ctx) const noexcept
-        {
-            return JS_GetException(ctx);
-        }
+        ScopedValue extract(JSContext* ctx) const;
 
         JSValue propagate(JSContext* /*ctx*/) const noexcept
         {

@@ -1366,56 +1366,69 @@ GameActions::Result ScriptEngine::QueryOrExecuteCustomGameAction(const GameActio
         // Keep a strong reference to make sure the plugin can't unload before we're done with the context.
         auto owner = customActionInfo.Owner;
         JSContext* ctx = owner ? owner->GetContext() : _replContext;
-
-        // Deserialise the JSON args
-        const std::string& argsz = customAction.GetJson();
-
-        auto jsArgs = JS_ParseJSON(ctx, argsz.c_str(), argsz.size(), customActionInfo.Name.c_str());
-        if (JS_IsException(jsArgs))
+        try
         {
-            JS::ScopedValue exceptionVal(ctx, JS_GetException(ctx));
+            // Deserialise the JSON args
+            const std::string& argsz = customAction.GetJson();
+
+            auto jsArgs = JS_ParseJSON(ctx, argsz.c_str(), argsz.size(), customActionInfo.Name.c_str());
+            if (JS_IsException(jsArgs))
+            {
+                JS::ScopedValue exceptionVal(ctx, JS_GetException(ctx));
+
+                auto res = GameActions::Result();
+                res.error = GameActions::Status::invalidParameters;
+                res.errorTitle = "Invalid JSON";
+                res.errorMessage = Stringify(ctx, exceptionVal.get());
+                return res;
+            }
+
+            std::vector<JSValue> pluginCallArgs;
+            if (owner && owner->GetTargetAPIVersion() <= kApiVersionCustomActionArgs)
+            {
+                pluginCallArgs = { jsArgs };
+            }
+            else
+            {
+                using namespace JS;
+
+                ScopedValue obj = NewObject(ctx);
+                SetPropertyStr(ctx, obj.get(), "action", NewString(ctx, actionz));
+                SetPropertyStr(ctx, obj.get(), "args", ScopedValue(ctx, jsArgs));
+                SetPropertyStr(ctx, obj.get(), "player", NewInt32(ctx, customAction.GetPlayer()));
+                SetPropertyStr(ctx, obj.get(), "type", NewInt32(ctx, EnumValue(customAction.GetType())));
+
+                auto flags = customAction.GetActionFlags();
+                SetPropertyStr(ctx, obj.get(), "isClientOnly", NewBool(ctx, (flags & GameActions::Flags::ClientOnly) != 0));
+                pluginCallArgs = { obj.release() };
+            }
+
+            // Ready to call plugin handler
+            JS::ScopedValue jsResult(ctx);
+            if (!isExecute)
+            {
+                jsResult.reset(ExecutePluginCall(
+                    owner, customActionInfo.Query.callback, JS_UNDEFINED, pluginCallArgs, false, false, true));
+            }
+            else
+            {
+                jsResult.reset(ExecutePluginCall(
+                    owner, customActionInfo.Execute.callback, JS_UNDEFINED, pluginCallArgs, true, false, true));
+            }
+
+            return JSToGameActionResult(ctx, jsResult.get());
+        }
+        catch (const JS::Exception& e)
+        {
+            auto message = Stringify(ctx, e.extract(ctx).get());
+            _console.WriteLineError(message);
 
             auto res = GameActions::Result();
-            res.error = GameActions::Status::invalidParameters;
-            res.errorTitle = "Invalid JSON";
-            res.errorMessage = Stringify(ctx, exceptionVal.get());
+            res.error = GameActions::Status::unknown;
+            res.errorTitle = "Unknown";
+            res.errorMessage = std::move(message);
             return res;
         }
-
-        std::vector<JSValue> pluginCallArgs;
-        if (owner && owner->GetTargetAPIVersion() <= kApiVersionCustomActionArgs)
-        {
-            pluginCallArgs = { jsArgs };
-        }
-        else
-        {
-            using namespace JS;
-
-            ScopedValue obj = NewObject(ctx);
-            SetPropertyStr(ctx, obj.get(), "action", NewString(ctx, actionz));
-            SetPropertyStr(ctx, obj.get(), "args", ScopedValue(ctx, jsArgs));
-            SetPropertyStr(ctx, obj.get(), "player", NewInt32(ctx, customAction.GetPlayer()));
-            SetPropertyStr(ctx, obj.get(), "type", NewInt32(ctx, EnumValue(customAction.GetType())));
-
-            auto flags = customAction.GetActionFlags();
-            SetPropertyStr(ctx, obj.get(), "isClientOnly", NewBool(ctx, (flags & GameActions::Flags::ClientOnly) != 0));
-            pluginCallArgs = { obj.release() };
-        }
-
-        // Ready to call plugin handler
-        JS::ScopedValue jsResult(ctx);
-        if (!isExecute)
-        {
-            jsResult.reset(
-                ExecutePluginCall(owner, customActionInfo.Query.callback, JS_UNDEFINED, pluginCallArgs, false, false, true));
-        }
-        else
-        {
-            jsResult.reset(
-                ExecutePluginCall(owner, customActionInfo.Execute.callback, JS_UNDEFINED, pluginCallArgs, true, false, true));
-        }
-
-        return JSToGameActionResult(ctx, jsResult.get());
     }
 
     auto res = GameActions::Result();
@@ -1845,8 +1858,7 @@ void ScriptEngine::RunGameActionHooks(const GameActions::GameAction& action, Gam
         }
         catch (const Exception& e)
         {
-            ScopedValue error(ctx, e.extract(ctx));
-            _console.WriteLineError(Stringify(ctx, error.get()));
+            _console.WriteLineError(Stringify(ctx, e.extract(ctx).get()));
         }
     }
 }

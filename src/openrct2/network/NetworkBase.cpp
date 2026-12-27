@@ -1935,8 +1935,7 @@ namespace OpenRCT2::Network
             }
             catch (const Exception& e)
             {
-                ScopedValue error(ctx, e.extract(ctx));
-                GetContext()->WriteErrorLine(Scripting::Stringify(ctx, error.get()));
+                GetContext()->WriteErrorLine(Scripting::Stringify(ctx, e.extract(ctx).get()));
             }
         }
     #endif
@@ -1964,8 +1963,7 @@ namespace OpenRCT2::Network
             }
             catch (const Exception& e)
             {
-                ScopedValue error(ctx, e.extract(ctx));
-                GetContext()->WriteErrorLine(Scripting::Stringify(ctx, error.get()));
+                GetContext()->WriteErrorLine(Scripting::Stringify(ctx, e.extract(ctx).get()));
             }
         }
     #endif
@@ -1992,8 +1990,7 @@ namespace OpenRCT2::Network
             }
             catch (const Exception& e)
             {
-                ScopedValue error(ctx, e.extract(ctx));
-                GetContext()->WriteErrorLine(Scripting::Stringify(ctx, error.get()));
+                GetContext()->WriteErrorLine(Scripting::Stringify(ctx, e.extract(ctx).get()));
             }
         }
     #endif
@@ -2996,8 +2993,7 @@ namespace OpenRCT2::Network
             }
             catch (const Exception& e)
             {
-                ScopedValue error(ctx, e.extract(ctx));
-                GetContext()->WriteErrorLine(Scripting::Stringify(ctx, error.get()));
+                GetContext()->WriteErrorLine(Scripting::Stringify(ctx, e.extract(ctx).get()));
                 return false;
             }
         }

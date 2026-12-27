@@ -185,6 +185,11 @@ namespace OpenRCT2::Scripting::JS
         JSValue _value = JS_UNDEFINED;
     };
 
+    inline ScopedValue Exception::extract(JSContext* ctx) const
+    {
+        return ScopedValue(ctx, JS_GetException(ctx));
+    }
+
     inline ScopedValue GetPropertyStr(JSContext* ctx, JSValueConst this_obj, std::string_view prop)
     {
         JSAtom atom = JS_NewAtomLen(ctx, prop.data(), prop.length());
