@@ -10588,6 +10588,26 @@ namespace OpenRCT2::HybridRC
         TrackRightZeroGRollUp(session, ride, 2 - trackSequence, (direction + 2) & 3, height, trackElement, supportType);
     }
 
+    static void TrackUpsideDownStraight(
+        PaintSession& session, const Ride& ride, uint8_t trackSequence, uint8_t direction, int32_t height,
+        const TrackElement& trackElement, SupportType supportType)
+    {
+        // The first image of each pair is the part of the frame behind the train, the second one is drawn over it.
+        const ImageIndex imageIndex = SPR_TRACKS_HYBRID_TRACK_UPSIDE_DOWN_STRAIGHT + (direction & 1) * 2;
+        PaintAddImageAsParentRotated(
+            session, direction, GetTrackColour(session).WithIndex(imageIndex), { 0, 0, height },
+            { { 0, 6, height }, { 32, 20, 3 } });
+        PaintAddImageAsParentRotated(
+            session, direction, GetTrackColour(session).WithIndex(imageIndex + 1), { 0, 0, height },
+            { { 0, 6, height + 48 }, { 32, 20, 0 } });
+        // The track is at the top of the tile and the train hangs below it, so a tall tunnel is needed.
+        PaintUtilPushTunnelRotated(session, direction, height, kTunnelGroup, TunnelSubType::tall);
+        WoodenASupportsPaintSetupRotated(
+            session, supportType.wooden, WoodenSupportSubType::neSw, direction, height, session.SupportColours);
+        PaintUtilSetSegmentSupportHeight(session, kSegmentsAll, 0xFFFF, 0);
+        PaintUtilSetGeneralSupportHeight(session, height + 40);
+    }
+
     static void TrackLeftLargeZeroGRollUp(
         PaintSession& session, const Ride& ride, uint8_t trackSequence, uint8_t direction, int32_t height,
         const TrackElement& trackElement, SupportType supportType)
@@ -14948,6 +14968,8 @@ namespace OpenRCT2::HybridRC
                 return TrackLeftLargeZeroGRollDown;
             case TrackElemType::rightLargeZeroGRollDown:
                 return TrackRightLargeZeroGRollDown;
+            case TrackElemType::upsideDownStraight:
+                return TrackUpsideDownStraight;
             case TrackElemType::up90ToInvertedFlatQuarterLoop:
                 return Track90DegToInvertedFlatQuarterLoopUp;
             case TrackElemType::invertedFlatToDown90QuarterLoop:

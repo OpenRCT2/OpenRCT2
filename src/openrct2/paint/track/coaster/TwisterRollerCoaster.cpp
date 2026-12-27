@@ -18084,6 +18084,23 @@ static void TwisterRCTrackRightZeroGRollDown(
     TwisterRCTrackRightZeroGRollUp(session, ride, 2 - trackSequence, (direction + 2) & 3, height, trackElement, supportType);
 }
 
+static void TwisterRCTrackUpsideDownStraight(
+    PaintSession& session, const Ride& ride, uint8_t trackSequence, uint8_t direction, int32_t height,
+    const TrackElement& trackElement, SupportType supportType)
+{
+    PaintAddImageAsParentRotated(
+        session, direction, session.TrackColours.WithIndex(SPR_TRACKS_BM_TRACK_UPSIDE_DOWN_STRAIGHT + (direction & 1)),
+        { 0, 0, height }, { { 0, 6, height + 32 }, { 32, 20, 1 } });
+    // The track is at the top of the tile and the train hangs below it, so a tall tunnel is needed.
+    PaintUtilPushTunnelRotated(session, direction, height, kTunnelGroup, TunnelSubType::tall);
+    PaintUtilSetSegmentSupportHeight(session, PaintUtilRotateSegments(BlockedSegments::kStraightFlat, direction), 0xFFFF, 0);
+    if (TrackPaintUtilShouldPaintSupports(session.MapPosition))
+    {
+        MetalASupportsPaintSetup(session, supportType.metal, MetalSupportPlace::centre, 0, height + 42, session.SupportColours);
+    }
+    PaintUtilSetGeneralSupportHeight(session, height + 40);
+}
+
 static void TwisterRCTrackLeftLargeZeroGRollUp(
     PaintSession& session, const Ride& ride, uint8_t trackSequence, uint8_t direction, int32_t height,
     const TrackElement& trackElement, SupportType supportType)
@@ -20229,6 +20246,8 @@ TrackPaintFunction GetTrackPaintFunctionTwisterRC(TrackElemType trackType)
             return TwisterRCTrackLeftLargeZeroGRollDown;
         case TrackElemType::rightLargeZeroGRollDown:
             return TwisterRCTrackRightLargeZeroGRollDown;
+        case TrackElemType::upsideDownStraight:
+            return TwisterRCTrackUpsideDownStraight;
 
         // Diagonal flat to steep
         case TrackElemType::diagFlatToUp60LongBase:

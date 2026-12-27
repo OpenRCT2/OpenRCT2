@@ -7279,6 +7279,7 @@ namespace OpenRCT2::TrackMetadata
         kTEDLeftEighthDiveLoopDownToDiag,
         kTEDRightEighthDiveLoopDownToDiag,
         kTEDDiagDown25Brakes,
+        kTEDUpsideDownStraight,
     });
     static_assert(kTrackElementDescriptors.size() == EnumValue(TrackElemType::count));
 

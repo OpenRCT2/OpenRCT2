@@ -18372,6 +18372,23 @@ static void CorkscrewRCTrackRightZeroGRollDown(
     CorkscrewRCTrackRightZeroGRollUp(session, ride, 2 - trackSequence, (direction + 2) & 3, height, trackElement, supportType);
 }
 
+static void CorkscrewRCTrackUpsideDownStraight(
+    PaintSession& session, const Ride& ride, uint8_t trackSequence, uint8_t direction, int32_t height,
+    const TrackElement& trackElement, SupportType supportType)
+{
+    PaintAddImageAsParentRotated(
+        session, direction, session.TrackColours.WithIndex(SPR_TRACKS_CORKSCREW_TRACK_UPSIDE_DOWN_STRAIGHT + (direction & 1)),
+        { 0, 0, height }, { { 0, 6, height + 28 }, { 32, 20, 1 } });
+    // The track is at the top of the tile and the train hangs below it, so a tall tunnel is needed.
+    PaintUtilPushTunnelRotated(session, direction, height, kTunnelGroup, TunnelSubType::tall);
+    PaintUtilSetSegmentSupportHeight(session, PaintUtilRotateSegments(BlockedSegments::kStraightFlat, direction), 0xFFFF, 0);
+    if (TrackPaintUtilShouldPaintSupports(session.MapPosition))
+    {
+        MetalASupportsPaintSetup(session, supportType.metal, MetalSupportPlace::centre, 0, height + 36, session.SupportColours);
+    }
+    PaintUtilSetGeneralSupportHeight(session, height + 40);
+}
+
 static void CorkscrewRCTrackLeftLargeZeroGRollUp(
     PaintSession& session, const Ride& ride, uint8_t trackSequence, uint8_t direction, int32_t height,
     const TrackElement& trackElement, SupportType supportType)
@@ -20622,6 +20639,8 @@ TrackPaintFunction GetTrackPaintFunctionCorkscrewRC(TrackElemType trackType)
             return CorkscrewRCTrackLeftLargeZeroGRollDown;
         case TrackElemType::rightLargeZeroGRollDown:
             return CorkscrewRCTrackRightLargeZeroGRollDown;
+        case TrackElemType::upsideDownStraight:
+            return CorkscrewRCTrackUpsideDownStraight;
 
         // Dive loops
         case TrackElemType::leftEighthDiveLoopUpToOrthogonal:
