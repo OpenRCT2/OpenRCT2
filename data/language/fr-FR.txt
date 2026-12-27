@@ -3873,3 +3873,16 @@ STR_7096    :Groupe par défaut des nouveaux joueurs :
 STR_7097    :Ouvrir la fenêtre de recherche pour rechercher plus d’attractions et de décors et définir les priorités et le financement
 STR_7098    :Définir les priorités de recherche & développement
 STR_7099    :Définir le financement pour la recherche & développement
+STR_7100    :Impossible d’enregistrer ce fichier…
+STR_7101    :Réglages du thème
+STR_7102    :Fenêtres génériques
+STR_7103    :Fenêtres de chargement/enregistrement
+STR_7104    :Fenêtres du parc
+STR_7105    :Fenêtres d’outils
+STR_7106    :Fenêtres d’attractions
+STR_7107    :Fenêtres des visiteurs/employés
+STR_7108    :Fenêtres d’options
+STR_7109    :Fenêtres de triche/débogage
+STR_7110    :Fenêtres multijoueur
+STR_7111    :Fenêtres d’éditeur
+STR_7112    :Fenêtres d’invite
