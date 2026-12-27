@@ -524,7 +524,7 @@ namespace OpenRCT2::Scripting
         auto vehicle = GetVehicle(thisVal);
         if (vehicle != nullptr)
         {
-            return JSFromStdString(ctx, VehicleStatusMap[vehicle->status]);
+            return JS::NewString(ctx, VehicleStatusMap[vehicle->status]).release();
         }
         return JS_UNDEFINED;
     }

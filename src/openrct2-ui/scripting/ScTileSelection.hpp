@@ -107,7 +107,7 @@ namespace OpenRCT2::Scripting
                 {
                     tiles.reserve(static_cast<size_t>(length));
                 }
-                JSIterateArray(ctx, value, [&tiles](JSContext* ctx2, JSValue v) {
+                JS::IterateArray(ctx, value, [&tiles](JSContext* ctx2, JSValueConst v) {
                     auto coords = GetCoordsXY(ctx2, v);
                     if (coords.has_value())
                     {
@@ -137,8 +137,8 @@ namespace OpenRCT2::Scripting
         {
             if (JS_IsObject(jsCoords))
             {
-                auto x = JSToOptionalInt(ctx, jsCoords, "x");
-                auto y = JSToOptionalInt(ctx, jsCoords, "y");
+                auto x = JS::ToOptionalInt(ctx, jsCoords, "x");
+                auto y = JS::ToOptionalInt(ctx, jsCoords, "y");
                 if (x.has_value() && y.has_value())
                 {
                     return CoordsXY(x.value(), y.value());

@@ -319,9 +319,9 @@ namespace OpenRCT2::Scripting
         {
             if (JS_IsObject(position))
             {
-                auto x = JSToOptionalInt(ctx, position, "x");
-                auto y = JSToOptionalInt(ctx, position, "y");
-                auto z = JSToOptionalInt(ctx, position, "z");
+                auto x = JS::ToOptionalInt(ctx, position, "x");
+                auto y = JS::ToOptionalInt(ctx, position, "y");
+                auto z = JS::ToOptionalInt(ctx, position, "z");
                 if (x.has_value() && y.has_value())
                 {
                     if (z.has_value())

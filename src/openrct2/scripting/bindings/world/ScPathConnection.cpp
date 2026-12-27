@@ -68,7 +68,7 @@ namespace OpenRCT2::Scripting
         auto* data = getData(thisVal);
         if (data == nullptr)
             return JS_NULL;
-        return ToJSValue(ctx, data->position.toCoordsXYZ());
+        return JS::ToJSValue(ctx, data->position.toCoordsXYZ()).release();
     }
 
     JSValue ScPathConnection::getDirection(JSContext* ctx, JSValue thisVal)

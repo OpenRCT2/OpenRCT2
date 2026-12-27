@@ -68,7 +68,7 @@ ScTrackIterator::TrackIteratorData* ScTrackIterator::GetTrackIteratorData(JSValu
 JSValue ScTrackIterator::position_get(JSContext* ctx, JSValue thisVal)
 {
     auto* data = GetTrackIteratorData(thisVal);
-    return ToJSValue(ctx, data->_position);
+    return JS::ToJSValue(ctx, data->_position).release();
 }
 
 JSValue ScTrackIterator::segment_get(JSContext* ctx, JSValue thisVal)
@@ -97,7 +97,7 @@ JSValue ScTrackIterator::previousPosition_get(JSContext* ctx, JSValue thisVal)
     TrackBeginEnd tbe{};
     trackBlockGetPrevious(posEl, &tbe);
     CoordsXYZD result(tbe.end_x, tbe.end_y, tbe.begin_z, tbe.begin_direction);
-    return ToJSValue(ctx, result);
+    return JS::ToJSValue(ctx, result).release();
 }
 
 JSValue ScTrackIterator::nextPosition_get(JSContext* ctx, JSValue thisVal)
@@ -118,7 +118,7 @@ JSValue ScTrackIterator::nextPosition_get(JSContext* ctx, JSValue thisVal)
     int32_t direction{};
     trackBlockGetNext(&posEl, &next, &z, &direction);
     CoordsXYZD result(next.x, next.y, z, direction);
-    return ToJSValue(ctx, result);
+    return JS::ToJSValue(ctx, result).release();
 }
 
 JSValue ScTrackIterator::previous(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)

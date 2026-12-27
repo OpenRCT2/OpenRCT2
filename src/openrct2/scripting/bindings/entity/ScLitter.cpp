@@ -63,7 +63,7 @@ namespace OpenRCT2::Scripting
             auto it = LitterTypeMap.find(litter->subType);
             if (it != LitterTypeMap.end())
             {
-                return JSFromStdString(ctx, it->first);
+                return JS::NewString(ctx, it->first).release();
             }
         }
         return JS_UNDEFINED;

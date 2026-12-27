@@ -25,9 +25,9 @@ namespace OpenRCT2::Scripting
     class EventList
     {
     private:
-        std::vector<std::vector<JSCallback>> _listeners;
+        std::vector<std::vector<JS::Callback>> _listeners;
 
-        std::vector<JSCallback>& GetListenerList(uint32_t id)
+        std::vector<JS::Callback>& GetListenerList(uint32_t id)
         {
             if (_listeners.size() <= id)
             {
@@ -57,16 +57,16 @@ namespace OpenRCT2::Scripting
             }
         }
 
-        void AddListener(uint32_t id, const JSCallback& listener)
+        void AddListener(uint32_t id, const JS::Callback& listener)
         {
             auto& listeners = GetListenerList(id);
             listeners.push_back(listener);
         }
 
-        void RemoveListener(uint32_t id, const JSCallback& value)
+        void RemoveListener(uint32_t id, const JS::Callback& value)
         {
             auto& listeners = GetListenerList(id);
-            std::erase_if(listeners, [&value](const JSCallback& x) {
+            std::erase_if(listeners, [&value](const JS::Callback& x) {
                 // Note: this might be hacky because I am not sure if/when quickjs will keep these function ptrs stable.
                 return JS_VALUE_GET_PTR(value.callback) == JS_VALUE_GET_PTR(x.callback);
             });
@@ -159,7 +159,7 @@ namespace OpenRCT2::Scripting
         void RaiseOnData(std::string_view data)
         {
             JSContext* ctx = GetContext()->GetScriptEngine().GetContext();
-            _eventList.Raise(EVENT_DATA, _plugin, { JSFromStdString(ctx, data) }, false);
+            _eventList.Raise(EVENT_DATA, _plugin, { JS::NewString(ctx, data).release() }, false);
         }
 
         static uint32_t GetEventType(std::string_view name)
@@ -200,8 +200,8 @@ namespace OpenRCT2::Scripting
                         {
                             err = "";
                         }
-                        auto jsErr = JSFromStdString(ctx, std::string_view(err));
-                        _eventList.Raise(EVENT_ERROR, _plugin, { jsErr }, true);
+                        auto jsErr = JS::NewString(ctx, err);
+                        _eventList.Raise(EVENT_ERROR, _plugin, { jsErr.release() }, true);
                     }
                 }
                 else if (status == Network::SocketStatus::connected)
@@ -310,7 +310,7 @@ namespace OpenRCT2::Scripting
                     data->_socket->ConnectAsync(host, port);
                     if (JS_IsFunction(ctx, argv[2]))
                     {
-                        data->_eventList.AddListener(SocketData::EVENT_CONNECT_ONCE, JSCallback(ctx, argv[2]));
+                        data->_eventList.AddListener(SocketData::EVENT_CONNECT_ONCE, JS::Callback(ctx, argv[2]));
                     }
                     data->_connecting = true;
                 }
@@ -570,7 +570,7 @@ namespace OpenRCT2::Scripting
 
                 if (JS_IsString(argv[1]))
                 {
-                    std::string host = JSToStdString(ctx, argv[1]);
+                    std::string host = JS::ToStdString(ctx, argv[1]);
                     if (IsLocalhostAddress(host) || IsOnWhiteList(host))
                     {
                         data->_socket->Listen(host, port);

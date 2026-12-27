@@ -80,7 +80,7 @@ namespace OpenRCT2::Scripting
     {
         auto entity = GetEntity(thisVal);
         auto type = EntityTypeToString(entity);
-        return JSFromStdString(ctx, type);
+        return JS::NewString(ctx, type).release();
     }
 
     // x getter and setter

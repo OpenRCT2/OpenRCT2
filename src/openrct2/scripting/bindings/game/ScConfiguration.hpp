@@ -37,25 +37,25 @@ namespace OpenRCT2::Scripting
             std::string _pluginName;
         };
 
-        static JSValue GetParkStorageForPlugin(JSContext* ctx, const std::string& pluginName)
+        static JS::ScopedValue GetParkStorageForPlugin(JSContext* ctx, const std::string& pluginName)
         {
             auto& scriptEngine = GetContext()->GetScriptEngine();
-            JSValue parkStore = scriptEngine.GetParkStorage();
-            JSValue pluginStore = JS_GetPropertyStr(ctx, parkStore, pluginName.c_str());
+            JSValueConst parkStore = scriptEngine.GetParkStorage();
+            JS::ScopedValue pluginStore = JS::GetPropertyStr(ctx, parkStore, pluginName);
 
             // Create if it doesn't exist
-            if (!JS_IsObject(pluginStore))
+            if (!JS_IsObject(pluginStore.get()))
             {
-                JS_FreeValue(ctx, pluginStore);
-                pluginStore = JS_NewObject(ctx);
-                JS_SetPropertyStr(ctx, parkStore, pluginName.c_str(), JS_DupValue(ctx, pluginStore));
+                pluginStore = JS::NewObject(ctx);
+                JS::SetPropertyStr(ctx, parkStore, pluginName, pluginStore.duplicate());
             }
 
             return pluginStore;
         }
 
-        static JSValue GetStoreForConfigType(JSContext* ctx, const ConfigurationData* data)
+        static JS::ScopedValue GetStoreForConfigType(JSContext* ctx, const ConfigurationData* data)
         {
+            using namespace JS;
             switch (data->_kind)
             {
                 case ScConfigurationKind::park:
@@ -65,12 +65,12 @@ namespace OpenRCT2::Scripting
                 case ScConfigurationKind::shared:
                 {
                     auto& scriptEngine = GetContext()->GetScriptEngine();
-                    return JS_DupValue(ctx, scriptEngine.GetSharedStorage());
+                    return ScopedValue(ctx, JS_DupValue(ctx, scriptEngine.GetSharedStorage()));
                 }
                 case ScConfigurationKind::user:
                 default:
                     Guard::Fail("Invalid ScConfigurationKind");
-                    return JS_UNDEFINED;
+                    return ScopedValue(ctx);
             }
         }
 
@@ -92,8 +92,9 @@ namespace OpenRCT2::Scripting
                                                  : std::make_pair(input.substr(0, pos), input.substr(pos + 1));
         }
 
-        static JSValue GetNamespaceObject(JSContext* ctx, const ConfigurationData* data, std::string_view ns)
+        static JS::ScopedValue GetNamespaceObject(JSContext* ctx, const ConfigurationData* data, std::string_view ns)
         {
+            using namespace JS;
             auto store = GetStoreForConfigType(ctx, data);
             if (!ns.empty())
             {
@@ -102,18 +103,18 @@ namespace OpenRCT2::Scripting
                 do
                 {
                     auto [next, remainder] = GetNextNamespace(k);
-                    auto oldStore = store;
-                    store = JS_GetPropertyStr(ctx, store, std::string(next).c_str());
-                    JS_FreeValue(ctx, oldStore);
+                    auto oldStore = std::move(store);
+                    store = GetPropertyStr(ctx, oldStore.get(), next);
                     k = remainder;
-                    end = JS_IsUndefined(store) || remainder.empty();
+                    end = JS_IsUndefined(store.get()) || remainder.empty();
                 } while (!end);
             }
             return store;
         }
 
-        static JSValue GetOrCreateNamespaceObject(JSContext* ctx, const ConfigurationData* data, std::string_view ns)
+        static JS::ScopedValue GetOrCreateNamespaceObject(JSContext* ctx, const ConfigurationData* data, std::string_view ns)
         {
+            using namespace JS;
             auto store = GetStoreForConfigType(ctx, data);
             if (!ns.empty())
             {
@@ -122,21 +123,18 @@ namespace OpenRCT2::Scripting
                 do
                 {
                     auto [next, remainder] = GetNextNamespace(k);
-                    std::string nextStr(next);
                     k = remainder;
 
-                    auto subStore = JS_GetPropertyStr(ctx, store, nextStr.c_str());
-                    auto oldStore = store;
-                    if (JS_IsUndefined(subStore))
+                    auto subStore = GetPropertyStr(ctx, store.get(), next);
+                    auto oldStore = std::move(store);
+                    if (JS_IsUndefined(subStore.get()))
                     {
-                        store = JS_NewObject(ctx);
-                        JS_SetPropertyStr(ctx, oldStore, nextStr.c_str(), JS_DupValue(ctx, store));
-                        JS_FreeValue(ctx, oldStore);
+                        store = NewObject(ctx);
+                        SetPropertyStr(ctx, oldStore.get(), next, store.duplicate());
                     }
                     else
                     {
-                        store = subStore;
-                        JS_FreeValue(ctx, oldStore);
+                        store = std::move(subStore);
                     }
                     end = remainder.empty();
                 } while (!end);
@@ -179,10 +177,12 @@ namespace OpenRCT2::Scripting
             JSValue jsNamespace = argv[0];
             ConfigurationData* data = gScConfiguration.GetOpaque<ConfigurationData*>(thisVal);
 
-            std::string ns = "";
+            using namespace JS;
+
+            std::string ns;
             if (JS_IsString(jsNamespace))
             {
-                ns = JSToStdString(ctx, jsNamespace);
+                ns = JS::ToStdString(ctx, jsNamespace);
             }
             else if (!JS_IsUndefined(jsNamespace))
             {
@@ -193,25 +193,24 @@ namespace OpenRCT2::Scripting
             {
                 if (data->_kind == ScConfigurationKind::user)
                 {
-                    JSValue obj = JS_NewObject(ctx);
+                    ScopedValue obj = NewObject(ctx);
                     if (ns == "general")
                     {
                         auto& localisationService = GetContext()->GetLocalisationService();
                         auto locale = localisationService.GetCurrentLanguageLocale();
-                        JS_SetPropertyStr(ctx, obj, "general.language", JSFromStdString(ctx, locale));
-                        JS_SetPropertyStr(ctx, obj, "general.showFps", JS_NewBool(ctx, Config::Get().general.showFPS));
+                        SetPropertyStr(ctx, obj.get(), "general.language", NewString(ctx, locale));
+                        SetPropertyStr(ctx, obj.get(), "general.showFps", NewBool(ctx, Config::Get().general.showFPS));
                     }
-                    return obj;
+                    return obj.release();
                 }
                 else
                 {
                     auto obj = GetNamespaceObject(ctx, data, ns);
-                    if (!JS_IsObject(obj))
+                    if (!JS_IsObject(obj.get()))
                     {
-                        JS_FreeValue(ctx, obj);
                         return JS_NewObject(ctx);
                     }
-                    return obj;
+                    return obj.release();
                 }
             }
             else
@@ -223,7 +222,7 @@ namespace OpenRCT2::Scripting
         static JSValue get(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
         {
             JS_UNPACK_STR(key, ctx, argv[0]);
-            JSValue defaultValue = argv[1];
+            JSValueConst defaultValue = argv[1];
             ConfigurationData* data = gScConfiguration.GetOpaque<ConfigurationData*>(thisVal);
 
             if (data->_kind == ScConfigurationKind::user)
@@ -232,7 +231,7 @@ namespace OpenRCT2::Scripting
                 {
                     auto& localisationService = GetContext()->GetLocalisationService();
                     auto locale = localisationService.GetCurrentLanguageLocale();
-                    return JSFromStdString(ctx, locale);
+                    return JS::NewString(ctx, locale).release();
                 }
                 if (key == "general.showFps")
                 {
@@ -253,18 +252,13 @@ namespace OpenRCT2::Scripting
                 else
                 {
                     auto obj = GetNamespaceObject(ctx, data, ns);
-                    if (JS_IsObject(obj))
+                    if (JS_IsObject(obj.get()))
                     {
-                        auto val = JS_GetPropertyStr(ctx, obj, std::string(n).c_str());
-                        JS_FreeValue(ctx, obj);
-                        if (!JS_IsUndefined(val))
+                        auto val = JS::GetPropertyStr(ctx, obj.get(), n);
+                        if (!JS_IsUndefined(val.get()))
                         {
-                            return val;
+                            return val.release();
                         }
-                    }
-                    else
-                    {
-                        JS_FreeValue(ctx, obj);
                     }
                 }
             }
@@ -274,7 +268,7 @@ namespace OpenRCT2::Scripting
         static JSValue set(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
         {
             JS_UNPACK_STR(key, ctx, argv[0]);
-            JSValue value = argv[1];
+            JSValueConst value = argv[1];
             ConfigurationData* data = gScConfiguration.GetOpaque<ConfigurationData*>(thisVal);
 
             if (data->_kind == ScConfigurationKind::user)
@@ -310,8 +304,7 @@ namespace OpenRCT2::Scripting
                 else
                 {
                     auto obj = GetOrCreateNamespaceObject(ctx, data, ns);
-                    JS_SetPropertyStr(ctx, obj, std::string(n).c_str(), JS_DupValue(ctx, value));
-                    JS_FreeValue(ctx, obj);
+                    JS::SetPropertyStr(ctx, obj.get(), n, JS::ScopedValue(ctx, JS_DupValue(ctx, value)));
 
                     auto& scriptEngine = GetContext()->GetScriptEngine();
                     scriptEngine.SaveSharedStorage();

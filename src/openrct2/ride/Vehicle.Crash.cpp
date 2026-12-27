@@ -46,15 +46,23 @@ static void InvokeVehicleCrashHook(const EntityId vehicleId, const std::string_v
     auto& hookEngine = GetContext()->GetScriptEngine().GetHookEngine();
     if (hookEngine.HasSubscriptions(Scripting::HookType::vehicleCrash))
     {
+        using namespace Scripting::JS;
         JSContext* ctx = GetContext()->GetScriptEngine().GetContext();
+        try
+        {
+            // Create event args object
+            ScopedValue obj = NewObject(ctx);
+            SetPropertyStr(ctx, obj.get(), "id", NewInt64(ctx, vehicleId.ToUnderlying()));
+            SetPropertyStr(ctx, obj.get(), "crashIntoType", NewString(ctx, crashId));
 
-        // Create event args object
-        JSValue obj = JS_NewObject(ctx);
-        JS_SetPropertyStr(ctx, obj, "id", JS_NewInt64(ctx, vehicleId.ToUnderlying()));
-        JS_SetPropertyStr(ctx, obj, "crashIntoType", Scripting::JSFromStdString(ctx, crashId));
-
-        // Call the subscriptions
-        hookEngine.Call(Scripting::HookType::vehicleCrash, obj, true);
+            // Call the subscriptions
+            hookEngine.Call(Scripting::HookType::vehicleCrash, obj.get(), true, true);
+        }
+        catch (const Exception& e)
+        {
+            ScopedValue error(ctx, e.extract(ctx));
+            GetContext()->WriteErrorLine(Scripting::Stringify(ctx, error.get()));
+        }
     }
 }
 #endif

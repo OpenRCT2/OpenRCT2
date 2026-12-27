@@ -49,12 +49,12 @@ namespace OpenRCT2::Scripting
     inline News::Item NewsItemFromJS(JSContext* ctx, JSValue value)
     {
         News::Item result{};
-        result.type = GetParkMessageType(JSToStdString(ctx, value, "type"));
-        result.assoc = JSToOptionalUint(ctx, value, "subject").value_or(0);
-        result.ticks = JSToUint(ctx, value, "tickCount");
-        result.monthYear = JSToUint(ctx, value, "month");
-        result.day = JSToUint(ctx, value, "day");
-        result.text = JSToStdString(ctx, value, "text");
+        result.type = GetParkMessageType(JS::ToStdString(ctx, value, "type"));
+        result.assoc = JS::ToOptionalUint(ctx, value, "subject").value_or(0);
+        result.ticks = JS::ToUint(ctx, value, "tickCount");
+        result.monthYear = JS::ToUint(ctx, value, "month");
+        result.day = JS::ToUint(ctx, value, "day");
+        result.text = JS::ToStdString(ctx, value, "text");
         return result;
     }
 

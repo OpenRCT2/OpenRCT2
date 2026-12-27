@@ -32,26 +32,31 @@ namespace OpenRCT2::GameActions
         auto& hookEngine = GetContext()->GetScriptEngine().GetHookEngine();
         if (hookEngine.HasSubscriptions(Scripting::HookType::actionLocation))
         {
+            using namespace Scripting::JS;
             auto ctx = GetContext()->GetScriptEngine().GetContext();
+            try
+            {
+                // Create event args object
+                ScopedValue obj = NewObject(ctx);
+                SetPropertyStr(ctx, obj.get(), "x", NewInt32(ctx, coords.x));
+                SetPropertyStr(ctx, obj.get(), "y", NewInt32(ctx, coords.y));
+                SetPropertyStr(ctx, obj.get(), "player", NewInt32(ctx, _playerId));
+                SetPropertyStr(ctx, obj.get(), "type", NewInt32(ctx, EnumValue(_type)));
 
-            // Create event args object
-            JSValue obj = JS_NewObject(ctx);
-            JS_SetPropertyStr(ctx, obj, "x", JS_NewInt32(ctx, coords.x));
-            JS_SetPropertyStr(ctx, obj, "y", JS_NewInt32(ctx, coords.y));
-            JS_SetPropertyStr(ctx, obj, "player", JS_NewInt32(ctx, _playerId));
-            JS_SetPropertyStr(ctx, obj, "type", JS_NewInt32(ctx, EnumValue(_type)));
+                auto flags = GetActionFlags();
+                SetPropertyStr(ctx, obj.get(), "isClientOnly", NewBool(ctx, (flags & Flags::ClientOnly) != 0));
+                SetPropertyStr(ctx, obj.get(), "result", NewBool(ctx, true));
 
-            auto flags = GetActionFlags();
-            JS_SetPropertyStr(ctx, obj, "isClientOnly", JS_NewBool(ctx, (flags & Flags::ClientOnly) != 0));
-            JS_SetPropertyStr(ctx, obj, "result", JS_NewBool(ctx, true));
+                // Call the subscriptions
+                hookEngine.Call(Scripting::HookType::actionLocation, obj.get(), true, true);
 
-            // Call the subscriptions
-            hookEngine.Call(Scripting::HookType::actionLocation, obj, true, true);
-
-            auto scriptResult = Scripting::JSToOptionalBool(ctx, obj, "result").value_or(true);
-            JS_FreeValue(ctx, obj);
-
-            return scriptResult;
+                return ToOptionalBool(ctx, obj.get(), "result").value_or(true);
+            }
+            catch (const Exception& e)
+            {
+                ScopedValue error(ctx, e.extract(ctx));
+                GetContext()->WriteErrorLine(Scripting::Stringify(ctx, error.get()));
+            }
         }
 #endif
         return true;

@@ -56,20 +56,20 @@ namespace OpenRCT2::Scripting
 
     static std::unordered_set<std::shared_ptr<Plugin>> _pluginsShowingGridlines;
 
-    inline JSValue ScenarioCategoryToJS(JSContext* ctx, Scenario::Category value)
+    inline JS::ScopedValue ScenarioCategoryToJS(JSContext* ctx, Scenario::Category value)
     {
         const auto& entry = ScenarioCategoryMap.find(value);
         if (entry != ScenarioCategoryMap.end())
-            return JSFromStdString(ctx, entry->first);
-        return JSFromStdString(ctx, ScenarioCategoryMap[Scenario::Category::other]);
+            return JS::NewString(ctx, entry->first);
+        return JS::NewString(ctx, ScenarioCategoryMap[Scenario::Category::other]);
     }
 
-    inline JSValue ScenarioSourceToJS(JSContext* ctx, ScenarioSource value)
+    inline JS::ScopedValue ScenarioSourceToJS(JSContext* ctx, ScenarioSource value)
     {
         const auto& entry = ScenarioSourceMap.find(value);
         if (entry != ScenarioSourceMap.end())
-            return JSFromStdString(ctx, entry->first);
-        return JSFromStdString(ctx, ScenarioSourceMap[ScenarioSource::other]);
+            return JS::NewString(ctx, entry->first);
+        return JS::NewString(ctx, ScenarioSourceMap[ScenarioSource::other]);
     }
 
     class ScTool final : public ScBase
@@ -77,7 +77,7 @@ namespace OpenRCT2::Scripting
     private:
         static JSValue id_get(JSContext* ctx, JSValue thisVal)
         {
-            return JSFromStdString(ctx, ActiveCustomTool ? ActiveCustomTool->Id : "");
+            return JS::NewString(ctx, ActiveCustomTool ? ActiveCustomTool->Id : "").release();
         }
 
         static JSValue cursor_get(JSContext* ctx, JSValue thisVal)
@@ -193,7 +193,7 @@ namespace OpenRCT2::Scripting
             {
                 if (JS_IsNumber(id))
                 {
-                    windowMgr->CloseByNumber(cls, static_cast<WindowNumber>(JSToInt(ctx, id)));
+                    windowMgr->CloseByNumber(cls, static_cast<WindowNumber>(JS::ToInt(ctx, id)));
                 }
                 else
                 {
@@ -239,7 +239,7 @@ namespace OpenRCT2::Scripting
             }
             else if (JS_IsString(argv[0]))
             {
-                std::string classification = JSToStdString(ctx, argv[0]);
+                std::string classification = JS::ToStdString(ctx, argv[0]);
                 auto w = Ui::Windows::FindCustomWindowByClassification(classification);
                 if (w != nullptr)
                 {
@@ -271,15 +271,16 @@ namespace OpenRCT2::Scripting
             auto plugin = scriptEngine->GetExecInfo().GetCurrentPlugin();
             JS_VOID_DURING_METADATA_DISCOVERY(plugin);
 
-            auto title = JSToStdString(ctx, desc, "title");
-            auto description = JSToStdString(ctx, desc, "description");
-            auto initialValue = JSToOptionalStdString(ctx, desc, "initialValue").value_or("");
-            auto maxLength = JSToOptionalInt(ctx, desc, "maxLength").value_or(kMaxLengthAllowed);
-            auto callback = JSToCallback(ctx, desc, "callback");
+            auto title = JS::ToStdString(ctx, desc, "title");
+            auto description = JS::ToStdString(ctx, desc, "description");
+            auto initialValue = JS::ToOptionalStdString(ctx, desc, "initialValue").value_or("");
+            auto maxLength = JS::ToOptionalInt(ctx, desc, "maxLength").value_or(kMaxLengthAllowed);
+            auto callback = JS::ToCallback(ctx, desc, "callback");
             Ui::Windows::WindowTextInputOpen(
                 title, description, initialValue, std::clamp(maxLength, 0, kMaxLengthAllowed),
                 [scriptEngine, ctx, plugin, callback](std::string_view value) {
-                    scriptEngine->ExecutePluginCall(plugin, callback.callback, { JSFromStdString(ctx, value) }, false);
+                    auto arg = JS::NewString(ctx, value);
+                    scriptEngine->ExecutePluginCall(plugin, callback.callback, { arg.get() }, false, true);
                 },
                 {});
             return JS_UNDEFINED;
@@ -297,10 +298,10 @@ namespace OpenRCT2::Scripting
             auto plugin = scriptEngine->GetExecInfo().GetCurrentPlugin();
             JS_VOID_DURING_METADATA_DISCOVERY(plugin);
 
-            auto type = JSToStdString(ctx, desc, "type");
-            auto fileType = JSToStdString(ctx, desc, "fileType");
-            auto defaultPath = JSToOptionalStdString(ctx, desc, "defaultPath").value_or("");
-            auto callback = JSToCallback(ctx, desc, "callback");
+            auto type = JS::ToStdString(ctx, desc, "type");
+            auto fileType = JS::ToStdString(ctx, desc, "fileType");
+            auto defaultPath = JS::ToOptionalStdString(ctx, desc, "defaultPath").value_or("");
+            auto callback = JS::ToCallback(ctx, desc, "callback");
 
             auto loadSaveAction = LoadSaveAction::load;
             if (type == "load")
@@ -325,7 +326,8 @@ namespace OpenRCT2::Scripting
                 [scriptEngine, ctx, plugin, callback](ModalResult result, std::string_view path) {
                     if (result == ModalResult::ok)
                     {
-                        scriptEngine->ExecutePluginCall(plugin, callback.callback, { JSFromStdString(ctx, path) }, false);
+                        auto arg = JS::NewString(ctx, path);
+                        scriptEngine->ExecutePluginCall(plugin, callback.callback, { arg.get() }, false, true);
                     }
                 },
                 true, nullptr);
@@ -344,10 +346,11 @@ namespace OpenRCT2::Scripting
             auto plugin = scriptEngine->GetExecInfo().GetCurrentPlugin();
             JS_VOID_DURING_METADATA_DISCOVERY(plugin);
 
-            auto callback = JSToCallback(ctx, desc, "callback");
+            auto callback = JS::ToCallback(ctx, desc, "callback");
 
             Ui::Windows::ScenarioselectOpen([scriptEngine, ctx, plugin, callback](std::string_view path) {
-                scriptEngine->ExecutePluginCall(plugin, callback.callback, { GetScenarioFile(ctx, path) }, false);
+                auto arg = GetScenarioFile(ctx, path);
+                scriptEngine->ExecutePluginCall(plugin, callback.callback, { arg.get() }, false, true);
             });
             return JS_UNDEFINED;
         }
@@ -424,14 +427,15 @@ namespace OpenRCT2::Scripting
             auto owner = scriptEngine->GetExecInfo().GetCurrentPlugin();
             JS_VOID_DURING_METADATA_DISCOVERY(owner);
 
-            auto id = JSToStdString(ctx, desc, "id");
-            auto text = JSToStdString(ctx, desc, "text");
+            auto id = JS::ToStdString(ctx, desc, "id");
+            auto text = JS::ToStdString(ctx, desc, "text");
 
             std::vector<std::string> bindings;
-            JSIterateArray(
-                ctx, desc, "bindings", [&bindings](JSContext* ctx2, JSValue x) { bindings.push_back(JSToStdString(ctx2, x)); });
+            JS::IterateArray(ctx, desc, "bindings", [&bindings](JSContext* ctx2, JSValue x) {
+                bindings.push_back(JS::ToStdString(ctx2, x));
+            });
 
-            auto callback = JSToCallback(ctx, desc, "callback");
+            auto callback = JS::ToCallback(ctx, desc, "callback");
             CustomShortcuts.emplace_back(
                 std::make_unique<CustomShortcut>(
                     std::move(owner), std::move(id), std::move(text), std::move(bindings), std::move(callback)));
@@ -531,33 +535,35 @@ namespace OpenRCT2::Scripting
             return WindowClass::null;
         }
 
-        static JSValue GetScenarioFile(JSContext* ctx, std::string_view path)
+        static JS::ScopedValue GetScenarioFile(JSContext* ctx, std::string_view path)
         {
-            JSValue obj = JS_NewObject(ctx);
-            JS_SetPropertyStr(ctx, obj, "path", JSFromStdString(ctx, path));
+            using namespace JS;
+
+            ScopedValue obj = NewObject(ctx);
+            SetPropertyStr(ctx, obj.get(), "path", JS::NewString(ctx, path));
 
             auto* scenarioRepo = GetScenarioRepository();
             auto entry = scenarioRepo->GetByPath(std::string(path).c_str());
             if (entry != nullptr)
             {
-                JS_SetPropertyStr(ctx, obj, "id", JS_NewInt32(ctx, entry->ScenarioId));
-                JS_SetPropertyStr(ctx, obj, "category", ScenarioCategoryToJS(ctx, entry->Category));
-                JS_SetPropertyStr(ctx, obj, "sourceGame", ScenarioSourceToJS(ctx, entry->SourceGame));
-                JS_SetPropertyStr(ctx, obj, "internalName", JSFromStdString(ctx, entry->InternalName));
-                JS_SetPropertyStr(ctx, obj, "name", JSFromStdString(ctx, entry->Name));
-                JS_SetPropertyStr(ctx, obj, "details", JSFromStdString(ctx, entry->Details));
+                SetPropertyStr(ctx, obj.get(), "id", NewInt32(ctx, entry->ScenarioId));
+                SetPropertyStr(ctx, obj.get(), "category", ScenarioCategoryToJS(ctx, entry->Category));
+                SetPropertyStr(ctx, obj.get(), "sourceGame", ScenarioSourceToJS(ctx, entry->SourceGame));
+                SetPropertyStr(ctx, obj.get(), "internalName", JS::NewString(ctx, entry->InternalName));
+                SetPropertyStr(ctx, obj.get(), "name", JS::NewString(ctx, entry->Name));
+                SetPropertyStr(ctx, obj.get(), "details", JS::NewString(ctx, entry->Details));
 
                 auto* highscore = entry->Highscore;
                 if (highscore == nullptr)
                 {
-                    JS_SetPropertyStr(ctx, obj, "highscore", JS_NULL);
+                    SetPropertyStr(ctx, obj.get(), "highscore", ScopedValue(ctx, JS_NULL));
                 }
                 else
                 {
-                    JSValue jsHighscore = JS_NewObject(ctx);
-                    JS_SetPropertyStr(ctx, jsHighscore, "name", JSFromStdString(ctx, highscore->name));
-                    JS_SetPropertyStr(ctx, jsHighscore, "companyValue", JS_NewInt64(ctx, highscore->company_value));
-                    JS_SetPropertyStr(ctx, obj, "highscore", jsHighscore);
+                    ScopedValue jsHighscore = NewObject(ctx);
+                    SetPropertyStr(ctx, jsHighscore.get(), "name", JS::NewString(ctx, highscore->name));
+                    SetPropertyStr(ctx, jsHighscore.get(), "companyValue", NewInt64(ctx, highscore->company_value));
+                    SetPropertyStr(ctx, obj.get(), "highscore", std::move(jsHighscore));
                 }
             }
             return obj;

@@ -36,11 +36,11 @@ namespace OpenRCT2::Scripting
 {
     constexpr size_t kColumnHeaderHeight = kListRowHeight + 1;
 
-    ColumnSortOrder ColumnSortOrderFromJS(JSContext* ctx, JSValue d)
+    ColumnSortOrder ColumnSortOrderFromJS(JSContext* ctx, JSValueConst d)
     {
         if (JS_IsString(d))
         {
-            auto s = JSToStdString(ctx, d);
+            auto s = JS::ToStdString(ctx, d);
             if (s == "ascending")
                 return ColumnSortOrder::ascending;
             if (s == "descending")
@@ -49,33 +49,34 @@ namespace OpenRCT2::Scripting
         return ColumnSortOrder::none;
     }
 
-    static JSValue ColumnSortOrderToJS(JSContext* ctx, ColumnSortOrder value)
+    static JS::ScopedValue ColumnSortOrderToJS(JSContext* ctx, ColumnSortOrder value)
     {
         switch (value)
         {
             case ColumnSortOrder::ascending:
-                return JSFromStdString(ctx, "ascending");
+                return JS::NewString(ctx, "ascending");
             case ColumnSortOrder::descending:
-                return JSFromStdString(ctx, "descending");
+                return JS::NewString(ctx, "descending");
             default:
-                return JSFromStdString(ctx, "none");
+                return JS::NewString(ctx, "none");
         }
     }
 
-    ListViewColumn ListViewColumnFromJS(JSContext* ctx, JSValue d)
+    ListViewColumn ListViewColumnFromJS(JSContext* ctx, JSValueConst d)
     {
-        ListViewColumn result;
-        result.CanSort = JSToOptionalBool(ctx, d, "canSort").value_or(false);
-        JSValue sortOrderVal = JS_GetPropertyStr(ctx, d, "sortOrder");
-        result.SortOrder = ColumnSortOrderFromJS(ctx, sortOrderVal);
-        JS_FreeValue(ctx, sortOrderVal);
-        result.Header = JSToOptionalStdString(ctx, d, "header").value_or("");
-        result.HeaderTooltip = JSToOptionalStdString(ctx, d, "headerTooltip").value_or("");
-        result.MinWidth = JSToOptionalInt(ctx, d, "minWidth");
-        result.MaxWidth = JSToOptionalInt(ctx, d, "maxWidth");
-        result.RatioWidth = JSToOptionalInt(ctx, d, "ratioWidth");
+        using namespace JS;
 
-        auto width = JSToOptionalInt(ctx, d, "width");
+        ListViewColumn result;
+        result.CanSort = ToOptionalBool(ctx, d, "canSort").value_or(false);
+        ScopedValue sortOrderVal = GetPropertyStr(ctx, d, "sortOrder");
+        result.SortOrder = ColumnSortOrderFromJS(ctx, sortOrderVal.get());
+        result.Header = ToOptionalStdString(ctx, d, "header").value_or("");
+        result.HeaderTooltip = ToOptionalStdString(ctx, d, "headerTooltip").value_or("");
+        result.MinWidth = ToOptionalInt(ctx, d, "minWidth");
+        result.MaxWidth = ToOptionalInt(ctx, d, "maxWidth");
+        result.RatioWidth = ToOptionalInt(ctx, d, "ratioWidth");
+
+        auto width = ToOptionalInt(ctx, d, "width");
         if (width.has_value())
         {
             result.MinWidth = width.value();
@@ -89,43 +90,48 @@ namespace OpenRCT2::Scripting
         return result;
     }
 
-    JSValue ListViewColumnToJS(JSContext* ctx, const ListViewColumn& value)
+    JS::ScopedValue ListViewColumnToJS(JSContext* ctx, const ListViewColumn& value)
     {
-        JSValue obj = JS_NewObject(ctx);
-        JS_SetPropertyStr(ctx, obj, "canSort", JS_NewBool(ctx, value.CanSort));
-        JS_SetPropertyStr(ctx, obj, "sortOrder", ColumnSortOrderToJS(ctx, value.SortOrder));
-        JS_SetPropertyStr(ctx, obj, "header", JSFromStdString(ctx, value.Header));
-        JS_SetPropertyStr(ctx, obj, "headerTooltip", JSFromStdString(ctx, value.HeaderTooltip));
-        JS_SetPropertyStr(
-            ctx, obj, "minWidth", value.MinWidth.has_value() ? JS_NewInt32(ctx, value.MinWidth.value()) : JS_UNDEFINED);
-        JS_SetPropertyStr(
-            ctx, obj, "maxWidth", value.MaxWidth.has_value() ? JS_NewInt32(ctx, value.MaxWidth.value()) : JS_UNDEFINED);
-        JS_SetPropertyStr(
-            ctx, obj, "ratioWidth", value.RatioWidth.has_value() ? JS_NewInt32(ctx, value.RatioWidth.value()) : JS_UNDEFINED);
-        JS_SetPropertyStr(ctx, obj, "width", JS_NewInt32(ctx, value.Width));
+        using namespace JS;
+
+        ScopedValue obj = NewObject(ctx);
+        SetPropertyStr(ctx, obj.get(), "canSort", NewBool(ctx, value.CanSort));
+        SetPropertyStr(ctx, obj.get(), "sortOrder", ColumnSortOrderToJS(ctx, value.SortOrder));
+        SetPropertyStr(ctx, obj.get(), "header", NewString(ctx, value.Header));
+        SetPropertyStr(ctx, obj.get(), "headerTooltip", NewString(ctx, value.HeaderTooltip));
+        SetPropertyStr(
+            ctx, obj.get(), "minWidth", value.MinWidth.has_value() ? NewInt32(ctx, value.MinWidth.value()) : ScopedValue(ctx));
+        SetPropertyStr(
+            ctx, obj.get(), "maxWidth", value.MaxWidth.has_value() ? NewInt32(ctx, value.MaxWidth.value()) : ScopedValue(ctx));
+        SetPropertyStr(
+            ctx, obj.get(), "ratioWidth",
+            value.RatioWidth.has_value() ? NewInt32(ctx, value.RatioWidth.value()) : ScopedValue(ctx));
+        SetPropertyStr(ctx, obj.get(), "width", NewInt32(ctx, value.Width));
         return obj;
     }
 
-    ListViewItem ListViewItemFromJS(JSContext* ctx, JSValue d)
+    ListViewItem ListViewItemFromJS(JSContext* ctx, JSValueConst d)
     {
+        using namespace JS;
+
         ListViewItem result;
         if (JS_IsString(d))
         {
-            result = ListViewItem(JSToStdString(ctx, d));
+            result = ListViewItem(ToStdString(ctx, d));
         }
         else if (JS_IsArray(d))
         {
             std::vector<std::string> cells;
-            JSIterateArray(ctx, d, [&cells](JSContext* ctx2, JSValue x) { cells.push_back(JSToStdString(ctx2, x)); });
+            IterateArray(ctx, d, [&cells](JSContext* ctx2, JSValueConst x) { cells.push_back(ToStdString(ctx2, x)); });
             result = ListViewItem(std::move(cells));
         }
         else if (JS_IsObject(d))
         {
-            auto type = JSToStdString(ctx, d, "type");
+            auto type = ToStdString(ctx, d, "type");
             // This type was misspelt between 2020 and 2025.
             if (type == "separator" || type == "seperator")
             {
-                auto text = JSToStdString(ctx, d, "text");
+                auto text = ToStdString(ctx, d, "text");
                 result = ListViewItem(text);
                 result.IsSeparator = true;
             }
@@ -133,32 +139,34 @@ namespace OpenRCT2::Scripting
         return result;
     }
 
-    std::vector<ListViewColumn> ListViewColumnVecFromJS(JSContext* ctx, JSValue d)
+    std::vector<ListViewColumn> ListViewColumnVecFromJS(JSContext* ctx, JSValueConst d)
     {
         std::vector<ListViewColumn> result;
         if (JS_IsArray(d))
         {
-            JSIterateArray(ctx, d, [&result](JSContext* ctx2, JSValue x) { result.push_back(ListViewColumnFromJS(ctx2, x)); });
+            JS::IterateArray(
+                ctx, d, [&result](JSContext* ctx2, JSValueConst x) { result.push_back(ListViewColumnFromJS(ctx2, x)); });
         }
         return result;
     }
 
-    std::vector<ListViewItem> ListViewItemVecFromJS(JSContext* ctx, JSValue d)
+    std::vector<ListViewItem> ListViewItemVecFromJS(JSContext* ctx, JSValueConst d)
     {
         std::vector<ListViewItem> result;
         if (JS_IsArray(d))
         {
-            JSIterateArray(ctx, d, [&result](JSContext* ctx2, JSValue x) { result.push_back(ListViewItemFromJS(ctx2, x)); });
+            JS::IterateArray(
+                ctx, d, [&result](JSContext* ctx2, JSValueConst x) { result.push_back(ListViewItemFromJS(ctx2, x)); });
         }
         return result;
     }
 
-    std::optional<RowColumn> RowColumnFromJS(JSContext* ctx, JSValue d)
+    std::optional<RowColumn> RowColumnFromJS(JSContext* ctx, JSValueConst d)
     {
         if (JS_IsObject(d))
         {
-            auto row = JSToOptionalInt(ctx, d, "row");
-            auto column = JSToOptionalInt(ctx, d, "column");
+            auto row = JS::ToOptionalInt(ctx, d, "row");
+            auto column = JS::ToOptionalInt(ctx, d, "column");
             if (row.has_value() && column.has_value())
             {
                 return RowColumn(row.value(), column.value());
@@ -167,17 +175,19 @@ namespace OpenRCT2::Scripting
         return std::nullopt;
     }
 
-    JSValue RowColumnToJS(JSContext* ctx, const RowColumn value)
+    JS::ScopedValue RowColumnToJS(JSContext* ctx, const RowColumn value)
     {
-        JSValue obj = JS_NewObject(ctx);
-        JS_SetPropertyStr(ctx, obj, "row", JS_NewInt32(ctx, value.Row));
-        JS_SetPropertyStr(ctx, obj, "column", JS_NewInt32(ctx, value.Column));
+        using namespace JS;
+
+        ScopedValue obj = NewObject(ctx);
+        SetPropertyStr(ctx, obj.get(), "row", NewInt32(ctx, value.Row));
+        SetPropertyStr(ctx, obj.get(), "column", NewInt32(ctx, value.Column));
         return obj;
     }
 
-    ScrollbarType ScrollbarTypeFromJS(JSContext* ctx, JSValue d)
+    ScrollbarType ScrollbarTypeFromJS(JSContext* ctx, JSValueConst d)
     {
-        auto value = JSToStdString(ctx, d);
+        auto value = JS::ToStdString(ctx, d);
         if (value == "horizontal")
             return ScrollbarType::horizontal;
         if (value == "vertical")
@@ -187,19 +197,19 @@ namespace OpenRCT2::Scripting
         return ScrollbarType::none;
     }
 
-    JSValue ScrollbarTypeToJS(JSContext* ctx, const ScrollbarType value)
+    JS::ScopedValue ScrollbarTypeToJS(JSContext* ctx, const ScrollbarType value)
     {
         switch (value)
         {
             default:
             case ScrollbarType::none:
-                return JSFromStdString(ctx, "none");
+                return JS::NewString(ctx, "none");
             case ScrollbarType::horizontal:
-                return JSFromStdString(ctx, "horizontal");
+                return JS::NewString(ctx, "horizontal");
             case ScrollbarType::vertical:
-                return JSFromStdString(ctx, "vertical");
+                return JS::NewString(ctx, "vertical");
             case ScrollbarType::both:
-                return JSFromStdString(ctx, "both");
+                return JS::NewString(ctx, "both");
         }
     }
 

@@ -151,7 +151,7 @@ std::string Plugin::TryGetString(const JSValue value, const char* property, cons
         JS_FreeValue(_context, res);
         throw std::runtime_error(message);
     }
-    std::string str = JSToStdString(_context, res);
+    std::string str = JS::ToStdString(_context, res);
     JS_FreeValue(_context, res);
     return str;
 }
@@ -208,18 +208,18 @@ JSValue Plugin::SetMetadata(JSContext* ctx, JSValue* argv)
     const JSValue authors = JS_GetPropertyStr(_context, obj, "authors");
     if (JS_IsArray(authors))
     {
-        JSIterateArray(_context, authors, [&metadata](JSContext* ctx2, JSValue val) {
+        JS::IterateArray(_context, authors, [&metadata](JSContext* ctx2, JSValue val) {
             if (JS_IsString(val))
-                metadata.Authors.emplace_back(JSToStdString(ctx2, val));
+                metadata.Authors.emplace_back(JS::ToStdString(ctx2, val));
         });
     }
     else if (JS_IsString(authors))
     {
-        metadata.Authors = { JSToStdString(_context, authors) };
+        metadata.Authors = { JS::ToStdString(_context, authors) };
     }
     JS_FreeValue(_context, authors);
 
-    metadata.Main = JSToCallback(_context, obj, "main");
+    metadata.Main = JS::ToCallback(_context, obj, "main");
     _metadata = std::move(metadata);
 
     return JS_UNDEFINED;

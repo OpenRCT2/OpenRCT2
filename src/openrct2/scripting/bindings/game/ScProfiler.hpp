@@ -21,10 +21,11 @@ namespace OpenRCT2::Scripting
     class ScProfiler final : public ScBase
     {
     private:
-        static JSValue GetFunctionIndexArray(
+        static JS::ScopedValue GetFunctionIndexArray(
             JSContext* ctx, const std::vector<Profiling::Function*>& all, const std::vector<Profiling::Function*>& items)
         {
-            JSValue functionArray = JS_NewArray(ctx);
+            using namespace JS;
+            ScopedValue functionArray = NewArray(ctx);
             int64_t index = 0;
             for (const auto& item : items)
             {
@@ -32,7 +33,7 @@ namespace OpenRCT2::Scripting
                 if (it != all.end())
                 {
                     auto value = static_cast<uint64_t>(std::distance(all.begin(), it));
-                    JS_SetPropertyInt64(ctx, functionArray, index++, JS_NewInt64(ctx, value));
+                    SetPropertyInt64(ctx, functionArray.get(), index++, NewInt64(ctx, value));
                 }
             }
             return functionArray;
@@ -40,23 +41,24 @@ namespace OpenRCT2::Scripting
 
         static JSValue getData(JSContext* ctx, JSValue, int, JSValue*)
         {
+            using namespace JS;
             const auto& data = Profiling::getData();
-            JSValue profileData = JS_NewArray(ctx);
+            ScopedValue profileData = NewArray(ctx);
             int64_t index = 0;
             for (const auto& f : data)
             {
-                JSValue val = JS_NewObject(ctx);
-                JS_SetPropertyStr(ctx, val, "name", JSFromStdString(ctx, f->getName()));
-                JS_SetPropertyStr(ctx, val, "callCount", JS_NewInt64(ctx, f->getCallCount()));
-                JS_SetPropertyStr(ctx, val, "minTime", JS_NewFloat64(ctx, f->getMinTime()));
-                JS_SetPropertyStr(ctx, val, "maxTime", JS_NewFloat64(ctx, f->getMaxTime()));
-                JS_SetPropertyStr(ctx, val, "totalTime", JS_NewFloat64(ctx, f->getTotalTime()));
-                JS_SetPropertyStr(ctx, val, "averageTime", JS_NewFloat64(ctx, f->getAverageTime()));
-                JS_SetPropertyStr(ctx, val, "parents", GetFunctionIndexArray(ctx, data, f->getParents()));
-                JS_SetPropertyStr(ctx, val, "children", GetFunctionIndexArray(ctx, data, f->getChildren()));
-                JS_SetPropertyInt64(ctx, profileData, index++, val);
+                ScopedValue val = NewObject(ctx);
+                SetPropertyStr(ctx, val.get(), "name", NewString(ctx, f->getName()));
+                SetPropertyStr(ctx, val.get(), "callCount", NewInt64(ctx, f->getCallCount()));
+                SetPropertyStr(ctx, val.get(), "minTime", NewFloat64(ctx, f->getMinTime()));
+                SetPropertyStr(ctx, val.get(), "maxTime", NewFloat64(ctx, f->getMaxTime()));
+                SetPropertyStr(ctx, val.get(), "totalTime", NewFloat64(ctx, f->getTotalTime()));
+                SetPropertyStr(ctx, val.get(), "averageTime", NewFloat64(ctx, f->getAverageTime()));
+                SetPropertyStr(ctx, val.get(), "parents", GetFunctionIndexArray(ctx, data, f->getParents()));
+                SetPropertyStr(ctx, val.get(), "children", GetFunctionIndexArray(ctx, data, f->getChildren()));
+                SetPropertyInt64(ctx, profileData.get(), index++, std::move(val));
             }
-            return profileData;
+            return profileData.release();
         }
 
         static JSValue start(JSContext*, JSValue, int, JSValue*)

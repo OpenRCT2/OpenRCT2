@@ -34,7 +34,7 @@ namespace OpenRCT2::Scripting
 
         static JSValue weather_get(JSContext* ctx, JSValue thisVal)
         {
-            return JSFromStdString(ctx, gScWeatherState.GetOpaque<OpaqueWeatherStateData*>(thisVal)->weather);
+            return JS::NewString(ctx, gScWeatherState.GetOpaque<OpaqueWeatherStateData*>(thisVal)->weather).release();
         }
 
         static JSValue temperature_get(JSContext* ctx, JSValue thisVal)
@@ -103,9 +103,9 @@ namespace OpenRCT2::Scripting
             auto& objManager = OpenRCT2::GetContext()->GetObjectManager();
             auto* climateObj = objManager.GetLoadedObject<ClimateObject>(0);
             if (climateObj == nullptr)
-                return JSFromStdString(ctx, {});
+                return JS_NewString(ctx, "");
 
-            return JSFromStdString(ctx, climateObj->getScriptName());
+            return JS::NewString(ctx, climateObj->getScriptName()).release();
         }
 
         static JSValue current_get(JSContext* ctx, JSValue)

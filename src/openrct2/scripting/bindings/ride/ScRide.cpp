@@ -142,7 +142,7 @@ namespace OpenRCT2::Scripting
     JSValue ScRide::classification_get(JSContext* ctx, JSValue thisVal)
     {
         auto ride = GetRide(thisVal);
-        std::string str = "";
+        const char* str = "";
         if (ride != nullptr)
         {
             switch (ride->getClassification())
@@ -158,13 +158,13 @@ namespace OpenRCT2::Scripting
                     break;
             }
         }
-        return JSFromStdString(ctx, str);
+        return JS_NewString(ctx, str);
     }
 
     JSValue ScRide::category_get(JSContext* ctx, JSValue thisVal)
     {
         auto ride = GetRide(thisVal);
-        std::string str = "";
+        const char* str = "";
         if (ride != nullptr)
         {
             switch (ride->getRideTypeDescriptor().Category)
@@ -191,7 +191,7 @@ namespace OpenRCT2::Scripting
                     return JS_NULL;
             }
 
-            return JSFromStdString(ctx, str);
+            return JS_NewString(ctx, str);
         }
 
         return JS_NULL;
@@ -200,7 +200,7 @@ namespace OpenRCT2::Scripting
     JSValue ScRide::name_get(JSContext* ctx, JSValue thisVal)
     {
         auto ride = GetRide(thisVal);
-        return JSFromStdString(ctx, ride != nullptr ? ride->getName() : std::string());
+        return JS::NewString(ctx, ride != nullptr ? ride->getName() : "").release();
     }
 
     JSValue ScRide::name_set(JSContext* ctx, JSValue thisVal, JSValue value)
@@ -219,7 +219,7 @@ namespace OpenRCT2::Scripting
     JSValue ScRide::status_get(JSContext* ctx, JSValue thisVal)
     {
         auto ride = GetRide(thisVal);
-        std::string str = "";
+        const char* str = "";
 
         if (ride != nullptr)
         {
@@ -242,7 +242,7 @@ namespace OpenRCT2::Scripting
                     break;
             }
         }
-        return JSFromStdString(ctx, str);
+        return JS_NewString(ctx, str);
     }
 
     JSValue ScRide::flags_get(JSContext* ctx, JSValue thisVal)
@@ -941,13 +941,13 @@ namespace OpenRCT2::Scripting
         {
             if (!ride->flags.has(RideFlag::brokenDown))
             {
-                return JSFromStdString(ctx, "none");
+                return JS_NewString(ctx, "none");
             }
             auto it = kBreakdownMap.find(ride->breakdownReason);
             if (it != kBreakdownMap.end())
-                return JSFromStdString(ctx, std::string(it->first));
+                return JS::NewString(ctx, it->first).release();
         }
-        return JSFromStdString(ctx, "");
+        return JS_NewString(ctx, "");
     }
 
     JSValue ScRide::setBreakdown(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)

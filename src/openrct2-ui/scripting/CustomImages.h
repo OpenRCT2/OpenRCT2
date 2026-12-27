@@ -23,11 +23,11 @@ namespace OpenRCT2::Scripting
     std::optional<ImageList> AllocateCustomImages(const std::shared_ptr<Plugin>& plugin, uint32_t count);
     bool FreeCustomImages(const std::shared_ptr<Plugin>& plugin, ImageList range);
     bool DoesPluginOwnImage(const std::shared_ptr<Plugin>& plugin, ImageIndex index);
-    JSValue JSGetImageInfo(JSContext* ctx, ImageIndex id);
-    JSValue JSGetImagePixelData(JSContext* ctx, ImageIndex id);
-    void JSSetPixelData(JSContext* ctx, ImageIndex id, JSValue jsPixelData);
+    JS::ScopedValue JSGetImageInfo(JSContext* ctx, ImageIndex id);
+    JS::ScopedValue JSGetImagePixelData(JSContext* ctx, ImageIndex id);
+    void JSSetPixelData(JSContext* ctx, ImageIndex id, JSValueConst jsPixelData);
     void JSDrawCustomImage(
-        JSContext* ctx, ScriptEngine& scriptEngine, ImageIndex id, ScreenSize size, const JSCallback& callback);
+        JSContext* ctx, ScriptEngine& scriptEngine, ImageIndex id, ScreenSize size, const JS::Callback& callback);
 
 } // namespace OpenRCT2::Scripting
 

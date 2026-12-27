@@ -43,10 +43,10 @@ namespace OpenRCT2::Scripting
     #ifndef DISABLE_NETWORK
         auto index = Network::GetGroupIndex(GetGroupId(thisVal));
         if (index == -1)
-            return JSFromStdString(ctx, {});
-        return JSFromStdString(ctx, Network::GetGroupName(index));
+            return JS_NewString(ctx, "");
+        return JS::NewString(ctx, Network::GetGroupName(index)).release();
     #else
-        return JSFromStdString(ctx, {});
+        return JS_NewString(ctx, "");
     #endif
     }
 
@@ -62,33 +62,34 @@ namespace OpenRCT2::Scripting
     }
 
     #ifndef DISABLE_NETWORK
-    static JSValue TransformPermissionKeyToJS(JSContext* ctx, const std::string& s)
+    static JS::ScopedValue TransformPermissionKeyToJS(JSContext* ctx, std::string_view s)
     {
-        auto result = s.substr(sizeof("PERMISSION_") - 1);
+        std::string result = std::string(s.substr(sizeof("PERMISSION_") - 1));
         for (auto& c : result)
         {
             c = std::tolower(static_cast<unsigned char>(c));
         }
-        return JSFromStdString(ctx, result);
+        return JS::NewString(ctx, result);
     }
 
     static std::string TransformPermissionKeyToInternal(JSContext* ctx, JSValue s)
     {
         if (JS_IsString(s))
-            return "PERMISSION_" + String::toUpper(JSToStdString(ctx, s));
+            return "PERMISSION_" + String::toUpper(JS::ToStdString(ctx, s));
         return std::string();
     }
     #endif
 
     JSValue ScPlayerGroup::permissions_get(JSContext* ctx, JSValue thisVal)
     {
+        using namespace JS;
         // Create array of permissions
-        JSValue result = JS_NewArray(ctx);
+        ScopedValue result = NewArray(ctx);
 
     #ifndef DISABLE_NETWORK
         auto index = Network::GetGroupIndex(GetGroupId(thisVal));
         if (index == -1)
-            return result;
+            return result.release();
 
         auto permissionIndex = 0;
         int64_t resultIdx = 0;
@@ -96,12 +97,12 @@ namespace OpenRCT2::Scripting
         {
             if (Network::CanPerformAction(index, static_cast<Network::Permission>(permissionIndex)))
             {
-                JS_SetPropertyInt64(ctx, result, resultIdx++, TransformPermissionKeyToJS(ctx, action.permissionName));
+                SetPropertyInt64(ctx, result.get(), resultIdx++, TransformPermissionKeyToJS(ctx, action.permissionName));
             }
             permissionIndex++;
         }
     #endif
-        return result;
+        return result.release();
     }
 
     JSValue ScPlayerGroup::permissions_set(JSContext* ctx, JSValue thisVal, JSValue value)
@@ -121,7 +122,7 @@ namespace OpenRCT2::Scripting
 
         // Don't use vector<bool> since the weird bitpacking specialisation does not work with the lambda (on some compilers)
         std::vector<uint8_t> enabledPermissions(Network::NetworkActions::kActions.size());
-        JSIterateArray(ctx, array, [&enabledPermissions](JSContext* ctx2, JSValue x) {
+        JS::IterateArray(ctx, array, [&enabledPermissions](JSContext* ctx2, JSValue x) {
             auto permissionName = TransformPermissionKeyToInternal(ctx2, x);
 
             auto permissionIndex = 0;

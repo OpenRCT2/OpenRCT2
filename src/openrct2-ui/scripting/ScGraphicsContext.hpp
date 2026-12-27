@@ -86,14 +86,14 @@ namespace OpenRCT2::Scripting
         static JSValue colour_get(JSContext* ctx, JSValue thisVal)
         {
             GraphicsData* data = gScGraphicsContext.GetOpaque<GraphicsData*>(thisVal);
-            return ToJSValue(ctx, data->_colour);
+            return JS::ToJSValue(ctx, data->_colour).release();
         }
 
         static JSValue colour_set(JSContext* ctx, JSValue thisVal, JSValue value)
         {
             GraphicsData* data = gScGraphicsContext.GetOpaque<GraphicsData*>(thisVal);
             if (JS_IsNumber(value))
-                data->_colour = static_cast<uint8_t>(JSToInt(ctx, value));
+                data->_colour = static_cast<uint8_t>(JS::ToInt(ctx, value));
             else
                 data->_colour = {};
             return JS_UNDEFINED;
@@ -102,14 +102,14 @@ namespace OpenRCT2::Scripting
         static JSValue secondaryColour_get(JSContext* ctx, JSValue thisVal)
         {
             GraphicsData* data = gScGraphicsContext.GetOpaque<GraphicsData*>(thisVal);
-            return ToJSValue(ctx, data->_secondaryColour);
+            return JS::ToJSValue(ctx, data->_secondaryColour).release();
         }
 
         static JSValue secondaryColour_set(JSContext* ctx, JSValue thisVal, JSValue value)
         {
             GraphicsData* data = gScGraphicsContext.GetOpaque<GraphicsData*>(thisVal);
             if (JS_IsNumber(value))
-                data->_secondaryColour = static_cast<uint8_t>(JSToInt(ctx, value));
+                data->_secondaryColour = static_cast<uint8_t>(JS::ToInt(ctx, value));
             else
                 data->_secondaryColour = {};
             return JS_UNDEFINED;
@@ -118,14 +118,14 @@ namespace OpenRCT2::Scripting
         static JSValue tertiaryColour_get(JSContext* ctx, JSValue thisVal)
         {
             GraphicsData* data = gScGraphicsContext.GetOpaque<GraphicsData*>(thisVal);
-            return ToJSValue(ctx, data->_tertiaryColour);
+            return JS::ToJSValue(ctx, data->_tertiaryColour).release();
         }
 
         static JSValue tertiaryColour_set(JSContext* ctx, JSValue thisVal, JSValue value)
         {
             GraphicsData* data = gScGraphicsContext.GetOpaque<GraphicsData*>(thisVal);
             if (JS_IsNumber(value))
-                data->_tertiaryColour = static_cast<uint8_t>(JSToInt(ctx, value));
+                data->_tertiaryColour = static_cast<uint8_t>(JS::ToInt(ctx, value));
             else
                 data->_tertiaryColour = {};
             return JS_UNDEFINED;
@@ -134,14 +134,14 @@ namespace OpenRCT2::Scripting
         static JSValue paletteId_get(JSContext* ctx, JSValue thisVal)
         {
             GraphicsData* data = gScGraphicsContext.GetOpaque<GraphicsData*>(thisVal);
-            return ToJSValue(ctx, data->_paletteId);
+            return JS::ToJSValue(ctx, data->_paletteId).release();
         }
 
         static JSValue paletteId_set(JSContext* ctx, JSValue thisVal, JSValue value)
         {
             GraphicsData* data = gScGraphicsContext.GetOpaque<GraphicsData*>(thisVal);
             if (JS_IsNumber(value))
-                data->_paletteId = static_cast<uint8_t>(JSToInt(ctx, value));
+                data->_paletteId = static_cast<uint8_t>(JS::ToInt(ctx, value));
             else
                 data->_paletteId = {};
             return JS_UNDEFINED;
@@ -191,7 +191,7 @@ namespace OpenRCT2::Scripting
         {
             JS_UNPACK_UINT32(id, ctx, argv[0]);
 
-            return JSGetImageInfo(ctx, id);
+            return JSGetImageInfo(ctx, id).release();
         }
 
         static JSValue measureText(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
@@ -200,7 +200,7 @@ namespace OpenRCT2::Scripting
 
             auto width = Drawing::getStringWidth(text, FontStyle::medium);
             auto height = Drawing::getStringHeightRaw(text.c_str(), FontStyle::medium);
-            return ToJSValue(ctx, ScreenSize{ width, height });
+            return JS::ToJSValue(ctx, ScreenSize{ width, height }).release();
         }
 
         static JSValue box(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)

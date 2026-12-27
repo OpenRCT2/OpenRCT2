@@ -311,7 +311,7 @@ namespace OpenRCT2::Scripting
 
     JSValue ScPark::name_get(JSContext* ctx, JSValue thisVal)
     {
-        return JSFromStdString(ctx, getGameState().park.name);
+        return JS::NewString(ctx, getGameState().park.name).release();
     }
     JSValue ScPark::name_set(JSContext* ctx, JSValue thisVal, JSValue value)
     {
@@ -374,8 +374,8 @@ namespace OpenRCT2::Scripting
         size_t queueIndex = 0;
         size_t archiveIndex = 0;
         auto& newsItems = getGameState().park.newsItems;
-        JSIterateArray(ctx, value, [&queueIndex, &archiveIndex, &newsItems](JSContext* ctx2, JSValue item) {
-            auto isArchived = JSToOptionalBool(ctx2, item, "isArchived").value_or(false);
+        JS::IterateArray(ctx, value, [&queueIndex, &archiveIndex, &newsItems](JSContext* ctx2, JSValue item) {
+            auto isArchived = JS::ToOptionalBool(ctx2, item, "isArchived").value_or(false);
             auto newsItem = NewsItemFromJS(ctx2, item);
             if (isArchived)
             {
@@ -416,12 +416,12 @@ namespace OpenRCT2::Scripting
         std::string text;
         if (JS_IsString(argv[0]))
         {
-            text = JSToStdString(ctx, argv[0]);
+            text = JS::ToStdString(ctx, argv[0]);
         }
         else
         {
-            auto textOption = JSToOptionalStdString(ctx, argv[0], "text");
-            auto typeOption = JSToOptionalStdString(ctx, argv[0], "type");
+            auto textOption = JS::ToOptionalStdString(ctx, argv[0], "text");
+            auto typeOption = JS::ToOptionalStdString(ctx, argv[0], "type");
             if (!textOption.has_value() || !typeOption.has_value())
             {
                 return JS_ThrowPlainError(ctx, "Invalid message argument.");
@@ -437,7 +437,7 @@ namespace OpenRCT2::Scripting
             auto subject = JS_GetPropertyStr(ctx, argv[0], "subject");
             if (JS_IsNumber(subject))
             {
-                assoc = JSToUint(ctx, subject);
+                assoc = JS::ToUint(ctx, subject);
             }
         }
         getGameState().park.newsItems.addItemToQueue(type, text.c_str(), assoc);

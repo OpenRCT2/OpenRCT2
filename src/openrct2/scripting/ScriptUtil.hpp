@@ -22,22 +22,26 @@
     #include <type_traits>
     #include <utility>
 
-namespace OpenRCT2::Scripting
+// Items in the JS namespace are C++ takes on JS_ functions and types from QuickJS.
+// They work as lightweight exception-safe wrappers, with a few changes:
+// * STL types are used where appropriate
+// * Error codes and JS_EXCEPTION are never returned from those utils. Instead, subclasses of JS::Exception are thrown.
+namespace OpenRCT2::Scripting::JS
 {
-    struct JSCallback
+    struct Callback
     {
         JSContext* context = nullptr;
         JSValue callback = JS_UNDEFINED;
 
-        JSCallback() = default;
+        Callback() = default;
 
-        JSCallback(JSContext* ctx, JSValue func)
+        Callback(JSContext* ctx, JSValue func)
             : context(ctx)
             , callback(ctx && JS_IsFunction(ctx, func) ? JS_DupValue(ctx, func) : JS_UNDEFINED)
         {
         }
 
-        JSCallback(const JSCallback& other)
+        Callback(const Callback& other)
             : context(other.context)
             , callback(
                   other.context && JS_IsFunction(other.context, other.callback) ? JS_DupValue(other.context, other.callback)
@@ -45,7 +49,7 @@ namespace OpenRCT2::Scripting
         {
         }
 
-        JSCallback(JSCallback&& other) noexcept
+        Callback(Callback&& other) noexcept
             : context(other.context)
             , callback(other.callback)
         {
@@ -53,7 +57,7 @@ namespace OpenRCT2::Scripting
             other.callback = JS_UNDEFINED;
         }
 
-        JSCallback& operator=(const JSCallback& other)
+        Callback& operator=(const Callback& other)
         {
             if (this != &other)
             {
@@ -67,7 +71,7 @@ namespace OpenRCT2::Scripting
             return *this;
         }
 
-        JSCallback& operator=(JSCallback&& other) noexcept
+        Callback& operator=(Callback&& other) noexcept
         {
             if (this != &other)
             {
@@ -88,7 +92,7 @@ namespace OpenRCT2::Scripting
             return context && JS_IsFunction(context, callback);
         }
 
-        ~JSCallback() noexcept
+        ~Callback() noexcept
         {
             if (context)
             {
@@ -98,23 +102,25 @@ namespace OpenRCT2::Scripting
     };
 
     // RAII wrapper around JSValue, working like std::unique_ptr. Adopts ownership of the variable, unless released.
-    class JSScopedValue
+    // Throws JS::InternalException if JS_EXCEPTION gets assigned to it.
+    class ScopedValue
     {
     public:
-        JSScopedValue() noexcept = default;
+        ScopedValue() noexcept = default;
 
-        explicit JSScopedValue(JSRuntime* runtime, JSValue value = JS_UNDEFINED) noexcept
+        explicit ScopedValue(JSRuntime* runtime, JSValue value = JS_UNDEFINED)
             : _runtime(runtime)
             , _value(value)
         {
+            ThrowIfIsException(value);
         }
 
-        explicit JSScopedValue(JSContext* context, JSValue value = JS_UNDEFINED) noexcept
-            : JSScopedValue(JS_GetRuntime(context), value)
+        explicit ScopedValue(JSContext* context, JSValue value = JS_UNDEFINED)
+            : ScopedValue(JS_GetRuntime(context), value)
         {
         }
 
-        ~JSScopedValue() noexcept
+        ~ScopedValue() noexcept
         {
             if (_runtime)
             {
@@ -122,16 +128,16 @@ namespace OpenRCT2::Scripting
             }
         }
 
-        JSScopedValue(const JSScopedValue&) = delete;
-        JSScopedValue& operator=(const JSScopedValue&) = delete;
+        ScopedValue(const ScopedValue&) = delete;
+        ScopedValue& operator=(const ScopedValue&) = delete;
 
-        JSScopedValue(JSScopedValue&& other) noexcept
+        ScopedValue(ScopedValue&& other) noexcept
             : _runtime(other._runtime)
             , _value(std::exchange(other._value, JS_UNDEFINED))
         {
         }
 
-        JSScopedValue& operator=(JSScopedValue&& other) noexcept
+        ScopedValue& operator=(ScopedValue&& other) noexcept
         {
             if (this != &other)
             {
@@ -152,8 +158,10 @@ namespace OpenRCT2::Scripting
             return std::exchange(_value, JS_UNDEFINED);
         }
 
-        void reset(JSValue value = JS_UNDEFINED) noexcept
+        void reset(JSValue value = JS_UNDEFINED)
         {
+            ThrowIfIsException(value);
+
             if (_runtime)
             {
                 JS_FreeValueRT(_runtime, _value);
@@ -161,14 +169,15 @@ namespace OpenRCT2::Scripting
             _value = value;
         }
 
-        void reset(JSRuntime* runtime, JSValue value = JS_UNDEFINED) noexcept
+        void reset(JSRuntime* runtime, JSValue value = JS_UNDEFINED)
         {
-            if (_runtime)
-            {
-                JS_FreeValueRT(_runtime, _value);
-            }
+            reset(value);
             _runtime = runtime;
-            _value = value;
+        }
+
+        ScopedValue duplicate() const
+        {
+            return ScopedValue(_runtime, JS_DupValueRT(_runtime, _value));
         }
 
     private:
@@ -176,28 +185,87 @@ namespace OpenRCT2::Scripting
         JSValue _value = JS_UNDEFINED;
     };
 
-    // Like JS_GetPropertyStr, but accepts a string view
-    inline JSValue JSGetPropertyStrView(JSContext* ctx, JSValueConst this_obj, std::string_view prop) noexcept
+    inline ScopedValue GetPropertyStr(JSContext* ctx, JSValueConst this_obj, std::string_view prop)
     {
         JSAtom atom = JS_NewAtomLen(ctx, prop.data(), prop.length());
         if (atom == JS_ATOM_NULL)
-            return JS_EXCEPTION;
+            throw InternalException();
         JSValue ret = JS_GetProperty(ctx, this_obj, atom);
         JS_FreeAtom(ctx, atom);
-        return ret;
+        return ScopedValue(ctx, ret);
     }
 
-    inline JSCallback JSToCallback(JSContext* ctx, JSValueConst obj, std::string_view name)
+    inline ScopedValue GetPropertyInt64(JSContext* ctx, JSValueConst this_obj, int64_t idx)
     {
-        JSValue property = JSGetPropertyStrView(ctx, obj, name);
-        JSCallback out(ctx, property);
-        JS_FreeValue(ctx, property);
+        return ScopedValue(ctx, JS_GetPropertyInt64(ctx, this_obj, idx));
+    }
+
+    inline void SetPropertyStr(JSContext* ctx, JSValueConst this_obj, std::string_view prop, ScopedValue val)
+    {
+        JSAtom atom = JS_NewAtomLen(ctx, prop.data(), prop.length());
+        if (atom == JS_ATOM_NULL)
+            throw InternalException();
+
+        int result = JS_SetProperty(ctx, this_obj, atom, val.release());
+        JS_FreeAtom(ctx, atom);
+        ThrowIfFailed(result);
+    }
+
+    inline void SetPropertyInt64(JSContext* ctx, JSValueConst this_obj, int64_t idx, ScopedValue val)
+    {
+        ThrowIfFailed(JS_SetPropertyInt64(ctx, this_obj, idx, val.release()));
+    }
+
+    inline ScopedValue NewObject(JSContext* ctx)
+    {
+        return ScopedValue(ctx, JS_NewObject(ctx));
+    }
+
+    inline ScopedValue NewArray(JSContext* ctx)
+    {
+        return ScopedValue(ctx, JS_NewArray(ctx));
+    }
+
+    inline ScopedValue NewBool(JSContext* ctx, bool val)
+    {
+        return ScopedValue(ctx, JS_NewBool(ctx, val));
+    }
+
+    inline ScopedValue NewInt32(JSContext* ctx, int32_t val)
+    {
+        return ScopedValue(ctx, JS_NewInt32(ctx, val));
+    }
+
+    inline ScopedValue NewInt64(JSContext* ctx, int64_t val)
+    {
+        return ScopedValue(ctx, JS_NewInt64(ctx, val));
+    }
+
+    inline ScopedValue NewUint32(JSContext* ctx, uint32_t val)
+    {
+        return ScopedValue(ctx, JS_NewUint32(ctx, val));
+    }
+
+    inline ScopedValue NewFloat64(JSContext* ctx, double val)
+    {
+        return ScopedValue(ctx, JS_NewFloat64(ctx, val));
+    }
+
+    inline ScopedValue NewString(JSContext* ctx, std::string_view str)
+    {
+        return ScopedValue(ctx, JS_NewStringLen(ctx, str.data(), str.length()));
+    }
+
+    inline Callback ToCallback(JSContext* ctx, JSValueConst obj, std::string_view name)
+    {
+        ScopedValue property = GetPropertyStr(ctx, obj, name);
+        Callback out(ctx, property.get());
         return out;
     }
 
     namespace Detail
     {
-        struct JSCStringDeleter
+        struct CStringDeleter
         {
             JSContext* _ctx;
 
@@ -209,69 +277,27 @@ namespace OpenRCT2::Scripting
 
         inline auto MakeScopedCStringLen(JSContext* ctx, size_t* plen, JSValueConst val1)
         {
-            return std::unique_ptr<const char, JSCStringDeleter>(JS_ToCStringLen(ctx, plen, val1), JSCStringDeleter{ ctx });
+            return std::unique_ptr<const char, CStringDeleter>(JS_ToCStringLen(ctx, plen, val1), CStringDeleter{ ctx });
         }
 
-        inline void ThrowIfIsException(JSValueConst val)
-        {
-            if (JS_IsException(val))
-            {
-                throw JSInternalException();
-            }
-        }
-
-        inline void ThrowIfIsException(const JSScopedValue& val)
-        {
-            if (JS_IsException(val.get()))
-            {
-                throw JSInternalException();
-            }
-        }
-
-        inline void ThrowIfFailed(int val)
-        {
-            if (val < 0)
-            {
-                throw JSInternalException();
-            }
-        }
-
-        inline void ThrowIfNull(const void* val)
-        {
-            if (val == nullptr)
-            {
-                throw JSInternalException();
-            }
-        }
-
-        template<typename T, typename D>
-        inline void ThrowIfNull(const std::unique_ptr<T, D>& val)
-        {
-            if (!val)
-            {
-                throw JSInternalException();
-            }
-        }
-
-        inline auto JSToStdString(JSContext* ctx, JSValueConst val)
+        inline auto ToStdString(JSContext* ctx, JSValueConst val)
         {
             if (!JS_IsString(val))
             {
-                throw JSTypeException(ctx, "Expected string");
+                throw TypeException(ctx, "Expected string");
             }
 
             size_t len;
             auto buf = MakeScopedCStringLen(ctx, &len, val);
-            ThrowIfNull(buf);
+            ThrowIfNull(buf.get());
             return std::string(buf.get(), len);
         }
 
         template<bool kIsOptional>
-        inline auto JSToStdString(JSContext* ctx, JSValueConst obj, std::string_view property)
+        inline auto ToStdString(JSContext* ctx, JSValueConst obj, std::string_view property)
             -> std::conditional_t<kIsOptional, std::optional<std::string>, std::string>
         {
-            JSScopedValue val(ctx, JSGetPropertyStrView(ctx, obj, property));
-            ThrowIfIsException(val);
+            ScopedValue val = GetPropertyStr(ctx, obj, property);
             if constexpr (kIsOptional)
             {
                 if (JS_IsUndefined(val.get()))
@@ -281,12 +307,12 @@ namespace OpenRCT2::Scripting
             }
             if (!JS_IsString(val.get()))
             {
-                throw JSTypeException(ctx, "'{}' expected string", property);
+                throw TypeException(ctx, "'{}' expected string", property);
             }
 
             size_t len;
             auto buf = MakeScopedCStringLen(ctx, &len, val.get());
-            ThrowIfNull(buf);
+            ThrowIfNull(buf.get());
             if constexpr (kIsOptional)
             {
                 return std::make_optional<std::string>(buf.get(), len);
@@ -297,11 +323,11 @@ namespace OpenRCT2::Scripting
             }
         }
 
-        inline auto JSToInt(JSContext* ctx, JSValueConst val)
+        inline auto ToInt(JSContext* ctx, JSValueConst val)
         {
             if (!JS_IsNumber(val))
             {
-                throw JSTypeException(ctx, "Expected number");
+                throw TypeException(ctx, "Expected number");
             }
             int32_t v;
             ThrowIfFailed(JS_ToInt32(ctx, &v, val));
@@ -309,11 +335,10 @@ namespace OpenRCT2::Scripting
         }
 
         template<bool kIsOptional>
-        inline auto JSToInt(JSContext* ctx, JSValueConst obj, std::string_view property)
+        inline auto ToInt(JSContext* ctx, JSValueConst obj, std::string_view property)
             -> std::conditional_t<kIsOptional, std::optional<int32_t>, int32_t>
         {
-            JSScopedValue val(ctx, JSGetPropertyStrView(ctx, obj, property));
-            ThrowIfIsException(val);
+            ScopedValue val = GetPropertyStr(ctx, obj, property);
             if constexpr (kIsOptional)
             {
                 if (JS_IsUndefined(val.get()))
@@ -323,18 +348,18 @@ namespace OpenRCT2::Scripting
             }
             if (!JS_IsNumber(val.get()))
             {
-                throw JSTypeException(ctx, "'{}' expected number", property);
+                throw TypeException(ctx, "'{}' expected number", property);
             }
             int32_t v;
             ThrowIfFailed(JS_ToInt32(ctx, &v, val.get()));
             return v;
         }
 
-        inline auto JSToUint(JSContext* ctx, JSValueConst val)
+        inline auto ToUint(JSContext* ctx, JSValueConst val)
         {
             if (!JS_IsNumber(val))
             {
-                throw JSTypeException(ctx, "Expected number");
+                throw TypeException(ctx, "Expected number");
             }
             uint32_t v;
             ThrowIfFailed(JS_ToUint32(ctx, &v, val));
@@ -342,11 +367,10 @@ namespace OpenRCT2::Scripting
         }
 
         template<bool kIsOptional>
-        inline auto JSToUint(JSContext* ctx, JSValueConst obj, std::string_view property)
+        inline auto ToUint(JSContext* ctx, JSValueConst obj, std::string_view property)
             -> std::conditional_t<kIsOptional, std::optional<uint32_t>, uint32_t>
         {
-            JSScopedValue val(ctx, JSGetPropertyStrView(ctx, obj, property));
-            ThrowIfIsException(val);
+            ScopedValue val = GetPropertyStr(ctx, obj, property);
             if constexpr (kIsOptional)
             {
                 if (JS_IsUndefined(val.get()))
@@ -356,18 +380,18 @@ namespace OpenRCT2::Scripting
             }
             if (!JS_IsNumber(val.get()))
             {
-                throw JSTypeException(ctx, "'{}' expected number", property);
+                throw TypeException(ctx, "'{}' expected number", property);
             }
             uint32_t v;
             ThrowIfFailed(JS_ToUint32(ctx, &v, val.get()));
             return v;
         }
 
-        inline auto JSToInt64(JSContext* ctx, JSValueConst val)
+        inline auto ToInt64(JSContext* ctx, JSValueConst val)
         {
             if (!JS_IsNumber(val))
             {
-                throw JSTypeException(ctx, "Expected number");
+                throw TypeException(ctx, "Expected number");
             }
             int64_t v;
             ThrowIfFailed(JS_ToInt64(ctx, &v, val));
@@ -375,11 +399,10 @@ namespace OpenRCT2::Scripting
         }
 
         template<bool kIsOptional>
-        inline auto JSToInt64(JSContext* ctx, JSValueConst obj, std::string_view property)
+        inline auto ToInt64(JSContext* ctx, JSValueConst obj, std::string_view property)
             -> std::conditional_t<kIsOptional, std::optional<int64_t>, int64_t>
         {
-            JSScopedValue val(ctx, JSGetPropertyStrView(ctx, obj, property));
-            ThrowIfIsException(val);
+            ScopedValue val = GetPropertyStr(ctx, obj, property);
             if constexpr (kIsOptional)
             {
                 if (JS_IsUndefined(val.get()))
@@ -389,18 +412,18 @@ namespace OpenRCT2::Scripting
             }
             if (!JS_IsNumber(val.get()))
             {
-                throw JSTypeException(ctx, "'{}' expected number", property);
+                throw TypeException(ctx, "'{}' expected number", property);
             }
             int64_t v;
             ThrowIfFailed(JS_ToInt64(ctx, &v, val.get()));
             return v;
         }
 
-        inline auto JSToBool(JSContext* ctx, JSValueConst val)
+        inline auto ToBool(JSContext* ctx, JSValueConst val)
         {
             if (!JS_IsBool(val))
             {
-                throw JSTypeException(ctx, "Expected boolean");
+                throw TypeException(ctx, "Expected boolean");
             }
             int v = JS_ToBool(ctx, val);
             ThrowIfFailed(v);
@@ -408,11 +431,10 @@ namespace OpenRCT2::Scripting
         }
 
         template<bool kIsOptional>
-        inline auto JSToBool(JSContext* ctx, JSValueConst obj, std::string_view property)
+        inline auto ToBool(JSContext* ctx, JSValueConst obj, std::string_view property)
             -> std::conditional_t<kIsOptional, std::optional<bool>, bool>
         {
-            JSScopedValue val(ctx, JSGetPropertyStrView(ctx, obj, property));
-            ThrowIfIsException(val);
+            ScopedValue val = GetPropertyStr(ctx, obj, property);
             if constexpr (kIsOptional)
             {
                 if (JS_IsUndefined(val.get()))
@@ -422,140 +444,167 @@ namespace OpenRCT2::Scripting
             }
             if (!JS_IsBool(val.get()))
             {
-                throw JSTypeException(ctx, "'{}' expected boolean", property);
+                throw TypeException(ctx, "'{}' expected boolean", property);
             }
             int v = JS_ToBool(ctx, val.get());
             ThrowIfFailed(v);
             return v != 0;
         }
 
-    } // namespace Detail
-
-    inline std::string JSToStdString(JSContext* ctx, JSValueConst obj)
-    {
-        return Detail::JSToStdString(ctx, obj);
-    }
-
-    inline std::string JSToStdString(JSContext* ctx, JSValueConst obj, std::string_view property)
-    {
-        return Detail::JSToStdString<false>(ctx, obj, property);
-    }
-
-    inline JSValue JSFromStdString(JSContext* ctx, const std::string_view str) noexcept
-    {
-        return JS_NewStringLen(ctx, str.empty() ? "" : str.data(), str.length());
-    }
-
-    // Throws on error or type mismatch, nullopt if the value is absent
-    inline std::optional<std::string> JSToOptionalStdString(JSContext* ctx, JSValueConst obj, std::string_view property)
-    {
-        return Detail::JSToStdString<true>(ctx, obj, property);
-    }
-
-    // Throws on error or type mismatch, nullopt if the value is absent
-    inline std::optional<int32_t> JSToOptionalInt(JSContext* ctx, JSValueConst obj, std::string_view property)
-    {
-        return Detail::JSToInt<true>(ctx, obj, property);
-    }
-
-    // Throws on error or type mismatch, nullopt if the value is absent
-    inline std::optional<int64_t> JSToOptionalInt64(JSContext* ctx, JSValueConst obj, std::string_view property)
-    {
-        return Detail::JSToInt64<true>(ctx, obj, property);
-    }
-
-    // Throws on error or type mismatch, nullopt if the value is absent
-    inline std::optional<uint32_t> JSToOptionalUint(JSContext* ctx, JSValueConst obj, std::string_view property)
-    {
-        return Detail::JSToUint<true>(ctx, obj, property);
-    }
-
-    // Throws on error or type mismatch, nullopt if the value is absent
-    inline std::optional<bool> JSToOptionalBool(JSContext* ctx, JSValueConst obj, std::string_view property)
-    {
-        return Detail::JSToBool<true>(ctx, obj, property);
-    }
-
-    template<typename Callback>
-    inline void JSIterateArray(JSContext* ctx, JSValueConst val, Callback callback)
-    {
-        if (JS_IsArray(val))
+        template<typename Callback>
+        inline void IterateArrayProperties(JSContext* ctx, JSValueConst val, Callback callback)
         {
             int64_t arrayLen;
-            Detail::ThrowIfFailed(JS_GetLength(ctx, val, &arrayLen));
+            ThrowIfFailed(JS_GetLength(ctx, val, &arrayLen));
 
             for (int64_t i = 0; i < arrayLen; i++)
             {
-                JSScopedValue elem(ctx, JS_GetPropertyInt64(ctx, val, i));
-                Detail::ThrowIfIsException(elem);
+                ScopedValue elem = GetPropertyInt64(ctx, val, i);
                 callback(ctx, elem.get());
             }
         }
+
+    } // namespace Detail
+
+    inline std::string ToStdString(JSContext* ctx, JSValueConst obj)
+    {
+        return Detail::ToStdString(ctx, obj);
+    }
+
+    inline std::string ToStdString(JSContext* ctx, JSValueConst obj, std::string_view property)
+    {
+        return Detail::ToStdString<false>(ctx, obj, property);
+    }
+
+    // Throws on error or type mismatch, nullopt if the value is absent
+    inline std::optional<std::string> ToOptionalStdString(JSContext* ctx, JSValueConst obj, std::string_view property)
+    {
+        return Detail::ToStdString<true>(ctx, obj, property);
+    }
+
+    // Throws on error or type mismatch, nullopt if the value is absent
+    inline std::optional<int32_t> ToOptionalInt(JSContext* ctx, JSValueConst obj, std::string_view property)
+    {
+        return Detail::ToInt<true>(ctx, obj, property);
+    }
+
+    // Throws on error or type mismatch, nullopt if the value is absent
+    inline std::optional<int64_t> ToOptionalInt64(JSContext* ctx, JSValueConst obj, std::string_view property)
+    {
+        return Detail::ToInt64<true>(ctx, obj, property);
+    }
+
+    // Throws on error or type mismatch, nullopt if the value is absent
+    inline std::optional<uint32_t> ToOptionalUint(JSContext* ctx, JSValueConst obj, std::string_view property)
+    {
+        return Detail::ToUint<true>(ctx, obj, property);
+    }
+
+    // Throws on error or type mismatch, nullopt if the value is absent
+    inline std::optional<bool> ToOptionalBool(JSContext* ctx, JSValueConst obj, std::string_view property)
+    {
+        return Detail::ToBool<true>(ctx, obj, property);
     }
 
     template<typename Callback>
-    inline void JSIterateArray(JSContext* ctx, JSValueConst obj, std::string_view property, Callback callback)
+    inline void IterateArray(JSContext* ctx, JSValueConst val, Callback callback)
     {
-        JSScopedValue val(ctx, JSGetPropertyStrView(ctx, obj, property));
-        Detail::ThrowIfIsException(val);
-        JSIterateArray(ctx, val.get(), std::move(callback));
+        if (JS_IsUndefined(val))
+        {
+            return;
+        }
+
+        if (!JS_IsArray(val))
+        {
+            throw TypeException(ctx, "Expected array");
+        }
+
+        Detail::IterateArrayProperties(ctx, val, std::move(callback));
     }
 
-    inline int32_t JSToInt(JSContext* ctx, JSValueConst val)
+    template<typename Callback>
+    inline void IterateArray(JSContext* ctx, JSValueConst obj, std::string_view property, Callback callback)
     {
-        return Detail::JSToInt(ctx, val);
+        ScopedValue val = GetPropertyStr(ctx, obj, property);
+        if (JS_IsUndefined(val.get()))
+        {
+            return;
+        }
+
+        if (!JS_IsArray(val.get()))
+        {
+            throw TypeException(ctx, "'{}' expected array", property);
+        }
+
+        Detail::IterateArrayProperties(ctx, val.get(), std::move(callback));
+    }
+
+    inline int32_t ToInt(JSContext* ctx, JSValueConst val)
+    {
+        return Detail::ToInt(ctx, val);
     }
 
     // Throws on error, type mismatch, or when the value is absent
-    inline int32_t JSToInt(JSContext* ctx, JSValueConst obj, std::string_view property)
+    inline int32_t ToInt(JSContext* ctx, JSValueConst obj, std::string_view property)
     {
-        return Detail::JSToInt<false>(ctx, obj, property);
+        return Detail::ToInt<false>(ctx, obj, property);
     }
 
     // Throws on error, type mismatch, or when the value is absent
-    inline int64_t JSToInt64(JSContext* ctx, JSValueConst val)
+    inline int64_t ToInt64(JSContext* ctx, JSValueConst val)
     {
-        return Detail::JSToInt64(ctx, val);
+        return Detail::ToInt64(ctx, val);
     }
 
     // Throws on error, type mismatch, or when the value is absent
-    inline int64_t JSToInt64(JSContext* ctx, JSValueConst obj, std::string_view property)
+    inline int64_t ToInt64(JSContext* ctx, JSValueConst obj, std::string_view property)
     {
-        return Detail::JSToInt64<false>(ctx, obj, property);
+        return Detail::ToInt64<false>(ctx, obj, property);
     }
 
     // Throws on error, type mismatch, or when the value is absent
-    inline uint32_t JSToUint(JSContext* ctx, JSValueConst val)
+    inline uint32_t ToUint(JSContext* ctx, JSValueConst val)
     {
-        return Detail::JSToUint(ctx, val);
+        return Detail::ToUint(ctx, val);
     }
 
     // Throws on error, type mismatch, or when the value is absent
-    inline uint32_t JSToUint(JSContext* ctx, JSValueConst obj, std::string_view property)
+    inline uint32_t ToUint(JSContext* ctx, JSValueConst obj, std::string_view property)
     {
-        return Detail::JSToUint<false>(ctx, obj, property);
+        return Detail::ToUint<false>(ctx, obj, property);
     }
 
-    inline CoordsXY JStoCoordsXY(JSContext* ctx, JSValueConst obj)
+    // Throws on error, type mismatch, or when the value is absent
+    inline bool ToBool(JSContext* ctx, JSValueConst val)
     {
-        return { JSToOptionalInt(ctx, obj, "x").value_or(0), JSToOptionalInt(ctx, obj, "y").value_or(0) };
+        return Detail::ToBool(ctx, val);
     }
 
-    inline CoordsXY JSToCoordsXY(JSContext* ctx, JSValueConst obj, std::string_view property)
+    // Throws on error, type mismatch, or when the value is absent
+    inline bool ToBool(JSContext* ctx, JSValueConst obj, std::string_view property)
     {
-        JSScopedValue val(ctx, JSGetPropertyStrView(ctx, obj, property));
-        Detail::ThrowIfIsException(val);
-        return JStoCoordsXY(ctx, val.get());
+        return Detail::ToBool<false>(ctx, obj, property);
     }
 
-    inline CoordsXYZ JStoCoordsXYZ(JSContext* ctx, JSValueConst obj)
+    inline CoordsXY ToCoordsXY(JSContext* ctx, JSValueConst obj)
+    {
+        return { ToOptionalInt(ctx, obj, "x").value_or(0), ToOptionalInt(ctx, obj, "y").value_or(0) };
+    }
+
+    inline CoordsXY ToCoordsXY(JSContext* ctx, JSValueConst obj, std::string_view property)
+    {
+        ScopedValue val = GetPropertyStr(ctx, obj, property);
+        return ToCoordsXY(ctx, val.get());
+    }
+
+    inline CoordsXYZ ToCoordsXYZ(JSContext* ctx, JSValueConst obj)
     {
         CoordsXYZ result;
         if (JS_IsObject(obj))
         {
-            result.x = JSToOptionalInt(ctx, obj, "x").value_or(0);
-            result.y = JSToOptionalInt(ctx, obj, "y").value_or(0);
-            result.z = JSToOptionalInt(ctx, obj, "z").value_or(0);
+            result.x = ToOptionalInt(ctx, obj, "x").value_or(0);
+            result.y = ToOptionalInt(ctx, obj, "y").value_or(0);
+            result.z = ToOptionalInt(ctx, obj, "z").value_or(0);
         }
         else
         {
@@ -564,12 +613,12 @@ namespace OpenRCT2::Scripting
         return result;
     }
 
-    inline CoordsXYZD JStoCoordsXYZD(JSContext* ctx, JSValueConst obj)
+    inline CoordsXYZD ToCoordsXYZD(JSContext* ctx, JSValueConst obj)
     {
         CoordsXYZD result;
         if (JS_IsObject(obj))
         {
-            result = CoordsXYZD(JStoCoordsXYZ(ctx, obj), JSToOptionalInt(ctx, obj, "direction").value_or(0));
+            result = CoordsXYZD(ToCoordsXYZ(ctx, obj), ToOptionalInt(ctx, obj, "direction").value_or(0));
         }
         else
         {
@@ -578,79 +627,73 @@ namespace OpenRCT2::Scripting
         return result;
     }
 
-    inline JSValue ToJSValue(JSContext* ctx, uint8_t val) noexcept
+    inline ScopedValue ToJSValue(JSContext* ctx, uint8_t val) noexcept
     {
-        return JS_NewInt32(ctx, val);
+        return NewInt32(ctx, val);
     }
 
-    inline JSValue ToJSValue(JSContext* ctx, const CoordsXY& coords)
+    inline ScopedValue ToJSValue(JSContext* ctx, const CoordsXY& coords)
     {
-        JSScopedValue obj(ctx, JS_NewObject(ctx));
-        Detail::ThrowIfIsException(obj);
-        Detail::ThrowIfFailed(JS_SetPropertyStr(ctx, obj.get(), "x", JS_NewInt32(ctx, coords.x)));
-        Detail::ThrowIfFailed(JS_SetPropertyStr(ctx, obj.get(), "y", JS_NewInt32(ctx, coords.y)));
-        return obj.release();
+        ScopedValue obj = NewObject(ctx);
+        SetPropertyStr(ctx, obj.get(), "x", NewInt32(ctx, coords.x));
+        SetPropertyStr(ctx, obj.get(), "y", NewInt32(ctx, coords.y));
+        return obj;
     }
 
-    inline JSValue ToJSValue(JSContext* ctx, const TileCoordsXY& coords)
+    inline ScopedValue ToJSValue(JSContext* ctx, const TileCoordsXY& coords)
     {
-        JSScopedValue obj(ctx, JS_NewObject(ctx));
-        Detail::ThrowIfIsException(obj);
-        Detail::ThrowIfFailed(JS_SetPropertyStr(ctx, obj.get(), "x", JS_NewInt32(ctx, coords.x)));
-        Detail::ThrowIfFailed(JS_SetPropertyStr(ctx, obj.get(), "y", JS_NewInt32(ctx, coords.y)));
-        return obj.release();
+        ScopedValue obj = NewObject(ctx);
+        SetPropertyStr(ctx, obj.get(), "x", NewInt32(ctx, coords.x));
+        SetPropertyStr(ctx, obj.get(), "y", NewInt32(ctx, coords.y));
+        return obj;
     }
 
-    inline JSValue ToJSValue(JSContext* ctx, const ScreenCoordsXY& coords)
+    inline ScopedValue ToJSValue(JSContext* ctx, const ScreenCoordsXY& coords)
     {
-        JSScopedValue obj(ctx, JS_NewObject(ctx));
-        Detail::ThrowIfIsException(obj);
-        JS_SetPropertyStr(ctx, obj.get(), "x", JS_NewInt32(ctx, coords.x));
-        JS_SetPropertyStr(ctx, obj.get(), "y", JS_NewInt32(ctx, coords.y));
-        return obj.release();
+        ScopedValue obj = NewObject(ctx);
+        SetPropertyStr(ctx, obj.get(), "x", NewInt32(ctx, coords.x));
+        SetPropertyStr(ctx, obj.get(), "y", NewInt32(ctx, coords.y));
+        return obj;
     }
 
-    inline JSValue ToJSValue(JSContext* ctx, const ScreenSize& size)
+    inline ScopedValue ToJSValue(JSContext* ctx, const ScreenSize& size)
     {
-        JSScopedValue obj(ctx, JS_NewObject(ctx));
-        Detail::ThrowIfIsException(obj);
-        Detail::ThrowIfFailed(JS_SetPropertyStr(ctx, obj.get(), "width", JS_NewInt32(ctx, size.width)));
-        Detail::ThrowIfFailed(JS_SetPropertyStr(ctx, obj.get(), "height", JS_NewInt32(ctx, size.height)));
-        return obj.release();
+        ScopedValue obj = NewObject(ctx);
+        SetPropertyStr(ctx, obj.get(), "width", NewInt32(ctx, size.width));
+        SetPropertyStr(ctx, obj.get(), "height", NewInt32(ctx, size.height));
+        return obj;
     }
 
-    inline JSValue ToJSValue(JSContext* ctx, const CoordsXYZ& value)
+    inline ScopedValue ToJSValue(JSContext* ctx, const CoordsXYZ& value)
     {
         if (value.isNull())
         {
-            return JS_NULL;
+            return ScopedValue(ctx, JS_NULL);
         }
 
-        JSScopedValue obj(ctx, JS_NewObject(ctx));
-        Detail::ThrowIfIsException(obj);
-        Detail::ThrowIfFailed(JS_SetPropertyStr(ctx, obj.get(), "x", JS_NewInt32(ctx, value.x)));
-        Detail::ThrowIfFailed(JS_SetPropertyStr(ctx, obj.get(), "y", JS_NewInt32(ctx, value.y)));
-        Detail::ThrowIfFailed(JS_SetPropertyStr(ctx, obj.get(), "z", JS_NewInt32(ctx, value.z)));
-        return obj.release();
+        ScopedValue obj = NewObject(ctx);
+        SetPropertyStr(ctx, obj.get(), "x", NewInt32(ctx, value.x));
+        SetPropertyStr(ctx, obj.get(), "y", NewInt32(ctx, value.y));
+        SetPropertyStr(ctx, obj.get(), "z", NewInt32(ctx, value.z));
+        return obj;
     }
 
-    inline JSValue ToJSValue(JSContext* ctx, const CoordsXYZD& value)
+    inline ScopedValue ToJSValue(JSContext* ctx, const CoordsXYZD& value)
     {
         if (value.isNull())
         {
-            return JS_NULL;
+            return ScopedValue(ctx, JS_NULL);
         }
 
-        JSScopedValue obj(ctx, ToJSValue(ctx, static_cast<const CoordsXYZ&>(value)));
-        Detail::ThrowIfIsException(obj);
-        JS_SetPropertyStr(ctx, obj.get(), "direction", JS_NewUint32(ctx, value.direction));
-        return obj.release();
+        ScopedValue obj = ToJSValue(ctx, static_cast<const CoordsXYZ&>(value));
+        SetPropertyStr(ctx, obj.get(), "direction", NewUint32(ctx, value.direction));
+        return obj;
     }
 
     template<typename T>
-    JSValue ToJSValue(JSContext* ctx, const std::optional<T>& value)
+    ScopedValue ToJSValue(JSContext* ctx, const std::optional<T>& value)
     {
-        return value ? ToJSValue(ctx, *value) : JS_NULL;
+        return value ? ToJSValue(ctx, *value) : ScopedValue(ctx, JS_NULL);
     }
 
     // NOLINTBEGIN(cppcoreguidelines-macro-usage)
@@ -772,7 +815,7 @@ namespace OpenRCT2::Scripting
         }
 
     #define JS_UNPACK_CALLBACK(var, ctx, val)                                                                                  \
-        JSCallback var(ctx, val);                                                                                              \
+        JS::Callback var(ctx, val);                                                                                            \
         if (!var.IsValid())                                                                                                    \
         {                                                                                                                      \
             return JS_ThrowTypeError(ctx, "Expected function");                                                                \
@@ -785,6 +828,6 @@ namespace OpenRCT2::Scripting
             return JS_ThrowTypeError(ctx, "Expected object");                                                                  \
         }
     // NOLINTEND(cppcoreguidelines-macro-usage)
-} // namespace OpenRCT2::Scripting
+} // namespace OpenRCT2::Scripting::JS
 
 #endif

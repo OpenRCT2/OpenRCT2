@@ -94,7 +94,7 @@ namespace OpenRCT2::Scripting
         auto entity = GetCrashedVehicleParticle(thisVal);
         if (entity != nullptr)
         {
-            return JSFromStdString(ctx, CrashParticleTypeMap[entity->crashedSpriteBase]);
+            return JS::NewString(ctx, CrashParticleTypeMap[entity->crashedSpriteBase]).release();
         }
         return JS_UNDEFINED;
     }
@@ -123,7 +123,7 @@ namespace OpenRCT2::Scripting
         auto entity = GetCrashedVehicleParticle(thisVal);
         if (entity != nullptr)
         {
-            auto velocity = JStoCoordsXYZ(ctx, obj);
+            auto velocity = JS::ToCoordsXYZ(ctx, obj);
             entity->velocityX = velocity.x;
             entity->velocityY = velocity.y;
             entity->velocityZ = velocity.z;
@@ -135,7 +135,7 @@ namespace OpenRCT2::Scripting
         auto entity = GetCrashedVehicleParticle(thisVal);
         if (entity != nullptr)
         {
-            return ToJSValue(ctx, CoordsXYZ(entity->velocityX, entity->velocityY, entity->velocityZ));
+            return JS::ToJSValue(ctx, CoordsXYZ(entity->velocityX, entity->velocityY, entity->velocityZ)).release();
         }
         return JS_UNDEFINED;
     }
@@ -147,7 +147,7 @@ namespace OpenRCT2::Scripting
         auto entity = GetCrashedVehicleParticle(thisVal);
         if (entity != nullptr)
         {
-            auto acceleration = JStoCoordsXYZ(ctx, obj);
+            auto acceleration = JS::ToCoordsXYZ(ctx, obj);
             entity->accelerationX = acceleration.x;
             entity->accelerationY = acceleration.y;
             entity->accelerationZ = acceleration.z;
@@ -159,7 +159,7 @@ namespace OpenRCT2::Scripting
         auto entity = GetCrashedVehicleParticle(thisVal);
         if (entity != nullptr)
         {
-            return ToJSValue(ctx, CoordsXYZ(entity->accelerationX, entity->accelerationY, entity->accelerationZ));
+            return JS::ToJSValue(ctx, CoordsXYZ(entity->accelerationX, entity->accelerationY, entity->accelerationZ)).release();
         }
         return JS_UNDEFINED;
     }
@@ -186,35 +186,35 @@ namespace OpenRCT2::Scripting
 
             if (JS_IsObject(colours))
             {
-                entity->colour[0] = static_cast<Drawing::Colour>(JSToUint(ctx, colours, "body"));
-                entity->colour[1] = static_cast<Drawing::Colour>(JSToUint(ctx, colours, "trim"));
+                entity->colour[0] = static_cast<Drawing::Colour>(JS::ToUint(ctx, colours, "body"));
+                entity->colour[1] = static_cast<Drawing::Colour>(JS::ToUint(ctx, colours, "trim"));
             }
             if (JS_IsObject(acceleration))
             {
-                auto accelerationXYZ = JStoCoordsXYZ(ctx, acceleration);
+                auto accelerationXYZ = JS::ToCoordsXYZ(ctx, acceleration);
                 entity->accelerationX = accelerationXYZ.x;
                 entity->accelerationY = accelerationXYZ.y;
                 entity->accelerationZ = accelerationXYZ.z;
             }
             if (JS_IsObject(velocity))
             {
-                auto velocityXYZ = JStoCoordsXYZ(ctx, velocity);
+                auto velocityXYZ = JS::ToCoordsXYZ(ctx, velocity);
                 entity->velocityX = velocityXYZ.x;
                 entity->velocityY = velocityXYZ.y;
                 entity->velocityZ = velocityXYZ.z;
             }
             if (JS_IsNumber(timeToLive))
             {
-                entity->timeToLive = JSToUint(ctx, timeToLive);
+                entity->timeToLive = JS::ToUint(ctx, timeToLive);
             }
             if (JS_IsNumber(frame))
             {
-                entity->frame = std::clamp<uint16_t>(JSToUint(ctx, frame), 0, kCrashedVehicleParticleNumberSprites - 1)
+                entity->frame = std::clamp<uint16_t>(JS::ToUint(ctx, frame), 0, kCrashedVehicleParticleNumberSprites - 1)
                     * kCrashedVehicleParticleFrameToSprite;
             }
             if (JS_IsString(crashParticleType))
             {
-                auto key = JSToStdString(ctx, crashParticleType);
+                auto key = JS::ToStdString(ctx, crashParticleType);
                 entity->crashedSpriteBase = CrashParticleTypeMap[key];
             }
             entity->invalidate();
@@ -248,8 +248,8 @@ namespace OpenRCT2::Scripting
         auto entity = GetCrashedVehicleParticle(thisVal);
         if (entity != nullptr)
         {
-            entity->colour[0] = static_cast<Drawing::Colour>(JSToUint(ctx, obj, "body"));
-            entity->colour[1] = static_cast<Drawing::Colour>(JSToUint(ctx, obj, "trim"));
+            entity->colour[0] = static_cast<Drawing::Colour>(JS::ToUint(ctx, obj, "body"));
+            entity->colour[1] = static_cast<Drawing::Colour>(JS::ToUint(ctx, obj, "trim"));
             entity->invalidate();
         }
         return JS_UNDEFINED;

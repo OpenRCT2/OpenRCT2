@@ -147,11 +147,11 @@ namespace OpenRCT2::Park
         if (hookEngine.HasSubscriptions(HookType::parkCalculateGuestCap))
         {
             JSContext* ctx = GetContext()->GetScriptEngine().GetContext();
-            JSScopedValue obj(ctx, JS_NewObject(ctx));
+            JS::ScopedValue obj = JS::NewObject(ctx);
             JS_SetPropertyStr(ctx, obj.get(), "suggestedGuestMaximum", JS_NewUint32(ctx, suggestedMaxGuests));
             hookEngine.Call(HookType::parkCalculateGuestCap, obj.get(), true, true);
 
-            if (const auto suggestedGuestMaximum = JSToOptionalUint(ctx, obj.get(), "suggestedGuestMaximum");
+            if (const auto suggestedGuestMaximum = JS::ToOptionalUint(ctx, obj.get(), "suggestedGuestMaximum");
                 suggestedGuestMaximum.has_value())
             {
                 suggestedMaxGuests = suggestedGuestMaximum.value();

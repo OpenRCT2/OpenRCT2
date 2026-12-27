@@ -295,9 +295,9 @@ namespace OpenRCT2::Scripting
         auto w = GetWindow(thisVal);
         if (w != nullptr && w->classification == WindowClass::custom)
         {
-            return JSFromStdString(ctx, GetWindowTitle(w));
+            return JS::NewString(ctx, GetWindowTitle(w)).release();
         }
-        return JSFromStdString(ctx, {});
+        return JS_NewString(ctx, "");
     }
     JSValue ScWindow::title_set(JSContext* ctx, JSValue thisVal, JSValue value)
     {

@@ -22,12 +22,12 @@
     #undef JS_CFUNC_DEF
     #undef JS_CGETSET_DEF
 
-namespace OpenRCT2::Scripting
+namespace OpenRCT2::Scripting::JS
 {
-    class JSException
+    class Exception
     {
     public:
-        JSException() noexcept = default;
+        Exception() noexcept = default;
 
         JSValue extract(JSContext* ctx) const noexcept
         {
@@ -36,7 +36,7 @@ namespace OpenRCT2::Scripting
 
         JSValue propagate(JSContext* /*ctx*/) const noexcept
         {
-            // For now this just returns a constant value, but this may change in the future (if JSException gets generalized to
+            // For now this just returns a constant value, but this may change in the future (if Exception gets generalized to
             // transport errors too).
             return JS_EXCEPTION;
         }
@@ -44,52 +44,76 @@ namespace OpenRCT2::Scripting
 
     // Those exception subclasses roughly correspond to JS error types, but they do not map 1:1.
     // Since we can't cleanly infer the error type from errors thrown by the JS runtime internally, we always throw them as
-    // JSInternalException even if they are of different error type. Exceptions thrown by us directly map 1:1 to JS error types.
-    // Unlike JS error types using printf format style, our constructors use std::format style.
+    // JS::InternalException even if they are of different error type. Exceptions thrown by us directly map 1:1 to JS error
+    // types. Unlike JS error types using printf format style, our constructors use std::format style.
 
-    class JSInternalException : public JSException
+    class InternalException : public Exception
     {
     public:
-        using JSException::JSException;
+        using Exception::Exception;
 
-        JSInternalException(JSContext* ctx, std::string_view message) noexcept
+        InternalException(JSContext* ctx, std::string_view message) noexcept
         {
             JS_ThrowInternalError(ctx, "%.*s", static_cast<int>(message.size()), message.empty() ? "" : message.data());
         }
 
         template<typename... Args>
             requires(sizeof...(Args) > 0)
-        JSInternalException(JSContext* ctx, std::format_string<Args...> message, Args&&... args)
+        InternalException(JSContext* ctx, std::format_string<Args...> message, Args&&... args)
         {
             JS_ThrowInternalError(ctx, "%s", std::format(message, std::forward<Args>(args)...).c_str());
         }
     };
 
-    class JSTypeException : public JSException
+    class TypeException : public Exception
     {
     public:
-        using JSException::JSException;
+        using Exception::Exception;
 
-        JSTypeException(JSContext* ctx, std::string_view message) noexcept
+        TypeException(JSContext* ctx, std::string_view message) noexcept
         {
             JS_ThrowTypeError(ctx, "%.*s", static_cast<int>(message.size()), message.empty() ? "" : message.data());
         }
 
         template<typename... Args>
             requires(sizeof...(Args) > 0)
-        JSTypeException(JSContext* ctx, std::format_string<Args...> message, Args&&... args)
+        TypeException(JSContext* ctx, std::format_string<Args...> message, Args&&... args)
         {
             JS_ThrowTypeError(ctx, "%s", std::format(message, std::forward<Args>(args)...).c_str());
         }
     };
 
+    inline void ThrowIfIsException(JSValueConst val)
+    {
+        if (JS_IsException(val)) [[unlikely]]
+        {
+            throw InternalException();
+        }
+    }
+
+    inline void ThrowIfFailed(int val)
+    {
+        if (val < 0) [[unlikely]]
+        {
+            throw InternalException();
+        }
+    }
+
+    inline void ThrowIfNull(const void* val)
+    {
+        if (val == nullptr) [[unlikely]]
+        {
+            throw InternalException();
+        }
+    }
+
     template<JSCFunction* Fn>
-    inline JSValue JSCFuncExceptionWrapper(JSContext* ctx, JSValueConst thisVal, int argc, JSValueConst* argv) noexcept
+    inline JSValue CFuncExceptionWrapper(JSContext* ctx, JSValueConst thisVal, int argc, JSValueConst* argv) noexcept
     try
     {
         return Fn(ctx, thisVal, argc, argv);
     }
-    catch (const JSException& e)
+    catch (const Exception& e)
     {
         return e.propagate(ctx);
     }
@@ -103,12 +127,12 @@ namespace OpenRCT2::Scripting
     }
 
     template<JSValue (*Getter)(JSContext*, JSValueConst)>
-    inline JSValue JSGetterExceptionWrapper(JSContext* ctx, JSValueConst thisVal) noexcept
+    inline JSValue GetterExceptionWrapper(JSContext* ctx, JSValueConst thisVal) noexcept
     try
     {
         return Getter(ctx, thisVal);
     }
-    catch (const JSException& e)
+    catch (const Exception& e)
     {
         return e.propagate(ctx);
     }
@@ -122,12 +146,12 @@ namespace OpenRCT2::Scripting
     }
 
     template<JSValue (*Setter)(JSContext*, JSValueConst, JSValueConst)>
-    inline JSValue JSSetterExceptionWrapper(JSContext* ctx, JSValueConst thisVal, JSValueConst value) noexcept
+    inline JSValue SetterExceptionWrapper(JSContext* ctx, JSValueConst thisVal, JSValueConst value) noexcept
     try
     {
         return Setter(ctx, thisVal, value);
     }
-    catch (const JSException& e)
+    catch (const Exception& e)
     {
         return e.propagate(ctx);
     }
@@ -141,7 +165,7 @@ namespace OpenRCT2::Scripting
     }
 
     template<JSValue (*Getter)(JSContext*, JSValueConst)>
-    inline consteval auto JSPickGetter()
+    inline consteval auto PickGetter()
     {
         if constexpr (Getter == nullptr)
         {
@@ -149,12 +173,12 @@ namespace OpenRCT2::Scripting
         }
         else
         {
-            return JSGetterExceptionWrapper<Getter>;
+            return GetterExceptionWrapper<Getter>;
         }
     }
 
     template<JSValue (*Setter)(JSContext*, JSValueConst, JSValueConst)>
-    inline consteval auto JSPickSetter()
+    inline consteval auto PickSetter()
     {
         if constexpr (Setter == nullptr)
         {
@@ -162,18 +186,18 @@ namespace OpenRCT2::Scripting
         }
         else
         {
-            return JSSetterExceptionWrapper<Setter>;
+            return SetterExceptionWrapper<Setter>;
         }
     }
 
-} // namespace OpenRCT2::Scripting
+} // namespace OpenRCT2::Scripting::JS
 
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
     #define JS_CFUNC_DEF(name, length, func1)                                                                                  \
         {                                                                                                                      \
             name, JS_PROP_WRITABLE | JS_PROP_CONFIGURABLE, JS_DEF_CFUNC, 0,                                                    \
             {                                                                                                                  \
-                .func = { length, JS_CFUNC_generic, { .generic = OpenRCT2::Scripting::JSCFuncExceptionWrapper<func1> } }       \
+                .func = { length, JS_CFUNC_generic, { .generic = OpenRCT2::Scripting::JS::CFuncExceptionWrapper<func1> } }     \
             }                                                                                                                  \
         }
     #define JS_CGETSET_DEF(name, fgetter, fsetter)                                                                             \
@@ -181,8 +205,8 @@ namespace OpenRCT2::Scripting
             name, JS_PROP_CONFIGURABLE, JS_DEF_CGETSET, 0,                                                                     \
             {                                                                                                                  \
                 .getset = {                                                                                                    \
-                    .get = { .getter = OpenRCT2::Scripting::JSPickGetter<fgetter>() },                                         \
-                    .set = { .setter = OpenRCT2::Scripting::JSPickSetter<fsetter>() }                                          \
+                    .get = { .getter = OpenRCT2::Scripting::JS::PickGetter<fgetter>() },                                       \
+                    .set = { .setter = OpenRCT2::Scripting::JS::PickSetter<fsetter>() }                                        \
                 }                                                                                                              \
             }                                                                                                                  \
         }

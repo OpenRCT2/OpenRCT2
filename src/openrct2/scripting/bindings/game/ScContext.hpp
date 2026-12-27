@@ -61,7 +61,7 @@ namespace OpenRCT2::Scripting
             JSValue result = JS_UNDEFINED;
             if (JS_IsString(jsPluginName))
             {
-                std::string pluginName = JSToStdString(ctx, jsPluginName);
+                std::string pluginName = JS::ToStdString(ctx, jsPluginName);
                 if (pluginName.empty())
                 {
                     return JS_ThrowPlainError(ctx, "Plugin name is empty");
@@ -87,14 +87,14 @@ namespace OpenRCT2::Scripting
         static JSValue mode_get(JSContext* ctx, JSValue thisVal)
         {
             if (gLegacyScene == LegacyScene::titleSequence)
-                return JSFromStdString(ctx, "title");
+                return JS_NewString(ctx, "title");
             else if (gLegacyScene == LegacyScene::scenarioEditor)
-                return JSFromStdString(ctx, "scenario_editor");
+                return JS_NewString(ctx, "scenario_editor");
             else if (gLegacyScene == LegacyScene::trackDesigner)
-                return JSFromStdString(ctx, "track_designer");
+                return JS_NewString(ctx, "track_designer");
             else if (gLegacyScene == LegacyScene::trackDesignsManager)
-                return JSFromStdString(ctx, "track_manager");
-            return JSFromStdString(ctx, "normal");
+                return JS_NewString(ctx, "track_manager");
+            return JS_NewString(ctx, "normal");
         }
 
         static JSValue gameSpeed_get(JSContext* ctx, JSValue thisVal)
@@ -120,49 +120,44 @@ namespace OpenRCT2::Scripting
 
         static JSValue captureImage(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
         {
-            JSValue options = argv[0];
-            try
+            using namespace JS;
+            JSValueConst options = argv[0];
+
+            auto rotation = ToOptionalInt(ctx, options, "rotation");
+            auto zoom = ToOptionalInt(ctx, options, "zoom");
+            if (!rotation.has_value() || !zoom.has_value())
             {
-                auto rotation = JSToOptionalInt(ctx, options, "rotation");
-                auto zoom = JSToOptionalInt(ctx, options, "zoom");
-                if (!rotation.has_value() || !zoom.has_value())
+                return JS_ThrowPlainError(ctx, "Invalid options.");
+            }
+
+            CaptureOptions captureOptions;
+            captureOptions.Filename = fs::u8path(ToOptionalStdString(ctx, options, "filename").value_or(""));
+            captureOptions.Rotation = rotation.value() & 3;
+            captureOptions.Zoom = ZoomLevel(zoom.value());
+            captureOptions.Transparent = ToOptionalBool(ctx, options, "transparent").value_or(false);
+
+            ScopedValue jsPosition = GetPropertyStr(ctx, options, "position");
+            if (JS_IsObject(jsPosition.get()))
+            {
+                auto width = ToOptionalInt(ctx, options, "width");
+                auto height = ToOptionalInt(ctx, options, "height");
+                auto x = ToOptionalInt(ctx, jsPosition.get(), "x");
+                auto y = ToOptionalInt(ctx, jsPosition.get(), "y");
+
+                if (!width.has_value() || !height.has_value() || !x.has_value() || !y.has_value())
                 {
                     return JS_ThrowPlainError(ctx, "Invalid options.");
                 }
 
-                CaptureOptions captureOptions;
-                captureOptions.Filename = fs::u8path(JSToOptionalStdString(ctx, options, "filename").value_or(""));
-                captureOptions.Rotation = rotation.value() & 3;
-                captureOptions.Zoom = ZoomLevel(zoom.value());
-                captureOptions.Transparent = JSToOptionalBool(ctx, options, "transparent").value_or(false);
-
-                JSScopedValue jsPosition(ctx, JS_GetPropertyStr(ctx, options, "position"));
-                if (JS_IsObject(jsPosition.get()))
-                {
-                    auto width = JSToOptionalInt(ctx, options, "width");
-                    auto height = JSToOptionalInt(ctx, options, "height");
-                    auto x = JSToOptionalInt(ctx, jsPosition.get(), "x");
-                    auto y = JSToOptionalInt(ctx, jsPosition.get(), "y");
-
-                    if (!width.has_value() || !height.has_value() || !x.has_value() || !y.has_value())
-                    {
-                        return JS_ThrowPlainError(ctx, "Invalid options.");
-                    }
-
-                    CaptureView view;
-                    view.Width = width.value();
-                    view.Height = height.value();
-                    view.Position.x = x.value();
-                    view.Position.y = y.value();
-                    captureOptions.View = view;
-                }
-
-                CaptureImage(captureOptions);
+                CaptureView view;
+                view.Width = width.value();
+                view.Height = height.value();
+                view.Position.x = x.value();
+                view.Position.y = y.value();
+                captureOptions.View = view;
             }
-            catch (const std::exception& ex)
-            {
-                return JS_ThrowPlainError(ctx, "%s", ex.what());
-            }
+
+            CaptureImage(captureOptions);
 
             return JS_UNDEFINED;
         }
@@ -219,12 +214,13 @@ namespace OpenRCT2::Scripting
 
         static JSValue formatString(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
         {
+            using namespace JS;
             if (argc >= 1)
             {
                 const JSValue jsFmt = argv[0];
                 if (JS_IsString(jsFmt))
                 {
-                    FmtString fmt(JSToStdString(ctx, jsFmt));
+                    FmtString fmt(ToStdString(ctx, jsFmt));
 
                     std::vector<FormatArg_t> args;
                     for (int i = 1; i < argc; i++)
@@ -232,11 +228,11 @@ namespace OpenRCT2::Scripting
                         const JSValue jsArg = argv[i];
                         if (JS_IsNumber(jsArg))
                         {
-                            args.emplace_back(JSToInt(ctx, jsArg));
+                            args.emplace_back(ToInt(ctx, jsArg));
                         }
                         else if (JS_IsString(jsArg))
                         {
-                            args.emplace_back(JSToStdString(ctx, jsArg));
+                            args.emplace_back(ToStdString(ctx, jsArg));
                         }
                         else
                         {
@@ -245,7 +241,7 @@ namespace OpenRCT2::Scripting
                     }
 
                     auto result = FormatStringAny(fmt, args);
-                    return JSFromStdString(ctx, result);
+                    return NewString(ctx, result).release();
                 }
                 else
                 {
@@ -290,7 +286,7 @@ namespace OpenRCT2::Scripting
             JS_UNPACK_STR(action, ctx, argv[0]);
             JS_UNPACK_OBJECT(args, ctx, argv[1]);
 
-            return QueryOrExecuteAction(ctx, action, args, JSCallback(ctx, argv[2]), false);
+            return QueryOrExecuteAction(ctx, action, args, JS::Callback(ctx, argv[2]), false);
         }
 
         static JSValue executeAction(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
@@ -298,7 +294,7 @@ namespace OpenRCT2::Scripting
             JS_UNPACK_STR(action, ctx, argv[0]);
             JS_UNPACK_OBJECT(args, ctx, argv[1]);
 
-            return QueryOrExecuteAction(ctx, action, args, JSCallback(ctx, argv[2]), true);
+            return QueryOrExecuteAction(ctx, action, args, JS::Callback(ctx, argv[2]), true);
         }
 
         static std::string GetCurrentScriptName(JSContext* ctx)
@@ -322,7 +318,7 @@ namespace OpenRCT2::Scripting
         }
 
         static JSValue QueryOrExecuteAction(
-            JSContext* ctx, const std::string& actionid, JSValue args, const JSCallback& callback, bool isExecute)
+            JSContext* ctx, const std::string& actionid, JSValue args, const JS::Callback& callback, bool isExecute)
         {
             auto& scriptEngine = GetContext()->GetScriptEngine();
 
@@ -359,13 +355,13 @@ namespace OpenRCT2::Scripting
 
         static void HandleGameActionResult(
             const std::shared_ptr<Plugin>& plugin, const GameActions::GameAction& action, const GameActions::Result& res,
-            const JSCallback& callback)
+            const JS::Callback& callback)
         {
             auto& scriptEngine = GetContext()->GetScriptEngine();
             JSContext* ctx = plugin ? plugin->GetContext() : scriptEngine.GetContext();
-            JSValue jsResult = scriptEngine.GameActionResultToJS(ctx, action, res);
+            auto jsResult = scriptEngine.GameActionResultToJS(ctx, action, res);
             // Call the plugin callback and pass the result object
-            scriptEngine.ExecutePluginCall(plugin, callback.callback, { jsResult }, false);
+            scriptEngine.ExecutePluginCall(plugin, callback.callback, { jsResult.get() }, false, true);
         }
 
         static JSValue registerAction(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
@@ -438,7 +434,7 @@ namespace OpenRCT2::Scripting
             JS_THROW_IF_GAME_STATE_NOT_MUTABLE();
             if (argc > 0 && JS_IsObject(argv[0]))
             {
-                auto filename = JSToOptionalStdString(ctx, argv[0], "filename").value_or("");
+                auto filename = JS::ToOptionalStdString(ctx, argv[0], "filename").value_or("");
                 if (!filename.empty())
                 {
                     SaveGameCmd(filename);

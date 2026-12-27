@@ -143,9 +143,9 @@ namespace OpenRCT2::Scripting
         auto duck = getDuck(thisVal);
         if (duck == nullptr)
         {
-            return JSFromStdString(ctx, "");
+            return JS_NewString(ctx, "");
         }
-        return JSFromStdString(ctx, kDuckAnimationNames[EnumValue(duck->getState())]);
+        return JS::NewString(ctx, kDuckAnimationNames[EnumValue(duck->getState())]).release();
     }
 
     JSValue ScDuck::animation_set(JSContext* ctx, JSValue thisVal, JSValue jsValue)

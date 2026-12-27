@@ -62,64 +62,65 @@ namespace OpenRCT2::Scripting
             { Title::EndCommand::ScriptingName, TitleScript::end },
         });
 
-    inline JSValue TitleScriptToJS(JSContext* ctx, TitleScript value)
+    inline JS::ScopedValue TitleScriptToJS(JSContext* ctx, TitleScript value)
     {
-        return JSFromStdString(ctx, TitleScriptMap[value]);
+        return JS::NewString(ctx, TitleScriptMap[value]);
     }
 
-    inline JSValue TitleCommandToJS(JSContext* ctx, const Title::TitleCommand& value)
+    inline JS::ScopedValue TitleCommandToJS(JSContext* ctx, const Title::TitleCommand& value)
     {
         using namespace OpenRCT2::Title;
-        JSValue obj = JS_NewObject(ctx);
+        using namespace JS;
+        ScopedValue obj = NewObject(ctx);
         std::visit(
             [ctx, &obj](auto&& command) {
                 using T = std::decay_t<decltype(command)>;
-                JS_SetPropertyStr(ctx, obj, "type", JSFromStdString(ctx, T::ScriptingName));
+                SetPropertyStr(ctx, obj.get(), "type", NewString(ctx, T::ScriptingName));
                 if constexpr (std::is_same_v<T, LoadParkCommand>)
                 {
-                    JS_SetPropertyStr(ctx, obj, "index", JS_NewInt32(ctx, command.SaveIndex));
+                    SetPropertyStr(ctx, obj.get(), "index", NewInt32(ctx, command.SaveIndex));
                 }
                 else if constexpr (std::is_same_v<T, SetLocationCommand>)
                 {
-                    JS_SetPropertyStr(ctx, obj, "x", JS_NewInt32(ctx, command.Location.X));
-                    JS_SetPropertyStr(ctx, obj, "y", JS_NewInt32(ctx, command.Location.Y));
+                    SetPropertyStr(ctx, obj.get(), "x", NewInt32(ctx, command.Location.X));
+                    SetPropertyStr(ctx, obj.get(), "y", NewInt32(ctx, command.Location.Y));
                 }
                 else if constexpr (std::is_same_v<T, RotateViewCommand>)
                 {
-                    JS_SetPropertyStr(ctx, obj, "rotations", JS_NewInt32(ctx, command.Rotations));
+                    SetPropertyStr(ctx, obj.get(), "rotations", NewInt32(ctx, command.Rotations));
                 }
                 else if constexpr (std::is_same_v<T, SetZoomCommand>)
                 {
-                    JS_SetPropertyStr(ctx, obj, "zoom", JS_NewInt32(ctx, command.Zoom));
+                    SetPropertyStr(ctx, obj.get(), "zoom", NewInt32(ctx, command.Zoom));
                 }
                 else if constexpr (std::is_same_v<T, FollowEntityCommand>)
                 {
                     if (command.Follow.SpriteIndex.IsNull())
-                        JS_SetPropertyStr(ctx, obj, "id", JS_NULL);
+                        SetPropertyStr(ctx, obj.get(), "id", ScopedValue(ctx, JS_NULL));
                     else
-                        JS_SetPropertyStr(ctx, obj, "id", JS_NewInt32(ctx, command.Follow.SpriteIndex.ToUnderlying()));
+                        SetPropertyStr(ctx, obj.get(), "id", NewInt32(ctx, command.Follow.SpriteIndex.ToUnderlying()));
                 }
                 else if constexpr (std::is_same_v<T, SetSpeedCommand>)
                 {
-                    JS_SetPropertyStr(ctx, obj, "speed", JS_NewInt32(ctx, command.Speed));
+                    SetPropertyStr(ctx, obj.get(), "speed", NewInt32(ctx, command.Speed));
                 }
                 else if constexpr (std::is_same_v<T, WaitCommand>)
                 {
-                    JS_SetPropertyStr(ctx, obj, "duration", JS_NewInt32(ctx, command.Milliseconds));
+                    SetPropertyStr(ctx, obj.get(), "duration", NewInt32(ctx, command.Milliseconds));
                 }
                 else if constexpr (std::is_same_v<T, LoadScenarioCommand>)
                 {
-                    JS_SetPropertyStr(ctx, obj, "scenario", JSFromStdString(ctx, command.Scenario));
+                    SetPropertyStr(ctx, obj.get(), "scenario", NewString(ctx, command.Scenario));
                 }
             },
             value);
         return obj;
     }
 
-    inline std::optional<Title::TitleCommand> TitleCommandFromJS(JSContext* ctx, JSValue value)
+    inline std::optional<Title::TitleCommand> TitleCommandFromJS(JSContext* ctx, JSValueConst value)
     {
         using namespace OpenRCT2::Title;
-        auto type = TitleScriptMap.TryGet(JSToStdString(ctx, value, "type"));
+        auto type = TitleScriptMap.TryGet(JS::ToStdString(ctx, value, "type"));
         if (!type.has_value())
             return std::nullopt;
 
@@ -127,7 +128,7 @@ namespace OpenRCT2::Scripting
         {
             case TitleScript::load:
             {
-                auto index = JSToOptionalInt(ctx, value, "index");
+                auto index = JS::ToOptionalInt(ctx, value, "index");
                 if (!index.has_value())
                     return std::nullopt;
 
@@ -135,8 +136,8 @@ namespace OpenRCT2::Scripting
             }
             case TitleScript::location:
             {
-                auto x = JSToOptionalInt(ctx, value, "x");
-                auto y = JSToOptionalInt(ctx, value, "y");
+                auto x = JS::ToOptionalInt(ctx, value, "x");
+                auto y = JS::ToOptionalInt(ctx, value, "y");
                 if (!x.has_value() || !y.has_value())
                     return std::nullopt;
 
@@ -147,7 +148,7 @@ namespace OpenRCT2::Scripting
             }
             case TitleScript::rotate:
             {
-                auto rotations = JSToOptionalInt(ctx, value, "rotations");
+                auto rotations = JS::ToOptionalInt(ctx, value, "rotations");
                 if (!rotations.has_value())
                     return std::nullopt;
 
@@ -155,14 +156,14 @@ namespace OpenRCT2::Scripting
             }
             case TitleScript::zoom:
             {
-                auto zoom = JSToOptionalInt(ctx, value, "zoom");
+                auto zoom = JS::ToOptionalInt(ctx, value, "zoom");
                 if (!zoom.has_value())
                     return std::nullopt;
 
                 return SetZoomCommand{ static_cast<uint8_t>(zoom.value()) };
             }
             case TitleScript::follow:
-                if (auto id = JSToOptionalInt(ctx, value, "id"); id.has_value())
+                if (auto id = JS::ToOptionalInt(ctx, value, "id"); id.has_value())
                 {
                     return FollowEntityCommand{ EntityId::FromUnderlying(id.value()) };
                 }
@@ -172,7 +173,7 @@ namespace OpenRCT2::Scripting
                 }
             case TitleScript::speed:
             {
-                auto speed = JSToOptionalInt(ctx, value, "speed");
+                auto speed = JS::ToOptionalInt(ctx, value, "speed");
                 if (!speed.has_value())
                     return std::nullopt;
 
@@ -180,7 +181,7 @@ namespace OpenRCT2::Scripting
             }
             case TitleScript::wait:
             {
-                auto duration = JSToOptionalInt(ctx, value, "duration");
+                auto duration = JS::ToOptionalInt(ctx, value, "duration");
                 if (!duration.has_value())
                     return std::nullopt;
 
@@ -188,7 +189,7 @@ namespace OpenRCT2::Scripting
             }
             case TitleScript::loadSc:
             {
-                auto scenario = JSToOptionalStdString(ctx, value, "scenario");
+                auto scenario = JS::ToOptionalStdString(ctx, value, "scenario");
                 if (!scenario.has_value())
                     return std::nullopt;
 
@@ -220,7 +221,7 @@ namespace OpenRCT2::Scripting
             OpaqueData* data = gScTitleSequencePark.GetOpaque<OpaqueData*>(thisVal);
             if (!data)
                 return JS_UNDEFINED;
-            return JSFromStdString(ctx, data->_fileName);
+            return JS::NewString(ctx, data->_fileName).release();
         }
 
         static JSValue fileName_set(JSContext* ctx, JSValue thisVal, JSValue value)
@@ -371,9 +372,9 @@ namespace OpenRCT2::Scripting
             const auto* item = GetItem(ctx, thisVal);
             if (item != nullptr)
             {
-                return JSFromStdString(ctx, item->Name);
+                return JS::NewString(ctx, item->Name).release();
             }
-            return JSFromStdString(ctx, {});
+            return JS_NewString(ctx, "");
         }
 
         static JSValue name_set(JSContext* ctx, JSValue thisVal, JSValue value)
@@ -400,9 +401,9 @@ namespace OpenRCT2::Scripting
             const auto* item = GetItem(ctx, thisVal);
             if (item != nullptr)
             {
-                return JSFromStdString(ctx, item->Path);
+                return JS::NewString(ctx, item->Path).release();
             }
-            return JSFromStdString(ctx, {});
+            return JS_NewString(ctx, "");
         }
 
         static JSValue isDirectory_get(JSContext* ctx, JSValue thisVal)
@@ -412,7 +413,7 @@ namespace OpenRCT2::Scripting
             {
                 return JS_NewBool(ctx, !item->IsZip);
             }
-            return JS_NewBool(ctx, {});
+            return JS_NewBool(ctx, false);
         }
 
         static JSValue isReadOnly_get(JSContext* ctx, JSValue thisVal)
@@ -422,7 +423,7 @@ namespace OpenRCT2::Scripting
             {
                 return JS_NewBool(ctx, item->PredefinedIndex != TitleSequenceManager::kPredefinedIndexCustom);
             }
-            return JS_NewBool(ctx, {});
+            return JS_NewBool(ctx, false);
         }
 
         static JSValue parks_get(JSContext* ctx, JSValue thisVal)
@@ -445,10 +446,11 @@ namespace OpenRCT2::Scripting
 
         static JSValue commands_get(JSContext* ctx, JSValue thisVal)
         {
-            JSValue result = JS_NewArray(ctx);
+            using namespace JS;
+            ScopedValue result = NewArray(ctx);
             OpaqueData* data = gScTitleSequence.GetOpaque<OpaqueData*>(thisVal);
             if (!data)
-                return result;
+                return result.release();
 
             auto titleSeq = Title::LoadTitleSequence(data->_path);
             if (titleSeq != nullptr)
@@ -456,10 +458,10 @@ namespace OpenRCT2::Scripting
                 int64_t idx = 0;
                 for (const auto& command : titleSeq->Commands)
                 {
-                    JS_SetPropertyInt64(ctx, result, idx++, TitleCommandToJS(ctx, command));
+                    SetPropertyInt64(ctx, result.get(), idx++, TitleCommandToJS(ctx, command));
                 }
             }
-            return result;
+            return result.release();
         }
 
         static JSValue commands_set(JSContext* ctx, JSValue thisVal, JSValue value)
@@ -477,9 +479,8 @@ namespace OpenRCT2::Scripting
 
             for (int64_t i = 0; i < length; i++)
             {
-                JSValue element = JS_GetPropertyInt64(ctx, array, i);
-                auto command = TitleCommandFromJS(ctx, element);
-                JS_FreeValue(ctx, element);
+                JS::ScopedValue element = JS::GetPropertyInt64(ctx, array, i);
+                auto command = TitleCommandFromJS(ctx, element.get());
                 if (!command.has_value())
                 {
                     return JS_ThrowPlainError(ctx, "Invalid command");

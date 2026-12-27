@@ -61,9 +61,9 @@ namespace OpenRCT2::Scripting
     {
         uint32_t Cookie;
         std::shared_ptr<Plugin> Owner;
-        JSCallback Function;
+        JS::Callback Function;
 
-        Hook(uint32_t cookie, std::shared_ptr<Plugin> owner, const JSCallback& function)
+        Hook(uint32_t cookie, std::shared_ptr<Plugin> owner, const JS::Callback& function)
             : Cookie(cookie)
             , Owner(std::move(owner))
             , Function(function)
@@ -93,7 +93,7 @@ namespace OpenRCT2::Scripting
     public:
         HookEngine(ScriptEngine& scriptEngine);
         HookEngine(const HookEngine&) = delete;
-        uint32_t Subscribe(HookType type, const std::shared_ptr<Plugin>& owner, const JSCallback& function);
+        uint32_t Subscribe(HookType type, const std::shared_ptr<Plugin>& owner, const JS::Callback& function);
         void Unsubscribe(HookType type, uint32_t cookie);
         void UnsubscribeAll(const std::shared_ptr<const Plugin>& owner);
         void UnsubscribeAll();

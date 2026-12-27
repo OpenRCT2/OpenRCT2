@@ -50,7 +50,7 @@ namespace OpenRCT2::Scripting
         PluginType Type{};
         int32_t MinApiVersion{};
         std::optional<int32_t> TargetApiVersion{};
-        JSCallback Main;
+        JS::Callback Main;
     };
 
     class Plugin

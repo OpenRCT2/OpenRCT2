@@ -587,7 +587,8 @@ namespace OpenRCT2::Scripting
 
     JSValue ScGuest::items_get(JSContext* ctx, JSValue thisVal)
     {
-        auto array = JS_NewArray(ctx);
+        using namespace JS;
+        ScopedValue array = NewArray(ctx);
 
         auto peep = GetGuest(thisVal);
         if (peep != nullptr)
@@ -602,8 +603,8 @@ namespace OpenRCT2::Scripting
                 }
 
                 // GuestItem
-                auto obj = JS_NewObject(ctx);
-                JS_SetPropertyStr(ctx, obj, "type", JSFromStdString(ctx, itemEnumPair.first));
+                ScopedValue obj = NewObject(ctx);
+                SetPropertyStr(ctx, obj.get(), "type", JS::NewString(ctx, itemEnumPair.first));
 
                 if (shopItem == ShopItem::voucher)
                 {
@@ -611,11 +612,11 @@ namespace OpenRCT2::Scripting
                     auto voucherType = VoucherTypeMap[peep->voucherType];
                     if (!voucherType.empty())
                     {
-                        JS_SetPropertyStr(ctx, obj, "voucherType", JSFromStdString(ctx, voucherType));
+                        SetPropertyStr(ctx, obj.get(), "voucherType", JS::NewString(ctx, voucherType));
                         if (peep->voucherType == VOUCHER_TYPE_RIDE_FREE)
                         {
                             // RideVoucher
-                            JS_SetPropertyStr(ctx, obj, "rideId", JS_NewUint32(ctx, peep->voucherRideId.ToUnderlying()));
+                            SetPropertyStr(ctx, obj.get(), "rideId", NewUint32(ctx, peep->voucherRideId.ToUnderlying()));
                         }
                         else if (peep->voucherType == VOUCHER_TYPE_FOOD_OR_DRINK_FREE)
                         {
@@ -623,7 +624,7 @@ namespace OpenRCT2::Scripting
                             auto voucherItem = ShopItemMap[peep->voucherShopItem];
                             if (!voucherItem.empty())
                             {
-                                JS_SetPropertyStr(ctx, obj, "item", JSFromStdString(ctx, voucherItem));
+                                SetPropertyStr(ctx, obj.get(), "item", JS::NewString(ctx, voucherItem));
                             }
                         }
                     }
@@ -651,14 +652,14 @@ namespace OpenRCT2::Scripting
                             return JS_ThrowPlainError(ctx, "Item is photo without a ride ref.");
                     }
 
-                    JS_SetPropertyStr(ctx, obj, "rideId", JS_NewUint32(ctx, rideId.ToUnderlying()));
+                    SetPropertyStr(ctx, obj.get(), "rideId", NewUint32(ctx, rideId.ToUnderlying()));
                 }
 
-                JS_SetPropertyInt64(ctx, array, index++, obj);
+                SetPropertyInt64(ctx, array.get(), index++, std::move(obj));
             }
         }
 
-        return array;
+        return array.release();
     }
 
     bool ScGuest::has_item(JSContext* ctx, JSValue thisVal, JSValue item)
@@ -669,7 +670,7 @@ namespace OpenRCT2::Scripting
             return false;
         }
 
-        auto type = JSToOptionalStdString(ctx, item, "type");
+        auto type = JS::ToOptionalStdString(ctx, item, "type");
         if (!type.has_value())
         {
             return false;
@@ -684,7 +685,7 @@ namespace OpenRCT2::Scripting
 
         if (*shopItem == ShopItem::voucher)
         {
-            auto voucherType = JSToOptionalStdString(ctx, item, "voucherType");
+            auto voucherType = JS::ToOptionalStdString(ctx, item, "voucherType");
             if (voucherType.has_value())
             {
                 // Voucher
@@ -696,7 +697,7 @@ namespace OpenRCT2::Scripting
 
                 if (*voucher == VOUCHER_TYPE_RIDE_FREE)
                 {
-                    auto rideId = JSToOptionalUint(ctx, item, "rideId");
+                    auto rideId = JS::ToOptionalUint(ctx, item, "rideId");
                     if (rideId.has_value())
                     {
                         // RideVoucher
@@ -708,7 +709,7 @@ namespace OpenRCT2::Scripting
                 }
                 else if (*voucher == VOUCHER_TYPE_FOOD_OR_DRINK_FREE)
                 {
-                    auto foodItem = JSToOptionalStdString(ctx, item, "item");
+                    auto foodItem = JS::ToOptionalStdString(ctx, item, "item");
                     if (foodItem.has_value())
                     {
                         // FoodDrinkVoucher
@@ -724,7 +725,7 @@ namespace OpenRCT2::Scripting
         else if (GetShopItemDescriptor(*shopItem).IsPhoto())
         {
             // GuestPhoto
-            auto rideId = JSToOptionalUint(ctx, item, "rideId");
+            auto rideId = JS::ToOptionalUint(ctx, item, "rideId");
             if (rideId.has_value())
             {
                 switch (*shopItem)
@@ -780,7 +781,7 @@ namespace OpenRCT2::Scripting
         }
 
         // GuestItem
-        auto type = JSToOptionalStdString(ctx, item, "type");
+        auto type = JS::ToOptionalStdString(ctx, item, "type");
         if (!type.has_value())
         {
             return JS_ThrowPlainError(ctx, "Invalid 'type'.");
@@ -795,7 +796,7 @@ namespace OpenRCT2::Scripting
         if (*shopItem == ShopItem::voucher)
         {
             // Voucher
-            auto voucherTypeName = JSToOptionalStdString(ctx, item, "voucherType");
+            auto voucherTypeName = JS::ToOptionalStdString(ctx, item, "voucherType");
             if (!voucherTypeName.has_value())
             {
                 return JS_ThrowPlainError(ctx, "Invalid 'voucherType'.");
@@ -810,7 +811,7 @@ namespace OpenRCT2::Scripting
             if (*voucherType == VOUCHER_TYPE_RIDE_FREE)
             {
                 // RideVoucher
-                auto rideId = JSToOptionalUint(ctx, item, "rideId");
+                auto rideId = JS::ToOptionalUint(ctx, item, "rideId");
                 if (!rideId.has_value())
                 {
                     return JS_ThrowPlainError(ctx, "Invalid 'rideId'.");
@@ -821,7 +822,7 @@ namespace OpenRCT2::Scripting
             else if (*voucherType == VOUCHER_TYPE_FOOD_OR_DRINK_FREE)
             {
                 // FoodDrinkVoucher
-                auto itemName = JSToOptionalStdString(ctx, item, "item");
+                auto itemName = JS::ToOptionalStdString(ctx, item, "item");
                 if (!itemName.has_value())
                 {
                     return JS_ThrowPlainError(ctx, "Invalid 'item' (for food/drink voucher).");
@@ -841,7 +842,7 @@ namespace OpenRCT2::Scripting
         else if (GetShopItemDescriptor(*shopItem).IsPhoto())
         {
             // GuestPhoto
-            auto rideId = JSToOptionalUint(ctx, item, "rideId");
+            auto rideId = JS::ToOptionalUint(ctx, item, "rideId");
             if (!rideId.has_value())
             {
                 return JS_ThrowPlainError(ctx, "Invalid 'rideId'.");
@@ -877,7 +878,7 @@ namespace OpenRCT2::Scripting
         JS_THROW_IF_GAME_STATE_NOT_MUTABLE();
         if (has_item(ctx, thisVal, item))
         {
-            auto type = JSToStdString(ctx, item, "type");
+            auto type = JS::ToStdString(ctx, item, "type");
 
             // Since guests can only have one item of a type and this item matches, remove it.
             auto peep = GetGuest(thisVal);
@@ -901,26 +902,29 @@ namespace OpenRCT2::Scripting
 
     JSValue ScGuest::availableAnimations_get(JSContext* ctx, JSValue thisVal)
     {
-        auto availableAnimations = JS_NewArray(ctx);
+        using namespace JS;
+        ScopedValue availableAnimations = NewArray(ctx);
         auto index = 0;
         for (auto& animation : getAnimationsByPeepType(AnimationPeepType::guest))
         {
-            JS_SetPropertyInt64(ctx, availableAnimations, index++, JSFromStdString(ctx, animation.first));
+            SetPropertyInt64(ctx, availableAnimations.get(), index++, JS::NewString(ctx, animation.first));
         }
-        return availableAnimations;
+        return availableAnimations.release();
     }
 
     JSValue ScGuest::getAnimationSpriteIds(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
     {
+        using namespace JS;
+
         JS_UNPACK_STR(groupKey, ctx, argv[0]);
         JS_UNPACK_UINT32(rotation, ctx, argv[1]);
-        JSValue spriteIds = JS_NewArray(ctx);
+        ScopedValue spriteIds = NewArray(ctx);
 
         auto& availableGuestAnimations = getAnimationsByPeepType(AnimationPeepType::guest);
         auto animationType = availableGuestAnimations.TryGet(groupKey);
         if (animationType == std::nullopt)
         {
-            return spriteIds;
+            return spriteIds.release();
         }
 
         auto peep = GetGuest(thisVal);
@@ -939,10 +943,10 @@ namespace OpenRCT2::Scripting
                 else
                     imageId += frameOffset;
 
-                JS_SetPropertyInt64(ctx, spriteIds, idx++, JS_NewUint32(ctx, imageId));
+                SetPropertyInt64(ctx, spriteIds.get(), idx++, NewUint32(ctx, imageId));
             }
         }
-        return spriteIds;
+        return spriteIds.release();
     }
 
     JSValue ScGuest::animation_get(JSContext* ctx, JSValue thisVal)
@@ -950,7 +954,7 @@ namespace OpenRCT2::Scripting
         auto* peep = GetGuest(thisVal);
         if (peep == nullptr)
         {
-            return JSFromStdString(ctx, "");
+            return JS_NewString(ctx, "");
         }
 
         auto& availableGuestAnimations = getAnimationsByPeepType(AnimationPeepType::guest);
@@ -961,7 +965,7 @@ namespace OpenRCT2::Scripting
         if (peep->animationType == PeepAnimationType::walking && peep->state == PeepState::sitting)
             action = availableGuestAnimations[PeepAnimationType::sittingIdle];
 
-        return JSFromStdString(ctx, action);
+        return JS::NewString(ctx, action).release();
     }
 
     JSValue ScGuest::animation_set(JSContext* ctx, JSValue thisVal, JSValue jsValue)
@@ -1085,7 +1089,7 @@ namespace OpenRCT2::Scripting
     JSValue ScThought::type_get(JSContext* ctx, JSValue thisVal)
     {
         auto thought = GetThought(thisVal);
-        return JSFromStdString(ctx, ThoughtTypeMap[thought.type]);
+        return JS::NewString(ctx, ThoughtTypeMap[thought.type]).release();
     }
 
     JSValue ScThought::item_get(JSContext* ctx, JSValue thisVal)
@@ -1113,7 +1117,7 @@ namespace OpenRCT2::Scripting
         auto ft = Formatter();
         PeepThoughtSetFormatArgs(&thought, ft);
         auto result = FormatStringIDLegacy(STR_STRINGID, ft.Data());
-        return JSFromStdString(ctx, result);
+        return JS::NewString(ctx, result).release();
     }
 
 } // namespace OpenRCT2::Scripting

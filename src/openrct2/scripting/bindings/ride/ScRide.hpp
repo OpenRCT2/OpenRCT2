@@ -29,13 +29,13 @@ namespace OpenRCT2::Scripting
     inline VehicleColour JSToVehicleColours(JSContext* ctx, JSValue val)
     {
         VehicleColour result{};
-        result.Body = Drawing::clampColour(JSToOptionalUint(ctx, val, "body").value_or(0));
-        result.Trim = Drawing::clampColour(JSToOptionalUint(ctx, val, "trim").value_or(0));
-        if (const auto optTertiary = JSToOptionalUint(ctx, val, "tertiary"); optTertiary.has_value())
+        result.Body = Drawing::clampColour(JS::ToOptionalUint(ctx, val, "body").value_or(0));
+        result.Trim = Drawing::clampColour(JS::ToOptionalUint(ctx, val, "trim").value_or(0));
+        if (const auto optTertiary = JS::ToOptionalUint(ctx, val, "tertiary"); optTertiary.has_value())
         {
             result.Tertiary = Drawing::clampColour(optTertiary.value());
         }
-        else if (const auto optTernary = JSToOptionalUint(ctx, val, "ternary"); optTernary.has_value())
+        else if (const auto optTernary = JS::ToOptionalUint(ctx, val, "ternary"); optTernary.has_value())
         {
             result.Tertiary = Drawing::clampColour(optTernary.value());
         }
@@ -54,9 +54,9 @@ namespace OpenRCT2::Scripting
     inline TrackColour JSToTrackColour(JSContext* ctx, JSValue val)
     {
         TrackColour result{};
-        result.main = Drawing::clampColour(JSToOptionalUint(ctx, val, "main").value_or(0));
-        result.additional = Drawing::clampColour(JSToOptionalUint(ctx, val, "additional").value_or(0));
-        result.supports = Drawing::clampColour(JSToOptionalUint(ctx, val, "supports").value_or(0));
+        result.main = Drawing::clampColour(JS::ToOptionalUint(ctx, val, "main").value_or(0));
+        result.additional = Drawing::clampColour(JS::ToOptionalUint(ctx, val, "additional").value_or(0));
+        result.supports = Drawing::clampColour(JS::ToOptionalUint(ctx, val, "supports").value_or(0));
         return result;
     }
 

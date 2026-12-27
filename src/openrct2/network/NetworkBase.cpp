@@ -1913,23 +1913,30 @@ namespace OpenRCT2::Network
         if (hookEngine.HasSubscriptions(HookType::networkAuthenticate))
         {
             auto ctx = GetContext()->GetScriptEngine().GetContext();
-
-            // Create event args object
-            JSValue obj = JS_NewObject(ctx);
-            JS_SetPropertyStr(ctx, obj, "name", JSFromStdString(ctx, name));
-            JS_SetPropertyStr(ctx, obj, "publicKeyHash", JSFromStdString(ctx, publicKeyHash));
-            JS_SetPropertyStr(ctx, obj, "ipAddress", JSFromStdString(ctx, connection.socket->GetIpAddress()));
-            JS_SetPropertyStr(ctx, obj, "cancel", JS_NewBool(ctx, false));
-
-            // Call the subscriptions
-            hookEngine.Call(HookType::networkAuthenticate, obj, false, true);
-
-            // Check if any hook has cancelled the join
-            const bool canceled = JSToOptionalBool(ctx, obj, "cancel").value_or(false);
-            JS_FreeValue(ctx, obj);
-            if (canceled)
+            using namespace JS;
+            try
             {
-                return false;
+                // Create event args object
+                ScopedValue obj = NewObject(ctx);
+                SetPropertyStr(ctx, obj.get(), "name", NewString(ctx, name));
+                SetPropertyStr(ctx, obj.get(), "publicKeyHash", NewString(ctx, publicKeyHash));
+                SetPropertyStr(ctx, obj.get(), "ipAddress", NewString(ctx, connection.socket->GetIpAddress()));
+                SetPropertyStr(ctx, obj.get(), "cancel", NewBool(ctx, false));
+
+                // Call the subscriptions
+                hookEngine.Call(HookType::networkAuthenticate, obj.get(), false, true);
+
+                // Check if any hook has cancelled the join
+                const bool canceled = ToOptionalBool(ctx, obj.get(), "cancel").value_or(false);
+                if (canceled)
+                {
+                    return false;
+                }
+            }
+            catch (const Exception& e)
+            {
+                ScopedValue error(ctx, e.extract(ctx));
+                GetContext()->WriteErrorLine(Scripting::Stringify(ctx, error.get()));
             }
         }
     #endif
@@ -1945,13 +1952,21 @@ namespace OpenRCT2::Network
         if (hookEngine.HasSubscriptions(HookType::networkJoin))
         {
             auto ctx = GetContext()->GetScriptEngine().GetContext();
+            using namespace JS;
+            try
+            {
+                // Create event args object
+                ScopedValue obj = NewObject(ctx);
+                SetPropertyStr(ctx, obj.get(), "player", NewInt32(ctx, playerId));
 
-            // Create event args object
-            JSValue obj = JS_NewObject(ctx);
-            JS_SetPropertyStr(ctx, obj, "player", JS_NewInt32(ctx, playerId));
-
-            // Call the subscriptions
-            hookEngine.Call(HookType::networkJoin, obj, false);
+                // Call the subscriptions
+                hookEngine.Call(HookType::networkJoin, obj.get(), false, true);
+            }
+            catch (const Exception& e)
+            {
+                ScopedValue error(ctx, e.extract(ctx));
+                GetContext()->WriteErrorLine(Scripting::Stringify(ctx, error.get()));
+            }
         }
     #endif
     }
@@ -1965,13 +1980,21 @@ namespace OpenRCT2::Network
         if (hookEngine.HasSubscriptions(HookType::networkLeave))
         {
             auto ctx = GetContext()->GetScriptEngine().GetContext();
+            using namespace JS;
+            try
+            {
+                // Create event args object
+                ScopedValue obj = NewObject(ctx);
+                SetPropertyStr(ctx, obj.get(), "player", NewInt32(ctx, playerId));
 
-            // Create event args object
-            JSValue obj = JS_NewObject(ctx);
-            JS_SetPropertyStr(ctx, obj, "player", JS_NewInt32(ctx, playerId));
-
-            // Call the subscriptions
-            hookEngine.Call(HookType::networkLeave, obj, false);
+                // Call the subscriptions
+                hookEngine.Call(HookType::networkLeave, obj.get(), false, true);
+            }
+            catch (const Exception& e)
+            {
+                ScopedValue error(ctx, e.extract(ctx));
+                GetContext()->WriteErrorLine(Scripting::Stringify(ctx, error.get()));
+            }
         }
     #endif
     }
@@ -2945,28 +2968,36 @@ namespace OpenRCT2::Network
         if (hookEngine.HasSubscriptions(Scripting::HookType::networkChat))
         {
             auto ctx = GetContext()->GetScriptEngine().GetContext();
-
-            // Create event args object
-            JSValue obj = JS_NewObject(ctx);
-            JS_SetPropertyStr(ctx, obj, "player", JS_NewInt32(ctx, playerId));
-            JS_SetPropertyStr(ctx, obj, "message", Scripting::JSFromStdString(ctx, text));
-
-            // Call the subscriptions
-            hookEngine.Call(Scripting::HookType::networkChat, obj, false, true);
-
-            // Update text from object if subscriptions changed it
-            auto message = Scripting::JSToOptionalStdString(ctx, obj, "message");
-            JS_FreeValue(ctx, obj);
-
-            if (!message.has_value())
+            using namespace Scripting::JS;
+            try
             {
-                // Subscription set text to non-string, do not relay message
-                return false;
+                // Create event args object
+                ScopedValue obj = NewObject(ctx);
+                SetPropertyStr(ctx, obj.get(), "player", NewInt32(ctx, playerId));
+                SetPropertyStr(ctx, obj.get(), "message", NewString(ctx, text));
+
+                // Call the subscriptions
+                hookEngine.Call(Scripting::HookType::networkChat, obj.get(), false, true);
+
+                // Update text from object if subscriptions changed it
+                auto message = ToOptionalStdString(ctx, obj.get(), "message");
+
+                if (!message.has_value())
+                {
+                    // Subscription set text to non-string, do not relay message
+                    return false;
+                }
+                text = message.value();
+                if (text.empty())
+                {
+                    // Subscription set text to empty string, do not relay message
+                    return false;
+                }
             }
-            text = message.value();
-            if (text.empty())
+            catch (const Exception& e)
             {
-                // Subscription set text to empty string, do not relay message
+                ScopedValue error(ctx, e.extract(ctx));
+                GetContext()->WriteErrorLine(Scripting::Stringify(ctx, error.get()));
                 return false;
             }
         }

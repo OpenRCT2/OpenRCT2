@@ -105,8 +105,8 @@ namespace OpenRCT2::Scripting
         {
             JS_UNPACK_OBJECT(range, ctx, argv[0]);
 
-            auto start = JSToOptionalInt64(ctx, range, "start");
-            auto count = JSToOptionalInt64(ctx, range, "count");
+            auto start = JS::ToOptionalInt64(ctx, range, "start");
+            auto count = JS::ToOptionalInt64(ctx, range, "count");
             if (!start.has_value() || !count.has_value())
             {
                 return JS_ThrowTypeError(ctx, "Invalid argument");
@@ -128,14 +128,14 @@ namespace OpenRCT2::Scripting
         {
             JS_UNPACK_INT32(id, ctx, argv[0]);
 
-            return JSGetImageInfo(ctx, id);
+            return JSGetImageInfo(ctx, id).release();
         }
 
         static JSValue getPixelData(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
         {
             JS_UNPACK_INT32(id, ctx, argv[0]);
 
-            return JSGetImagePixelData(ctx, id);
+            return JSGetImagePixelData(ctx, id).release();
         }
 
         static JSValue setPixelData(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
@@ -165,8 +165,8 @@ namespace OpenRCT2::Scripting
         {
             JS_UNPACK_INT32(id, ctx, argv[0]);
             JS_UNPACK_OBJECT(size, ctx, argv[1]);
-            auto width = JSToOptionalInt64(ctx, size, "width");
-            auto height = JSToOptionalInt64(ctx, size, "height");
+            auto width = JS::ToOptionalInt64(ctx, size, "width");
+            auto height = JS::ToOptionalInt64(ctx, size, "height");
             if (!width.has_value() || !height.has_value())
             {
                 return JS_ThrowTypeError(ctx, "Invalid size argument");

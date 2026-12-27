@@ -212,7 +212,7 @@ namespace OpenRCT2::Scripting
     {
         if (argc > 1 && JS_IsObject(argv[1]))
         {
-            position = JStoCoordsXYZ(ctx, argv[1]);
+            position = JS::ToCoordsXYZ(ctx, argv[1]);
         }
 
         if (argc > 2 && !JS_IsUndefined(argv[2]) && !JS_IsNull(argv[2]))
