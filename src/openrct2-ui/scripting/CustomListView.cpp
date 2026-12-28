@@ -172,10 +172,19 @@ namespace OpenRCT2::Scripting
         using namespace JS;
 
         if (JS_IsUndefined(d) || JS_IsNull(d))
+        {
             return std::nullopt;
+        }
 
         if (!JS_IsObject(d))
+        {
+            // RCTAnimator 0.7 passes an integer to 'selectedCell', which used to be quietly ignored.
+            if (GetTargetAPIVersion() < kApiVersionStrictTypeChecks)
+            {
+                return std::nullopt;
+            }
             throw TypeException(ctx, "Expected RowColumn object");
+        }
 
         return RowColumn(ToInt(ctx, d, "row"), ToInt(ctx, d, "column"));
     }

@@ -52,6 +52,7 @@ namespace OpenRCT2::Scripting
     static constexpr int32_t kApiVersionG2Reorder = 63;
     static constexpr int32_t kApiVersionCustomActionArgs = 68;
     static constexpr int32_t kApiVersionNetworkIDs = 77;
+    static constexpr int32_t kApiVersionStrictTypeChecks = 136;
 
     // This stack limit is not precise as quickjs-ng just sets a hard boundary offset from the stack frame
     // where the limit is updated. The actual limit available to quickjs will be more or less depending on
