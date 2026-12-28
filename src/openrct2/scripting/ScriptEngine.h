@@ -231,7 +231,7 @@ namespace OpenRCT2::Scripting
         void ExecutePluginCall(
             std::shared_ptr<Plugin> plugin, JSValue func, const std::vector<JSValue>& args, bool isGameStateMutable,
             bool keepArgsAlive = false);
-        JSValue ExecutePluginCall(
+        [[nodiscard]] JSValue ExecutePluginCall(
             std::shared_ptr<Plugin> plugin, JSValue func, JSValue thisValue, const std::vector<JSValue>& args,
             bool isGameStateMutable, bool keepArgsAlive = false, bool keepRetValueAlive = false);
 

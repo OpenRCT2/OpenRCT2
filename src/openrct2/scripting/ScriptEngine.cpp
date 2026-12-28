@@ -1283,7 +1283,14 @@ void ScriptEngine::ExecutePluginCall(
     std::shared_ptr<Plugin> plugin, const JSValue func, const std::vector<JSValue>& args, bool isGameStateMutable,
     bool keepArgsAlive)
 {
-    ExecutePluginCall(std::move(plugin), func, JS_UNDEFINED, args, isGameStateMutable, keepArgsAlive);
+    JSContext* ctx = plugin ? plugin->GetContext() : _replContext;
+    JSValue result = ExecutePluginCall(std::move(plugin), func, JS_UNDEFINED, args, isGameStateMutable, keepArgsAlive, true);
+    if (JS_IsException(result))
+    {
+        JS::ScopedValue exceptionVal(ctx, JS_GetException(ctx));
+        _console.WriteLineError(Stringify(ctx, exceptionVal.get()));
+    }
+    JS_FreeValueRT(_runtime, result);
 }
 
 JSValue ScriptEngine::ExecutePluginCall(
@@ -1303,13 +1310,7 @@ JSValue ScriptEngine::ExecutePluginCall(
         JS::ScopedValue funcDup(ctx, JS_DupValue(ctx, func));
         ret = JS_Call(ctx, funcDup.get(), thisDup.get(), static_cast<int>(args.size()), const_cast<JSValue*>(args.data()));
 
-        if (JS_IsException(ret))
-        {
-            JS::ScopedValue exceptionVal(ctx, JS_GetException(ctx));
-            _console.WriteLineError(Stringify(ctx, exceptionVal.get()));
-            ret = JS_UNDEFINED;
-        }
-        if (!keepRetValueAlive)
+        if (!JS_IsException(ret) && !keepRetValueAlive)
         {
             JS_FreeValue(ctx, ret);
             ret = JS_UNDEFINED;
@@ -1441,7 +1442,7 @@ GameActions::Result ScriptEngine::QueryOrExecuteCustomGameAction(const GameActio
 
             auto res = GameActions::Result();
             res.error = GameActions::Status::unknown;
-            res.errorTitle = "Unknown";
+            res.errorTitle = "Plugin error";
             res.errorMessage = std::move(message);
             return res;
         }

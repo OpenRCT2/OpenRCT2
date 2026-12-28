@@ -564,12 +564,23 @@ namespace OpenRCT2::Ui::Windows
                             widgetRT, rt, { windowPos.x + widget.left, windowPos.y + widget.top }, widget.width() - 1,
                             widget.height() - 1))
                     {
+                        using namespace JS;
                         auto ctx = onDraw.context;
-                        auto jsWidget = gScWidget.New(ctx, this, widgetIndex);
-                        auto gfx = gScGraphicsContext.New(ctx, widgetRT);
-                        auto& scriptEngine = GetContext()->GetScriptEngine();
-                        scriptEngine.ExecutePluginCall(_info.Owner, onDraw.callback, jsWidget, { gfx }, false);
-                        JS_FreeValue(ctx, jsWidget);
+                        try
+                        {
+                            ScopedValue jsWidget(ctx, gScWidget.New(ctx, this, widgetIndex));
+                            ScopedValue gfx(ctx, gScGraphicsContext.New(ctx, widgetRT));
+                            auto& scriptEngine = GetContext()->GetScriptEngine();
+                            // Let ScopedValue throw the exception if it fails
+                            ScopedValue result(
+                                ctx,
+                                scriptEngine.ExecutePluginCall(
+                                    _info.Owner, onDraw.callback, jsWidget.get(), { gfx.get() }, false, true, true));
+                        }
+                        catch (const Exception& e)
+                        {
+                            GetContext()->WriteErrorLine(Stringify(ctx, e.extract(ctx).get()));
+                        }
                     }
                 }
             }
