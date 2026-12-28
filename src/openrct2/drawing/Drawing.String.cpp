@@ -208,7 +208,7 @@ namespace OpenRCT2::Drawing
                     }
                 }
             }
-            else if (token.kind == FormatToken::newline)
+            else if (token.isNewline())
             {
                 buffer.push_back('\0');
 
