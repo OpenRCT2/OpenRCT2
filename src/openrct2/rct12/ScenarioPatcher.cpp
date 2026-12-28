@@ -67,11 +67,11 @@ static constexpr std::string_view kTypeKey = "type";
 
 // Surface fix keys
 static constexpr std::string_view kSurfacesKey = "surfaces";
-static constexpr std::string_view _destinationSurface = "to_surface";
+static constexpr std::string_view kDestinationSurface = "to_surface";
 
 // Elements to be removed keys
-static constexpr std::string_view _elementsToDelete = "elements_to_delete";
-static constexpr std::string_view _element_index = "element_index";
+static constexpr std::string_view kElementsToDelete = "elements_to_delete";
+static constexpr std::string_view kElementIndex = "element_index";
 
 // Ride fix keys
 static constexpr std::string_view kRidesKey = "rides";
@@ -84,7 +84,7 @@ static constexpr std::string_view kPathsKey = "paths";
 static constexpr std::string_view kRailingsKey = "railings";
 static constexpr std::string_view kSurfaceKey = "surface";
 static constexpr std::string_view kDirectionKey = "slope_direction";
-static constexpr std::string_view _isQueue = "queue";
+static constexpr std::string_view kQueueKey = "queue";
 
 static u8string ToOwnershipJsonKey(OwnershipFlags ownershipType)
 {
@@ -189,18 +189,18 @@ static Direction GetDirection(const json_t& parameters)
 
 static bool IsQueue(const json_t& parameters)
 {
-    if (!parameters.contains(_isQueue))
+    if (!parameters.contains(kQueueKey))
     {
         return false;
     }
-    else if (!parameters[_isQueue].is_boolean())
+    else if (!parameters[kQueueKey].is_boolean())
     {
         Guard::Assert(false, "queue must be a boolean");
         return false;
     }
     else
     {
-        return Json::GetBoolean(parameters[_isQueue]);
+        return Json::GetBoolean(parameters[kQueueKey]);
     }
 }
 
@@ -422,7 +422,7 @@ static void ApplySurfaceFixes(const json_t& scenarioPatch)
 
     for (size_t i = 0; i < surfaceFixes.size(); ++i)
     {
-        if (!surfaceFixes[i].contains(_destinationSurface))
+        if (!surfaceFixes[i].contains(kDestinationSurface))
         {
             Guard::Assert(false, "Surface fix sub-array should set a destination surface");
             return;
@@ -432,7 +432,7 @@ static void ApplySurfaceFixes(const json_t& scenarioPatch)
             continue;
         }
 
-        auto destinationSurface = Json::GetString(surfaceFixes[i][_destinationSurface]);
+        auto destinationSurface = Json::GetString(surfaceFixes[i][kDestinationSurface]);
         auto& objectManager = GetContext()->GetObjectManager();
         auto surfaceObj = objectManager.GetLoadedObject(ObjectEntryDescriptor::Parse(destinationSurface));
         if (surfaceObj == nullptr)
@@ -453,18 +453,18 @@ static void ApplySurfaceFixes(const json_t& scenarioPatch)
 
 static void RemoveTileElements(const json_t& scenarioPatch)
 {
-    if (!scenarioPatch.contains(_elementsToDelete))
+    if (!scenarioPatch.contains(kElementsToDelete))
     {
         return;
     }
 
-    if (!scenarioPatch[_elementsToDelete].is_array())
+    if (!scenarioPatch[kElementsToDelete].is_array())
     {
         Guard::Assert(false, "Elements to delete should be an array");
         return;
     }
 
-    auto elementsToDelete = Json::AsArray(scenarioPatch[_elementsToDelete]);
+    auto elementsToDelete = Json::AsArray(scenarioPatch[kElementsToDelete]);
     if (elementsToDelete.empty())
     {
         Guard::Assert(false, "Elements to delete should not be empty");
@@ -473,12 +473,12 @@ static void RemoveTileElements(const json_t& scenarioPatch)
 
     for (size_t i = 0; i < elementsToDelete.size(); ++i)
     {
-        if (!elementsToDelete[i].contains(_element_index))
+        if (!elementsToDelete[i].contains(kElementIndex))
         {
             Guard::Assert(false, "Elements to delete sub-array should set an element_index");
             return;
         }
-        auto elementIndex = elementsToDelete[i][_element_index];
+        auto elementIndex = elementsToDelete[i][kElementIndex];
         auto coordinatesVector = getCoordinates(elementsToDelete[i]);
         if (_dryRun)
         {
