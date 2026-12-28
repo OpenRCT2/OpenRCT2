@@ -41,17 +41,13 @@ namespace OpenRCT2::Drawing
     {
         u8string buffer;
 
-        std::optional<int32_t> maxWidth;
+        int32_t maxWidth = 0;
         FmtString fmt(text);
         for (const auto& token : fmt)
         {
-            if (token.kind == FormatToken::newline || token.kind == FormatToken::newlineSmall)
+            if (token.isNewline())
             {
-                auto width = getStringWidth(buffer, fontStyle);
-                if (!maxWidth.has_value() || maxWidth.value() > width)
-                {
-                    maxWidth = width;
-                }
+                maxWidth = std::max(maxWidth, getStringWidth(buffer, fontStyle));
                 buffer.clear();
             }
             else
@@ -59,11 +55,11 @@ namespace OpenRCT2::Drawing
                 buffer.append(token.text);
             }
         }
-        if (!maxWidth.has_value())
+        if (!buffer.empty())
         {
-            maxWidth = getStringWidth(buffer, fontStyle);
+            maxWidth = std::max(maxWidth, getStringWidth(buffer, fontStyle));
         }
-        return maxWidth.value();
+        return maxWidth;
     }
 
     /**
