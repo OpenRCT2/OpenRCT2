@@ -508,6 +508,27 @@ jobs:
           if-no-files-found: error
       - name: Run Tests
         run: . scripts/setenv -q && run-tests
+  linux-no-ipo:
+    name: Debian Linux (trixie, x86_64, IPO disabled)
+    runs-on: ubuntu-24.04
+    needs: [check-code-formatting, build_variables]
+    container: ghcr.io/openrct2/openrct2-build:26-trixie
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - run: git config --global --add safe.directory $PWD
+      - name: ccache
+        uses: hendrikmuhs/ccache-action@v1.2.21
+        with:
+          # Caches are restored by prefix, so this must not start with the key of another job.
+          key: linux-no-ipo
+      - name: Install GCC problem matcher
+        uses: ammaraskar/gcc-problem-matcher@master
+      # With IPO enabled, GCC does not report some warnings or only reports them when linking.
+      - name: Build OpenRCT2
+        run: . scripts/setenv -q && build -DCMAKE_BUILD_TYPE=Release -DDISABLE_IPO=on -DDISABLE_DISCORD_RPC=on -DWITH_TESTS=on
+      - name: Run Tests
+        run: . scripts/setenv -q && run-tests --no-tests=error
   linux-appimage:
     name: Ubuntu Linux (AppImage, x86_64)
     runs-on: ubuntu-24.04
