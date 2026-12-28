@@ -190,6 +190,7 @@ namespace OpenRCT2
             iterator& operator++();
             iterator operator++(int);
             bool eol() const;
+            size_t getIndex() const;
         };
 
         FmtString() = default;

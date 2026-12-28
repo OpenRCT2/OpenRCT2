@@ -39,25 +39,28 @@ namespace OpenRCT2::Drawing
      */
     int32_t getStringWidthNewlined(std::string_view text, FontStyle fontStyle)
     {
-        u8string buffer;
-
         int32_t maxWidth = 0;
+
+        size_t nextWordStart = 0;
         FmtString fmt(text);
-        for (const auto& token : fmt)
+        for (auto it = fmt.begin(), end = fmt.end(); it != end;)
         {
-            if (token.isNewline())
+            if (it->isNewline())
             {
-                maxWidth = std::max(maxWidth, getStringWidth(buffer, fontStyle));
-                buffer.clear();
+                const size_t lineEnd = it.getIndex();
+                maxWidth = std::max(maxWidth, getStringWidth(text.substr(nextWordStart, lineEnd - nextWordStart), fontStyle));
+
+                ++it; // Skip over the newline token to get the index of the following word
+                nextWordStart = it.getIndex();
             }
             else
             {
-                buffer.append(token.text);
+                ++it;
             }
         }
-        if (!buffer.empty())
+        if (nextWordStart != text.size())
         {
-            maxWidth = std::max(maxWidth, getStringWidth(buffer, fontStyle));
+            maxWidth = std::max(maxWidth, getStringWidth(text.substr(nextWordStart), fontStyle));
         }
         return maxWidth;
     }

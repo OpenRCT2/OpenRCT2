@@ -241,6 +241,11 @@ namespace OpenRCT2
         return index >= str.size();
     }
 
+    size_t FmtString::iterator::getIndex() const
+    {
+        return index;
+    }
+
     FmtString::FmtString(std::string&& s)
     {
         _strOwned = std::move(s);
