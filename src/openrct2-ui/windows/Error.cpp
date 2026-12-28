@@ -29,8 +29,8 @@ namespace OpenRCT2::Ui::Windows
         WIDX_BACKGROUND,
     };
 
-    static constexpr auto kMinWidth = 70;
-    static constexpr auto kMaxWidth = 250;
+    static constexpr auto kMinWidth = 70;  // Excluding padding
+    static constexpr auto kMaxWidth = 250; // Excluding padding
     static constexpr auto kPadding = 4;
 
     static constexpr Widget window_error_widgets[] = {
@@ -127,13 +127,13 @@ namespace OpenRCT2::Ui::Windows
         windowMgr->CloseByClass(WindowClass::error);
 
         // How wide is the error string?
-        int32_t width = Drawing::getStringWidthNewlined(buffer.data(), FontStyle::medium);
-        width = std::clamp(width + 2 * kPadding, kMinWidth, kMaxWidth);
+        const int32_t textWidth = std::clamp(Drawing::getStringWidthNewlined(buffer, FontStyle::medium), kMinWidth, kMaxWidth);
 
         // How high is the error string?
         int32_t numLines{};
-        Drawing::wrapString(buffer, width + 1, FontStyle::medium, &buffer, &numLines);
-        int32_t height = (numLines + 1) * FontGetLineHeight(FontStyle::medium) + (2 * kPadding);
+        Drawing::wrapString(buffer, textWidth + 1, FontStyle::medium, &buffer, &numLines);
+        const int32_t width = textWidth + (2 * kPadding);
+        const int32_t height = (numLines + 1) * FontGetLineHeight(FontStyle::medium) + (2 * kPadding);
 
         // Position error message around the cursor
         const CursorState* state = ContextGetCursorState();
