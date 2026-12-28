@@ -17,11 +17,15 @@ struct TileCoordsXYZ;
 namespace OpenRCT2
 {
     struct Guest;
+    struct PathElement;
     struct Peep;
+    struct TileElement;
 } // namespace OpenRCT2
 
 namespace OpenRCT2::PathFinding
 {
+    uint8_t GetPermittedEdges(const TileElement* first, const PathElement& path, bool ignoreBanners);
+
     Direction ChooseDirection(
         const TileCoordsXYZ& loc, const TileCoordsXYZ& goal, Peep& peep, bool ignoreForeignQueues, RideId queueRideIndex);
 

@@ -14,10 +14,52 @@
 #include <openrct2/scenario/Scenario.h>
 #include <openrct2/world/Footpath.h>
 #include <openrct2/world/Map.h>
+#include <openrct2/world/tile_element/BannerElement.h>
+#include <openrct2/world/tile_element/PathElement.h>
 #include <openrct2/world/tile_element/SurfaceElement.h>
+#include <openrct2/world/tile_element/TileElement.h>
 #include <string>
 
 using namespace OpenRCT2;
+
+TEST(PathBanners, UnsortedTile)
+{
+    TileElement tile[4]{};
+    tile[0].setType(TileElementType::banner);
+    tile[1].setType(TileElementType::path);
+    tile[2].setType(TileElementType::banner);
+    tile[3].setType(TileElementType::path);
+    tile[3].setLastForTile(true);
+
+    auto& lower = *tile[1].asPath();
+    auto& upper = *tile[3].asPath();
+    lower.setBaseZ(4 * kPathHeightStep);
+    upper.setBaseZ(8 * kPathHeightStep);
+    lower.setEdges(0b1111);
+    upper.setEdges(0b1111);
+    auto& first = *tile[0].asBanner();
+    first.setBaseZ(lower.getBaseZ() + kPathHeightStep);
+    first.setPosition(0);
+    first.setAllowedEdges(0b1110);
+    auto& second = *tile[2].asBanner();
+    second.setBaseZ(lower.getBaseZ() + kPathHeightStep);
+    second.setPosition(2);
+    second.setAllowedEdges(0b1011);
+
+    EXPECT_EQ(PathFinding::GetPermittedEdges(tile, lower, false), 0b1010);
+    EXPECT_EQ(PathFinding::GetPermittedEdges(tile, upper, false), 0b1111);
+    EXPECT_EQ(PathFinding::GetPermittedEdges(tile, lower, true), 0b1111);
+    first.setGhost(true);
+    EXPECT_EQ(PathFinding::GetPermittedEdges(tile, lower, false), 0b1011);
+    first.setGhost(false);
+
+    lower.setSloped(true);
+    lower.setSlopeDirection(2);
+    lower.setEdges(0b0101);
+    EXPECT_EQ(PathFinding::GetPermittedEdges(tile, lower, false), 0b0100);
+    second.setBaseZ(lower.getBaseZ() + 2 * kPathHeightStep);
+    EXPECT_EQ(PathFinding::GetPermittedEdges(tile, lower, false), 0);
+}
 
 static std::ostream& operator<<(std::ostream& os, const TileCoordsXYZ& coords)
 {

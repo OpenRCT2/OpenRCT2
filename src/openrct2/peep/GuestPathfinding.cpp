@@ -143,52 +143,29 @@ namespace OpenRCT2::PathFinding
     }
 #pragma endregion
 
-    static const TileElement* GetBannerOnPath(const TileElement* pathElement)
+    uint8_t GetPermittedEdges(const TileElement* first, const PathElement& path, bool ignoreBanners)
     {
-        // This is an improved version of original.
-        // That only checked for one fence in the way.
-        if (pathElement->isLastForTile())
-            return nullptr;
-
-        const TileElement* bannerElement = pathElement + 1;
-        do
-        {
-            // Path on top, so no banners
-            if (bannerElement->getType() == TileElementType::path)
-                return nullptr;
-            // Found a banner
-            if (bannerElement->getType() == TileElementType::banner)
-                return bannerElement;
-            // Last element so there can't be any other banners
-            if (bannerElement->isLastForTile())
-                return nullptr;
-
-        } while (bannerElement++ != nullptr);
-
-        return nullptr;
-    }
-
-    static int32_t BannerClearPathEdges(bool ignoreBanners, const PathElement* pathElement, int32_t edges)
-    {
+        auto edges = path.getEdges();
         if (ignoreBanners)
             return edges;
-        const TileElement* bannerElement = GetBannerOnPath(reinterpret_cast<const TileElement*>(pathElement));
-        if (bannerElement != nullptr)
-        {
-            do
-            {
-                edges &= bannerElement->asBanner()->getAllowedEdges();
-            } while ((bannerElement = GetBannerOnPath(bannerElement)) != nullptr);
-        }
-        return edges;
-    }
 
-    /**
-     * Gets the connected edges of a path that are permitted (i.e. no 'no entry' signs)
-     */
-    static int32_t PathGetPermittedEdges(bool ignoreBanners, const PathElement* pathElement)
-    {
-        return BannerClearPathEdges(ignoreBanners, pathElement, pathElement->getEdgesAndCorners()) & 0x0F;
+        // A banner can precede its path on an unsorted tile. Match the height of
+        // the signed edge so that a path on another level stays open.
+        const auto* element = first;
+        do
+        {
+            const auto* banner = element->asBanner();
+            if (banner == nullptr || banner->isGhost())
+                continue;
+
+            auto z = path.getBaseZ() + kPathHeightStep;
+            if (path.isSloped() && banner->getPosition() != DirectionReverse(path.getSlopeDirection()))
+                z += kPathHeightStep;
+            if (banner->getBaseZ() == z)
+                edges &= banner->getAllowedEdges();
+        } while (!(element++)->isLastForTile());
+
+        return edges;
     }
 
     /**
@@ -454,7 +431,7 @@ namespace OpenRCT2::PathFinding
                     if (tileElement->asPath()->isWide())
                         return PathSearchResult::wide;
 
-                    uint8_t edges = PathGetPermittedEdges(ignoreBanners, pathElement);
+                    uint8_t edges = GetPermittedEdges(MapGetFirstElementAt(loc), *pathElement, ignoreBanners);
                     edges &= ~(1 << DirectionReverse(chosenDirection));
                     loc.z = tileElement->baseHeight;
 
@@ -759,7 +736,8 @@ namespace OpenRCT2::PathFinding
 
         /* Get the next map element of interest in the direction of testEdge. */
         bool found = false;
-        TileElement* tileElement = MapGetFirstElementAt(loc);
+        auto* tileStart = MapGetFirstElementAt(loc);
+        auto* tileElement = tileStart;
         if (tileElement == nullptr)
         {
             return;
@@ -989,7 +967,7 @@ namespace OpenRCT2::PathFinding
 
             /* Get all the permitted_edges of the map element. */
             Guard::Assert(tileElement->asPath() != nullptr);
-            uint32_t edges = PathGetPermittedEdges(staff != nullptr, tileElement->asPath());
+            uint32_t edges = GetPermittedEdges(tileStart, *tileElement->asPath(), staff != nullptr);
 
             LogPathfinding(
                 &peep, "Path element at %d,%d,%d; Steps: %u; Edges (0123):%d%d%d%d; Reverse: %d", loc.x >> 5, loc.y >> 5, loc.z,
@@ -1241,7 +1219,8 @@ namespace OpenRCT2::PathFinding
         LogPathfinding(&peep, "Choose direction for goal %d,%d,%d from %d,%d,%d", goal.x, goal.y, goal.z, loc.x, loc.y, loc.z);
 
         // Get the path element at this location
-        TileElement* destTileElement = MapGetFirstElementAt(loc);
+        auto* tileStart = MapGetFirstElementAt(loc);
+        auto* destTileElement = tileStart;
         /* Where there are multiple matching map elements placed with zero
          * clearance, save the first one for later use to determine the path
          * slope - this maintains the original behaviour (which only processes
@@ -1285,7 +1264,7 @@ namespace OpenRCT2::PathFinding
             isThin = isThin || PathIsThinJunction(destTileElement->asPath(), loc);
 
             // Collect the permitted edges of ALL matching path elements at this location.
-            permittedEdges |= PathGetPermittedEdges(peep.is<Staff>(), destTileElement->asPath());
+            permittedEdges |= GetPermittedEdges(tileStart, *destTileElement->asPath(), peep.is<Staff>());
         } while (!(destTileElement++)->isLastForTile());
         // Peep is not on a path.
         if (!found)
@@ -1890,7 +1869,7 @@ namespace OpenRCT2::PathFinding
         }
 
         // Because this function is called for guests only, never ignore banners.
-        uint32_t edges = PathGetPermittedEdges(false, pathElement);
+        uint32_t edges = GetPermittedEdges(MapGetFirstElementAt(loc), *pathElement, false);
 
         if (edges == 0)
         {
