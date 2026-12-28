@@ -292,27 +292,28 @@ TEST_F(FormattingTests, monthyear)
 
 TEST_F(FormattingTests, two_level_format)
 {
-    constexpr StringId strDefault = STR_RIDE_NAME_DEFAULT;
-    constexpr StringId strBoatHire = STR_RIDE_NAME_BOAT_HIRE;
-    auto actual = FormatString("Queuing for {STRINGID}", strDefault, strBoatHire, 2);
+    constexpr StringId kStrDefault = STR_RIDE_NAME_DEFAULT;
+    constexpr StringId kStrBoatHire = STR_RIDE_NAME_BOAT_HIRE;
+    auto actual = FormatString("Queuing for {STRINGID}", kStrDefault, kStrBoatHire, 2);
     ASSERT_EQ("Queuing for Boat Hire 2", actual);
 }
 
 TEST_F(FormattingTests, multiple_two_level_formats)
 {
-    constexpr StringId strDefault = STR_RIDE_NAME_DEFAULT;
-    constexpr StringId strBoatHire = STR_RIDE_NAME_BOAT_HIRE;
-    constexpr StringId strWoodenWildMouse = STR_RIDE_NAME_WOODEN_WILD_MOUSE;
-    auto actual = FormatString("{STRINGID} beats {STRINGID}", strDefault, strBoatHire, 1, strDefault, strWoodenWildMouse, 2);
+    constexpr StringId kStrDefault = STR_RIDE_NAME_DEFAULT;
+    constexpr StringId kStrBoatHire = STR_RIDE_NAME_BOAT_HIRE;
+    constexpr StringId kStrWoodenWildMouse = STR_RIDE_NAME_WOODEN_WILD_MOUSE;
+    auto actual = FormatString(
+        "{STRINGID} beats {STRINGID}", kStrDefault, kStrBoatHire, 1, kStrDefault, kStrWoodenWildMouse, 2);
     ASSERT_EQ("Boat Hire 1 beats Wooden Wild Mouse 2", actual);
 }
 
 TEST_F(FormattingTests, three_level_format)
 {
-    constexpr StringId strCantOpen = STR_CANT_OPEN;
-    constexpr StringId strDefault = STR_RIDE_NAME_DEFAULT;
-    constexpr StringId strBoatHire = STR_RIDE_NAME_BOAT_HIRE;
-    auto actual = FormatString("Error: {STRINGID}", strCantOpen, strDefault, strBoatHire, 2);
+    constexpr StringId kStrCantOpen = STR_CANT_OPEN;
+    constexpr StringId kStrDefault = STR_RIDE_NAME_DEFAULT;
+    constexpr StringId kStrBoatHire = STR_RIDE_NAME_BOAT_HIRE;
+    auto actual = FormatString("Error: {STRINGID}", kStrCantOpen, kStrDefault, kStrBoatHire, 2);
     ASSERT_EQ(u8"Error: Can’t open Boat Hire 2…", actual);
 }
 
@@ -325,28 +326,28 @@ TEST_F(FormattingTests, any_string_int_string)
 
 TEST_F(FormattingTests, any_two_level_format)
 {
-    constexpr StringId strDefault = STR_RIDE_NAME_DEFAULT;
-    constexpr StringId strBoatHire = STR_RIDE_NAME_BOAT_HIRE;
-    auto actual = FormatStringAny("Queuing for {STRINGID}", { strDefault, strBoatHire, 2 });
+    constexpr StringId kStrDefault = STR_RIDE_NAME_DEFAULT;
+    constexpr StringId kStrBoatHire = STR_RIDE_NAME_BOAT_HIRE;
+    auto actual = FormatStringAny("Queuing for {STRINGID}", { kStrDefault, kStrBoatHire, 2 });
     ASSERT_EQ("Queuing for Boat Hire 2", actual);
 }
 
 TEST_F(FormattingTests, any_multiple_two_level_formats)
 {
-    constexpr StringId strDefault = STR_RIDE_NAME_DEFAULT;
-    constexpr StringId strBoatHire = STR_RIDE_NAME_BOAT_HIRE;
-    constexpr StringId strWoodenWildMouse = STR_RIDE_NAME_WOODEN_WILD_MOUSE;
+    constexpr StringId kStrDefault = STR_RIDE_NAME_DEFAULT;
+    constexpr StringId kStrBoatHire = STR_RIDE_NAME_BOAT_HIRE;
+    constexpr StringId kStrWoodenWildMouse = STR_RIDE_NAME_WOODEN_WILD_MOUSE;
     auto actual = FormatStringAny(
-        "{STRINGID} beats {STRINGID}", { strDefault, strBoatHire, 1, strDefault, strWoodenWildMouse, 2 });
+        "{STRINGID} beats {STRINGID}", { kStrDefault, kStrBoatHire, 1, kStrDefault, kStrWoodenWildMouse, 2 });
     ASSERT_EQ("Boat Hire 1 beats Wooden Wild Mouse 2", actual);
 }
 
 TEST_F(FormattingTests, any_three_level_format)
 {
-    constexpr StringId strCantOpen = STR_CANT_OPEN;
-    constexpr StringId strDefault = STR_RIDE_NAME_DEFAULT;
-    constexpr StringId strBoatHire = STR_RIDE_NAME_BOAT_HIRE;
-    auto actual = FormatStringAny("Error: {STRINGID}", { strCantOpen, strDefault, strBoatHire, 2 });
+    constexpr StringId kStrCantOpen = STR_CANT_OPEN;
+    constexpr StringId kStrDefault = STR_RIDE_NAME_DEFAULT;
+    constexpr StringId kStrBoatHire = STR_RIDE_NAME_BOAT_HIRE;
+    auto actual = FormatStringAny("Error: {STRINGID}", { kStrCantOpen, kStrDefault, kStrBoatHire, 2 });
     ASSERT_EQ(u8"Error: Can’t open Boat Hire 2…", actual);
 }
 
