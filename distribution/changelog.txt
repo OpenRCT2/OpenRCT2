@@ -16,6 +16,7 @@
 - Fix: [#21973] The mouse pointer is misaligned on macOS when the game window is larger than the screen allows, e.g. after using fullscreen.
 - Fix: [#22947, #26375] Game freezes when the backs of two stations of the same coaster touch (original bug).
 - Fix: [#23105] Items in the Asset Packs window flicker when there is movement in the viewport behind them.
+- Fix: [#23619] Guests can ignore a ‘No entry’ sign when it appears before the footpath in the tile element list.
 - Fix: [#24546] Crash when opening the scenery window when no scenery objects are available.
 - Fix: [#26023] Saving a track design of a ride whose name contains characters not allowed in file names creates an empty file.
 - Fix: [#26900] Raising land below a very high coaster can sometimes fail with ‘Supports for track above can’t be extended any further!’.
