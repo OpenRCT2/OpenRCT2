@@ -47,44 +47,44 @@ using OpenRCT2::GameActions::CommandFlag;
 static bool _dryRun = false;
 
 // Generic keys
-static const std::string _scenarioNameKey = "scenario_name";
-static const std::string _fullSHAKey = "sha256";
-static const std::string _coordinatesKey = "coordinates";
+static constexpr std::string_view _scenarioNameKey = "scenario_name";
+static constexpr std::string_view _fullSHAKey = "sha256";
+static constexpr std::string_view _coordinatesKey = "coordinates";
 
 // Land Ownership Keys
-static const std::string _landOwnershipKey = "land_ownership";
+static constexpr std::string_view _landOwnershipKey = "land_ownership";
 
 // Water fix keys
-static const std::string _waterFixKey = "water";
-static const std::string _heightKey = "height";
+static constexpr std::string_view _waterFixKey = "water";
+static constexpr std::string_view _heightKey = "height";
 
 // Tile fix keys
-static const std::string _operationsKey = "operations";
-static const std::string _fromKey = "from";
-static const std::string _toKey = "to";
-static const std::string _tilesKey = "tiles";
-static const std::string _typeKey = "type";
+static constexpr std::string_view _operationsKey = "operations";
+static constexpr std::string_view _fromKey = "from";
+static constexpr std::string_view _toKey = "to";
+static constexpr std::string_view _tilesKey = "tiles";
+static constexpr std::string_view _typeKey = "type";
 
 // Surface fix keys
-static const std::string _surfacesKey = "surfaces";
-static const std::string _destinationSurface = "to_surface";
+static constexpr std::string_view _surfacesKey = "surfaces";
+static constexpr std::string_view _destinationSurface = "to_surface";
 
 // Elements to be removed keys
-static const std::string _elementsToDelete = "elements_to_delete";
-static const std::string _element_index = "element_index";
+static constexpr std::string_view _elementsToDelete = "elements_to_delete";
+static constexpr std::string_view _element_index = "element_index";
 
 // Ride fix keys
-static const std::string _ridesKey = "rides";
-static const std::string _rideIdKey = "id";
-static const std::string _operationKey = "operation";
-static const std::string _nameKey = "name";
+static constexpr std::string_view _ridesKey = "rides";
+static constexpr std::string_view _rideIdKey = "id";
+static constexpr std::string_view _operationKey = "operation";
+static constexpr std::string_view _nameKey = "name";
 
 // Path fix keys
-static const std::string _pathsKey = "paths";
-static const std::string _railingsKey = "railings";
-static const std::string _surfaceKey = "surface";
-static const std::string _directionKey = "slope_direction";
-static const std::string _isQueue = "queue";
+static constexpr std::string_view _pathsKey = "paths";
+static constexpr std::string_view _railingsKey = "railings";
+static constexpr std::string_view _surfaceKey = "surface";
+static constexpr std::string_view _directionKey = "slope_direction";
+static constexpr std::string_view _isQueue = "queue";
 
 static u8string ToOwnershipJsonKey(OwnershipFlags ownershipType)
 {
