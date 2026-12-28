@@ -288,7 +288,6 @@ namespace OpenRCT2::Scripting
         void CheckAndStartPlugins();
         void StartIntransientPlugins();
         void StartTransientPlugins();
-        void LoadPlugin(const std::string& path);
         void LoadPlugin(std::shared_ptr<Plugin>& plugin);
         void UnloadPlugin(std::shared_ptr<Plugin>& plugin);
         void StartPlugin(std::shared_ptr<Plugin> plugin);
