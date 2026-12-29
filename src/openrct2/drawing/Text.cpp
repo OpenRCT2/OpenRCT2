@@ -151,7 +151,7 @@ void drawTextEllipsised(
     utf8 buffer[512]{};
     string.copy(buffer, std::min(string.length(), sizeof(buffer) - 1));
     clipString(buffer, width, textPaint.fontStyle);
-    drawText(rt, coords, string, textPaint);
+    drawText(rt, coords, buffer, textPaint);
 }
 
 int32_t drawTextWrapped(RenderTarget& rt, const ScreenCoordsXY& coords, int32_t width, StringId format, TextPaint textPaint)

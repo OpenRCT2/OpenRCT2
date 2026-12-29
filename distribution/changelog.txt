@@ -36,6 +36,7 @@
 - Fix: [#27637] Instability caused by plugins throwing exceptions from the top-level scope.
 - Fix: [#27649] Mine Train Coaster diagonal brakes have incorrect supports at some angles.
 - Fix: [#27652] Mine Train Coaster diagonal block brakes draw over the train at some angles.
+- Fix: [#27663] Save path, player list, server list, and a few more texts do not ellipsise correctly.
 
 0.5.8 (2026-12-06)
 ------------------------------------------------------------------------
