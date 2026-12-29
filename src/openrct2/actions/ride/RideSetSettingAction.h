@@ -52,6 +52,6 @@ namespace OpenRCT2::GameActions
         bool RideIsValidLiftHillSpeed(GameState_t& gameState, const Ride& ride) const;
         bool RideIsValidNumCircuits(GameState_t& gameState) const;
         bool RideIsValidOperationOption(GameState_t& gameState, const Ride& ride) const;
-        StringId GetOperationErrorMessage(const Ride& ride) const;
+        StringId GetOperationErrorTitle(const Ride& ride) const;
     };
 } // namespace OpenRCT2::GameActions

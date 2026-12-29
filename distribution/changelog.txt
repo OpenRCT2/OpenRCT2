@@ -18,6 +18,7 @@
 - Fix: [#23105] Items in the Asset Packs window flicker when there is movement in the viewport behind them.
 - Fix: [#24546] Crash when opening the scenery window when no scenery objects are available.
 - Fix: [#26023] Saving a track design of a ride whose name contains characters not allowed in file names creates an empty file.
+- Fix: [#26850] Changing ride settings can show an unrelated operating mode error.
 - Fix: [#26900] Raising land below a very high coaster can sometimes fail with ‘Supports for track above can’t be extended any further!’.
 - Fix: [#27165] Progress window keeps showing the previous stage’s progress count.
 - Fix: [#27253] Crash when demolishing a sign from its window after the sign was replaced by another kind of sign.
