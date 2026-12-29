@@ -651,6 +651,15 @@ namespace OpenRCT2::Ui::Windows
                 if (ridePtr == nullptr)
                     continue;
 
+                if (y > rt.y + rt.height)
+                    break;
+
+                if (y + kScrollableRowHeight < rt.y)
+                {
+                    y += kScrollableRowHeight;
+                    continue;
+                }
+
                 // Ride name
                 auto ft = Formatter();
                 ridePtr->formatNameTo(ft);
