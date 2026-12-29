@@ -78,6 +78,9 @@ namespace OpenRCT2::Ui::Windows
     WindowBase* ClearSceneryOpen();
     void ToggleClearSceneryWindow();
 
+    // BoundBoxEditor
+    WindowBase* BoundBoxEditorOpen();
+
     // CustomCurrency
     WindowBase* CustomCurrencyOpen();
 

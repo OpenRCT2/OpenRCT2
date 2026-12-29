@@ -36,9 +36,10 @@ namespace OpenRCT2::Ui::Windows
         WIDX_TOGGLE_SHOW_DIRTY_VISUALS,
         WIDX_TOGGLE_STABLE_PAINT_SORT,
         WIDX_TOGGLE_FORCE_REDRAW,
+        WIDX_OPEN_BOUND_BOX_EDITOR,
     };
 
-    static constexpr ScreenSize kWindowSize = { 200, 8 + (15 * 7) + 8 };
+    static constexpr ScreenSize kWindowSize = { 200, 8 + (15 * 8) + 8 };
 
     // clang-format off
     static constexpr Widget kWidgets[] = {
@@ -50,6 +51,7 @@ namespace OpenRCT2::Ui::Windows
         Widgets::Checkbox({8, 8 + 15 * 4}, { 185, 12}, WindowColour::secondary, STR_DEBUG_PAINT_SHOW_DIRTY_VISUALS  ),
         Widgets::Checkbox({8, 8 + 15 * 5}, { 185, 12}, WindowColour::secondary, STR_DEBUG_PAINT_STABLE_SORT         ),
         Widgets::Checkbox({8, 8 + 15 * 6}, { 185, 12}, WindowColour::secondary, STR_DEBUG_PAINT_FORCE_REDRAW        ),
+        makeWidget({8, 8 + 15 * 7}, { 185, 14}, WidgetType::button, WindowColour::secondary, STR_BOUND_BOX_EDITOR_OPEN),
     };
     // clang-format on
 
@@ -110,6 +112,10 @@ namespace OpenRCT2::Ui::Windows
                     gPaintForceRedraw = !gPaintForceRedraw;
                     Drawing::GfxInvalidateScreen();
                     break;
+
+                case WIDX_OPEN_BOUND_BOX_EDITOR:
+                    ContextOpenWindow(WindowClass::boundBoxEditor);
+                    break;
             }
         }
 
@@ -146,6 +152,7 @@ namespace OpenRCT2::Ui::Windows
                 widgets[WIDX_TOGGLE_SHOW_SEGMENT_HEIGHTS].right = newWidth - 8;
                 widgets[WIDX_TOGGLE_SHOW_BOUND_BOXES].right = newWidth - 8;
                 widgets[WIDX_TOGGLE_SHOW_DIRTY_VISUALS].right = newWidth - 8;
+                widgets[WIDX_OPEN_BOUND_BOX_EDITOR].right = newWidth - 8;
 
                 invalidate();
             }

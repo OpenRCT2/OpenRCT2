@@ -183,6 +183,7 @@
     <ClCompile Include="windows\ClearScenery.cpp" />
     <ClCompile Include="windows\CustomCurrency.cpp" />
     <ClCompile Include="windows\DateInfoPanel.cpp" />
+    <ClCompile Include="windows\BoundBoxEditor.cpp" />
     <ClCompile Include="windows\DebugPaint.cpp" />
     <ClCompile Include="windows\DemolishRidePrompt.cpp" />
     <ClCompile Include="windows\Dropdown.cpp" />

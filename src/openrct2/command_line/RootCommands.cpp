@@ -145,6 +145,7 @@ namespace OpenRCT2
         DefineSubCommand("screenshot",      kScreenshotCommands       ),
         DefineSubCommand("sprite",          Sprite::kSpriteCommands   ),
         DefineSubCommand("simulate",        kSimulateCommands         ),
+        DefineSubCommand("boundbox",        kBoundBoxCommands         ),
         DefineSubCommand("parkinfo",        kParkInfoCommands         ),
         DefineSubCommand("track",           Track::kTrackCommands     ),
         kCommandTableEnd

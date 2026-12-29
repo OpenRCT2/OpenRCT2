@@ -113,6 +113,7 @@ namespace OpenRCT2
             extern const CommandLineCommand kSpriteCommands[];
         }
         extern const CommandLineCommand kSimulateCommands[];
+        extern const CommandLineCommand kBoundBoxCommands[];
         extern const CommandLineCommand kParkInfoCommands[];
         namespace Track
         {

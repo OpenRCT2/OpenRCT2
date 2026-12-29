@@ -403,6 +403,8 @@
     <ClInclude Include="openrct2_pch.h" />
     <ClInclude Include="paint\Boundbox.h" />
     <ClInclude Include="paint\Paint.Entity.h" />
+    <ClInclude Include="paint\BoundBoxDebug.h" />
+    <ClInclude Include="paint\BoundBoxScan.h" />
     <ClInclude Include="paint\Paint.h" />
     <ClInclude Include="paint\Paint.SessionFlags.h" />
     <ClInclude Include="paint\Painter.h" />
@@ -863,6 +865,7 @@
     <ClCompile Include="command_line\sprite\SpriteFile.cpp" />
     <ClCompile Include="command_line\track\TrackCommands.cpp" />
     <ClCompile Include="command_line\track\TrackScreenshot.cpp" />
+    <ClCompile Include="command_line\BoundBoxCommands.cpp" />
     <ClCompile Include="command_line\CommandLine.cpp" />
     <ClCompile Include="command_line\ConvertCommand.cpp" />
     <ClCompile Include="command_line\ParkInfoCommands.cpp" />
@@ -1033,6 +1036,8 @@
     <ClCompile Include="openrct2_pch.cpp" Condition="'$(UsePCH)'=='true'">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="paint\BoundBoxDebug.cpp" />
+    <ClCompile Include="paint\BoundBoxScan.cpp" />
     <ClCompile Include="paint\Paint.cpp" />
     <ClCompile Include="paint\Paint.Entity.cpp" />
     <ClCompile Include="paint\Painter.cpp" />

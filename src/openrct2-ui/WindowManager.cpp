@@ -67,6 +67,8 @@ public:
                 return AboutOpen();
             case WindowClass::gameStatusBar:
                 return gameStatusBarOpen();
+            case WindowClass::boundBoxEditor:
+                return BoundBoxEditorOpen();
             case WindowClass::changelog:
                 return openView(WindowView::changelog);
             case WindowClass::cheats:

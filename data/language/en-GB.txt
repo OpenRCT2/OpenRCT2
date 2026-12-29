@@ -3887,3 +3887,32 @@ STR_7109    :Cheats/debug windows
 STR_7110    :Multiplayer windows
 STR_7111    :Editor windows
 STR_7112    :Prompt windows
+STR_7119    :Bounding box editor
+STR_7120    :Check train order
+STR_7121    :Runs a train through this track piece and counts at how many positions it is drawn on the wrong side of the selected sprite
+STR_7122    :Copy C++
+STR_7123    :Copy all changes
+STR_7124    :Copies every changed box, with the file and line that it comes from
+STR_7125    :Copies the box the way it is written in the paint functions
+STR_7126    :Next
+STR_7127    :Selects the sprite behind this one
+STR_7128    :Offset:
+STR_7129    :Bounding box editor…
+STR_7130    :Select sprite
+STR_7131    :Click a sprite in the park to select it
+STR_7132    :Previous
+STR_7133    :Selects the sprite in front of this one
+STR_7134    :Reset this box
+STR_7135    :Reset all boxes
+STR_7136    :Undoes the changes to all boxes
+STR_7137    :Undoes the changes to this box
+STR_7138    :Size:
+STR_7139    :Suggest box
+STR_7140    :Looks for the smallest change that draws the train on the right side. This can take several seconds.
+STR_7141    :Train is:
+STR_7142    :Automatic
+STR_7143    :Works out whether the train should be in front of or behind this sprite from its position and orientation
+STR_7144    :Behind
+STR_7145    :The train should always be behind this sprite
+STR_7146    :In front
+STR_7147    :The train should always be in front of this sprite

@@ -23,6 +23,7 @@
 #include <optional>
 #include <sfl/segmented_vector.hpp>
 #include <sfl/static_vector.hpp>
+#include <source_location>
 
 enum class ViewportInteractionItem : uint8_t;
 
@@ -258,7 +259,8 @@ extern bool gPaintWidePathsAsGhost;
 extern bool gPaintStableSort;
 
 PaintStruct* PaintAddImageAsParent(
-    PaintSession& session, ImageId image_id, const CoordsXYZ& offset, const BoundBoxXYZ& boundBox);
+    PaintSession& session, ImageId image_id, const CoordsXYZ& offset, const BoundBoxXYZ& boundBox,
+    const std::source_location& source = std::source_location::current());
 /**
  *  rct2: 0x006861AC, 0x00686337, 0x006864D0, 0x0068666B, 0x0098196C
  *
@@ -272,27 +274,32 @@ PaintStruct* PaintAddImageAsParent(
  * @return (ebp) PaintStruct on success (CF == 0), nullptr on failure (CF == 1)
  */
 inline PaintStruct* PaintAddImageAsParent(
-    PaintSession& session, ImageId image_id, const CoordsXYZ& offset, const CoordsXYZ& boundBoxSize)
+    PaintSession& session, ImageId image_id, const CoordsXYZ& offset, const CoordsXYZ& boundBoxSize,
+    const std::source_location& source = std::source_location::current())
 {
-    return PaintAddImageAsParent(session, image_id, offset, { offset, boundBoxSize });
+    return PaintAddImageAsParent(session, image_id, offset, { offset, boundBoxSize }, source);
 }
 
 [[nodiscard]] PaintStruct* PaintAddImageAsOrphan(
-    PaintSession& session, ImageId imageId, const CoordsXYZ& offset, const BoundBoxXYZ& boundBox);
+    PaintSession& session, ImageId imageId, const CoordsXYZ& offset, const BoundBoxXYZ& boundBox,
+    const std::source_location& source = std::source_location::current());
 PaintStruct* PaintAddImageAsChild(
-    PaintSession& session, ImageId image_id, const CoordsXYZ& offset, const BoundBoxXYZ& boundBox);
+    PaintSession& session, ImageId image_id, const CoordsXYZ& offset, const BoundBoxXYZ& boundBox,
+    const std::source_location& source = std::source_location::current());
 
 PaintStruct* PaintAddImageAsChildRotated(
-    PaintSession& session, uint8_t direction, ImageId image_id, const CoordsXYZ& offset, const BoundBoxXYZ& boundBox);
+    PaintSession& session, uint8_t direction, ImageId image_id, const CoordsXYZ& offset, const BoundBoxXYZ& boundBox,
+    const std::source_location& source = std::source_location::current());
 
 PaintStruct* PaintAddImageAsParentRotated(
-    PaintSession& session, uint8_t direction, ImageId imageId, const CoordsXYZ& offset, const BoundBoxXYZ& boundBox);
+    PaintSession& session, uint8_t direction, ImageId imageId, const CoordsXYZ& offset, const BoundBoxXYZ& boundBox,
+    const std::source_location& source = std::source_location::current());
 
 inline PaintStruct* PaintAddImageAsParentRotated(
     PaintSession& session, const uint8_t direction, const ImageId imageId, const CoordsXYZ& offset,
-    const CoordsXYZ& boundBoxSize)
+    const CoordsXYZ& boundBoxSize, const std::source_location& source = std::source_location::current())
 {
-    return PaintAddImageAsParentRotated(session, direction, imageId, offset, { offset, boundBoxSize });
+    return PaintAddImageAsParentRotated(session, direction, imageId, offset, { offset, boundBoxSize }, source);
 }
 
 PaintStruct* PaintAddImageAsParentHeight(

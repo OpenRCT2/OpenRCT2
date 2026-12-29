@@ -24,6 +24,7 @@
 #include "../localisation/LocalisationService.h"
 #include "../paint/Painter.h"
 #include "../profiling/Profiling.h"
+#include "BoundBoxDebug.h"
 #include "Boundbox.h"
 #include "Paint.Entity.h"
 #include "tile_element/Paint.TileElement.h"
@@ -173,7 +174,7 @@ static constexpr CoordsXYZ RotateBoundBoxSize(const CoordsXYZ& bbSize, const uin
 /**
  * Extracted from 0x0098196c, 0x0098197c, 0x0098198c, 0x0098199c
  */
-static PaintStruct* CreateNormalPaintStruct(
+static PaintStruct* CreateNormalPaintStructImpl(
     PaintSession& session, ImageId image_id, const CoordsXYZ& offset, const BoundBoxXYZ& boundBox)
 {
     auto* const g1 = GfxGetG1Element(image_id);
@@ -218,6 +219,19 @@ static PaintStruct* CreateNormalPaintStruct(
     ps->Element = session.CurrentlyDrawnTileElement;
     ps->Entity = session.CurrentlyDrawnEntity;
 
+    return ps;
+}
+
+static PaintStruct* CreateNormalPaintStruct(
+    PaintSession& session, ImageId image_id, const CoordsXYZ& offset, const BoundBoxXYZ& boundBox,
+    const std::source_location& source)
+{
+    if (!BoundBoxDebug::isActive()) [[likely]]
+        return CreateNormalPaintStructImpl(session, image_id, offset, boundBox);
+
+    auto state = BoundBoxDebug::beforeAdd(session, image_id, offset, boundBox, source);
+    auto* ps = CreateNormalPaintStructImpl(session, state.image, offset, state.box);
+    BoundBoxDebug::afterAdd(state, ps);
     return ps;
 }
 
@@ -712,7 +726,7 @@ static inline void PaintDrawStruct(PaintSession& session, PaintStruct* ps)
         }
     }
     auto imageId = PaintPSColourifyImage(ps, ps->image_id, session.ViewFlags);
-    if (gPaintBoundingBoxes)
+    if (gPaintBoundingBoxes || (BoundBoxDebug::isActive() && BoundBoxDebug::isHighlighted(*ps)))
     {
         PaintPSImageWithBoundingBoxes(session, ps, imageId, screenPos.x, screenPos.y);
     }
@@ -874,12 +888,13 @@ void PaintSessionFree(PaintSession* session)
  */
 // Track Pieces, Shops.
 PaintStruct* PaintAddImageAsParent(
-    PaintSession& session, const ImageId image_id, const CoordsXYZ& offset, const BoundBoxXYZ& boundBox)
+    PaintSession& session, const ImageId image_id, const CoordsXYZ& offset, const BoundBoxXYZ& boundBox,
+    const std::source_location& source)
 {
     session.LastPS = nullptr;
     session.LastAttachedPS = nullptr;
 
-    auto* ps = CreateNormalPaintStruct(session, image_id, offset, boundBox);
+    auto* ps = CreateNormalPaintStruct(session, image_id, offset, boundBox, source);
     if (ps == nullptr)
     {
         return nullptr;
@@ -908,11 +923,12 @@ PaintStruct* PaintAddImageAsParent(
  * Creates a paint struct but does not allocate to a paint quadrant. Result cannot be ignored!
  */
 [[nodiscard]] PaintStruct* PaintAddImageAsOrphan(
-    PaintSession& session, const ImageId imageId, const CoordsXYZ& offset, const BoundBoxXYZ& boundBox)
+    PaintSession& session, const ImageId imageId, const CoordsXYZ& offset, const BoundBoxXYZ& boundBox,
+    const std::source_location& source)
 {
     session.LastPS = nullptr;
     session.LastAttachedPS = nullptr;
-    return CreateNormalPaintStruct(session, imageId, offset, boundBox);
+    return CreateNormalPaintStruct(session, imageId, offset, boundBox, source);
 }
 
 /**
@@ -933,15 +949,16 @@ PaintStruct* PaintAddImageAsParent(
  * If there is no parent paint struct then image is added as a parent
  */
 PaintStruct* PaintAddImageAsChild(
-    PaintSession& session, const ImageId image_id, const CoordsXYZ& offset, const BoundBoxXYZ& boundBox)
+    PaintSession& session, const ImageId image_id, const CoordsXYZ& offset, const BoundBoxXYZ& boundBox,
+    const std::source_location& source)
 {
     PaintStruct* parentPS = session.LastPS;
     if (parentPS == nullptr)
     {
-        return PaintAddImageAsParent(session, image_id, offset, boundBox);
+        return PaintAddImageAsParent(session, image_id, offset, boundBox, source);
     }
 
-    auto* ps = CreateNormalPaintStruct(session, image_id, offset, boundBox);
+    auto* ps = CreateNormalPaintStruct(session, image_id, offset, boundBox, source);
     if (ps == nullptr)
     {
         return nullptr;
