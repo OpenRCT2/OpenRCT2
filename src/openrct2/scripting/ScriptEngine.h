@@ -24,6 +24,7 @@
     #include <string>
     #include <unordered_map>
     #include <unordered_set>
+    #include <utility>
     #include <vector>
 
 namespace OpenRCT2::GameActions
@@ -73,7 +74,6 @@ namespace OpenRCT2::Scripting
         {
         private:
             ScriptExecutionInfo& _execInfo;
-            std::shared_ptr<Plugin> _plugin;
 
             std::shared_ptr<Plugin> _backupPlugin;
             bool _backupIsGameStateMutable;
@@ -81,28 +81,24 @@ namespace OpenRCT2::Scripting
         public:
             PluginScope(ScriptExecutionInfo& execInfo, std::shared_ptr<Plugin> plugin, bool isGameStateMutable)
                 : _execInfo(execInfo)
-                , _plugin(plugin)
+                , _backupPlugin(std::exchange(execInfo._plugin, std::move(plugin)))
+                , _backupIsGameStateMutable(std::exchange(execInfo._isGameStateMutable, isGameStateMutable))
             {
-                _backupPlugin = _execInfo._plugin;
-                _backupIsGameStateMutable = _execInfo._isGameStateMutable;
-
-                _execInfo._plugin = std::move(plugin);
-                _execInfo._isGameStateMutable = isGameStateMutable;
             }
             PluginScope(const PluginScope&) = delete;
             ~PluginScope()
             {
-                _execInfo._plugin = _backupPlugin;
+                _execInfo._plugin = std::move(_backupPlugin);
                 _execInfo._isGameStateMutable = _backupIsGameStateMutable;
             }
         };
 
-        std::shared_ptr<Plugin> GetCurrentPlugin()
+        std::shared_ptr<Plugin> GetCurrentPlugin() const
         {
             return _plugin;
         }
 
-        bool IsGameStateMutable()
+        bool IsGameStateMutable() const
         {
             return _isGameStateMutable;
         }
@@ -231,10 +227,10 @@ namespace OpenRCT2::Scripting
         void Tick();
         std::future<void> Eval(const std::string& s);
         void ExecutePluginCall(
-            const std::shared_ptr<Plugin>& plugin, JSValue func, const std::vector<JSValue>& args, bool isGameStateMutable,
+            std::shared_ptr<Plugin> plugin, JSValue func, const std::vector<JSValue>& args, bool isGameStateMutable,
             bool keepArgsAlive = false);
         JSValue ExecutePluginCall(
-            const std::shared_ptr<Plugin>& plugin, JSValue func, JSValue thisValue, const std::vector<JSValue>& args,
+            std::shared_ptr<Plugin> plugin, JSValue func, JSValue thisValue, const std::vector<JSValue>& args,
             bool isGameStateMutable, bool keepArgsAlive = false, bool keepRetValueAlive = false);
 
         void LogPluginInfo(std::string_view message);

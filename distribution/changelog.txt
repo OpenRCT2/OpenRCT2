@@ -30,6 +30,7 @@
 - Fix: [#27591] Crash when a plugin closes a window when the user is typing text in it.
 - Fix: [#27601] Mechanics keep repairing a ride after its breakdown is cleared by a cheat, plugin or debugging tool.
 - Fix: [#27606] Crash when executing invalid custom actions from the interactive terminal.
+- Fix: [#27608] Possible crash when a plugin disposes subscriptions inside a subscription callback.
 - Fix: [#27611] Multiplayer desync on crowded paths when players have their view rotated differently.
 - Fix: [#27622] Instability caused by plugins failing to register themselves because of missing metadata.
 - Fix: [#27635] Opening and closing the research funding dropdown results in an error message.
