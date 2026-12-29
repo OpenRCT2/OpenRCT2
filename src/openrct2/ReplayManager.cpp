@@ -328,7 +328,8 @@ namespace OpenRCT2
                 throw IOException("Compression Error");
 
             {
-                ReplayRecordFile file{ _currentRecording->magic, _currentRecording->version, stream.GetLength(), compressed };
+                ReplayRecordFile file{ _currentRecording->magic, _currentRecording->version, stream.GetLength(),
+                                       std::move(compressed) };
 
                 FileStream filestream(_currentRecording->filePath, FileMode::write);
                 DataSerialiser fileSerialiser(true, filestream);
@@ -602,7 +603,7 @@ namespace OpenRCT2
                 recFile.data.CopyFromStream(fileStream, fileStream.GetLength());
             }
 
-            return recFile.data;
+            return std::move(recFile.data);
         }
 
         void ReadReplayData(const std::string& file, ReplayRecordData& data)

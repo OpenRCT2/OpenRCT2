@@ -227,7 +227,7 @@ public:
     std::unique_ptr<IStream> GetFileStream(std::string_view path) const override
     {
         auto data = GetFileData(path);
-        return std::make_unique<MemoryStream>(std::move(data));
+        return std::make_unique<MemoryStream>(MemoryStream::createCopy(data));
     }
 
     void SetFileData(std::string_view path, std::vector<uint8_t>&& data) override
