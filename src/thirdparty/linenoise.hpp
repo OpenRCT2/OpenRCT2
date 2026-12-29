@@ -141,9 +141,10 @@
 #ifndef STDOUT_FILENO
 #define STDOUT_FILENO 1
 #endif
-#define isatty _isatty
-#define write win32_write
-#define read _read
+// OpenRCT2: These macros break the other includes, move them below
+//#define isatty _isatty
+//#define write win32_write
+//#define read _read
 #endif
 #include <stdlib.h>
 #include <stdio.h>
@@ -164,6 +165,11 @@ namespace linenoise {
 typedef std::function<void (const char*, std::vector<std::string>&)> CompletionCallback;
 
 #ifdef _WIN32
+
+// OpenRCT2: Moved from above
+#define isatty _isatty
+#define write win32_write
+#define read _read
 
 namespace ansi {
 

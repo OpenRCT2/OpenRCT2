@@ -12,7 +12,7 @@
     #include "Crypt.h"
 
     #include "../platform/Platform.h"
-    #include "IStream.hpp"
+    #include "ISpanStream.hpp"
 
     #include <cstdint>
     #include <cstring>
@@ -147,7 +147,7 @@ private:
 class DerReader
 {
 private:
-    ivstream<uint8_t> _stream;
+    ISpanStream<uint8_t> _stream;
 
     template<typename T>
     T Read(std::istream& stream)
