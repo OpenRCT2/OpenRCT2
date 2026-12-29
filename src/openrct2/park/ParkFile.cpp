@@ -228,8 +228,9 @@ namespace OpenRCT2
 
         void Save(GameState_t& gameState, const std::string_view path, int16_t compressionLevel)
         {
-            FileStream fs(path, FileMode::write);
-            Save(gameState, fs, compressionLevel);
+            MemoryStream ms;
+            Save(gameState, ms, compressionLevel);
+            File::ReplaceAllBytes(path, ms.GetData(), ms.GetLength());
         }
 
         ScenarioIndexEntry ReadScenarioChunk()

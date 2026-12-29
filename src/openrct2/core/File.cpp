@@ -137,6 +137,53 @@ namespace OpenRCT2::File
         fstream.Write(buffer, length);
     }
 
+    static void WriteAllBytesAndClose(u8string_view path, const void* buffer, size_t length)
+    {
+        auto fstream = FileStream(path, FileMode::write);
+        fstream.Write(buffer, length);
+        fstream.Close();
+    }
+
+    void ReplaceAllBytes(u8string_view path, const void* buffer, size_t length)
+    {
+        auto target = u8string(path);
+        const bool targetExists = Exists(target);
+        if (targetExists)
+        {
+            // Replace the file behind a link rather than the link, and fail if it is write-protected.
+            if (fs::is_symlink(fs::u8path(target)))
+            {
+                target = fs::canonical(fs::u8path(target)).u8string();
+            }
+            FileStream(target, FileMode::append);
+        }
+
+        // Replacing the extension keeps the name within the length limit.
+        const auto tempPath = fs::u8path(target).replace_extension(".tmp").u8string();
+        try
+        {
+            WriteAllBytesAndClose(tempPath, buffer, length);
+        }
+        catch (const std::exception&)
+        {
+            Delete(tempPath);
+            throw;
+        }
+
+        if (targetExists)
+        {
+            std::error_code ec;
+            fs::permissions(fs::u8path(tempPath), fs::status(fs::u8path(target), ec).permissions(), ec);
+        }
+
+        if (!Move(tempPath, target))
+        {
+            // Windows refuses this while another program has the file open, but there is enough space for it by now.
+            Delete(tempPath);
+            WriteAllBytesAndClose(target, buffer, length);
+        }
+    }
+
     uint64_t GetLastModified(u8string_view path)
     {
         return Platform::GetLastModified(path);
