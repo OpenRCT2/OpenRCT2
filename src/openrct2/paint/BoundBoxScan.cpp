@@ -45,16 +45,11 @@ using namespace OpenRCT2::TrackMetadata;
 
 namespace OpenRCT2::BoundBoxScan
 {
-    // Far enough from the edges for any piece.
     static constexpr CoordsXYZ kOrigin = { 64 * 32, 64 * 32, 512 };
-    // Overlaps smaller than this are not noticeable.
     static constexpr int32_t kMinOverlapPixels = 6;
-    // Size of the stand-in car, slightly smaller than a typical one so that it does not touch what a real one would not.
     static constexpr int32_t kCarRadiusX = 11;
     static constexpr int32_t kCarRadiusY = 9;
-    // Distance from the track to the middle of the car, along the direction that is up for its riders.
     static constexpr double kCarCentre = 7;
-    // Trains that hang from their track are at least this far above the base of a piece, others are close to it.
     static constexpr int32_t kMinHangingHeight = 20;
     // How far along the piece track still counts as what the car is on, and from where it is another part of the piece. Track
     // in between is just ahead of or behind the car, where both orders can look right.
@@ -86,11 +81,9 @@ namespace OpenRCT2::BoundBoxScan
         uint8_t yaw{};
         VehiclePitch pitch{};
         VehicleRoll roll{};
-        // Direction from the track to the car. Has no value where the orientation is not known.
         std::optional<Vec3> up;
         ScreenCoordsXY trackOnScreen{};
         ScreenCoordsXY carOnScreen{};
-        // Closeness to the viewer.
         int32_t depth{};
     };
 
@@ -224,7 +217,6 @@ namespace OpenRCT2::BoundBoxScan
         }
     }
 
-    // Positive is to the right.
     static std::optional<double> getRollAngle(VehicleRoll roll)
     {
         switch (roll)
@@ -274,7 +266,6 @@ namespace OpenRCT2::BoundBoxScan
         const auto& move = info[index];
         if (isCorkscrew(move.pitch))
         {
-            // The sprites do not say how far the car has rolled, but it always leans towards the inside of the curve.
             constexpr int32_t kSpan = 20;
             if (count <= kSpan * 2)
                 return std::nullopt;
@@ -282,7 +273,6 @@ namespace OpenRCT2::BoundBoxScan
             const auto& a = info[index - kSpan];
             const auto& middle = info[index];
             const auto& b = info[index + kSpan];
-            // One unit of Z is shorter than one of X or Y.
             Vec3 curve = { static_cast<double>(a.x + b.x - 2 * middle.x), static_cast<double>(a.y + b.y - 2 * middle.y),
                            (a.z + b.z - 2 * middle.z) * 0.816 };
             const auto length = std::sqrt(curve.dot(curve));
@@ -316,7 +306,6 @@ namespace OpenRCT2::BoundBoxScan
                  pos.z + static_cast<int32_t>(std::lround(direction.z * distance / 0.816)) };
     }
 
-    // The unit vector that points at the viewer.
     static Vec3 getViewVector(uint8_t rotation)
     {
         const auto v = CoordsXY{ 1000, 1000 }.rotate((4 - rotation) & 3);
@@ -362,7 +351,6 @@ namespace OpenRCT2::BoundBoxScan
         struct Frame
         {
             std::vector<PaintedSprite> sprites;
-            // Position of the car in the list above.
             std::optional<size_t> car;
             std::optional<PaintStructBoundBox> carBounds;
         };
@@ -377,7 +365,6 @@ namespace OpenRCT2::BoundBoxScan
             bool carPainted = step == nullptr;
             for (const auto& sequence : _sequences)
             {
-                // Vehicles are painted right after the elements of the tile that they are on.
                 firstRecord.emplace_back(recorder.records.size(), sequence.index);
                 paintSequence(sequence);
                 if (!carPainted && step->pos.toTileStart() == sequence.pos.toTileStart() && isLastOnTile(sequence))
@@ -413,8 +400,9 @@ namespace OpenRCT2::BoundBoxScan
                     }
                     return;
                 }
-                frame.sprites.push_back({ *record, it->second, static_cast<uint8_t>(recordIndex - it->first), ps->ScreenPos,
-                                          &getMask(record->key.image) });
+                frame.sprites.push_back(
+                    { *record, it->second, static_cast<uint8_t>(recordIndex - it->first), ps->ScreenPos,
+                      &getMask(record->key.image) });
             };
             for (const auto* ps = _session->PaintHead; ps != nullptr; ps = ps->NextQuadrantEntry)
             {
@@ -446,7 +434,6 @@ namespace OpenRCT2::BoundBoxScan
         Order getExpectedOrder(const PaintedSprite& sprite, size_t stepIndex)
         {
             const auto& step = _steps[stepIndex];
-            // Without the orientation it is not known where the car is relative to the track.
             if (!step.up.has_value())
                 return Order::unknown;
             const auto& section = getSection(sprite);
@@ -463,7 +450,6 @@ namespace OpenRCT2::BoundBoxScan
                 const auto apart = std::abs(static_cast<int32_t>(other) - static_cast<int32_t>(stepIndex));
                 if (apart <= kOwnTrackSteps)
                 {
-                    // The track that the car is on: depends on whether the viewer sees the top or the bottom of the car.
                     const auto facing = step.up->dot(getViewVector(_piece.rotation)) * (_isHanging ? -1 : 1);
                     if (facing > 0.3)
                         votesFront++;
@@ -474,7 +460,6 @@ namespace OpenRCT2::BoundBoxScan
                 }
                 else if (apart >= kOtherTrackSteps)
                 {
-                    // Another part of the piece, such as the other side of a loop.
                     const auto depth = point.depth - step.depth;
                     if (depth < -24)
                         votesFront++;
@@ -523,9 +508,7 @@ namespace OpenRCT2::BoundBoxScan
         const TrackElementDescriptor& _ted;
         const RideTypeDescriptor& _rtd;
         uint8_t _elementDirection;
-        // Whether the train is below the track instead of on top of it.
         bool _isHanging;
-        // Rides with two kinds of track have the inverted one a bit higher.
         int32_t _extraHeight;
         std::unique_ptr<PaintSession> _session;
         std::unique_ptr<Ride> _ride;
@@ -542,7 +525,6 @@ namespace OpenRCT2::BoundBoxScan
                 const auto offset = CoordsXY{ clearance.x, clearance.y }.rotate(_elementDirection);
                 _sequences.push_back({ i, kOrigin + CoordsXYZ{ offset, clearance.z } });
             }
-            // Viewports go through the tiles from back to front.
             const auto distance = [this](const Sequence& s) {
                 const auto rotated = CoordsXY{ s.pos }.rotate(_piece.rotation);
                 return std::pair(rotated.x + rotated.y, rotated.y);
@@ -617,7 +599,6 @@ namespace OpenRCT2::BoundBoxScan
                 if (_steps[i].pos.toTileStart() == pos.toTileStart())
                     onTile.push_back(i);
             }
-            // Sprites can show track that is on another tile, but only if there is none on their own.
             _sections.emplace_back(sprite.record.key, onTile.empty() ? std::move(anywhere) : std::move(onTile));
             return _sections.back().second;
         }
@@ -702,7 +683,6 @@ namespace OpenRCT2::BoundBoxScan
 
         void paintCar(const Step& step)
         {
-            // Only the size of the image is used, to decide in which columns the car is.
             G1Element image{};
             const auto offset = step.carOnScreen - step.trackOnScreen;
             image.width = kCarRadiusX * 2 + 1;
@@ -764,7 +744,6 @@ namespace OpenRCT2::BoundBoxScan
     static std::vector<SpriteResult> scanScene(Scene& scene, const std::vector<Rule>& rules)
     {
         auto results = getSpritesInScene(scene);
-        // The previous order of each sprite, for finding flickering.
         struct History
         {
             Order actual{};
@@ -851,16 +830,13 @@ namespace OpenRCT2::BoundBoxScan
         std::vector<BoundBoxXYZ> result;
         const auto add = [&](CoordsXYZ offset, CoordsXYZ length) { result.push_back({ offset, length }); };
 
-        // The same box moved up or down.
         for (int32_t z = -16; z <= spriteHeight + 32; z += 4)
             add({ original.offset.x, original.offset.y, z }, original.length);
-        // Moved sideways.
         for (int32_t d = -32; d <= 32; d += 4)
         {
             add({ original.offset.x + d, original.offset.y, original.offset.z }, original.length);
             add({ original.offset.x, original.offset.y + d, original.offset.z }, original.length);
         }
-        // The shapes that are commonly used for track: lying flat, or standing upright along one of the edges.
         for (int32_t z = 0; z <= spriteHeight + 32; z += 4)
         {
             add({ 0, 6, z }, { 32, 20, 3 });
@@ -890,7 +866,6 @@ namespace OpenRCT2::BoundBoxScan
         if (!canScan(piece))
             return std::nullopt;
 
-        // The box in use now, which may be one that was already changed.
         std::optional<BoundBoxXYZ> existing;
         for (const auto& entry : BoundBoxDebug::getOverrides())
         {
@@ -921,7 +896,6 @@ namespace OpenRCT2::BoundBoxScan
             return getDifference(a, current) < getDifference(b, current);
         });
 
-        // Track against track matters too: a train passing by must not be fixed by breaking the piece itself.
         const auto getTrackOrder = [&]() {
             std::vector<PaintedSprite> order = scene.paint(nullptr, scene.getFullArea()).sprites;
             return order;
@@ -1057,14 +1031,12 @@ namespace OpenRCT2::BoundBoxScan
                     if (!mask.get(x, y))
                         continue;
                     const auto colour = mask.pixels[static_cast<size_t>(y - mask.top) * mask.width + x - mask.left];
-                    // Leave some of the shading visible.
                     const bool tint = sprite.record.key == key && ((x + y) & 1);
                     plot(panel, sprite.screenPos.x + x, sprite.screenPos.y + y, tint ? kSpriteColour : colour);
                 }
             }
         };
 
-        // In the correct picture the car only changes places with the given sprite.
         auto expected = Order::unknown;
         for (const auto& sprite : frame.sprites)
         {
@@ -1097,7 +1069,6 @@ namespace OpenRCT2::BoundBoxScan
 
     std::vector<PickedSprite> pick(const Viewport& viewport, const ScreenCoordsXY& screenCoords)
     {
-        // Always look at full size, so that sprites are not simplified.
         const auto offset = screenCoords - viewport.pos;
         const auto pos = viewport.viewPos + ScreenCoordsXY{ viewport.zoom.ApplyTo(offset.x), viewport.zoom.ApplyTo(offset.y) };
         RenderTarget rt;

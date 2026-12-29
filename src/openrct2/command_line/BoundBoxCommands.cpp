@@ -87,7 +87,6 @@ namespace OpenRCT2
                 + std::to_string(sprite.index) + ": " + BoundBoxDebug::toSourceCode(sprite.record.key.box);
             if (g1 != nullptr)
             {
-                // Tells whether the image itself changed.
                 line += " " + std::to_string(g1->width) + "x" + std::to_string(g1->height) + " " + std::to_string(g1->xOffset)
                     + "," + std::to_string(g1->yOffset);
             }
@@ -149,7 +148,6 @@ namespace OpenRCT2
     static ExitCode HandleScan(CommandLineArgEnumerator* argEnumerator)
     {
         gOpenRCT2Headless = true;
-        // Only the graphics that come with OpenRCT2 are needed. That leaves out supports, which are part of RCT2.
         const auto context = CreateContext();
         GfxLoadG2PalettesFontsTracks();
         if (GfxGetG1Element(SPR_TRACKS_BEGIN) == nullptr)

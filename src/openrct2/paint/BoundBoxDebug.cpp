@@ -41,7 +41,6 @@ namespace OpenRCT2::BoundBoxDebug
         return a.offset == b.offset && a.length == b.length;
     }
 
-    // The *Rotated functions swap X and Y for odd directions. Doing it again gives the original.
     static BoundBoxXYZ swapAxes(const BoundBoxXYZ& box, uint8_t direction)
     {
         if (direction == kNoDirection || !(direction & 1))
@@ -154,7 +153,6 @@ namespace OpenRCT2::BoundBoxDebug
 
     std::string functionName(const std::source_location& source)
     {
-        // What this contains depends on the compiler.
         std::string_view name = source.function_name();
         if (const auto bracket = name.find('('); bracket != std::string_view::npos)
             name = name.substr(0, bracket);
@@ -193,7 +191,6 @@ namespace OpenRCT2::BoundBoxDebug
 
         if (isEntity)
         {
-            // The boxes of vehicles are shared by all rides, so these are never overridden.
             if (_recorder != nullptr && _recorder->entityImage.has_value())
                 state.image = *_recorder->entityImage;
             return state;

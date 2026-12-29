@@ -38,7 +38,6 @@ namespace OpenRCT2::Ui::Windows
         WIDX_PREVIOUS,
         WIDX_NEXT,
         WIDX_INFO,
-        // Each spinner has a field, a button to increase, and a button to decrease.
         WIDX_SPINNERS,
         WIDX_SPINNERS_END = WIDX_SPINNERS + 6 * 3,
         WIDX_ORDER_AUTO = WIDX_SPINNERS_END,
@@ -109,7 +108,6 @@ namespace OpenRCT2::Ui::Windows
 
         static bool isEditable(const BoundBoxScan::PickedSprite& sprite)
         {
-            // The boxes of vehicles are shared by all rides.
             return sprite.record.item != ViewportInteractionItem::entity;
         }
 
@@ -253,7 +251,6 @@ namespace OpenRCT2::Ui::Windows
 
         void onClose() override
         {
-            // The changes are kept, so that they can be compared with the window out of the way.
             BoundBoxDebug::setHighlight(std::nullopt);
             if (isToolActive(WindowClass::boundBoxEditor))
                 ToolCancel();
@@ -336,7 +333,6 @@ namespace OpenRCT2::Ui::Windows
             if (window == nullptr || window->viewport == nullptr)
                 return;
             _sprites = BoundBoxScan::pick(*window->viewport, screenCoords);
-            // The ground is behind everything, and rarely what is being looked for.
             const auto isTrack = [](const auto& sprite) { return sprite.record.item == ViewportInteractionItem::ride; };
             const auto it = std::find_if(_sprites.begin(), _sprites.end(), isTrack);
             select(it == _sprites.end() ? 0 : static_cast<size_t>(it - _sprites.begin()));
@@ -349,7 +345,6 @@ namespace OpenRCT2::Ui::Windows
 
         void onViewportRotate() override
         {
-            // Directions are relative to the view, so these are no longer the sprites that are on the screen.
             _sprites.clear();
             select(0);
         }
