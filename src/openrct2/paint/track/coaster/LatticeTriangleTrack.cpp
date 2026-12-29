@@ -16,6 +16,7 @@
 #include "../../tile_element/Segment.h"
 #include "../../track/Segment.h"
 #include "../../track/Support.h"
+#include "../../track_pieces/BeyondVerticalDrop.h"
 #include "../../track_pieces/QuarterHelix.h"
 
 using namespace OpenRCT2;
@@ -12937,6 +12938,16 @@ static void LatticeTriangleTrackRightZeroGRollDown(
         session, ride, 2 - trackSequence, (direction + 2) & 3, height, trackElement, supportType);
 }
 
+static void LatticeTriangleTrackBeyondVerticalDrop(
+    PaintSession& session, const Ride& ride, uint8_t trackSequence, uint8_t direction, int32_t height,
+    const TrackElement& trackElement, SupportType supportType)
+{
+    trackPaintBeyondVerticalDrop(
+        session, trackSequence, direction, height,
+        session.TrackColours.WithIndex(SPR_TRACKS_LATTICE_TRIANGLE_TRACK_BEYOND_VERTICAL_DROP), 0, false,
+        PaintUtilRotateSegments(BlockedSegments::kStraightFlat, direction));
+}
+
 static void LatticeTriangleTrackLeftLargeZeroGRollUp(
     PaintSession& session, const Ride& ride, uint8_t trackSequence, uint8_t direction, int32_t height,
     const TrackElement& trackElement, SupportType supportType)
@@ -19586,6 +19597,8 @@ TrackPaintFunction GetTrackPaintFunctionLatticeTriangleTrack(TrackElemType track
             return LatticeTriangleTrackLeftLargeZeroGRollDown;
         case TrackElemType::rightLargeZeroGRollDown:
             return LatticeTriangleTrackRightLargeZeroGRollDown;
+        case TrackElemType::beyondVerticalDrop:
+            return LatticeTriangleTrackBeyondVerticalDrop;
 
         case TrackElemType::leftEighthDiveLoopUpToOrthogonal:
             return LatticeTriangleTrackLeftEighthDiveLoopUpToOrthogonal;

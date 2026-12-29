@@ -49,6 +49,16 @@ namespace OpenRCT2::TrackMetadata
         return ((static_cast<uint16_t>(-(progress - 137))) / 4) + 55;
     }
 
+    // Pushes riders out of their seats while the drop tilts past vertical and into them while it returns to vertical.
+    static int32_t EvaluatorBeyondVerticalDrop(const int16_t progress)
+    {
+        if (progress < 24)
+            return -110;
+        if (progress >= 152)
+            return 110;
+        return 0;
+    }
+
 #pragma endregion
 
 #pragma region trackBlocks
@@ -1086,6 +1096,25 @@ namespace OpenRCT2::TrackMetadata
 
     static constexpr SequenceDescriptor kDown90Seq1 = {
         .clearance = { 32, 0, 0, 0, { 0b0000, 0 }, { ClearanceFlag::flag0, ClearanceFlag::isVertical } },
+    };
+
+    // The track leans back while going down, so the lower half is one tile behind the upper half.
+    static constexpr SequenceDescriptor kBeyondVerticalDropSeq0 = {
+        .clearance = { 0, 0, 80, 72, { 0b1111, 0 }, { ClearanceFlag::isVertical } },
+        .allowedWallEdges = 0b1010,
+        .flags = { SequenceFlag::hasHeightMarker },
+        .blockedSegments = kFlatStraightBlockedSegments,
+    };
+
+    static constexpr SequenceDescriptor kBeyondVerticalDropSeq1 = {
+        .clearance = { 32, 0, 0, 72, { 0b1111, 0 }, { ClearanceFlag::isVertical } },
+        .allowedWallEdges = 0b1010,
+        .flags = { SequenceFlag::hasHeightMarker },
+        .blockedSegments = kFlatStraightBlockedSegments,
+    };
+
+    static constexpr SequenceDescriptor kBeyondVerticalDropSeq2 = {
+        .clearance = { 64, 0, 0, 0, { 0b0000, 0 }, { ClearanceFlag::flag0, ClearanceFlag::isVertical } },
     };
 
     static constexpr SequenceDescriptor kUp60ToUp90Seq0 = {
@@ -4654,6 +4683,20 @@ namespace OpenRCT2::TrackMetadata
         .sequenceData = { 2, { kDown90Seq0, kDown90Seq1 } },
     };
 
+    constexpr auto kTEDBeyondVerticalDrop = TrackElementDescriptor{
+        .description = STR_BEYOND_VERTICAL_DROP,
+        .coordinates = { 0, 0, 176, 0, 64, 0 },
+        .pieceLength = 176,
+        .curveChain = { TrackCurve::none, TrackCurve::none },
+        .priceModifier = 393216,
+        .mirrorElement = TrackElemType::beyondVerticalDrop,
+        .flags = { TrackElementFlag::down },
+        .definition = { TrackGroup::beyondVerticalDrop, TrackPitch::down90, TrackPitch::down90, TrackRoll::none,
+                        TrackRoll::none, 0 },
+        .verticalFactor = EvaluatorBeyondVerticalDrop,
+        .sequenceData = { 3, { kBeyondVerticalDropSeq0, kBeyondVerticalDropSeq1, kBeyondVerticalDropSeq2 } },
+    };
+
     constexpr auto kTEDUp60ToUp90 = TrackElementDescriptor{
         .coordinates = { 0, 0, 0, 56, 32, 0 },
         .pieceLength = 32,
@@ -7279,6 +7322,7 @@ namespace OpenRCT2::TrackMetadata
         kTEDLeftEighthDiveLoopDownToDiag,
         kTEDRightEighthDiveLoopDownToDiag,
         kTEDDiagDown25Brakes,
+        kTEDBeyondVerticalDrop,
     });
     static_assert(kTrackElementDescriptors.size() == EnumValue(TrackElemType::count));
 

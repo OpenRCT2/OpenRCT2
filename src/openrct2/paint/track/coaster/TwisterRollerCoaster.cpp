@@ -18,6 +18,7 @@
 #include "../../tile_element/Segment.h"
 #include "../../track/Segment.h"
 #include "../../track/Support.h"
+#include "../../track_pieces/BeyondVerticalDrop.h"
 #include "../../track_pieces/QuarterHelix.h"
 
 using namespace OpenRCT2;
@@ -18084,6 +18085,15 @@ static void TwisterRCTrackRightZeroGRollDown(
     TwisterRCTrackRightZeroGRollUp(session, ride, 2 - trackSequence, (direction + 2) & 3, height, trackElement, supportType);
 }
 
+static void TwisterRCTrackBeyondVerticalDrop(
+    PaintSession& session, const Ride& ride, uint8_t trackSequence, uint8_t direction, int32_t height,
+    const TrackElement& trackElement, SupportType supportType)
+{
+    trackPaintBeyondVerticalDrop(
+        session, trackSequence, direction, height, session.TrackColours.WithIndex(SPR_TRACKS_BM_TRACK_BEYOND_VERTICAL_DROP), 0,
+        false, PaintUtilRotateSegments(BlockedSegments::kStraightFlat, direction));
+}
+
 static void TwisterRCTrackLeftLargeZeroGRollUp(
     PaintSession& session, const Ride& ride, uint8_t trackSequence, uint8_t direction, int32_t height,
     const TrackElement& trackElement, SupportType supportType)
@@ -20229,6 +20239,8 @@ TrackPaintFunction GetTrackPaintFunctionTwisterRC(TrackElemType trackType)
             return TwisterRCTrackLeftLargeZeroGRollDown;
         case TrackElemType::rightLargeZeroGRollDown:
             return TwisterRCTrackRightLargeZeroGRollDown;
+        case TrackElemType::beyondVerticalDrop:
+            return TwisterRCTrackBeyondVerticalDrop;
 
         // Diagonal flat to steep
         case TrackElemType::diagFlatToUp60LongBase:

@@ -15,6 +15,7 @@
 #include "../../tile_element/Segment.h"
 #include "../../track/Segment.h"
 #include "../../track/Support.h"
+#include "../../track_pieces/BeyondVerticalDrop.h"
 #include "../../track_pieces/QuarterHelix.h"
 
 static constexpr TunnelGroup kTunnelGroup = TunnelGroup::standard;
@@ -12744,6 +12745,16 @@ namespace OpenRCT2::SingleRailRC
         TrackRightZeroGRollUp(session, ride, 2 - trackSequence, (direction + 2) & 3, height, trackElement, supportType);
     }
 
+    static void TrackBeyondVerticalDrop(
+        PaintSession& session, const Ride& ride, uint8_t trackSequence, uint8_t direction, int32_t height,
+        const TrackElement& trackElement, SupportType supportType)
+    {
+        trackPaintBeyondVerticalDrop(
+            session, trackSequence, direction, height,
+            session.TrackColours.WithIndex(SPR_TRACKS_SINGLE_RAIL_TRACK_BEYOND_VERTICAL_DROP), 0, false,
+            PaintUtilRotateSegments(BlockedSegments::kStraightFlat, direction));
+    }
+
     static void TrackLeftLargeZeroGRollUp(
         PaintSession& session, const Ride& ride, uint8_t trackSequence, uint8_t direction, int32_t height,
         const TrackElement& trackElement, SupportType supportType)
@@ -19907,6 +19918,8 @@ namespace OpenRCT2::SingleRailRC
                 return TrackLeftLargeZeroGRollDown;
             case TrackElemType::rightLargeZeroGRollDown:
                 return TrackRightLargeZeroGRollDown;
+            case TrackElemType::beyondVerticalDrop:
+                return TrackBeyondVerticalDrop;
             case TrackElemType::leftEighthDiveLoopUpToOrthogonal:
                 return TrackLeftEighthDiveLoopUpToOrthogonal;
             case TrackElemType::rightEighthDiveLoopUpToOrthogonal:
