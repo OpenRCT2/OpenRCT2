@@ -242,6 +242,8 @@ namespace OpenRCT2::GameActions
             trackElement->setMazeEntry(0xFFFF);
             trackElement->setGhost(flags.has(CommandFlag::ghost));
 
+            tileElement = trackElement;
+
             MapInvalidateTileFull(startLoc);
 
             ride->mazeTiles++;
