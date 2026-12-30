@@ -103,7 +103,7 @@ namespace OpenRCT2::Scripting
             if (JS_IsArray(value))
             {
                 int64_t length = 0;
-                if (JS_GetLength(ctx, value, &length) == 0 && length > 0)
+                if (JS_GetLength(ctx, value, &length) >= 0 && length > 0)
                 {
                     tiles.reserve(static_cast<size_t>(length));
                 }
