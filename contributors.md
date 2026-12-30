@@ -134,6 +134,7 @@ Appreciation for contributors who have provided substantial work, but are no lon
 * Arjan van Dijk (Manticore-007) - Added guests entertained to API.
 * Mark Alliban (MarkAlliban) - Added plugin API fields.
 * Max Mallon (MaxArceus) - Various plugin API fields and other small changes and bugfixes
+* Steven Miller (yourgamesbeover) - Plugin API improvements
 
 ## Bug fixes & Refactors
 * Claudio Tiecher (janclod)
