@@ -203,7 +203,6 @@ namespace OpenRCT2::Network
                 GameCommand::placeParkEntrance,
                 GameCommand::removeParkEntrance,
                 GameCommand::placePeepSpawn,
-                GameCommand::changeMapSize,
             },
         },
         NetworkAction{
@@ -274,6 +273,13 @@ namespace OpenRCT2::Network
             STR_ACTION_PATH_DRAG_AREA,
             "PERMISSION_DRAG_PATH_AREA",
             {},
+        },
+        NetworkAction{
+            STR_ACTION_CHANGE_MAP_SIZE,
+            "PERMISSION_CHANGE_MAP_SIZE",
+            {
+                GameCommand::changeMapSize,
+            },
         },
     };
 } // namespace OpenRCT2::Network

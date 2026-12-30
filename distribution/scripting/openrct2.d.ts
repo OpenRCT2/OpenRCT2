@@ -4416,7 +4416,8 @@ declare global {
         "passwordless_login" |
         "modify_tile" |
         "edit_scenario_options" |
-        "drag_path_area";
+        "drag_path_area" |
+        "change_map_size";
 
     /**
      * Park APIs
