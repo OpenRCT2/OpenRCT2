@@ -227,7 +227,7 @@ namespace OpenRCT2::GameActions
     std::optional<GameActionFactory> getFactory(GameCommand id)
     {
         const auto idx = static_cast<size_t>(id);
-        if (idx < std::size(_registry))
+        if (idx < std::size(_registry) && _registry[idx].factory != nullptr)
         {
             return _registry[idx].factory;
         }
