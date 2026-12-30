@@ -3468,6 +3468,8 @@ namespace OpenRCT2::Ui::Windows
         {
             PathElement* pathsByDir[kNumOrthogonalDirections];
             const auto* rideEntry = ride->getRideEntry();
+            auto clearanceHeight = (rideEntry != nullptr) ? rideEntry->Clearance
+                                                          : ride->getRideTypeDescriptor().Heights.ClearanceHeight;
             Direction newOrientation = kInvalidDirection;
             for (Direction i : kAllDirections)
             {
@@ -3502,8 +3504,6 @@ namespace OpenRCT2::Ui::Windows
                     pathsByDir[i] = nullptr;
                 }
 
-                auto clearanceHeight = (rideEntry != nullptr) ? rideEntry->Clearance
-                                                              : ride->getRideTypeDescriptor().Heights.ClearanceHeight;
                 if (WallInTheWay({ *mapCoords, z, z + clearanceHeight }, i)
                     || WallInTheWay({ testLoc, z, z + clearanceHeight }, DirectionReverse(i)))
                 {
