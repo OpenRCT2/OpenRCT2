@@ -3467,11 +3467,10 @@ namespace OpenRCT2::Ui::Windows
             && ride->getRideTypeDescriptor().flags.has(RtdFlag::isShopOrFacility))
         {
             PathElement* pathsByDir[kNumOrthogonalDirections];
-
+            const auto* rideEntry = ride->getRideEntry();
             Direction newOrientation = kInvalidDirection;
             for (Direction i : kAllDirections)
             {
-                bool wallsInThisDir = false;
                 const auto testLoc = CoordsXYZ{ *mapCoords + CoordsDirectionDelta[i], z };
                 if (!MapIsLocationOwned(testLoc))
                 {
@@ -3503,19 +3502,16 @@ namespace OpenRCT2::Ui::Windows
                     pathsByDir[i] = nullptr;
                 }
 
-                const auto* rideEntry = ride->getRideEntry();
                 auto clearanceHeight = (rideEntry != nullptr) ? rideEntry->Clearance
                                                               : ride->getRideTypeDescriptor().Heights.ClearanceHeight;
                 if (WallInTheWay({ *mapCoords, z, z + clearanceHeight }, i)
-                    || WallInTheWay({ testLoc, z, z + clearanceHeight }, (i + 2) % 4))
+                    || WallInTheWay({ testLoc, z, z + clearanceHeight }, DirectionReverse(i)))
                 {
-                    wallsInThisDir = true;
                     continue;
                 }
 
                 // If we found a footpath with no wall, set new orientation
-                if (pathsByDir[i] != nullptr && !wallsInThisDir
-                    && (newOrientation == kInvalidDirection || _currentTrackPieceDirection == i))
+                if (pathsByDir[i] != nullptr && (newOrientation == kInvalidDirection || _currentTrackPieceDirection == i))
                 {
                     newOrientation = i;
                     if (_currentTrackPieceDirection == i)
