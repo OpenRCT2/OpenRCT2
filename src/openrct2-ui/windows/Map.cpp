@@ -1139,8 +1139,7 @@ namespace OpenRCT2::Ui::Windows
 
         CoordsXY ScreenToMap(ScreenCoordsXY screenCoords)
         {
-            // SetMapPixels draws tile (x, y) at (size - x + y - 1, x + y) and the pixel to its right.
-            // Divide after combining the axes so both pixels select the same tile.
+            // Map both pixels to the tile centre.
             const auto offsetX = screenCoords.x - getPracticalMapSize();
             const auto tile = TileCoordsXY{ (screenCoords.y - offsetX) / 2, (screenCoords.y + offsetX + 1) / 2 };
             const auto location = tile.toCoordsXY().toTileCentre();
