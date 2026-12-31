@@ -13,12 +13,15 @@
 #include "../../GameState.h"
 #include "../../OpenRCT2.h"
 #include "../../drawing/Drawing.Screen.h"
+#include "../../ride/Ride.h"
 #include "../../scripting/ScriptEngine.h"
 #include "../../ui/UiContext.h"
 #include "../../ui/WindowManager.h"
 #include "../../windows/Intent.h"
 #include "../../world/Map.h"
 #include "../../world/Park.h"
+#include "../GameActionRunner.h"
+#include "../ride/RideDemolishAction.h"
 
 namespace OpenRCT2::GameActions
 {
@@ -84,6 +87,22 @@ namespace OpenRCT2::GameActions
         {
             gameState.mapSize = _targetSize;
             MapRemoveOutOfRangeElements();
+        }
+
+        // Demolish rides that lost all their track, so no vehicles or riders are left behind.
+        for (const auto rideId : GetTracklessRides())
+        {
+            // Keep rides that have not had any track placed yet.
+            auto* ride = GetRide(rideId);
+            if (ride == nullptr || ride->overallView.isNull())
+                continue;
+
+            // Indestructible rides have to go as well, as their track is already gone.
+            ride->flags.unset(RideFlag::indestructible, RideFlag::indestructibleTrack);
+
+            auto demolishAction = RideDemolishAction(rideId, RideModifyType::demolish);
+            demolishAction.SetFlags(GetFlags());
+            ExecuteNested(&demolishAction, gameState);
         }
 
         auto* ctx = GetContext();
