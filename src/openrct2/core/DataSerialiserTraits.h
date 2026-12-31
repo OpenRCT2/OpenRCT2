@@ -24,6 +24,7 @@
 
 #include <cstdio>
 #include <format>
+#include <limits>
 #include <stdexcept>
 
 namespace OpenRCT2
@@ -381,7 +382,12 @@ namespace OpenRCT2
     {
         static void encode(IStream* stream, const std::vector<_Ty>& val)
         {
-            stream->WriteValue(ByteSwapBE(static_cast<uint16_t>(val.size())));
+            // Guard against silently truncating the 32-bit element count.
+            if (val.size() > std::numeric_limits<uint32_t>::max())
+            {
+                throw std::length_error("Vector element count exceeds 32-bit range");
+            }
+            stream->WriteValue(ByteSwapBE(static_cast<uint32_t>(val.size())));
 
             DataSerializerTraits<_Ty> s;
             for (auto&& sub : val)
@@ -391,10 +397,10 @@ namespace OpenRCT2
         }
         static void decode(IStream* stream, std::vector<_Ty>& val)
         {
-            uint16_t len = ByteSwapBE(stream->ReadValue<uint16_t>());
+            uint32_t len = ByteSwapBE(stream->ReadValue<uint32_t>());
 
             DataSerializerTraits<_Ty> s;
-            for (auto i = 0; i < len; ++i)
+            for (uint32_t i = 0; i < len; ++i)
             {
                 _Ty sub{};
                 s.decode(stream, sub);
