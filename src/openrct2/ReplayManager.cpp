@@ -106,8 +106,9 @@ namespace OpenRCT2
 
     class ReplayManager final : public IReplayManager
     {
-        static constexpr uint16_t kReplayVersion = 11;
-        static constexpr uint16_t kReplayMinCompatVersion = 10;
+        static constexpr uint16_t kReplayVersion = 12;
+        // v12 changed vector count field width; reject older replays rather than misparse them.
+        static constexpr uint16_t kReplayMinCompatVersion = 12;
         static constexpr uint32_t kReplayMagic = 0x5243524F; // ORCR.
         static constexpr int kReplayCompressionLevel = 18;
         static constexpr int kNormalRecordingChecksumTicks = 1;
