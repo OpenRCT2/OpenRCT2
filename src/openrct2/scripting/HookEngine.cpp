@@ -14,6 +14,8 @@
     #include "../core/EnumMap.hpp"
     #include "ScriptEngine.h"
 
+    #include <ranges>
+
 using namespace OpenRCT2::Scripting;
 
 static const EnumMap<HookType> HooksLookupTable(
@@ -112,21 +114,35 @@ bool HookEngine::IsValidHookForPlugin(HookType type, Plugin& plugin) const
 
 void HookEngine::Call(HookType type, bool isGameStateMutable)
 {
-    auto& hookList = GetHookList(type);
-    for (auto& hook : hookList.Hooks)
+    // Hooks vector might be mutated by ExecutePluginCall, so we need to save all cookies and re-find them every iteration.
+    const auto& hookList = GetHookList(type);
+    const auto& hooks = hookList.Hooks;
+    const auto cookies = hookList.getCookies();
+    for (const auto cookie : cookies)
     {
-        _scriptEngine.ExecutePluginCall(hook.Owner, hook.Function.callback, {}, isGameStateMutable);
+        auto it = std::ranges::find(hooks, cookie, &Hook::Cookie);
+        if (it == hooks.end())
+        {
+            continue;
+        }
+        _scriptEngine.ExecutePluginCall(it->Owner, it->Function.callback, {}, isGameStateMutable);
     }
 }
 
 void HookEngine::Call(HookType type, const JSValue arg, bool isGameStateMutable, bool keepArgsAlive)
 {
-    auto& hookList = GetHookList(type);
-    for (auto& hook : hookList.Hooks)
+    const auto& hookList = GetHookList(type);
+    const auto& hooks = hookList.Hooks;
+    const auto cookies = hookList.getCookies();
+    for (const auto cookie : cookies)
     {
-        JSContext* ctx = hook.Owner ? hook.Owner->GetContext() : _scriptEngine.GetContext();
-        _scriptEngine.ExecutePluginCall(
-            hook.Owner, hook.Function.callback, { JS_DupValue(ctx, arg) }, isGameStateMutable, false);
+        auto it = std::ranges::find(hooks, cookie, &Hook::Cookie);
+        if (it == hooks.end())
+        {
+            continue;
+        }
+        JSContext* ctx = it->Owner ? it->Owner->GetContext() : _scriptEngine.GetContext();
+        _scriptEngine.ExecutePluginCall(it->Owner, it->Function.callback, { JS_DupValue(ctx, arg) }, isGameStateMutable, false);
     }
 
     if (!keepArgsAlive)
@@ -140,10 +156,17 @@ void HookEngine::Call(HookType type, const JSValue arg, bool isGameStateMutable,
 void HookEngine::Call(
     HookType type, const std::initializer_list<std::pair<std::string, HookValue>>& args, bool isGameStateMutable)
 {
-    auto& hookList = GetHookList(type);
-    for (auto& hook : hookList.Hooks)
+    const auto& hookList = GetHookList(type);
+    const auto& hooks = hookList.Hooks;
+    const auto cookies = hookList.getCookies();
+    for (const auto cookie : cookies)
     {
-        JSContext* ctx = hook.Owner.get()->GetContext();
+        auto it = std::ranges::find(hooks, cookie, &Hook::Cookie);
+        if (it == hooks.end())
+        {
+            continue;
+        }
+        JSContext* ctx = it->Owner.get()->GetContext();
 
         // Convert key/value pairs into an object
         JSValue obj = JS_NewObject(ctx);
@@ -162,7 +185,7 @@ void HookEngine::Call(
             JS_SetPropertyStr(ctx, obj, arg.first.c_str(), member);
         }
 
-        _scriptEngine.ExecutePluginCall(hook.Owner, hook.Function.callback, { obj }, isGameStateMutable);
+        _scriptEngine.ExecutePluginCall(it->Owner, it->Function.callback, { obj }, isGameStateMutable);
     }
 }
 
@@ -176,6 +199,17 @@ const HookList& HookEngine::GetHookList(HookType type) const
 {
     auto index = static_cast<size_t>(type);
     return _hookMap[index];
+}
+
+std::vector<uint32_t> OpenRCT2::Scripting::HookList::getCookies() const
+{
+    std::vector<uint32_t> result;
+    result.reserve(Hooks.size());
+    for (const auto& hook : Hooks)
+    {
+        result.emplace_back(hook.Cookie);
+    }
+    return result;
 }
 
 #endif

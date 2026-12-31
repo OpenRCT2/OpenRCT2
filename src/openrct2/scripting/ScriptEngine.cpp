@@ -950,34 +950,29 @@ void ScriptEngine::LoadTransientPlugins()
     _transientPluginsEnabled = true;
 }
 
-void ScriptEngine::LoadPlugin(const std::string& path)
-{
-    auto plugin = std::make_shared<Plugin>(path);
-    LoadPlugin(plugin);
-}
-
 void ScriptEngine::LoadPlugin(std::shared_ptr<Plugin>& plugin)
 {
-    try
+    if (!plugin->IsLoaded())
     {
-        if (!plugin->IsLoaded())
+        const auto& metadata = plugin->GetMetadata();
+        if (metadata.MinApiVersion <= kPluginApiVersion)
         {
-            const auto& metadata = plugin->GetMetadata();
-            if (metadata.MinApiVersion <= kPluginApiVersion)
+            try
             {
                 ScriptExecutionInfo::PluginScope scope(_execInfo, plugin, false);
                 plugin->Load();
                 LogPluginInfo(plugin, "Loaded");
             }
-            else
+            catch (const std::exception& e)
             {
-                LogPluginInfo(plugin, "Requires newer API version: v" + std::to_string(metadata.MinApiVersion));
+                _console.WriteLineError(e.what());
+                StopPlugin(plugin, true); // Unregister all resources this plugin may have added
             }
         }
-    }
-    catch (const std::exception& e)
-    {
-        _console.WriteLineError(e.what());
+        else
+        {
+            LogPluginInfo(plugin, "Requires newer API version: v" + std::to_string(metadata.MinApiVersion));
+        }
     }
 }
 
@@ -1035,10 +1030,19 @@ void ScriptEngine::StopPlugin(std::shared_ptr<Plugin> plugin, bool unregistering
 void ScriptEngine::ReloadPlugin(std::shared_ptr<Plugin> plugin)
 {
     StopPlugin(plugin);
+    try
     {
+        plugin->Unload();
+
         ScriptExecutionInfo::PluginScope scope(_execInfo, plugin, false);
         plugin->Load();
         LogPluginInfo(plugin, "Reloaded");
+    }
+    catch (const std::exception& e)
+    {
+        _console.WriteLineError(e.what());
+        StopPlugin(plugin, true);
+        return;
     }
     StartPlugin(plugin);
 }
@@ -1089,15 +1093,7 @@ void ScriptEngine::AutoReloadPlugins()
             });
             if (findResult != _plugins.end())
             {
-                auto& plugin = *findResult;
-                try
-                {
-                    ReloadPlugin(plugin);
-                }
-                catch (const std::exception& e)
-                {
-                    _console.WriteLineError(e.what());
-                }
+                ReloadPlugin(*findResult);
             }
         }
         _changedPluginFiles.clear();
@@ -1264,14 +1260,14 @@ std::future<void> ScriptEngine::Eval(const std::string& s)
 }
 
 void ScriptEngine::ExecutePluginCall(
-    const std::shared_ptr<Plugin>& plugin, const JSValue func, const std::vector<JSValue>& args, bool isGameStateMutable,
+    std::shared_ptr<Plugin> plugin, const JSValue func, const std::vector<JSValue>& args, bool isGameStateMutable,
     bool keepArgsAlive)
 {
-    ExecutePluginCall(plugin, func, JS_UNDEFINED, args, isGameStateMutable, keepArgsAlive);
+    ExecutePluginCall(std::move(plugin), func, JS_UNDEFINED, args, isGameStateMutable, keepArgsAlive);
 }
 
 JSValue ScriptEngine::ExecutePluginCall(
-    const std::shared_ptr<Plugin>& plugin, const JSValue func, const JSValue thisValue, const std::vector<JSValue>& args,
+    std::shared_ptr<Plugin> plugin, const JSValue func, const JSValue thisValue, const std::vector<JSValue>& args,
     bool isGameStateMutable, bool keepArgsAlive, bool keepRetValueAlive)
 {
     JSValue ret = JS_UNDEFINED;
@@ -1360,12 +1356,14 @@ void ScriptEngine::RemoveNetworkPlugins()
 
 GameActions::Result ScriptEngine::QueryOrExecuteCustomGameAction(const GameActions::CustomAction& customAction, bool isExecute)
 {
-    JSContext* ctx = _replContext;
     std::string actionz = customAction.GetId();
     auto kvp = _customActions.find(actionz);
     if (kvp != _customActions.end())
     {
         const auto& customActionInfo = kvp->second;
+        // Keep a strong reference to make sure the plugin can't unload before we're done with the context.
+        auto owner = customActionInfo.Owner;
+        JSContext* ctx = owner ? owner->GetContext() : _replContext;
 
         // Deserialise the JSON args
         const std::string& argsz = customAction.GetJson();
@@ -1385,7 +1383,7 @@ GameActions::Result ScriptEngine::QueryOrExecuteCustomGameAction(const GameActio
         }
 
         std::vector<JSValue> pluginCallArgs;
-        if (customActionInfo.Owner->GetTargetAPIVersion() <= kApiVersionCustomActionArgs)
+        if (owner && owner->GetTargetAPIVersion() <= kApiVersionCustomActionArgs)
         {
             pluginCallArgs = { jsArgs };
         }
@@ -1407,12 +1405,12 @@ GameActions::Result ScriptEngine::QueryOrExecuteCustomGameAction(const GameActio
         if (!isExecute)
         {
             jsResult = ExecutePluginCall(
-                customActionInfo.Owner, customActionInfo.Query.callback, JS_UNDEFINED, pluginCallArgs, false, false, true);
+                owner, customActionInfo.Query.callback, JS_UNDEFINED, pluginCallArgs, false, false, true);
         }
         else
         {
             jsResult = ExecutePluginCall(
-                customActionInfo.Owner, customActionInfo.Execute.callback, JS_UNDEFINED, pluginCallArgs, true, false, true);
+                owner, customActionInfo.Execute.callback, JS_UNDEFINED, pluginCallArgs, true, false, true);
         }
 
         GameActions::Result res = JSToGameActionResult(ctx, jsResult);

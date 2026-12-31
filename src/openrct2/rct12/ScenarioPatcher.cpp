@@ -47,44 +47,44 @@ using OpenRCT2::GameActions::CommandFlag;
 static bool _dryRun = false;
 
 // Generic keys
-static const std::string _scenarioNameKey = "scenario_name";
-static const std::string _fullSHAKey = "sha256";
-static const std::string _coordinatesKey = "coordinates";
+static constexpr std::string_view kScenarioNameKey = "scenario_name";
+static constexpr std::string_view kFullSHAKey = "sha256";
+static constexpr std::string_view kCoordinatesKey = "coordinates";
 
 // Land Ownership Keys
-static const std::string _landOwnershipKey = "land_ownership";
+static constexpr std::string_view kLandOwnershipKey = "land_ownership";
 
 // Water fix keys
-static const std::string _waterFixKey = "water";
-static const std::string _heightKey = "height";
+static constexpr std::string_view kWaterFixKey = "water";
+static constexpr std::string_view kHeightKey = "height";
 
 // Tile fix keys
-static const std::string _operationsKey = "operations";
-static const std::string _fromKey = "from";
-static const std::string _toKey = "to";
-static const std::string _tilesKey = "tiles";
-static const std::string _typeKey = "type";
+static constexpr std::string_view kOperationsKey = "operations";
+static constexpr std::string_view kFromKey = "from";
+static constexpr std::string_view kToKey = "to";
+static constexpr std::string_view kTilesKey = "tiles";
+static constexpr std::string_view kTypeKey = "type";
 
 // Surface fix keys
-static const std::string _surfacesKey = "surfaces";
-static const std::string _destinationSurface = "to_surface";
+static constexpr std::string_view kSurfacesKey = "surfaces";
+static constexpr std::string_view kDestinationSurface = "to_surface";
 
 // Elements to be removed keys
-static const std::string _elementsToDelete = "elements_to_delete";
-static const std::string _element_index = "element_index";
+static constexpr std::string_view kElementsToDelete = "elements_to_delete";
+static constexpr std::string_view kElementIndex = "element_index";
 
 // Ride fix keys
-static const std::string _ridesKey = "rides";
-static const std::string _rideIdKey = "id";
-static const std::string _operationKey = "operation";
-static const std::string _nameKey = "name";
+static constexpr std::string_view kRidesKey = "rides";
+static constexpr std::string_view kRideIdKey = "id";
+static constexpr std::string_view kOperationKey = "operation";
+static constexpr std::string_view kNameKey = "name";
 
 // Path fix keys
-static const std::string _pathsKey = "paths";
-static const std::string _railingsKey = "railings";
-static const std::string _surfaceKey = "surface";
-static const std::string _directionKey = "slope_direction";
-static const std::string _isQueue = "queue";
+static constexpr std::string_view kPathsKey = "paths";
+static constexpr std::string_view kRailingsKey = "railings";
+static constexpr std::string_view kSurfaceKey = "surface";
+static constexpr std::string_view kDirectionKey = "slope_direction";
+static constexpr std::string_view kQueueKey = "queue";
 
 static u8string ToOwnershipJsonKey(OwnershipFlags ownershipType)
 {
@@ -130,18 +130,18 @@ static void readCoordinate(std::vector<TileCoordsXYZ>& out, const json_t& coordi
 template<typename TTileCoords = TileCoordsXY>
 static std::vector<TTileCoords> getCoordinates(const json_t& parameters)
 {
-    if (!parameters.contains(_coordinatesKey))
+    if (!parameters.contains(kCoordinatesKey))
     {
         Guard::Assert(false, "Cannot have fix without coordinates array");
         return {};
     }
-    else if (!parameters[_coordinatesKey].is_array())
+    else if (!parameters[kCoordinatesKey].is_array())
     {
         Guard::Assert(false, "Fix coordinates should be an array");
         return {};
     }
 
-    auto coords = Json::AsArray(parameters[_coordinatesKey]);
+    auto coords = Json::AsArray(parameters[kCoordinatesKey]);
     if (coords.empty())
     {
         Guard::Assert(false, "Fix coordinates array should not be empty");
@@ -166,17 +166,17 @@ static std::vector<TTileCoords> getCoordinates(const json_t& parameters)
 
 static Direction GetDirection(const json_t& parameters)
 {
-    if (!parameters.contains(_directionKey))
+    if (!parameters.contains(kDirectionKey))
     {
         return kInvalidDirection;
     }
-    else if (!parameters[_directionKey].is_number())
+    else if (!parameters[kDirectionKey].is_number())
     {
         Guard::Assert(false, "Fix direction must be a number");
         return kInvalidDirection;
     }
 
-    Direction direction = Json::GetNumber<Direction>(parameters[_directionKey]);
+    Direction direction = Json::GetNumber<Direction>(parameters[kDirectionKey]);
 
     if (direction > 3)
     {
@@ -189,18 +189,18 @@ static Direction GetDirection(const json_t& parameters)
 
 static bool IsQueue(const json_t& parameters)
 {
-    if (!parameters.contains(_isQueue))
+    if (!parameters.contains(kQueueKey))
     {
         return false;
     }
-    else if (!parameters[_isQueue].is_boolean())
+    else if (!parameters[kQueueKey].is_boolean())
     {
         Guard::Assert(false, "queue must be a boolean");
         return false;
     }
     else
     {
-        return Json::GetBoolean(parameters[_isQueue]);
+        return Json::GetBoolean(parameters[kQueueKey]);
     }
 }
 
@@ -236,12 +236,12 @@ static void ApplyLandOwnershipFixes(const json_t& landOwnershipFixes, OwnershipF
 
 static void ApplyLandOwnershipFixes(const json_t& scenarioPatch)
 {
-    if (!scenarioPatch.contains(_landOwnershipKey))
+    if (!scenarioPatch.contains(kLandOwnershipKey))
     {
         return;
     }
 
-    auto landOwnershipFixes = scenarioPatch[_landOwnershipKey];
+    auto landOwnershipFixes = scenarioPatch[kLandOwnershipKey];
     constexpr auto kTypesToCheck = std::to_array<OwnershipFlags>({
         kUnowned,
         { OwnershipFlag::constructionRightsOwned },
@@ -257,18 +257,18 @@ static void ApplyLandOwnershipFixes(const json_t& scenarioPatch)
 
 static void ApplyWaterFixes(const json_t& scenarioPatch)
 {
-    if (!scenarioPatch.contains(_waterFixKey))
+    if (!scenarioPatch.contains(kWaterFixKey))
     {
         return;
     }
 
-    if (!scenarioPatch[_waterFixKey].is_array())
+    if (!scenarioPatch[kWaterFixKey].is_array())
     {
         Guard::Assert(false, "Water fix should be an array");
         return;
     }
 
-    auto waterFixes = Json::AsArray(scenarioPatch[_waterFixKey]);
+    auto waterFixes = Json::AsArray(scenarioPatch[kWaterFixKey]);
     if (waterFixes.empty())
     {
         Guard::Assert(false, "Water fix array should not be empty");
@@ -277,7 +277,7 @@ static void ApplyWaterFixes(const json_t& scenarioPatch)
 
     for (size_t i = 0; i < waterFixes.size(); ++i)
     {
-        if (!waterFixes[i].contains(_heightKey))
+        if (!waterFixes[i].contains(kHeightKey))
         {
             Guard::Assert(false, "Water fix sub-array should set a height");
             return;
@@ -287,7 +287,7 @@ static void ApplyWaterFixes(const json_t& scenarioPatch)
             continue;
         }
 
-        auto waterHeight = waterFixes[i][_heightKey];
+        auto waterHeight = waterFixes[i][kHeightKey];
         auto coordinatesVector = getCoordinates(waterFixes[i]);
         for (const auto& tile : coordinatesVector)
         {
@@ -312,19 +312,19 @@ static TrackElemType toTrackType(const u8string_view trackTypeString)
 
 static void ApplyTrackTypeFixes(const json_t& trackTilesFixes)
 {
-    if (!trackTilesFixes.contains(_operationsKey))
+    if (!trackTilesFixes.contains(kOperationsKey))
     {
         Guard::Assert(false, "Cannot apply track tile fixes when operations array is unset");
         return;
     }
 
-    if (!trackTilesFixes[_operationsKey].is_array())
+    if (!trackTilesFixes[kOperationsKey].is_array())
     {
         Guard::Assert(false, "Track tile fixes should have an operations array");
         return;
     }
 
-    auto fixOperations = Json::AsArray(trackTilesFixes[_operationsKey]);
+    auto fixOperations = Json::AsArray(trackTilesFixes[kOperationsKey]);
     if (fixOperations.empty())
     {
         Guard::Assert(false, "Operations fix array should not be empty");
@@ -333,20 +333,20 @@ static void ApplyTrackTypeFixes(const json_t& trackTilesFixes)
 
     for (size_t i = 0; i < fixOperations.size(); ++i)
     {
-        if (!fixOperations[i].contains(_fromKey))
+        if (!fixOperations[i].contains(kFromKey))
         {
             Guard::Assert(false, "Operation sub-array should contain a from key");
             return;
         }
 
-        if (!fixOperations[i].contains(_toKey))
+        if (!fixOperations[i].contains(kToKey))
         {
             Guard::Assert(false, "Operation sub-array should contain a to key");
             return;
         }
 
-        auto fromTrackType = toTrackType(Json::GetString(fixOperations[i][_fromKey]));
-        auto destinationTrackType = toTrackType(Json::GetString(fixOperations[i][_toKey]));
+        auto fromTrackType = toTrackType(Json::GetString(fixOperations[i][kFromKey]));
+        auto destinationTrackType = toTrackType(Json::GetString(fixOperations[i][kToKey]));
         auto coordinatesVector = getCoordinates(fixOperations[i]);
 
         if (_dryRun)
@@ -380,19 +380,19 @@ static TileElementType toTileElementType(const u8string_view tileTypeString)
 
 static void ApplyTileFixes(const json_t& scenarioPatch)
 {
-    if (!scenarioPatch.contains(_tilesKey))
+    if (!scenarioPatch.contains(kTilesKey))
     {
         return;
     }
 
-    auto tilesFixes = scenarioPatch[_tilesKey];
-    if (!tilesFixes.contains(_typeKey))
+    auto tilesFixes = scenarioPatch[kTilesKey];
+    if (!tilesFixes.contains(kTypeKey))
     {
         Guard::Assert(false, "Cannot apply tile fixes without defined type");
     }
     else
     {
-        auto tileType = toTileElementType(Json::GetString(tilesFixes[_typeKey]));
+        auto tileType = toTileElementType(Json::GetString(tilesFixes[kTypeKey]));
         if (tileType == TileElementType::track)
         {
             ApplyTrackTypeFixes(tilesFixes);
@@ -402,18 +402,18 @@ static void ApplyTileFixes(const json_t& scenarioPatch)
 
 static void ApplySurfaceFixes(const json_t& scenarioPatch)
 {
-    if (!scenarioPatch.contains(_surfacesKey))
+    if (!scenarioPatch.contains(kSurfacesKey))
     {
         return;
     }
 
-    if (!scenarioPatch[_surfacesKey].is_array())
+    if (!scenarioPatch[kSurfacesKey].is_array())
     {
         Guard::Assert(false, "Surface fix should be an array");
         return;
     }
 
-    auto surfaceFixes = Json::AsArray(scenarioPatch[_surfacesKey]);
+    auto surfaceFixes = Json::AsArray(scenarioPatch[kSurfacesKey]);
     if (surfaceFixes.empty())
     {
         Guard::Assert(false, "Surface fix array should not be empty");
@@ -422,7 +422,7 @@ static void ApplySurfaceFixes(const json_t& scenarioPatch)
 
     for (size_t i = 0; i < surfaceFixes.size(); ++i)
     {
-        if (!surfaceFixes[i].contains(_destinationSurface))
+        if (!surfaceFixes[i].contains(kDestinationSurface))
         {
             Guard::Assert(false, "Surface fix sub-array should set a destination surface");
             return;
@@ -432,7 +432,7 @@ static void ApplySurfaceFixes(const json_t& scenarioPatch)
             continue;
         }
 
-        auto destinationSurface = Json::GetString(surfaceFixes[i][_destinationSurface]);
+        auto destinationSurface = Json::GetString(surfaceFixes[i][kDestinationSurface]);
         auto& objectManager = GetContext()->GetObjectManager();
         auto surfaceObj = objectManager.GetLoadedObject(ObjectEntryDescriptor::Parse(destinationSurface));
         if (surfaceObj == nullptr)
@@ -453,18 +453,18 @@ static void ApplySurfaceFixes(const json_t& scenarioPatch)
 
 static void RemoveTileElements(const json_t& scenarioPatch)
 {
-    if (!scenarioPatch.contains(_elementsToDelete))
+    if (!scenarioPatch.contains(kElementsToDelete))
     {
         return;
     }
 
-    if (!scenarioPatch[_elementsToDelete].is_array())
+    if (!scenarioPatch[kElementsToDelete].is_array())
     {
         Guard::Assert(false, "Elements to delete should be an array");
         return;
     }
 
-    auto elementsToDelete = Json::AsArray(scenarioPatch[_elementsToDelete]);
+    auto elementsToDelete = Json::AsArray(scenarioPatch[kElementsToDelete]);
     if (elementsToDelete.empty())
     {
         Guard::Assert(false, "Elements to delete should not be empty");
@@ -473,12 +473,12 @@ static void RemoveTileElements(const json_t& scenarioPatch)
 
     for (size_t i = 0; i < elementsToDelete.size(); ++i)
     {
-        if (!elementsToDelete[i].contains(_element_index))
+        if (!elementsToDelete[i].contains(kElementIndex))
         {
             Guard::Assert(false, "Elements to delete sub-array should set an element_index");
             return;
         }
-        auto elementIndex = elementsToDelete[i][_element_index];
+        auto elementIndex = elementsToDelete[i][kElementIndex];
         auto coordinatesVector = getCoordinates(elementsToDelete[i]);
         if (_dryRun)
         {
@@ -588,18 +588,18 @@ static void clearRideName(RideId rideId)
 
 static void ApplyRideFixes(const json_t& scenarioPatch)
 {
-    if (!scenarioPatch.contains(_ridesKey))
+    if (!scenarioPatch.contains(kRidesKey))
     {
         return;
     }
 
-    if (!scenarioPatch[_ridesKey].is_array())
+    if (!scenarioPatch[kRidesKey].is_array())
     {
         Guard::Assert(false, "Ride fixes should be an array of arrays");
         return;
     }
 
-    auto rideFixes = Json::AsArray(scenarioPatch[_ridesKey]);
+    auto rideFixes = Json::AsArray(scenarioPatch[kRidesKey]);
     if (rideFixes.empty())
     {
         Guard::Assert(false, "Ride fixes should not be an empty array");
@@ -608,31 +608,31 @@ static void ApplyRideFixes(const json_t& scenarioPatch)
 
     for (size_t i = 0; i < rideFixes.size(); ++i)
     {
-        if (!rideFixes[i].contains(_rideIdKey))
+        if (!rideFixes[i].contains(kRideIdKey))
         {
             Guard::Assert(false, "Ride fixes should contain a ride id");
             return;
         }
 
-        if (!rideFixes[i].contains(_operationKey))
+        if (!rideFixes[i].contains(kOperationKey))
         {
             Guard::Assert(false, "Ride fixes should contain a ride operation");
             return;
         }
 
         std::vector<RideId> rideIds{};
-        if (rideFixes[i][_rideIdKey].is_array())
+        if (rideFixes[i][kRideIdKey].is_array())
         {
-            for (size_t j = 0; j < rideFixes[i][_rideIdKey].size(); j++)
+            for (size_t j = 0; j < rideFixes[i][kRideIdKey].size(); j++)
             {
-                rideIds.push_back(RideId::FromUnderlying(Json::GetNumber<uint16_t>(rideFixes[i][_rideIdKey][j])));
+                rideIds.push_back(RideId::FromUnderlying(Json::GetNumber<uint16_t>(rideFixes[i][kRideIdKey][j])));
             }
         }
         else
         {
-            rideIds.push_back(RideId::FromUnderlying(Json::GetNumber<uint16_t>(rideFixes[i][_rideIdKey])));
+            rideIds.push_back(RideId::FromUnderlying(Json::GetNumber<uint16_t>(rideFixes[i][kRideIdKey])));
         }
-        auto operation = Json::GetString(rideFixes[i][_operationKey]);
+        auto operation = Json::GetString(rideFixes[i][kOperationKey]);
 
         if (_dryRun)
         {
@@ -651,7 +651,7 @@ static void ApplyRideFixes(const json_t& scenarioPatch)
             }
             else if (operation == "set_name")
             {
-                auto newName = Json::GetString(rideFixes[i][_nameKey]);
+                auto newName = Json::GetString(rideFixes[i][kNameKey]);
                 if (newName.empty())
                     Guard::Assert(false, "Need to specify a new name for ride id %d", rideId);
                 else
@@ -671,18 +671,18 @@ static void ApplyRideFixes(const json_t& scenarioPatch)
 
 static void ApplyPathFixes(const json_t& scenarioPatch)
 {
-    if (!scenarioPatch.contains(_pathsKey))
+    if (!scenarioPatch.contains(kPathsKey))
     {
         return;
     }
 
-    if (!scenarioPatch[_pathsKey].is_array())
+    if (!scenarioPatch[kPathsKey].is_array())
     {
         Guard::Assert(false, "Path fixes should be an array of arrays");
         return;
     }
 
-    auto pathFixes = Json::AsArray(scenarioPatch[_pathsKey]);
+    auto pathFixes = Json::AsArray(scenarioPatch[kPathsKey]);
     if (pathFixes.empty())
     {
         Guard::Assert(false, "Path fixes should not be an empty array");
@@ -693,20 +693,20 @@ static void ApplyPathFixes(const json_t& scenarioPatch)
     {
         auto pathFix = pathFixes[i];
 
-        if (!pathFix.contains(_railingsKey))
+        if (!pathFix.contains(kRailingsKey))
         {
             Guard::Assert(false, "Path fixes should have railings");
             return;
         }
 
-        if (!pathFix.contains(_surfaceKey))
+        if (!pathFix.contains(kSurfaceKey))
         {
             Guard::Assert(false, "Path fixes should have a surface");
             return;
         }
 
-        auto railings = Json::GetString(pathFix[_railingsKey]);
-        auto surface = Json::GetString(pathFix[_surfaceKey]);
+        auto railings = Json::GetString(pathFix[kRailingsKey]);
+        auto surface = Json::GetString(pathFix[kSurfaceKey]);
 
         if (_dryRun)
         {
@@ -778,20 +778,20 @@ static bool ValidateSHA256(const json_t& scenarioPatch, u8string_view scenarioHa
         return true;
     }
 
-    if (!scenarioPatch.contains(_scenarioNameKey))
+    if (!scenarioPatch.contains(kScenarioNameKey))
     {
         Guard::Assert(false, "All .parkpatch files should contain the name of the original scenario");
         return false;
     }
 
-    if (!scenarioPatch.contains(_fullSHAKey))
+    if (!scenarioPatch.contains(kFullSHAKey))
     {
         Guard::Assert(false, "All .parkpatch files should contain the sha256 of the original scenario");
         return false;
     }
 
-    auto scenarioName = Json::GetString(scenarioPatch[_scenarioNameKey]);
-    auto scenarioSHA = Json::GetString(scenarioPatch[_fullSHAKey]);
+    auto scenarioName = Json::GetString(scenarioPatch[kScenarioNameKey]);
+    auto scenarioSHA = Json::GetString(scenarioPatch[kFullSHAKey]);
     LOG_VERBOSE(
         "\n  Scenario '%s'\n  SHA '%s'\n  SHA Valid: %d", scenarioName.c_str(), scenarioSHA.c_str(),
         (scenarioHash == scenarioSHA));

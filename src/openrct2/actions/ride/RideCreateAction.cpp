@@ -120,7 +120,7 @@ namespace OpenRCT2::GameActions
         }
 
         auto res = Result();
-        res.setData(RideId{ rideIndex });
+        res.setData<RideId>(rideIndex);
 
         return res;
     }
@@ -299,7 +299,7 @@ namespace OpenRCT2::GameActions
         windowMgr->InvalidateByClass(WindowClass::rideList);
 
         res.expenditure = ExpenditureType::rideConstruction;
-        res.setData(RideId{ rideIndex });
+        res.setData<RideId>(rideIndex);
 
         return res;
     }

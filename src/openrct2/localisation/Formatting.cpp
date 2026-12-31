@@ -73,6 +73,11 @@ namespace OpenRCT2
         return kind == FormatToken::literal;
     }
 
+    bool FmtString::Token::isNewline() const
+    {
+        return kind == FormatToken::newline || kind == FormatToken::newlineSmall;
+    }
+
     bool FmtString::Token::IsCodepoint() const
     {
         return kind == FormatToken::escaped;
@@ -234,6 +239,11 @@ namespace OpenRCT2
     bool FmtString::iterator::eol() const
     {
         return index >= str.size();
+    }
+
+    size_t FmtString::iterator::getIndex() const
+    {
+        return index;
     }
 
     FmtString::FmtString(std::string&& s)

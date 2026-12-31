@@ -382,18 +382,19 @@ public:
             if (String::iequals(scenarioExtension, ".sea"))
             {
                 // Get scenario using RCT2 style name of RCTC scenario
-                scenario = GetByFilename((scenarioBaseName + ".sc6").c_str());
+                scenario = GetByFilename(scenarioBaseName + ".sc6");
             }
             else if (String::iequals(scenarioExtension, ".sc6"))
             {
                 // Get scenario using RCTC style name of RCT2 scenario
-                scenario = GetByFilename((scenarioBaseName + ".sea").c_str());
+                scenario = GetByFilename(scenarioBaseName + ".sea");
             }
+
             // GameState_t::scenarioFileName .Park scenarios is the full file path instead of just <scenarioName.park>, so need
-            // to convert
-            else if (String::iequals(scenarioExtension, ".park"))
+            // to convert. Additionally, legacy scenarios may have been re-saved as .park later, so always try that extension.
+            if (scenario == nullptr)
             {
-                scenario = GetByFilename((scenarioBaseName + ".park").c_str());
+                scenario = GetByFilename(scenarioBaseName + ".park");
             }
         }
 
@@ -494,7 +495,7 @@ private:
 
         if (!String::equals(filename, ""))
         {
-            auto existingEntry = GetByFilename(filename.c_str());
+            auto existingEntry = GetByFilename(filename);
             if (existingEntry != nullptr)
             {
                 std::string conflictPath;

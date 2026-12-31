@@ -273,7 +273,7 @@ namespace OpenRCT2::GameActions
 
         res.cost = wallEntry->price;
 
-        res.setData(WallPlaceActionResult{ targetHeight });
+        res.setData<WallPlaceActionResult>(targetHeight);
 
         return res;
     }
@@ -391,7 +391,7 @@ namespace OpenRCT2::GameActions
         res.cost = wallEntry->price;
 
         const auto bannerId = banner != nullptr ? banner->id : BannerIndex::GetNull();
-        res.setData(WallPlaceActionResult{ wallElement->getBaseZ(), bannerId });
+        res.setData<WallPlaceActionResult>(wallElement->getBaseZ(), bannerId);
 
         return res;
     }

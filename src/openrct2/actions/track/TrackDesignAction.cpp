@@ -135,7 +135,7 @@ namespace OpenRCT2::GameActions
         }
 
         res.cost = queryRes.cost;
-        res.setData(RideId{ RideId::GetNull() });
+        res.setData<RideId>(RideId::GetNull());
 
         return res;
     }
@@ -276,7 +276,7 @@ namespace OpenRCT2::GameActions
             r = ExecuteNested(&gameAction, gameState);
         }
         res.cost = execRes.cost;
-        res.setData(RideId{ ride->id });
+        res.setData<RideId>(ride->id);
 
         return res;
     }

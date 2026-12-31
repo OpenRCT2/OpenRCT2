@@ -48,11 +48,6 @@ void Plugin::LoadMetaData()
 
 void Plugin::LoadInternal(bool metadataOnly)
 {
-    if (_context)
-    {
-        JS_FreeContext(_context);
-    }
-
     if (!_path.empty())
     {
         LoadCodeFromFile();
@@ -77,6 +72,7 @@ void Plugin::LoadInternal(bool metadataOnly)
         JS_FreeValue(_context, exceptionVal);
         JS_FreeValue(_context, res);
         JS_FreeContext(_context);
+        _context = nullptr;
         throw std::runtime_error("Failed to load plug-in script: " + _path + "\n" + details);
     }
     JS_FreeValue(_context, res);
@@ -124,13 +120,11 @@ void Plugin::StopEnd()
 
 void Plugin::Unload()
 {
-    if (!_context)
+    if (_context != nullptr)
     {
-        throw std::runtime_error("Plugin is not loaded");
+        JS_FreeContext(_context);
+        _context = nullptr;
     }
-
-    JS_FreeContext(_context);
-    _context = nullptr;
 
     // https://gcc.gnu.org/bugzilla/show_bug.cgi?id=105937, fixed in GCC13
     #if defined(__GNUC__) && !defined(__clang__)
