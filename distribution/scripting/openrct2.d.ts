@@ -5724,7 +5724,7 @@ declare global {
      * Based on node.js net.Socket, see https://nodejs.org/api/net.html for more information.
      */
     interface Socket {
-        connect(port: number, host: string, callback: Function): Socket;
+        connect(port: number, host: string, callback?: () => void): Socket;
         destroy(error: object): Socket;
         setNoDelay(noDelay: boolean): Socket;
         end(data?: string): Socket;
