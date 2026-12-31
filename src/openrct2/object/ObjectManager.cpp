@@ -19,6 +19,7 @@
 #include "../localisation/StringIds.h"
 #include "../ride/Ride.h"
 #include "../ride/RideAudio.h"
+#include "../scenes/editor/EditorController.h"
 #include "BannerSceneryEntry.h"
 #include "LargeSceneryEntry.h"
 #include "Object.h"
@@ -63,6 +64,8 @@ namespace OpenRCT2
 
         // Used to return a safe empty vector back from GetAllRideEntries, can be removed when std::span is available
         std::vector<ObjectEntryIndex> _nullRideTypeEntries;
+
+        std::atomic_bool _editorSessionActive{ false };
 
     public:
         explicit ObjectManager(IObjectRepository& objectRepository)
@@ -281,13 +284,11 @@ namespace OpenRCT2
         std::vector<const ObjectRepositoryItem*> GetPackableObjects() override
         {
             std::vector<const ObjectRepositoryItem*> objects;
-            size_t numObjects = _objectRepository.GetNumObjects();
-            for (size_t i = 0; i < numObjects; i++)
+            for (const ObjectRepositoryItem& item : _objectRepository.GetObjects())
             {
-                const ObjectRepositoryItem* item = &_objectRepository.GetObjects()[i];
-                if (item->LoadedObject != nullptr && IsObjectCustom(item))
+                if (item.LoadedObject != nullptr && IsObjectCustom(item))
                 {
-                    objects.push_back(item);
+                    objects.push_back(&item);
                 }
             }
             return objects;
@@ -324,6 +325,32 @@ namespace OpenRCT2
                 return _nullRideTypeEntries;
             }
             return _rideTypeToObjectMap[rideType];
+        }
+
+        std::unique_ptr<Editor::IObjectSelectionSession> TryAcquireEditorSession() override
+        {
+            bool expected = false;
+            if (!_editorSessionActive.compare_exchange_strong(
+                    expected, true, std::memory_order_acquire, std::memory_order_relaxed))
+            {
+                return nullptr;
+            }
+
+            try
+            {
+                return Editor::CreateEditorSession(*this, _objectRepository);
+            }
+            catch (...)
+            {
+                // If anything goes wrong, release our "lock"
+                _editorSessionActive.store(false, std::memory_order_release);
+                throw;
+            }
+        }
+
+        void ReleaseEditorSession() override
+        {
+            _editorSessionActive.store(false, std::memory_order_release);
         }
 
     private:
@@ -818,12 +845,6 @@ namespace OpenRCT2
         auto& objectManager = GetContext()->GetObjectManager();
         Object* loadedObject = objectManager.LoadObject(entry);
         return loadedObject;
-    }
-
-    void ObjectManagerUnloadObjects(const std::vector<ObjectEntryDescriptor>& entries)
-    {
-        auto& objectManager = GetContext()->GetObjectManager();
-        objectManager.UnloadObjects(entries);
     }
 
     void ObjectManagerUnloadAllObjects()
