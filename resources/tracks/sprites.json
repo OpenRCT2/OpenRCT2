@@ -4822,6 +4822,54 @@
         "palette": "keep"
     },
     {
+        "path": "track/lattice_triangle/beyond_vertical_drop_1.png",
+        "x": -19,
+        "y": -64,
+        "palette": "keep"
+    },
+    {
+        "path": "track/lattice_triangle/beyond_vertical_drop_2.png",
+        "x": -6,
+        "y": -94,
+        "palette": "keep"
+    },
+    {
+        "path": "track/lattice_triangle/beyond_vertical_drop_3.png",
+        "x": -20,
+        "y": -80,
+        "palette": "keep"
+    },
+    {
+        "path": "track/lattice_triangle/beyond_vertical_drop_4.png",
+        "x": -6,
+        "y": -93,
+        "palette": "keep"
+    },
+    {
+        "path": "track/lattice_triangle/beyond_vertical_drop_5.png",
+        "x": -10,
+        "y": -80,
+        "palette": "keep"
+    },
+    {
+        "path": "track/lattice_triangle/beyond_vertical_drop_6.png",
+        "x": -27,
+        "y": -93,
+        "palette": "keep"
+    },
+    {
+        "path": "track/lattice_triangle/beyond_vertical_drop_7.png",
+        "x": -10,
+        "y": -64,
+        "palette": "keep"
+    },
+    {
+        "path": "track/lattice_triangle/beyond_vertical_drop_8.png",
+        "x": -29,
+        "y": -94,
+        "palette": "keep"
+    },
+    {
         "path": "track/mini/booster_1.png",
         "x": -22,
         "y": -4
@@ -8259,6 +8307,54 @@
         "path": "track/bm/medium_quarter_helix_right_bank_3_5.png",
         "x": -26,
         "y": -27,
+        "palette": "keep"
+    },
+    {
+        "path": "track/bm/beyond_vertical_drop_1.png",
+        "x": -21,
+        "y": -64,
+        "palette": "keep"
+    },
+    {
+        "path": "track/bm/beyond_vertical_drop_2.png",
+        "x": -8,
+        "y": -96,
+        "palette": "keep"
+    },
+    {
+        "path": "track/bm/beyond_vertical_drop_3.png",
+        "x": -23,
+        "y": -80,
+        "palette": "keep"
+    },
+    {
+        "path": "track/bm/beyond_vertical_drop_4.png",
+        "x": -8,
+        "y": -94,
+        "palette": "keep"
+    },
+    {
+        "path": "track/bm/beyond_vertical_drop_5.png",
+        "x": -13,
+        "y": -80,
+        "palette": "keep"
+    },
+    {
+        "path": "track/bm/beyond_vertical_drop_6.png",
+        "x": -30,
+        "y": -94,
+        "palette": "keep"
+    },
+    {
+        "path": "track/bm/beyond_vertical_drop_7.png",
+        "x": -13,
+        "y": -64,
+        "palette": "keep"
+    },
+    {
+        "path": "track/bm/beyond_vertical_drop_8.png",
+        "x": -32,
+        "y": -96,
         "palette": "keep"
     },
     {
@@ -13484,6 +13580,54 @@
         "path": "track/bm_invert/medium_quarter_helix_right_3_4.png",
         "x": -16,
         "y": -21,
+        "palette": "keep"
+    },
+    {
+        "path": "track/bm_invert/beyond_vertical_drop_1.png",
+        "x": -27,
+        "y": -64,
+        "palette": "keep"
+    },
+    {
+        "path": "track/bm_invert/beyond_vertical_drop_2.png",
+        "x": -11,
+        "y": -87,
+        "palette": "keep"
+    },
+    {
+        "path": "track/bm_invert/beyond_vertical_drop_3.png",
+        "x": -26,
+        "y": -80,
+        "palette": "keep"
+    },
+    {
+        "path": "track/bm_invert/beyond_vertical_drop_4.png",
+        "x": -11,
+        "y": -88,
+        "palette": "keep"
+    },
+    {
+        "path": "track/bm_invert/beyond_vertical_drop_5.png",
+        "x": -9,
+        "y": -80,
+        "palette": "keep"
+    },
+    {
+        "path": "track/bm_invert/beyond_vertical_drop_6.png",
+        "x": -26,
+        "y": -88,
+        "palette": "keep"
+    },
+    {
+        "path": "track/bm_invert/beyond_vertical_drop_7.png",
+        "x": -9,
+        "y": -64,
+        "palette": "keep"
+    },
+    {
+        "path": "track/bm_invert/beyond_vertical_drop_8.png",
+        "x": -25,
+        "y": -87,
         "palette": "keep"
     },
     {
@@ -18892,6 +19036,54 @@
         "path": "track/standup/medium_quarter_helix_right_bank_3_5.png",
         "x": -26,
         "y": -27,
+        "palette": "keep"
+    },
+    {
+        "path": "track/standup/beyond_vertical_drop_1.png",
+        "x": -22,
+        "y": -64,
+        "palette": "keep"
+    },
+    {
+        "path": "track/standup/beyond_vertical_drop_2.png",
+        "x": -9,
+        "y": -93,
+        "palette": "keep"
+    },
+    {
+        "path": "track/standup/beyond_vertical_drop_3.png",
+        "x": -24,
+        "y": -80,
+        "palette": "keep"
+    },
+    {
+        "path": "track/standup/beyond_vertical_drop_4.png",
+        "x": -9,
+        "y": -93,
+        "palette": "keep"
+    },
+    {
+        "path": "track/standup/beyond_vertical_drop_5.png",
+        "x": -9,
+        "y": -80,
+        "palette": "keep"
+    },
+    {
+        "path": "track/standup/beyond_vertical_drop_6.png",
+        "x": -27,
+        "y": -93,
+        "palette": "keep"
+    },
+    {
+        "path": "track/standup/beyond_vertical_drop_7.png",
+        "x": -10,
+        "y": -64,
+        "palette": "keep"
+    },
+    {
+        "path": "track/standup/beyond_vertical_drop_8.png",
+        "x": -27,
+        "y": -93,
         "palette": "keep"
     },
     {
@@ -24483,6 +24675,54 @@
         "palette": "keep"
     },
     {
+        "path": "track/corkscrew/beyond_vertical_drop_1.png",
+        "x": -25,
+        "y": -64,
+        "palette": "keep"
+    },
+    {
+        "path": "track/corkscrew/beyond_vertical_drop_2.png",
+        "x": -12,
+        "y": -85,
+        "palette": "keep"
+    },
+    {
+        "path": "track/corkscrew/beyond_vertical_drop_3.png",
+        "x": -27,
+        "y": -80,
+        "palette": "keep"
+    },
+    {
+        "path": "track/corkscrew/beyond_vertical_drop_4.png",
+        "x": -11,
+        "y": -84,
+        "palette": "keep"
+    },
+    {
+        "path": "track/corkscrew/beyond_vertical_drop_5.png",
+        "x": -13,
+        "y": -80,
+        "palette": "keep"
+    },
+    {
+        "path": "track/corkscrew/beyond_vertical_drop_6.png",
+        "x": -29,
+        "y": -84,
+        "palette": "keep"
+    },
+    {
+        "path": "track/corkscrew/beyond_vertical_drop_7.png",
+        "x": -13,
+        "y": -64,
+        "palette": "keep"
+    },
+    {
+        "path": "track/corkscrew/beyond_vertical_drop_8.png",
+        "x": -27,
+        "y": -84,
+        "palette": "keep"
+    },
+    {
         "path": "track/lim/barrel_roll_left_1_1.png",
         "x": -22,
         "y": 9,
@@ -27012,6 +27252,54 @@
         "path": "track/lim/medium_quarter_helix_right_bank_3_5.png",
         "x": -23,
         "y": -21,
+        "palette": "keep"
+    },
+    {
+        "path": "track/lim/beyond_vertical_drop_1.png",
+        "x": -20,
+        "y": -64,
+        "palette": "keep"
+    },
+    {
+        "path": "track/lim/beyond_vertical_drop_2.png",
+        "x": -7,
+        "y": -92,
+        "palette": "keep"
+    },
+    {
+        "path": "track/lim/beyond_vertical_drop_3.png",
+        "x": -22,
+        "y": -80,
+        "palette": "keep"
+    },
+    {
+        "path": "track/lim/beyond_vertical_drop_4.png",
+        "x": -7,
+        "y": -91,
+        "palette": "keep"
+    },
+    {
+        "path": "track/lim/beyond_vertical_drop_5.png",
+        "x": -9,
+        "y": -80,
+        "palette": "keep"
+    },
+    {
+        "path": "track/lim/beyond_vertical_drop_6.png",
+        "x": -27,
+        "y": -91,
+        "palette": "keep"
+    },
+    {
+        "path": "track/lim/beyond_vertical_drop_7.png",
+        "x": -9,
+        "y": -64,
+        "palette": "keep"
+    },
+    {
+        "path": "track/lim/beyond_vertical_drop_8.png",
+        "x": -26,
+        "y": -92,
         "palette": "keep"
     },
     {
@@ -39923,6 +40211,54 @@
         "palette": "keep"
     },
     {
+        "path": "track/rmc/beyond_vertical_drop_1.png",
+        "x": -24,
+        "y": -176,
+        "palette": "keep"
+    },
+    {
+        "path": "track/rmc/beyond_vertical_drop_2.png",
+        "x": -15,
+        "y": -112,
+        "palette": "keep"
+    },
+    {
+        "path": "track/rmc/beyond_vertical_drop_3.png",
+        "x": -30,
+        "y": -176,
+        "palette": "keep"
+    },
+    {
+        "path": "track/rmc/beyond_vertical_drop_4.png",
+        "x": -15,
+        "y": -99,
+        "palette": "keep"
+    },
+    {
+        "path": "track/rmc/beyond_vertical_drop_5.png",
+        "x": -32,
+        "y": -176,
+        "palette": "keep"
+    },
+    {
+        "path": "track/rmc/beyond_vertical_drop_6.png",
+        "x": -32,
+        "y": -99,
+        "palette": "keep"
+    },
+    {
+        "path": "track/rmc/beyond_vertical_drop_7.png",
+        "x": -32,
+        "y": -176,
+        "palette": "keep"
+    },
+    {
+        "path": "track/rmc/beyond_vertical_drop_8.png",
+        "x": -32,
+        "y": -112,
+        "palette": "keep"
+    },
+    {
         "path": "track/raptor/preview_track.png",
         "x": 9,
         "y": 3
@@ -47215,6 +47551,54 @@
         "path": "track/raptor/small_steep_to_flat_up_diag_lift_4.png",
         "x": -3,
         "y": -30
+    },
+    {
+        "path": "track/raptor/beyond_vertical_drop_1.png",
+        "x": -16,
+        "y": -64,
+        "palette": "keep"
+    },
+    {
+        "path": "track/raptor/beyond_vertical_drop_2.png",
+        "x": -2,
+        "y": -88,
+        "palette": "keep"
+    },
+    {
+        "path": "track/raptor/beyond_vertical_drop_3.png",
+        "x": -17,
+        "y": -80,
+        "palette": "keep"
+    },
+    {
+        "path": "track/raptor/beyond_vertical_drop_4.png",
+        "x": -2,
+        "y": -86,
+        "palette": "keep"
+    },
+    {
+        "path": "track/raptor/beyond_vertical_drop_5.png",
+        "x": -5,
+        "y": -80,
+        "palette": "keep"
+    },
+    {
+        "path": "track/raptor/beyond_vertical_drop_6.png",
+        "x": -22,
+        "y": -86,
+        "palette": "keep"
+    },
+    {
+        "path": "track/raptor/beyond_vertical_drop_7.png",
+        "x": -6,
+        "y": -64,
+        "palette": "keep"
+    },
+    {
+        "path": "track/raptor/beyond_vertical_drop_8.png",
+        "x": -23,
+        "y": -88,
+        "palette": "keep"
     },
     {
         "path": "track/alpine/preview_track.png",

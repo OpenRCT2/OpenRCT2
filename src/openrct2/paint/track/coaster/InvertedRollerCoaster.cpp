@@ -15,6 +15,7 @@
 #include "../../tile_element/Paint.TileElement.h"
 #include "../../tile_element/Segment.h"
 #include "../../track/Segment.h"
+#include "../../track_pieces/BeyondVerticalDrop.h"
 
 using namespace OpenRCT2;
 
@@ -12226,6 +12227,15 @@ static void InvertedRCTrackRightZeroGRollDown(
     InvertedRCTrackRightZeroGRollUp(session, ride, 2 - trackSequence, (direction + 2) & 3, height, trackElement, supportType);
 }
 
+static void InvertedRCTrackBeyondVerticalDrop(
+    PaintSession& session, const Ride& ride, uint8_t trackSequence, uint8_t direction, int32_t height,
+    const TrackElement& trackElement, SupportType supportType)
+{
+    trackPaintBeyondVerticalDrop(
+        session, trackSequence, direction, height, session.TrackColours.WithIndex(SPR_TRACKS_BM_INVERT_BEYOND_VERTICAL_DROP),
+        kInvertedSpriteOffset, true, PaintUtilRotateSegments(BlockedSegments::kStraightFlat, direction));
+}
+
 static void InvertedRCTrackLeftLargeZeroGRollUp(
     PaintSession& session, const Ride& ride, uint8_t trackSequence, uint8_t direction, int32_t height,
     const TrackElement& trackElement, SupportType supportType)
@@ -19510,6 +19520,8 @@ TrackPaintFunction GetTrackPaintFunctionInvertedRC(TrackElemType trackType)
             return InvertedRCTrackLeftLargeZeroGRollDown;
         case TrackElemType::rightLargeZeroGRollDown:
             return InvertedRCTrackRightLargeZeroGRollDown;
+        case TrackElemType::beyondVerticalDrop:
+            return InvertedRCTrackBeyondVerticalDrop;
 
         // dive loops
         case TrackElemType::leftEighthDiveLoopUpToOrthogonal:

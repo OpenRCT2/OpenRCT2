@@ -116,6 +116,8 @@ namespace OpenRCT2
         diagSlopeSteepUp,
         diagSlopeSteepDown,
 
+        beyondVerticalDrop,
+
         count,
     };
 } // namespace OpenRCT2

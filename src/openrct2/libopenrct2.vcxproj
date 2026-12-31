@@ -439,6 +439,7 @@
     <ClInclude Include="paint\track\Segment.h" />
     <ClInclude Include="paint\track\Support.h" />
     <ClInclude Include="paint\track\TrackPaintGeneric.h" />
+    <ClInclude Include="paint\track_pieces\BeyondVerticalDrop.h" />
     <ClInclude Include="paint\track_pieces\QuarterHelix.h" />
     <ClInclude Include="paint\vehicle\Vehicle.MiniGolf.h" />
     <ClInclude Include="paint\vehicle\VehiclePaint.h" />

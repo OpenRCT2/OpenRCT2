@@ -9,12 +9,14 @@
 
 #include "../../../SpriteIds.h"
 #include "../../../ride/TrackPaint.h"
+#include "../../../world/tile_element/Slope.h"
 #include "../../../world/tile_element/TrackElement.h"
 #include "../../Paint.h"
 #include "../../support/WoodenSupports.h"
 #include "../../support/WoodenSupports.hpp"
 #include "../../tile_element/Segment.h"
 #include "../../track/Support.h"
+#include "../../track_pieces/BeyondVerticalDrop.h"
 #include "../../track_pieces/QuarterHelix.h"
 
 namespace OpenRCT2::HybridRC
@@ -10588,6 +10590,20 @@ namespace OpenRCT2::HybridRC
         TrackRightZeroGRollUp(session, ride, 2 - trackSequence, (direction + 2) & 3, height, trackElement, supportType);
     }
 
+    static void TrackBeyondVerticalDrop(
+        PaintSession& session, const Ride& ride, uint8_t trackSequence, uint8_t direction, int32_t height,
+        const TrackElement& trackElement, SupportType supportType)
+    {
+        trackPaintBeyondVerticalDrop(
+            session, trackSequence, direction, height,
+            GetTrackColour(session).WithIndex(SPR_TRACKS_HYBRID_TRACK_BEYOND_VERTICAL_DROP), 0, false, kSegmentsAll);
+
+        // The upper half leans over the tile of the lower half, so wooden supports can only start above the whole piece.
+        // They continue the frame of the image, which already has the base they would otherwise draw in front of the track.
+        if (trackSequence == 1)
+            PaintUtilForceSetGeneralSupportHeight(session, height + 176, kTileSlopeFlat);
+    }
+
     static void TrackLeftLargeZeroGRollUp(
         PaintSession& session, const Ride& ride, uint8_t trackSequence, uint8_t direction, int32_t height,
         const TrackElement& trackElement, SupportType supportType)
@@ -14948,6 +14964,8 @@ namespace OpenRCT2::HybridRC
                 return TrackLeftLargeZeroGRollDown;
             case TrackElemType::rightLargeZeroGRollDown:
                 return TrackRightLargeZeroGRollDown;
+            case TrackElemType::beyondVerticalDrop:
+                return TrackBeyondVerticalDrop;
             case TrackElemType::up90ToInvertedFlatQuarterLoop:
                 return Track90DegToInvertedFlatQuarterLoopUp;
             case TrackElemType::invertedFlatToDown90QuarterLoop:

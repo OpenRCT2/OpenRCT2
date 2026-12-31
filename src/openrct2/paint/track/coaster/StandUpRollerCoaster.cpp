@@ -16,6 +16,7 @@
 #include "../../tile_element/Segment.h"
 #include "../../track/Segment.h"
 #include "../../track/Support.h"
+#include "../../track_pieces/BeyondVerticalDrop.h"
 #include "../../track_pieces/QuarterHelix.h"
 
 using namespace OpenRCT2;
@@ -17719,6 +17720,16 @@ static void StandUpRCTrackRightZeroGRollDown(
     StandUpRCTrackRightZeroGRollUp(session, ride, 2 - trackSequence, (direction + 2) & 3, height, trackElement, supportType);
 }
 
+static void StandUpRCTrackBeyondVerticalDrop(
+    PaintSession& session, const Ride& ride, uint8_t trackSequence, uint8_t direction, int32_t height,
+    const TrackElement& trackElement, SupportType supportType)
+{
+    trackPaintBeyondVerticalDrop(
+        session, trackSequence, direction, height,
+        session.TrackColours.WithIndex(SPR_TRACKS_STANDUP_TRACK_BEYOND_VERTICAL_DROP), 0, false,
+        PaintUtilRotateSegments(BlockedSegments::kStraightFlat, direction));
+}
+
 static void StandUpRCTrackLeftLargeZeroGRollUp(
     PaintSession& session, const Ride& ride, uint8_t trackSequence, uint8_t direction, int32_t height,
     const TrackElement& trackElement, SupportType supportType)
@@ -18608,6 +18619,8 @@ TrackPaintFunction GetTrackPaintFunctionStandUpRC(TrackElemType trackType)
             return StandUpRCTrackLeftLargeZeroGRollDown;
         case TrackElemType::rightLargeZeroGRollDown:
             return StandUpRCTrackRightLargeZeroGRollDown;
+        case TrackElemType::beyondVerticalDrop:
+            return StandUpRCTrackBeyondVerticalDrop;
 
         // Quarter helices
         case TrackElemType::leftQuarterHelixLargeUp:
