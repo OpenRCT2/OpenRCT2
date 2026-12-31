@@ -44,6 +44,7 @@ namespace OpenRCT2::Network
         modifyTile,
         editScenarioOptions,
         dragPathArea,
+        changeMapSize,
 
         count,
     };
