@@ -5745,6 +5745,13 @@ namespace OpenRCT2
      */
     void Guest::updateEnteringPark()
     {
+        // Outside the map there is no path left to follow
+        if (MapIsEdge({ x, y }))
+        {
+            remove();
+            return;
+        }
+
         if (var37 != 1)
         {
             const auto [pathingResult, _] = performNextAction();
@@ -5776,6 +5783,13 @@ namespace OpenRCT2
      */
     void Guest::updateLeavingPark()
     {
+        // Outside the map there is no path left to follow
+        if (MapIsEdge({ x, y }))
+        {
+            remove();
+            return;
+        }
+
         if (var37 != 0)
         {
             const auto [pathingResult, _] = performNextAction();
