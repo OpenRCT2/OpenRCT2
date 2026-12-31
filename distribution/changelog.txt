@@ -45,6 +45,7 @@
 - Fix: [#27654] Error windows are too narrow.
 - Fix: [#27663] Save path, player list, server list, and a few more texts do not ellipsise correctly.
 - Fix: [#27665] Ride list lowers the frame rate in parks with many rides.
+- Fix: [#27670] Crash and damaged save when saving on a full disk.
 
 0.5.8 (2026-12-06)
 ------------------------------------------------------------------------

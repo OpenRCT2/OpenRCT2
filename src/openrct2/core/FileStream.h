@@ -48,6 +48,11 @@ namespace OpenRCT2
 
         ~FileStream() override;
 
+        /**
+         * Closes the file and throws if buffered data could not be written, which the destructor cannot report.
+         */
+        void Close();
+
         bool CanRead() const override;
         bool CanWrite() const override;
 

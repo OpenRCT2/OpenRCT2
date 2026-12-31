@@ -16,6 +16,7 @@
 #include <cinttypes>
 #include <cstring>
 #include <format>
+#include <utility>
 
 #ifndef _WIN32
     #include <sys/stat.h>
@@ -133,6 +134,14 @@ namespace OpenRCT2
             {
                 fclose(_file);
             }
+        }
+    }
+
+    void FileStream::Close()
+    {
+        if (_file != nullptr && fclose(std::exchange(_file, nullptr)) != 0)
+        {
+            throw IOException(std::format("Unable to finish writing file: {}", std::strerror(errno)));
         }
     }
 

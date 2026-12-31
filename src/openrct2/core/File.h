@@ -23,6 +23,10 @@ namespace OpenRCT2::File
     u8string ReadAllText(u8string_view path);
     std::vector<u8string> ReadAllLines(u8string_view path);
     void WriteAllBytes(u8string_view path, const void* buffer, size_t length);
+    /**
+     * Like WriteAllBytes, but an existing file is kept until the new one is completely written.
+     */
+    void ReplaceAllBytes(u8string_view path, const void* buffer, size_t length);
     uint64_t GetLastModified(u8string_view path);
     uint64_t GetSize(u8string_view path);
 } // namespace OpenRCT2::File
