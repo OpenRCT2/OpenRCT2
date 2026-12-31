@@ -13,6 +13,8 @@
 #include "../../GameState.h"
 #include "../../OpenRCT2.h"
 #include "../../drawing/Drawing.Screen.h"
+#include "../../entity/EntityList.h"
+#include "../../entity/Litter.h"
 #include "../../ride/Ride.h"
 #include "../../scripting/ScriptEngine.h"
 #include "../../ui/UiContext.h"
@@ -103,6 +105,13 @@ namespace OpenRCT2::GameActions
             auto demolishAction = RideDemolishAction(rideId, RideModifyType::demolish);
             demolishAction.SetFlags(GetFlags());
             ExecuteNested(&demolishAction, gameState);
+        }
+
+        // Remove litter outside the map, as handymen can no longer reach it.
+        for (auto* litter : EntityList<Litter>())
+        {
+            if (MapIsEdge(litter->getLocation()))
+                gameState.entities.entityRemove(litter);
         }
 
         auto* ctx = GetContext();
