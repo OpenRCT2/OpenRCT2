@@ -146,11 +146,11 @@ namespace OpenRCT2::Scripting
         auto ride = GetRide(thisVal);
         if (ride == nullptr)
         {
-            return JSFromStdString(ctx, std::string());
+            return JS_NewString(ctx, "");
         }
         const auto nameStringId = ride->getTypeNaming().Name;
         const auto* str = LanguageGetString(nameStringId);
-        return JSFromStdString(ctx, str);
+        return JS_NewString(ctx, str);
     }
 
     JSValue ScRide::classification_get(JSContext* ctx, JSValue thisVal)
