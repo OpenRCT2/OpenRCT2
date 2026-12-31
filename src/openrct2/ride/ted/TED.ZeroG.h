@@ -155,6 +155,19 @@ namespace OpenRCT2::TrackMetadata
         } },
     };
 
+    // The nominal height of upside down track is 32 units above the tile it occupies.
+    static constexpr SequenceDescriptor kUpsideDownStraightSeq0 = {
+        .clearance = { 0, 0, -32, 16, { 0b1111, 0 }, {} },
+        .allowedWallEdges = 0b1010,
+        .flags = { SequenceFlag::hasHeightMarker },
+        .woodenSupports = { WoodenSupportSubType::neSw },
+        .blockedSegments = { {
+            { PS::centre, PS::topRight, PS::bottomLeft }, // narrow
+            kSegmentsUnimplemented,                       // inverted
+            kSegmentsAll,                                 // wide
+        } },
+    };
+
     constexpr auto kTEDLeftZeroGRollUp = TrackElementDescriptor{
         .description = STR_ZERO_G_ROLL_LEFT,
         .coordinates = { 0, 0, 0, 56, -64, 0 },
@@ -277,5 +290,20 @@ namespace OpenRCT2::TrackMetadata
         .verticalFactor = EvaluatorLargeZeroGRollDown,
         .lateralFactor = EvaluatorLargeZeroGRollDownRight,
         .sequenceData = kTEDLeftLargeZeroGRollDown.sequenceData.flipXAxis(),
+    };
+
+    // Not flagged as normalToInversion: the piece leading into it already counts as the inversion.
+    constexpr auto kTEDUpsideDownStraight = TrackElementDescriptor{
+        .description = STR_UPSIDE_DOWN_STRAIGHT,
+        .coordinates = { 0, 0, 0, 0, 0, 0 },
+        .pieceLength = 32,
+        .curveChain = { TrackElemType::upsideDownStraight, TrackElemType::upsideDownStraight },
+        .priceModifier = 76459,
+        .mirrorElement = TrackElemType::upsideDownStraight,
+        .flags = { TrackElementFlag::inversionToNormal },
+        .definition = { TrackGroup::upsideDownStraight, TrackPitch::none, TrackPitch::none, TrackRoll::upsideDown,
+                        TrackRoll::upsideDown, 0 },
+        .verticalFactor = EvaluatorConst<250>,
+        .sequenceData = { 1, { kUpsideDownStraightSeq0 } },
     };
 } // namespace OpenRCT2::TrackMetadata

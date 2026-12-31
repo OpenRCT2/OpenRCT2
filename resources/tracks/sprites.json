@@ -4822,6 +4822,18 @@
         "palette": "keep"
     },
     {
+        "path": "track/lattice_triangle/upside_down_straight_1.png",
+        "x": -21,
+        "y": -32,
+        "palette": "keep"
+    },
+    {
+        "path": "track/lattice_triangle/upside_down_straight_2.png",
+        "x": -22,
+        "y": -31,
+        "palette": "keep"
+    },
+    {
         "path": "track/mini/booster_1.png",
         "x": -22,
         "y": -4
@@ -8259,6 +8271,18 @@
         "path": "track/bm/medium_quarter_helix_right_bank_3_5.png",
         "x": -26,
         "y": -27,
+        "palette": "keep"
+    },
+    {
+        "path": "track/bm/upside_down_straight_1.png",
+        "x": -26,
+        "y": -30,
+        "palette": "keep"
+    },
+    {
+        "path": "track/bm/upside_down_straight_2.png",
+        "x": -24,
+        "y": -30,
         "palette": "keep"
     },
     {
@@ -13484,6 +13508,18 @@
         "path": "track/bm_invert/medium_quarter_helix_right_3_4.png",
         "x": -16,
         "y": -21,
+        "palette": "keep"
+    },
+    {
+        "path": "track/bm_invert/upside_down_straight_1.png",
+        "x": -25,
+        "y": -12,
+        "palette": "keep"
+    },
+    {
+        "path": "track/bm_invert/upside_down_straight_2.png",
+        "x": -25,
+        "y": -11,
         "palette": "keep"
     },
     {
@@ -18892,6 +18928,18 @@
         "path": "track/standup/medium_quarter_helix_right_bank_3_5.png",
         "x": -26,
         "y": -27,
+        "palette": "keep"
+    },
+    {
+        "path": "track/standup/upside_down_straight_1.png",
+        "x": -25,
+        "y": -26,
+        "palette": "keep"
+    },
+    {
+        "path": "track/standup/upside_down_straight_2.png",
+        "x": -25,
+        "y": -26,
         "palette": "keep"
     },
     {
@@ -24483,6 +24531,18 @@
         "palette": "keep"
     },
     {
+        "path": "track/corkscrew/upside_down_straight_1.png",
+        "x": -24,
+        "y": -25,
+        "palette": "keep"
+    },
+    {
+        "path": "track/corkscrew/upside_down_straight_2.png",
+        "x": -24,
+        "y": -25,
+        "palette": "keep"
+    },
+    {
         "path": "track/lim/barrel_roll_left_1_1.png",
         "x": -22,
         "y": 9,
@@ -27012,6 +27072,18 @@
         "path": "track/lim/medium_quarter_helix_right_bank_3_5.png",
         "x": -23,
         "y": -21,
+        "palette": "keep"
+    },
+    {
+        "path": "track/lim/upside_down_straight_1.png",
+        "x": -23,
+        "y": -20,
+        "palette": "keep"
+    },
+    {
+        "path": "track/lim/upside_down_straight_2.png",
+        "x": -23,
+        "y": -20,
         "palette": "keep"
     },
     {
@@ -39923,6 +39995,30 @@
         "palette": "keep"
     },
     {
+        "path": "track/rmc/upside_down_straight_1_1.png",
+        "x": -34,
+        "y": -29,
+        "palette": "keep"
+    },
+    {
+        "path": "track/rmc/upside_down_straight_1_2.png",
+        "x": -34,
+        "y": -45,
+        "palette": "keep"
+    },
+    {
+        "path": "track/rmc/upside_down_straight_2_1.png",
+        "x": -34,
+        "y": -29,
+        "palette": "keep"
+    },
+    {
+        "path": "track/rmc/upside_down_straight_2_2.png",
+        "x": -34,
+        "y": -45,
+        "palette": "keep"
+    },
+    {
         "path": "track/raptor/preview_track.png",
         "x": 9,
         "y": 3
@@ -47215,6 +47311,18 @@
         "path": "track/raptor/small_steep_to_flat_up_diag_lift_4.png",
         "x": -3,
         "y": -30
+    },
+    {
+        "path": "track/raptor/upside_down_straight_1.png",
+        "x": -18,
+        "y": -21,
+        "palette": "keep"
+    },
+    {
+        "path": "track/raptor/upside_down_straight_2.png",
+        "x": -18,
+        "y": -21,
+        "palette": "keep"
     },
     {
         "path": "track/alpine/preview_track.png",

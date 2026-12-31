@@ -12226,6 +12226,24 @@ static void InvertedRCTrackRightZeroGRollDown(
     InvertedRCTrackRightZeroGRollUp(session, ride, 2 - trackSequence, (direction + 2) & 3, height, trackElement, supportType);
 }
 
+static void InvertedRCTrackUpsideDownStraight(
+    PaintSession& session, const Ride& ride, uint8_t trackSequence, uint8_t direction, int32_t height,
+    const TrackElement& trackElement, SupportType supportType)
+{
+    PaintAddImageAsParentRotated(
+        session, direction, session.TrackColours.WithIndex(SPR_TRACKS_BM_INVERT_UPSIDE_DOWN_STRAIGHT + (direction & 1)),
+        { 0, 0, height + kInvertedSpriteOffset }, { { 0, 6, height + kInvertedSpriteOffset + 3 }, { 32, 20, 1 } });
+    PaintUtilPushTunnelRotated(session, direction, height + 32, kTunnelGroup, TunnelSubType::flat);
+    PaintUtilSetSegmentSupportHeight(session, PaintUtilRotateSegments(BlockedSegments::kStraightFlat, direction), 0xFFFF, 0);
+    if (TrackPaintUtilShouldPaintSupports(session.MapPosition))
+    {
+        MetalASupportsPaintSetup(
+            session, supportType.metal, MetalSupportPlace::centre, 0, height + kInvertedSpriteOffset + 3,
+            session.SupportColours);
+    }
+    PaintUtilSetGeneralSupportHeight(session, height + 64);
+}
+
 static void InvertedRCTrackLeftLargeZeroGRollUp(
     PaintSession& session, const Ride& ride, uint8_t trackSequence, uint8_t direction, int32_t height,
     const TrackElement& trackElement, SupportType supportType)
@@ -19510,6 +19528,8 @@ TrackPaintFunction GetTrackPaintFunctionInvertedRC(TrackElemType trackType)
             return InvertedRCTrackLeftLargeZeroGRollDown;
         case TrackElemType::rightLargeZeroGRollDown:
             return InvertedRCTrackRightLargeZeroGRollDown;
+        case TrackElemType::upsideDownStraight:
+            return InvertedRCTrackUpsideDownStraight;
 
         // dive loops
         case TrackElemType::leftEighthDiveLoopUpToOrthogonal:

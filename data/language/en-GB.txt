@@ -3887,3 +3887,4 @@ STR_7109    :Cheats/debug windows
 STR_7110    :Multiplayer windows
 STR_7111    :Editor windows
 STR_7112    :Prompt windows
+STR_7113    :Upside-Down Straight Track

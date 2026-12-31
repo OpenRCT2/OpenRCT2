@@ -39330,6 +39330,46 @@ CREATE_VEHICLE_INFO(TrackVehicleInfo_000000, {
     { 0, 0, 0, 0, flat, unbanked },
 })
 
+CREATE_VEHICLE_INFO(TrackVehicleInfoUpsideDownStraight0, {
+    { 31, 16, 19, 16, inverted, unbanked }, { 30, 16, 19, 16, inverted, unbanked }, { 29, 16, 19, 16, inverted, unbanked }, { 28, 16, 19, 16, inverted, unbanked }, { 27, 16, 19, 16, inverted, unbanked },
+    { 26, 16, 19, 16, inverted, unbanked }, { 25, 16, 19, 16, inverted, unbanked }, { 24, 16, 19, 16, inverted, unbanked }, { 23, 16, 19, 16, inverted, unbanked }, { 22, 16, 19, 16, inverted, unbanked },
+    { 21, 16, 19, 16, inverted, unbanked }, { 20, 16, 19, 16, inverted, unbanked }, { 19, 16, 19, 16, inverted, unbanked }, { 18, 16, 19, 16, inverted, unbanked }, { 17, 16, 19, 16, inverted, unbanked },
+    { 16, 16, 19, 16, inverted, unbanked }, { 15, 16, 19, 16, inverted, unbanked }, { 14, 16, 19, 16, inverted, unbanked }, { 13, 16, 19, 16, inverted, unbanked }, { 12, 16, 19, 16, inverted, unbanked },
+    { 11, 16, 19, 16, inverted, unbanked }, { 10, 16, 19, 16, inverted, unbanked }, {  9, 16, 19, 16, inverted, unbanked }, {  8, 16, 19, 16, inverted, unbanked }, {  7, 16, 19, 16, inverted, unbanked },
+    {  6, 16, 19, 16, inverted, unbanked }, {  5, 16, 19, 16, inverted, unbanked }, {  4, 16, 19, 16, inverted, unbanked }, {  3, 16, 19, 16, inverted, unbanked }, {  2, 16, 19, 16, inverted, unbanked },
+    {  1, 16, 19, 16, inverted, unbanked }, {  0, 16, 19, 16, inverted, unbanked },
+})
+
+CREATE_VEHICLE_INFO(TrackVehicleInfoUpsideDownStraight1, {
+    { 16,  0, 19, 24, inverted, unbanked }, { 16,  1, 19, 24, inverted, unbanked }, { 16,  2, 19, 24, inverted, unbanked }, { 16,  3, 19, 24, inverted, unbanked }, { 16,  4, 19, 24, inverted, unbanked },
+    { 16,  5, 19, 24, inverted, unbanked }, { 16,  6, 19, 24, inverted, unbanked }, { 16,  7, 19, 24, inverted, unbanked }, { 16,  8, 19, 24, inverted, unbanked }, { 16,  9, 19, 24, inverted, unbanked },
+    { 16, 10, 19, 24, inverted, unbanked }, { 16, 11, 19, 24, inverted, unbanked }, { 16, 12, 19, 24, inverted, unbanked }, { 16, 13, 19, 24, inverted, unbanked }, { 16, 14, 19, 24, inverted, unbanked },
+    { 16, 15, 19, 24, inverted, unbanked }, { 16, 16, 19, 24, inverted, unbanked }, { 16, 17, 19, 24, inverted, unbanked }, { 16, 18, 19, 24, inverted, unbanked }, { 16, 19, 19, 24, inverted, unbanked },
+    { 16, 20, 19, 24, inverted, unbanked }, { 16, 21, 19, 24, inverted, unbanked }, { 16, 22, 19, 24, inverted, unbanked }, { 16, 23, 19, 24, inverted, unbanked }, { 16, 24, 19, 24, inverted, unbanked },
+    { 16, 25, 19, 24, inverted, unbanked }, { 16, 26, 19, 24, inverted, unbanked }, { 16, 27, 19, 24, inverted, unbanked }, { 16, 28, 19, 24, inverted, unbanked }, { 16, 29, 19, 24, inverted, unbanked },
+    { 16, 30, 19, 24, inverted, unbanked }, { 16, 31, 19, 24, inverted, unbanked },
+})
+
+CREATE_VEHICLE_INFO(TrackVehicleInfoUpsideDownStraight2, {
+    {  0, 16, 19,  0, inverted, unbanked }, {  1, 16, 19,  0, inverted, unbanked }, {  2, 16, 19,  0, inverted, unbanked }, {  3, 16, 19,  0, inverted, unbanked }, {  4, 16, 19,  0, inverted, unbanked },
+    {  5, 16, 19,  0, inverted, unbanked }, {  6, 16, 19,  0, inverted, unbanked }, {  7, 16, 19,  0, inverted, unbanked }, {  8, 16, 19,  0, inverted, unbanked }, {  9, 16, 19,  0, inverted, unbanked },
+    { 10, 16, 19,  0, inverted, unbanked }, { 11, 16, 19,  0, inverted, unbanked }, { 12, 16, 19,  0, inverted, unbanked }, { 13, 16, 19,  0, inverted, unbanked }, { 14, 16, 19,  0, inverted, unbanked },
+    { 15, 16, 19,  0, inverted, unbanked }, { 16, 16, 19,  0, inverted, unbanked }, { 17, 16, 19,  0, inverted, unbanked }, { 18, 16, 19,  0, inverted, unbanked }, { 19, 16, 19,  0, inverted, unbanked },
+    { 20, 16, 19,  0, inverted, unbanked }, { 21, 16, 19,  0, inverted, unbanked }, { 22, 16, 19,  0, inverted, unbanked }, { 23, 16, 19,  0, inverted, unbanked }, { 24, 16, 19,  0, inverted, unbanked },
+    { 25, 16, 19,  0, inverted, unbanked }, { 26, 16, 19,  0, inverted, unbanked }, { 27, 16, 19,  0, inverted, unbanked }, { 28, 16, 19,  0, inverted, unbanked }, { 29, 16, 19,  0, inverted, unbanked },
+    { 30, 16, 19,  0, inverted, unbanked }, { 31, 16, 19,  0, inverted, unbanked },
+})
+
+CREATE_VEHICLE_INFO(TrackVehicleInfoUpsideDownStraight3, {
+    { 16, 31, 19,  8, inverted, unbanked }, { 16, 30, 19,  8, inverted, unbanked }, { 16, 29, 19,  8, inverted, unbanked }, { 16, 28, 19,  8, inverted, unbanked }, { 16, 27, 19,  8, inverted, unbanked },
+    { 16, 26, 19,  8, inverted, unbanked }, { 16, 25, 19,  8, inverted, unbanked }, { 16, 24, 19,  8, inverted, unbanked }, { 16, 23, 19,  8, inverted, unbanked }, { 16, 22, 19,  8, inverted, unbanked },
+    { 16, 21, 19,  8, inverted, unbanked }, { 16, 20, 19,  8, inverted, unbanked }, { 16, 19, 19,  8, inverted, unbanked }, { 16, 18, 19,  8, inverted, unbanked }, { 16, 17, 19,  8, inverted, unbanked },
+    { 16, 16, 19,  8, inverted, unbanked }, { 16, 15, 19,  8, inverted, unbanked }, { 16, 14, 19,  8, inverted, unbanked }, { 16, 13, 19,  8, inverted, unbanked }, { 16, 12, 19,  8, inverted, unbanked },
+    { 16, 11, 19,  8, inverted, unbanked }, { 16, 10, 19,  8, inverted, unbanked }, { 16,  9, 19,  8, inverted, unbanked }, { 16,  8, 19,  8, inverted, unbanked }, { 16,  7, 19,  8, inverted, unbanked },
+    { 16,  6, 19,  8, inverted, unbanked }, { 16,  5, 19,  8, inverted, unbanked }, { 16,  4, 19,  8, inverted, unbanked }, { 16,  3, 19,  8, inverted, unbanked }, { 16,  2, 19,  8, inverted, unbanked },
+    { 16,  1, 19,  8, inverted, unbanked }, { 16,  0, 19,  8, inverted, unbanked },
+})
+
 static constexpr const VehicleInfoList *TrackVehicleInfoListDefault[] = {
     &TrackVehicleInfo_8BE57A, &TrackVehicleInfo_8BE69C, &TrackVehicleInfo_8BE7BE, &TrackVehicleInfo_8BE8E0,  // Flat
     &TrackVehicleInfo_8BE57A, &TrackVehicleInfo_8BE69C, &TrackVehicleInfo_8BE7BE, &TrackVehicleInfo_8BE8E0,  // EndStation
@@ -39684,6 +39724,7 @@ static constexpr const VehicleInfoList *TrackVehicleInfoListDefault[] = {
     &TrackVehicleInfoLeftEighthDiveLoopDownToOrthogonal0 , &TrackVehicleInfoLeftEighthDiveLoopDownToOrthogonal1 , &TrackVehicleInfoLeftEighthDiveLoopDownToOrthogonal2 , &TrackVehicleInfoLeftEighthDiveLoopDownToOrthogonal3 ,  //TrackElemType::leftEighthDiveLoopDownToOrthogonal
     &TrackVehicleInfoRightEighthDiveLoopDownToOrthogonal0, &TrackVehicleInfoRightEighthDiveLoopDownToOrthogonal1, &TrackVehicleInfoRightEighthDiveLoopDownToOrthogonal2, &TrackVehicleInfoRightEighthDiveLoopDownToOrthogonal3,  //TrackElemType::rightEighthDiveLoopDownToOrthogonal
     &TrackVehicleInfo_916BF6, &TrackVehicleInfo_916D18, &TrackVehicleInfo_916E3A, &TrackVehicleInfo_916F5C,  // DiagDown25Brakes
+    &TrackVehicleInfoUpsideDownStraight0, &TrackVehicleInfoUpsideDownStraight1, &TrackVehicleInfoUpsideDownStraight2, &TrackVehicleInfoUpsideDownStraight3,  // UpsideDownStraight
 };
 static_assert(std::size(TrackVehicleInfoListDefault) == VehicleTrackSubpositionSizeDefault);
 

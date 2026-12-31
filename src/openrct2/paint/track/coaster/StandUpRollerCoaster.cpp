@@ -17719,6 +17719,23 @@ static void StandUpRCTrackRightZeroGRollDown(
     StandUpRCTrackRightZeroGRollUp(session, ride, 2 - trackSequence, (direction + 2) & 3, height, trackElement, supportType);
 }
 
+static void StandUpRCTrackUpsideDownStraight(
+    PaintSession& session, const Ride& ride, uint8_t trackSequence, uint8_t direction, int32_t height,
+    const TrackElement& trackElement, SupportType supportType)
+{
+    PaintAddImageAsParentRotated(
+        session, direction, session.TrackColours.WithIndex(SPR_TRACKS_STANDUP_TRACK_UPSIDE_DOWN_STRAIGHT + (direction & 1)),
+        { 0, 0, height }, { { 0, 6, height + 28 }, { 32, 20, 1 } });
+    // The track is at the top of the tile and the train hangs below it, so a tall tunnel is needed.
+    PaintUtilPushTunnelRotated(session, direction, height, kTunnelGroup, TunnelSubType::tall);
+    PaintUtilSetSegmentSupportHeight(session, PaintUtilRotateSegments(BlockedSegments::kStraightFlat, direction), 0xFFFF, 0);
+    if (TrackPaintUtilShouldPaintSupports(session.MapPosition))
+    {
+        MetalASupportsPaintSetup(session, supportType.metal, MetalSupportPlace::centre, 0, height + 36, session.SupportColours);
+    }
+    PaintUtilSetGeneralSupportHeight(session, height + 40);
+}
+
 static void StandUpRCTrackLeftLargeZeroGRollUp(
     PaintSession& session, const Ride& ride, uint8_t trackSequence, uint8_t direction, int32_t height,
     const TrackElement& trackElement, SupportType supportType)
@@ -18608,6 +18625,8 @@ TrackPaintFunction GetTrackPaintFunctionStandUpRC(TrackElemType trackType)
             return StandUpRCTrackLeftLargeZeroGRollDown;
         case TrackElemType::rightLargeZeroGRollDown:
             return StandUpRCTrackRightLargeZeroGRollDown;
+        case TrackElemType::upsideDownStraight:
+            return StandUpRCTrackUpsideDownStraight;
 
         // Quarter helices
         case TrackElemType::leftQuarterHelixLargeUp:
