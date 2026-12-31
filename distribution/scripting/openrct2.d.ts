@@ -2381,6 +2381,11 @@ declare global {
         type: number;
 
         /**
+         * The name of the ride type in the user's language.
+         */
+        readonly typeName: string;
+
+        /**
          * Whether the ride is a ride, shop or facility.
          */
         readonly classification: RideClassification;

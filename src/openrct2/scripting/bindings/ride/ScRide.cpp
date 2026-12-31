@@ -13,6 +13,7 @@
 
     #include "../../../Context.h"
     #include "../../../core/UnitConversion.h"
+    #include "../../../localisation/Formatting.h"
     #include "../../../ride/Ride.h"
     #include "../../../ride/RideBreakdownMap.h"
     #include "../../../ride/RideData.h"
@@ -27,6 +28,7 @@ namespace OpenRCT2::Scripting
             JS_CGETSET_DEF("id", ScRide::id_get, nullptr),
             JS_CGETSET_DEF("object", ScRide::object_get, nullptr),
             JS_CGETSET_DEF("type", ScRide::type_get, nullptr),
+            JS_CGETSET_DEF("typeName", ScRide::typeName_get, nullptr),
             JS_CGETSET_DEF("classification", ScRide::classification_get, nullptr),
             JS_CGETSET_DEF("category", ScRide::category_get, nullptr),
             JS_CGETSET_DEF("name", ScRide::name_get, ScRide::name_set),
@@ -137,6 +139,18 @@ namespace OpenRCT2::Scripting
     {
         auto ride = GetRide(thisVal);
         return JS_NewInt32(ctx, ride != nullptr ? ride->type : 0);
+    }
+
+    JSValue ScRide::typeName_get(JSContext* ctx, JSValue thisVal)
+    {
+        auto ride = GetRide(thisVal);
+        if (ride == nullptr)
+        {
+            return JSFromStdString(ctx, std::string());
+        }
+        const auto nameStringId = ride->getTypeNaming().Name;
+        const auto* str = LanguageGetString(nameStringId);
+        return JSFromStdString(ctx, str);
     }
 
     JSValue ScRide::classification_get(JSContext* ctx, JSValue thisVal)
