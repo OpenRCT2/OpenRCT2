@@ -1763,7 +1763,7 @@ namespace OpenRCT2
             if (musicObj != nullptr)
             {
                 auto numTracks = musicObj->GetTrackCount();
-                ride.musicTuneId = static_cast<uint8_t>(UtilRand() % numTracks);
+                ride.musicTuneId = static_cast<uint8_t>(ScenarioRand() % numTracks);
                 ride.musicPosition = 0;
             }
             return;
