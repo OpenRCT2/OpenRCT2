@@ -1103,14 +1103,25 @@ namespace OpenRCT2::Network
         // User group
         auto user = std::make_unique<NetworkGroup>();
         user->setName("User");
-        user->actionsAllowed.fill(0xFF);
-        user->toggleActionPermission(Permission::kickPlayer);
-        user->toggleActionPermission(Permission::modifyGroups);
-        user->toggleActionPermission(Permission::setPlayerGroup);
-        user->toggleActionPermission(Permission::cheat);
-        user->toggleActionPermission(Permission::passwordlessLogin);
-        user->toggleActionPermission(Permission::modifyTile);
-        user->toggleActionPermission(Permission::editScenarioOptions);
+        // List the allowed permissions explicitly so that any permission added
+        // in the future is denied for this group by default.
+        user->toggleActionPermission(Permission::chat);
+        user->toggleActionPermission(Permission::terraform);
+        user->toggleActionPermission(Permission::setWaterLevel);
+        user->toggleActionPermission(Permission::togglePause);
+        user->toggleActionPermission(Permission::createRide);
+        user->toggleActionPermission(Permission::removeRide);
+        user->toggleActionPermission(Permission::buildRide);
+        user->toggleActionPermission(Permission::rideProperties);
+        user->toggleActionPermission(Permission::scenery);
+        user->toggleActionPermission(Permission::path);
+        user->toggleActionPermission(Permission::clearLandscape);
+        user->toggleActionPermission(Permission::guest);
+        user->toggleActionPermission(Permission::staff);
+        user->toggleActionPermission(Permission::parkProperties);
+        user->toggleActionPermission(Permission::parkFunding);
+        user->toggleActionPermission(Permission::toggleSceneryCluster);
+        user->toggleActionPermission(Permission::dragPathArea);
         user->id = 2;
         group_list.push_back(std::move(user));
 
