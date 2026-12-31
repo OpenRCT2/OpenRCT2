@@ -166,6 +166,7 @@ namespace OpenRCT2
             Token() = default;
             Token(FormatToken k, std::string_view s, uint32_t p = 0);
             bool IsLiteral() const;
+            bool isNewline() const;
             bool IsCodepoint() const;
             codepoint_t GetCodepoint() const;
         };
@@ -189,6 +190,7 @@ namespace OpenRCT2
             iterator& operator++();
             iterator operator++(int);
             bool eol() const;
+            size_t getIndex() const;
         };
 
         FmtString() = default;
