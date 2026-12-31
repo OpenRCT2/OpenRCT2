@@ -174,7 +174,7 @@ namespace OpenRCT2::Scripting
         auto plugin = scriptEngine.GetExecInfo().GetCurrentPlugin();
 
         auto& audioContext = GetContext()->GetAudioContext();
-        auto* source = audioContext.CreateStreamFromWAV(std::make_unique<MemoryStream>(bytes));
+        auto* source = audioContext.CreateStreamFromWAV(std::make_unique<MemoryStream>(MemoryStream::createCopy(bytes)));
         if (source == nullptr)
         {
             return JS_ThrowPlainError(ctx, "Unable to load sound. Only PCM WAV files (8 or 16 bit) are supported.");
