@@ -77,6 +77,7 @@ namespace OpenRCT2::Scripting
         static JSValue id_get(JSContext* ctx, JSValue thisVal);
         static JSValue object_get(JSContext* ctx, JSValue thisVal);
         static JSValue type_get(JSContext* ctx, JSValue thisVal);
+        static JSValue typeName_get(JSContext* ctx, JSValue thisVal);
         static JSValue classification_get(JSContext* ctx, JSValue thisVal);
         static JSValue category_get(JSContext* ctx, JSValue thisVal);
         static JSValue name_get(JSContext* ctx, JSValue thisVal);
