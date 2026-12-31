@@ -103,18 +103,20 @@ namespace OpenRCT2::Scripting
 
         static JSValue free(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
         {
-            auto start = JSToOptionalInt64(ctx, argv[0], "start");
-            auto count = JSToOptionalInt64(ctx, argv[0], "count");
+            JS_UNPACK_OBJECT(range, ctx, argv[0]);
+
+            auto start = JSToOptionalInt64(ctx, range, "start");
+            auto count = JSToOptionalInt64(ctx, range, "count");
             if (!start.has_value() || !count.has_value())
             {
-                return JS_ThrowPlainError(ctx, "Invalid argument");
+                return JS_ThrowTypeError(ctx, "Invalid argument");
             }
 
-            ImageList range(start.value(), count.value());
+            ImageList imageList(start.value(), count.value());
 
             auto& scriptEngine = GetContext()->GetScriptEngine();
             auto plugin = scriptEngine.GetExecInfo().GetCurrentPlugin();
-            if (!FreeCustomImages(plugin, range))
+            if (!FreeCustomImages(plugin, imageList))
             {
                 return JS_ThrowPlainError(ctx, "This plugin did not allocate the specified image range.");
             }
@@ -154,21 +156,22 @@ namespace OpenRCT2::Scripting
             }
             catch (const std::exception& e)
             {
-                return JS_ThrowInternalError(ctx, "%s", e.what());
+                return JS_ThrowPlainError(ctx, "%s", e.what());
             }
             return JS_UNDEFINED;
         }
 
         static JSValue draw(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
         {
-            JS_UNPACK_INT32(id, ctx, argv[0])
-            auto width = JSToOptionalInt64(ctx, argv[1], "width");
-            auto height = JSToOptionalInt64(ctx, argv[1], "height");
+            JS_UNPACK_INT32(id, ctx, argv[0]);
+            JS_UNPACK_OBJECT(size, ctx, argv[1]);
+            auto width = JSToOptionalInt64(ctx, size, "width");
+            auto height = JSToOptionalInt64(ctx, size, "height");
             if (!width.has_value() || !height.has_value())
             {
-                return JS_ThrowPlainError(ctx, "Invalid size argument");
+                return JS_ThrowTypeError(ctx, "Invalid size argument");
             }
-            JSCallback callback(ctx, argv[2]);
+            JS_UNPACK_CALLBACK(callback, ctx, argv[2]);
 
             auto& scriptEngine = GetContext()->GetScriptEngine();
             auto plugin = scriptEngine.GetExecInfo().GetCurrentPlugin();
