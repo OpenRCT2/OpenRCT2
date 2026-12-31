@@ -292,10 +292,29 @@ TEST_F(FormattingTests, monthyear)
 
 TEST_F(FormattingTests, two_level_format)
 {
-    constexpr StringId strDefault = STR_RIDE_NAME_DEFAULT;
-    constexpr StringId strBoatHire = STR_RIDE_NAME_BOAT_HIRE;
-    auto actual = FormatString("Queuing for {STRINGID}", strDefault, strBoatHire, 2);
+    constexpr StringId kStrDefault = STR_RIDE_NAME_DEFAULT;
+    constexpr StringId kStrBoatHire = STR_RIDE_NAME_BOAT_HIRE;
+    auto actual = FormatString("Queuing for {STRINGID}", kStrDefault, kStrBoatHire, 2);
     ASSERT_EQ("Queuing for Boat Hire 2", actual);
+}
+
+TEST_F(FormattingTests, multiple_two_level_formats)
+{
+    constexpr StringId kStrDefault = STR_RIDE_NAME_DEFAULT;
+    constexpr StringId kStrBoatHire = STR_RIDE_NAME_BOAT_HIRE;
+    constexpr StringId kStrWoodenWildMouse = STR_RIDE_NAME_WOODEN_WILD_MOUSE;
+    auto actual = FormatString(
+        "{STRINGID} beats {STRINGID}", kStrDefault, kStrBoatHire, 1, kStrDefault, kStrWoodenWildMouse, 2);
+    ASSERT_EQ("Boat Hire 1 beats Wooden Wild Mouse 2", actual);
+}
+
+TEST_F(FormattingTests, three_level_format)
+{
+    constexpr StringId kStrCantOpen = STR_CANT_OPEN;
+    constexpr StringId kStrDefault = STR_RIDE_NAME_DEFAULT;
+    constexpr StringId kStrBoatHire = STR_RIDE_NAME_BOAT_HIRE;
+    auto actual = FormatString("Error: {STRINGID}", kStrCantOpen, kStrDefault, kStrBoatHire, 2);
+    ASSERT_EQ(u8"Error: Can’t open Boat Hire 2…", actual);
 }
 
 TEST_F(FormattingTests, any_string_int_string)
@@ -307,10 +326,29 @@ TEST_F(FormattingTests, any_string_int_string)
 
 TEST_F(FormattingTests, any_two_level_format)
 {
-    constexpr StringId strDefault = STR_RIDE_NAME_DEFAULT;
-    constexpr StringId strBoatHire = STR_RIDE_NAME_BOAT_HIRE;
-    auto actual = FormatStringAny("Queuing for {STRINGID}", { strDefault, strBoatHire, 2 });
+    constexpr StringId kStrDefault = STR_RIDE_NAME_DEFAULT;
+    constexpr StringId kStrBoatHire = STR_RIDE_NAME_BOAT_HIRE;
+    auto actual = FormatStringAny("Queuing for {STRINGID}", { kStrDefault, kStrBoatHire, 2 });
     ASSERT_EQ("Queuing for Boat Hire 2", actual);
+}
+
+TEST_F(FormattingTests, any_multiple_two_level_formats)
+{
+    constexpr StringId kStrDefault = STR_RIDE_NAME_DEFAULT;
+    constexpr StringId kStrBoatHire = STR_RIDE_NAME_BOAT_HIRE;
+    constexpr StringId kStrWoodenWildMouse = STR_RIDE_NAME_WOODEN_WILD_MOUSE;
+    auto actual = FormatStringAny(
+        "{STRINGID} beats {STRINGID}", { kStrDefault, kStrBoatHire, 1, kStrDefault, kStrWoodenWildMouse, 2 });
+    ASSERT_EQ("Boat Hire 1 beats Wooden Wild Mouse 2", actual);
+}
+
+TEST_F(FormattingTests, any_three_level_format)
+{
+    constexpr StringId kStrCantOpen = STR_CANT_OPEN;
+    constexpr StringId kStrDefault = STR_RIDE_NAME_DEFAULT;
+    constexpr StringId kStrBoatHire = STR_RIDE_NAME_BOAT_HIRE;
+    auto actual = FormatStringAny("Error: {STRINGID}", { kStrCantOpen, kStrDefault, kStrBoatHire, 2 });
+    ASSERT_EQ(u8"Error: Can’t open Boat Hire 2…", actual);
 }
 
 TEST_F(FormattingTests, to_fixed_buffer)
@@ -341,11 +379,39 @@ TEST_F(FormattingTests, using_legacy_buffer_args)
     ASSERT_STREQ("Queuing for Boat Hire 2", buffer);
 }
 
+TEST_F(FormattingTests, legacy_pop16)
+{
+    auto ft = Formatter();
+    ft.Add<StringId>(STR_RIDE_NAME_DEFAULT);
+    ft.Add<StringId>(STR_RIDE_NAME_BOAT_HIRE);
+    ft.Add<uint16_t>(2);
+    ft.Add<uint16_t>(std::numeric_limits<uint16_t>::max()); // Anything - this should be skipped
+    ft.Add<uint16_t>(5);
+
+    char buffer[48]{};
+    auto len = FormatStringLegacy(buffer, sizeof(buffer), STR_RIDE_STATION_X_ENTRANCE, ft.Data());
+    ASSERT_EQ(len, 32u);
+    ASSERT_STREQ("Boat Hire 2 - Station 5 Entrance", buffer);
+}
+
+TEST_F(FormattingTests, legacy_pop16_push16)
+{
+    auto ft = Formatter();
+    ft.Add<StringId>(STR_DATE_DAY_1);
+    ft.Add<StringId>(0);
+    ft.Add<uint16_t>(3);
+
+    char buffer[48]{};
+    auto len = FormatStringLegacy(buffer, sizeof(buffer), STR_DATE_FORMAT_MDY, ft.Data());
+    ASSERT_EQ(len, 17u);
+    ASSERT_STREQ("March 1st, Year 3", buffer);
+}
+
 TEST_F(FormattingTests, format_number_basic)
 {
     FormatBuffer ss;
     // test basic integral conversion
-    FormatArgument<int32_t>(ss, FormatToken::uint16, 123);
+    FormatArgument(ss, FormatToken::uint16, 123);
     ASSERT_STREQ("123", ss.data());
 }
 
@@ -353,7 +419,7 @@ TEST_F(FormattingTests, format_number_basic_int32)
 {
     FormatBuffer ss;
     // test that case fallthrough works
-    FormatArgument<int32_t>(ss, FormatToken::int32, 123);
+    FormatArgument(ss, FormatToken::int32, 123);
     ASSERT_STREQ("123", ss.data());
 }
 
@@ -361,7 +427,7 @@ TEST_F(FormattingTests, format_number_negative)
 {
     FormatBuffer ss;
     // test negative conversion
-    FormatArgument<int32_t>(ss, FormatToken::int32, -123);
+    FormatArgument(ss, FormatToken::int32, -123);
     ASSERT_STREQ("-123", ss.data());
 }
 
@@ -370,7 +436,7 @@ TEST_F(FormattingTests, format_number_comma16_basic)
     FormatBuffer ss;
     // test separator formatter
     // test base case separator formatter
-    FormatArgument<int32_t>(ss, FormatToken::comma16, 123);
+    FormatArgument(ss, FormatToken::comma16, 123);
     ASSERT_STREQ("123", ss.data());
 }
 
@@ -379,7 +445,7 @@ TEST_F(FormattingTests, format_number_comma16_negative)
     FormatBuffer ss;
     // test separator formatter
     // test base case separator formatter
-    FormatArgument<int32_t>(ss, FormatToken::comma16, -123);
+    FormatArgument(ss, FormatToken::comma16, -123);
     ASSERT_STREQ("-123", ss.data());
 }
 
@@ -387,7 +453,7 @@ TEST_F(FormattingTests, format_number_comma16_large)
 {
     FormatBuffer ss;
     // test larger value for separator formatter
-    FormatArgument<int32_t>(ss, FormatToken::comma16, 123456789);
+    FormatArgument(ss, FormatToken::comma16, 123456789);
     ASSERT_STREQ("123,456,789", ss.data());
 }
 
@@ -395,7 +461,7 @@ TEST_F(FormattingTests, format_number_comma16_large_negative)
 {
     FormatBuffer ss;
     // test larger value for separator formatter with negative
-    FormatArgument<int32_t>(ss, FormatToken::comma16, -123456789);
+    FormatArgument(ss, FormatToken::comma16, -123456789);
     ASSERT_STREQ("-123,456,789", ss.data());
 }
 
@@ -403,7 +469,7 @@ TEST_F(FormattingTests, format_number_comma16_uneven)
 {
     FormatBuffer ss;
     // test non-multiple of 3
-    FormatArgument<int32_t>(ss, FormatToken::comma16, 12345678);
+    FormatArgument(ss, FormatToken::comma16, 12345678);
     ASSERT_STREQ("12,345,678", ss.data());
 }
 
@@ -411,7 +477,7 @@ TEST_F(FormattingTests, format_number_comma16_uneven_negative)
 {
     FormatBuffer ss;
     // test non-multiple of 3 with negative
-    FormatArgument<int32_t>(ss, FormatToken::comma16, -12345678);
+    FormatArgument(ss, FormatToken::comma16, -12345678);
     ASSERT_STREQ("-12,345,678", ss.data());
 }
 
@@ -419,7 +485,7 @@ TEST_F(FormattingTests, format_number_comma16_zero)
 {
     FormatBuffer ss;
     // test zero
-    FormatArgument<int32_t>(ss, FormatToken::comma16, 0);
+    FormatArgument(ss, FormatToken::comma16, 0);
     ASSERT_STREQ("0", ss.data());
 }
 
@@ -427,7 +493,7 @@ TEST_F(FormattingTests, format_number_comma1dp16_zero)
 {
     FormatBuffer ss;
     // zero case
-    FormatArgument<int32_t>(ss, FormatToken::comma1dp16, 0);
+    FormatArgument(ss, FormatToken::comma1dp16, 0);
     ASSERT_STREQ("0.0", ss.data());
 }
 
@@ -435,7 +501,7 @@ TEST_F(FormattingTests, format_number_comma1dp16_leading_zero)
 {
     FormatBuffer ss;
     // test leading zero
-    FormatArgument<int32_t>(ss, FormatToken::comma1dp16, 5);
+    FormatArgument(ss, FormatToken::comma1dp16, 5);
     ASSERT_STREQ("0.5", ss.data());
 }
 
@@ -443,7 +509,7 @@ TEST_F(FormattingTests, format_number_comma1dp16_leading_zero_negative)
 {
     FormatBuffer ss;
     // test leading zero with negative value
-    FormatArgument<int32_t>(ss, FormatToken::comma1dp16, -5);
+    FormatArgument(ss, FormatToken::comma1dp16, -5);
     ASSERT_STREQ("-0.5", ss.data());
 }
 
@@ -451,7 +517,7 @@ TEST_F(FormattingTests, format_number_comma1dp16_small_value)
 {
     FormatBuffer ss;
     // test small value
-    FormatArgument<int32_t>(ss, FormatToken::comma1dp16, 75);
+    FormatArgument(ss, FormatToken::comma1dp16, 75);
     ASSERT_STREQ("7.5", ss.data());
 }
 
@@ -459,7 +525,7 @@ TEST_F(FormattingTests, format_number_comma1dp16_small_value_negative)
 {
     FormatBuffer ss;
     // test small value with negative
-    FormatArgument<int32_t>(ss, FormatToken::comma1dp16, -75);
+    FormatArgument(ss, FormatToken::comma1dp16, -75);
     ASSERT_STREQ("-7.5", ss.data());
 }
 
@@ -467,7 +533,7 @@ TEST_F(FormattingTests, format_number_comma1dp16_trailing_zeros)
 {
     FormatBuffer ss;
     // test value with trailing zero, no commas
-    FormatArgument<int32_t>(ss, FormatToken::comma1dp16, 1000);
+    FormatArgument(ss, FormatToken::comma1dp16, 1000);
     ASSERT_STREQ("100.0", ss.data());
 }
 
@@ -475,7 +541,7 @@ TEST_F(FormattingTests, format_number_comma1dp16_trailing_zeros_negative)
 {
     FormatBuffer ss;
     // test value with trailing zero, no commas
-    FormatArgument<int32_t>(ss, FormatToken::comma1dp16, -1000);
+    FormatArgument(ss, FormatToken::comma1dp16, -1000);
     ASSERT_STREQ("-100.0", ss.data());
 }
 
@@ -483,7 +549,7 @@ TEST_F(FormattingTests, format_number_comma1dp16_large_trailing_zeros)
 {
     FormatBuffer ss;
     // test value with commas and trailing zeros
-    FormatArgument<int32_t>(ss, FormatToken::comma1dp16, 10000000);
+    FormatArgument(ss, FormatToken::comma1dp16, 10000000);
     ASSERT_STREQ("1,000,000.0", ss.data());
 }
 
@@ -491,7 +557,7 @@ TEST_F(FormattingTests, format_number_comma1dp16_large_trailing_zeros_negative)
 {
     FormatBuffer ss;
     // test value with commas and trailing zeros
-    FormatArgument<int32_t>(ss, FormatToken::comma1dp16, -10000000);
+    FormatArgument(ss, FormatToken::comma1dp16, -10000000);
     ASSERT_STREQ("-1,000,000.0", ss.data());
 }
 
@@ -499,7 +565,7 @@ TEST_F(FormattingTests, format_number_comma1dp16_large_value)
 {
     FormatBuffer ss;
     // test large value
-    FormatArgument<int32_t>(ss, FormatToken::comma1dp16, 123456789);
+    FormatArgument(ss, FormatToken::comma1dp16, 123456789);
     ASSERT_STREQ("12,345,678.9", ss.data());
 }
 
@@ -507,7 +573,7 @@ TEST_F(FormattingTests, format_number_comma1dp16_large_value_negative)
 {
     FormatBuffer ss;
     // test large value
-    FormatArgument<int32_t>(ss, FormatToken::comma1dp16, -123456789);
+    FormatArgument(ss, FormatToken::comma1dp16, -123456789);
     ASSERT_STREQ("-12,345,678.9", ss.data());
 }
 
@@ -515,7 +581,7 @@ TEST_F(FormattingTests, format_number_comma2dp32_zero)
 {
     FormatBuffer ss;
     // zero case
-    FormatArgument<int32_t>(ss, FormatToken::comma2dp32, 0);
+    FormatArgument(ss, FormatToken::comma2dp32, 0);
     ASSERT_STREQ("0.00", ss.data());
 }
 
@@ -523,7 +589,7 @@ TEST_F(FormattingTests, format_number_comma2dp32_less_sig_figs)
 {
     FormatBuffer ss;
     // test leading zero
-    FormatArgument<int32_t>(ss, FormatToken::comma2dp32, 5);
+    FormatArgument(ss, FormatToken::comma2dp32, 5);
     ASSERT_STREQ("0.05", ss.data());
 }
 
@@ -531,7 +597,7 @@ TEST_F(FormattingTests, format_number_comma2dp32_less_sig_figs_negative)
 {
     FormatBuffer ss;
     // test leading zero
-    FormatArgument<int32_t>(ss, FormatToken::comma2dp32, -5);
+    FormatArgument(ss, FormatToken::comma2dp32, -5);
     ASSERT_STREQ("-0.05", ss.data());
 }
 
@@ -539,7 +605,7 @@ TEST_F(FormattingTests, format_number_comma2dp32_leading_zero)
 {
     FormatBuffer ss;
     // test small value
-    FormatArgument<int32_t>(ss, FormatToken::comma2dp32, 75);
+    FormatArgument(ss, FormatToken::comma2dp32, 75);
     ASSERT_STREQ("0.75", ss.data());
 }
 
@@ -547,7 +613,7 @@ TEST_F(FormattingTests, format_number_comma2dp32_leading_zero_negative)
 {
     FormatBuffer ss;
     // test small value
-    FormatArgument<int32_t>(ss, FormatToken::comma2dp32, -75);
+    FormatArgument(ss, FormatToken::comma2dp32, -75);
     ASSERT_STREQ("-0.75", ss.data());
 }
 
@@ -555,7 +621,7 @@ TEST_F(FormattingTests, format_number_comma2dp32_trailing_zeros)
 {
     FormatBuffer ss;
     // test value with trailing zero, no commas
-    FormatArgument<int32_t>(ss, FormatToken::comma2dp32, 1000);
+    FormatArgument(ss, FormatToken::comma2dp32, 1000);
     ASSERT_STREQ("10.00", ss.data());
 }
 
@@ -563,7 +629,7 @@ TEST_F(FormattingTests, format_number_comma2dp32_trailing_zeros_negative)
 {
     FormatBuffer ss;
     // test value with trailing zero, no commas
-    FormatArgument<int32_t>(ss, FormatToken::comma2dp32, -1000);
+    FormatArgument(ss, FormatToken::comma2dp32, -1000);
     ASSERT_STREQ("-10.00", ss.data());
 }
 
@@ -571,7 +637,7 @@ TEST_F(FormattingTests, format_number_comma2dp32_large_trailing_zeros)
 {
     FormatBuffer ss;
     // test value with commas and trailing zeros
-    FormatArgument<int32_t>(ss, FormatToken::comma2dp32, 10000000);
+    FormatArgument(ss, FormatToken::comma2dp32, 10000000);
     ASSERT_STREQ("100,000.00", ss.data());
 }
 
@@ -579,7 +645,7 @@ TEST_F(FormattingTests, format_number_comma2dp32_large_trailing_zeros_negative)
 {
     FormatBuffer ss;
     // test value with commas and trailing zeros
-    FormatArgument<int32_t>(ss, FormatToken::comma2dp32, -10000000);
+    FormatArgument(ss, FormatToken::comma2dp32, -10000000);
     ASSERT_STREQ("-100,000.00", ss.data());
 }
 
@@ -587,7 +653,7 @@ TEST_F(FormattingTests, format_number_comma2dp32_large_value)
 {
     FormatBuffer ss;
     // test large value
-    FormatArgument<int32_t>(ss, FormatToken::comma2dp32, 123456789);
+    FormatArgument(ss, FormatToken::comma2dp32, 123456789);
     ASSERT_STREQ("1,234,567.89", ss.data());
 }
 
@@ -595,7 +661,7 @@ TEST_F(FormattingTests, format_number_comma2dp32_large_value_negative)
 {
     FormatBuffer ss;
     // test large value
-    FormatArgument<int32_t>(ss, FormatToken::comma2dp32, -123456789);
+    FormatArgument(ss, FormatToken::comma2dp32, -123456789);
     ASSERT_STREQ("-1,234,567.89", ss.data());
 
     // extra note:
@@ -604,7 +670,31 @@ TEST_F(FormattingTests, format_number_comma2dp32_large_value_negative)
     // specialization for which that would ever be the case is never
     // declared. As such the following line won't be able to find
     // the necessary symbol to link with.
-    // FormatArgument<double>(ss, FormatToken::comma1dp16, 12.372);
+    // FormatArgument(ss, FormatToken::comma1dp16, 12.372);
+}
+
+TEST_F(FormattingTests, format_string_char_array)
+{
+    FormatBuffer ss;
+    const char* input = "Hello World";
+    FormatArgument(ss, FormatToken::string, input);
+    ASSERT_STREQ("Hello World", ss.data());
+}
+
+TEST_F(FormattingTests, format_string_null)
+{
+    FormatBuffer ss;
+    const char* input = nullptr;
+    FormatArgument(ss, FormatToken::string, input);
+    ASSERT_STREQ("", ss.data());
+}
+
+TEST_F(FormattingTests, format_string_view)
+{
+    FormatBuffer ss;
+    std::string_view input = "Hello World";
+    FormatArgument(ss, FormatToken::string, input);
+    ASSERT_STREQ("Hello World", ss.data());
 }
 
 TEST_F(FormattingTests, buffer_storage_swap)
