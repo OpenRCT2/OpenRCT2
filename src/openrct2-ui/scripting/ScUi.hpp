@@ -251,23 +251,16 @@ namespace OpenRCT2::Scripting
 
         static JSValue showError(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
         {
-            if (argc < 2 || !JS_IsString(argv[0]) || !JS_IsString(argv[1]))
-            {
-                return JS_ThrowTypeError(ctx, "Invalid arguments");
-            }
-            std::string title = JSToStdString(ctx, argv[0]);
-            std::string message = JSToStdString(ctx, argv[1]);
+            JS_UNPACK_STR(title, ctx, argv[0]);
+            JS_UNPACK_STR(message, ctx, argv[1]);
+
             Ui::Windows::ErrorOpen(title, message);
             return JS_UNDEFINED;
         }
 
         static JSValue showTextInput(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
         {
-            JSValue desc = argv[0];
-            if (!JS_IsObject(desc))
-            {
-                return JS_ThrowInternalError(ctx, "Invalid parameters.");
-            }
+            JS_UNPACK_OBJECT(desc, ctx, argv[0]);
 
             ScriptEngine* scriptEngine = gScUi.GetOpaque<ScriptEngine*>(thisVal);
             if (!scriptEngine)
@@ -294,11 +287,7 @@ namespace OpenRCT2::Scripting
 
         static JSValue showFileBrowse(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
         {
-            JSValue desc = argv[0];
-            if (!JS_IsObject(desc))
-            {
-                return JS_ThrowInternalError(ctx, "Invalid parameters.");
-            }
+            JS_UNPACK_OBJECT(desc, ctx, argv[0]);
 
             ScriptEngine* scriptEngine = gScUi.GetOpaque<ScriptEngine*>(thisVal);
             if (!scriptEngine)
@@ -318,7 +307,7 @@ namespace OpenRCT2::Scripting
                 loadSaveAction = LoadSaveAction::load;
             else
             {
-                return JS_ThrowPlainError(ctx, "Invalid type parameter");
+                return JS_ThrowRangeError(ctx, "Invalid type parameter");
             }
 
             LoadSaveType loadSaveType;
@@ -328,7 +317,7 @@ namespace OpenRCT2::Scripting
                 loadSaveType = LoadSaveType::heightmap;
             else
             {
-                return JS_ThrowPlainError(ctx, "Invalid fileType parameter");
+                return JS_ThrowRangeError(ctx, "Invalid fileType parameter");
             }
 
             Ui::Windows::LoadsaveOpen(
@@ -345,11 +334,7 @@ namespace OpenRCT2::Scripting
 
         static JSValue showScenarioSelect(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
         {
-            JSValue desc = argv[0];
-            if (!JS_IsObject(desc))
-            {
-                return JS_ThrowInternalError(ctx, "Invalid parameters.");
-            }
+            JS_UNPACK_OBJECT(desc, ctx, argv[0]);
 
             ScriptEngine* scriptEngine = gScUi.GetOpaque<ScriptEngine*>(thisVal);
             if (!scriptEngine)
@@ -379,21 +364,20 @@ namespace OpenRCT2::Scripting
 
         static JSValue registerMenuItem(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
         {
+            JS_UNPACK_STR(text, ctx, argv[0]);
+            JS_UNPACK_CALLBACK(callback, ctx, argv[1]);
+
             ScriptEngine* scriptEngine = gScUi.GetOpaque<ScriptEngine*>(thisVal);
             if (!scriptEngine)
             {
                 return JS_ThrowInternalError(ctx, "No script engine");
             }
-            if (argc < 2 || !JS_IsString(argv[0]) || !JS_IsFunction(ctx, argv[1]))
-            {
-                return JS_ThrowTypeError(ctx, "Invalid arguments");
-            }
             auto& execInfo = scriptEngine->GetExecInfo();
             auto owner = execInfo.GetCurrentPlugin();
             JS_VOID_DURING_METADATA_DISCOVERY(owner);
 
-            std::string text = JSToStdString(ctx, argv[0]);
-            CustomMenuItems.emplace_back(owner, CustomToolbarMenuItemKind::standard, text, JSCallback(ctx, argv[1]));
+            CustomMenuItems.emplace_back(
+                std::move(owner), CustomToolbarMenuItemKind::standard, std::move(text), std::move(callback));
             std::ranges::sort(CustomMenuItems, [](auto&& a, auto&& b) { return a.Text < b.Text; });
 
             return JS_UNDEFINED;
@@ -401,14 +385,13 @@ namespace OpenRCT2::Scripting
 
         static JSValue registerToolboxMenuItem(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
         {
+            JS_UNPACK_STR(text, ctx, argv[0]);
+            JS_UNPACK_CALLBACK(callback, ctx, argv[1]);
+
             ScriptEngine* scriptEngine = gScUi.GetOpaque<ScriptEngine*>(thisVal);
             if (!scriptEngine)
             {
                 return JS_ThrowInternalError(ctx, "No script engine");
-            }
-            if (argc < 2 || !JS_IsString(argv[0]) || !JS_IsFunction(ctx, argv[1]))
-            {
-                return JS_ThrowTypeError(ctx, "Invalid arguments");
             }
 
             auto& execInfo = scriptEngine->GetExecInfo();
@@ -418,7 +401,7 @@ namespace OpenRCT2::Scripting
             if (owner->GetMetadata().Type == PluginType::intransient)
             {
                 CustomMenuItems.emplace_back(
-                    owner, CustomToolbarMenuItemKind::toolbox, JSToStdString(ctx, argv[0]), JSCallback(ctx, argv[1]));
+                    std::move(owner), CustomToolbarMenuItemKind::toolbox, std::move(text), std::move(callback));
                 std::ranges::sort(CustomMenuItems, [](auto&& a, auto&& b) { return a.Text < b.Text; });
             }
             else
@@ -430,11 +413,7 @@ namespace OpenRCT2::Scripting
 
         static JSValue registerShortcut(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
         {
-            JSValue desc = argv[0];
-            if (!JS_IsObject(desc))
-            {
-                return JS_ThrowInternalError(ctx, "Invalid parameters.");
-            }
+            JS_UNPACK_OBJECT(desc, ctx, argv[0]);
 
             ScriptEngine* scriptEngine = gScUi.GetOpaque<ScriptEngine*>(thisVal);
             if (!scriptEngine)
@@ -453,7 +432,9 @@ namespace OpenRCT2::Scripting
                 ctx, desc, "bindings", [&bindings](JSContext* ctx2, JSValue x) { bindings.push_back(JSToStdString(ctx2, x)); });
 
             auto callback = JSToCallback(ctx, desc, "callback");
-            CustomShortcuts.emplace_back(std::make_unique<CustomShortcut>(owner, id, text, bindings, callback));
+            CustomShortcuts.emplace_back(
+                std::make_unique<CustomShortcut>(
+                    std::move(owner), std::move(id), std::move(text), std::move(bindings), std::move(callback)));
             return JS_UNDEFINED;
         }
 

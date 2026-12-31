@@ -475,6 +475,7 @@ namespace OpenRCT2::Scripting
         return value ? ToJSValue(ctx, *value) : JS_NULL;
     }
 
+    // NOLINTBEGIN(cppcoreguidelines-macro-usage)
     #define JS_THROW_IF_GAME_STATE_NOT_MUTABLE()                                                                               \
         if (!Scripting::IsGameStateMutable())                                                                                  \
         {                                                                                                                      \
@@ -486,7 +487,7 @@ namespace OpenRCT2::Scripting
         {                                                                                                                      \
             if (plugin->IsStopping())                                                                                          \
             {                                                                                                                  \
-                return JS_ThrowInternalError(ctx, "Plugin is stopping.");                                                      \
+                return JS_ThrowPlainError(ctx, "Plugin is stopping.");                                                         \
             }                                                                                                                  \
             if (plugin->IsMetadataDiscovery())                                                                                 \
             {                                                                                                                  \
@@ -499,7 +500,7 @@ namespace OpenRCT2::Scripting
         {                                                                                                                      \
             if (plugin->IsStopping())                                                                                          \
             {                                                                                                                  \
-                return JS_ThrowInternalError(ctx, "Plugin is stopping.");                                                      \
+                return JS_ThrowPlainError(ctx, "Plugin is stopping.");                                                         \
             }                                                                                                                  \
             if (plugin->IsMetadataDiscovery())                                                                                 \
             {                                                                                                                  \
@@ -605,6 +606,7 @@ namespace OpenRCT2::Scripting
         {                                                                                                                      \
             return JS_ThrowTypeError(ctx, "Expected object");                                                                  \
         }
+    // NOLINTEND(cppcoreguidelines-macro-usage)
 } // namespace OpenRCT2::Scripting
 
 #endif
