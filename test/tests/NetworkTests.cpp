@@ -182,6 +182,51 @@ TEST_F(NetworkGroupsTests, LoadGroupsWithEmptyGroupsArraySetsUpDefaultGroups)
     EXPECT_EQ(network.group_list.size(), 3u);
 }
 
+TEST_F(NetworkGroupsTests, DefaultUserGroupPermissions)
+{
+    NetworkBase network(*_context);
+    network.LoadGroups();
+
+    const auto* user = network.GetGroupByID(2);
+    ASSERT_NE(user, nullptr);
+
+    for (auto permission : {
+             Permission::chat,
+             Permission::terraform,
+             Permission::setWaterLevel,
+             Permission::togglePause,
+             Permission::createRide,
+             Permission::removeRide,
+             Permission::buildRide,
+             Permission::rideProperties,
+             Permission::scenery,
+             Permission::path,
+             Permission::clearLandscape,
+             Permission::guest,
+             Permission::staff,
+             Permission::parkProperties,
+             Permission::parkFunding,
+             Permission::toggleSceneryCluster,
+             Permission::dragPathArea,
+         })
+    {
+        EXPECT_TRUE(user->canPerformAction(permission));
+    }
+
+    for (auto permission : {
+             Permission::kickPlayer,
+             Permission::modifyGroups,
+             Permission::setPlayerGroup,
+             Permission::cheat,
+             Permission::passwordlessLogin,
+             Permission::modifyTile,
+             Permission::editScenarioOptions,
+         })
+    {
+        EXPECT_FALSE(user->canPerformAction(permission));
+    }
+}
+
 TEST(SocketTests, ConnectToClosedPortThrows)
 {
     // Nothing listens on port 1 on loopback, so the connection is refused.
