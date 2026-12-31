@@ -9,6 +9,4 @@
 
 #pragma once
 
-#ifdef _MSC_VER
 int NormalisedMain(int argc, const char** argv);
-#endif
