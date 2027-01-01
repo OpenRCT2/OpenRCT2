@@ -492,6 +492,19 @@ namespace OpenRCT2::Scripting::JS
             }
         }
 
+        template<typename Callback>
+        inline void IterateArrayPropertiesN(JSContext* ctx, JSValueConst val, size_t maxCount, Callback callback)
+        {
+            int64_t arrayLen;
+            ThrowIfFailed(JS_GetLength(ctx, val, &arrayLen));
+
+            for (int64_t i = 0; i < arrayLen && std::cmp_less(i, maxCount); i++)
+            {
+                ScopedValue elem = GetPropertyInt64(ctx, val, i);
+                callback(ctx, elem.get());
+            }
+        }
+
     } // namespace Detail
 
     inline std::string ToStdString(JSContext* ctx, JSValueConst obj)
@@ -565,6 +578,39 @@ namespace OpenRCT2::Scripting::JS
         }
 
         Detail::IterateArrayProperties(ctx, val.get(), std::move(callback));
+    }
+
+    template<typename Callback>
+    inline void IterateArrayN(JSContext* ctx, JSValueConst val, size_t maxCount, Callback callback)
+    {
+        if (JS_IsUndefined(val))
+        {
+            return;
+        }
+
+        if (!JS_IsArray(val))
+        {
+            throw TypeException(ctx, "Expected array");
+        }
+
+        Detail::IterateArrayPropertiesN(ctx, val, maxCount, std::move(callback));
+    }
+
+    template<typename Callback>
+    inline void IterateArrayN(JSContext* ctx, JSValueConst obj, size_t maxCount, std::string_view property, Callback callback)
+    {
+        ScopedValue val = GetPropertyStr(ctx, obj, property);
+        if (JS_IsUndefined(val.get()))
+        {
+            return;
+        }
+
+        if (!JS_IsArray(val.get()))
+        {
+            throw TypeException(ctx, "'{}' expected array", property);
+        }
+
+        Detail::IterateArrayPropertiesN(ctx, val.get(), maxCount, std::move(callback));
     }
 
     inline int32_t ToInt(JSContext* ctx, JSValueConst val)

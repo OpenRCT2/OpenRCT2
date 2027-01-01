@@ -16,17 +16,19 @@
 namespace OpenRCT2::Scripting
 {
 
-    inline JSValue ToJSValue(JSContext* ctx, const VehicleColour& value)
+    inline JS::ScopedValue ToJSValue(JSContext* ctx, const VehicleColour& value)
     {
-        JSValue obj = JS_NewObject(ctx);
-        JS_SetPropertyStr(ctx, obj, "body", JS_NewInt32(ctx, EnumValue(value.Body)));
-        JS_SetPropertyStr(ctx, obj, "trim", JS_NewInt32(ctx, EnumValue(value.Trim)));
-        JS_SetPropertyStr(ctx, obj, "ternary", JS_NewInt32(ctx, EnumValue(value.Tertiary)));
-        JS_SetPropertyStr(ctx, obj, "tertiary", JS_NewInt32(ctx, EnumValue(value.Tertiary)));
+        using namespace JS;
+
+        ScopedValue obj = NewObject(ctx);
+        SetPropertyStr(ctx, obj.get(), "body", NewInt32(ctx, EnumValue(value.Body)));
+        SetPropertyStr(ctx, obj.get(), "trim", NewInt32(ctx, EnumValue(value.Trim)));
+        SetPropertyStr(ctx, obj.get(), "ternary", NewInt32(ctx, EnumValue(value.Tertiary)));
+        SetPropertyStr(ctx, obj.get(), "tertiary", NewInt32(ctx, EnumValue(value.Tertiary)));
         return obj;
     }
 
-    inline VehicleColour JSToVehicleColours(JSContext* ctx, JSValue val)
+    inline VehicleColour JSToVehicleColours(JSContext* ctx, JSValueConst val)
     {
         VehicleColour result{};
         result.Body = Drawing::clampColour(JS::ToOptionalUint(ctx, val, "body").value_or(0));
@@ -42,16 +44,18 @@ namespace OpenRCT2::Scripting
         return result;
     }
 
-    inline JSValue ToJSValue(JSContext* ctx, const TrackColour& value)
+    inline JS::ScopedValue ToJSValue(JSContext* ctx, const TrackColour& value)
     {
-        JSValue obj = JS_NewObject(ctx);
-        JS_SetPropertyStr(ctx, obj, "main", JS_NewInt32(ctx, EnumValue(value.main)));
-        JS_SetPropertyStr(ctx, obj, "additional", JS_NewInt32(ctx, EnumValue(value.additional)));
-        JS_SetPropertyStr(ctx, obj, "supports", JS_NewInt32(ctx, EnumValue(value.supports)));
+        using namespace JS;
+
+        ScopedValue obj = NewObject(ctx);
+        SetPropertyStr(ctx, obj.get(), "main", NewInt32(ctx, EnumValue(value.main)));
+        SetPropertyStr(ctx, obj.get(), "additional", NewInt32(ctx, EnumValue(value.additional)));
+        SetPropertyStr(ctx, obj.get(), "supports", NewInt32(ctx, EnumValue(value.supports)));
         return obj;
     }
 
-    inline TrackColour JSToTrackColour(JSContext* ctx, JSValue val)
+    inline TrackColour JSToTrackColour(JSContext* ctx, JSValueConst val)
     {
         TrackColour result{};
         result.main = Drawing::clampColour(JS::ToOptionalUint(ctx, val, "main").value_or(0));

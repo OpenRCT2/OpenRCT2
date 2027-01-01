@@ -413,7 +413,7 @@ namespace OpenRCT2::Scripting
         auto vehicle = GetVehicle(thisVal);
         if (vehicle != nullptr)
         {
-            return ToJSValue(ctx, vehicle->colours);
+            return ToJSValue(ctx, vehicle->colours).release();
         }
         return JS_NULL;
     }

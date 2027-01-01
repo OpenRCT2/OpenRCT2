@@ -19,6 +19,9 @@
     #include "../object/ScObject.hpp"
     #include "ScRideStation.hpp"
 
+    #include <algorithm>
+    #include <sfl/static_vector.hpp>
+
 namespace OpenRCT2::Scripting
 {
     void ScRide::Register(JSContext* ctx)
@@ -342,86 +345,84 @@ namespace OpenRCT2::Scripting
 
     JSValue ScRide::vehicles_get(JSContext* ctx, JSValue thisVal)
     {
-        JSValue result = JS_NewArray(ctx);
+        using namespace JS;
+
+        ScopedValue result = NewArray(ctx);
         auto ride = GetRide(thisVal);
         if (ride != nullptr)
         {
             int64_t index = 0;
-            std::for_each(std::begin(ride->vehicles), std::begin(ride->vehicles) + ride->numTrains, [&](auto& veh) {
-                JS_SetPropertyInt64(ctx, result, index++, JS_NewUint32(ctx, veh.ToUnderlying()));
+            std::for_each(std::begin(ride->vehicles), std::begin(ride->vehicles) + ride->numTrains, [&](const auto& veh) {
+                SetPropertyInt64(ctx, result.get(), index++, NewUint32(ctx, veh.ToUnderlying()));
             });
         }
-        return result;
+        return result.release();
     }
 
     JSValue ScRide::vehicleColours_get(JSContext* ctx, JSValue thisVal)
     {
-        JSValue result = JS_NewArray(ctx);
+        using namespace JS;
+
+        ScopedValue result = NewArray(ctx);
         auto ride = GetRide(thisVal);
         if (ride != nullptr)
         {
             int64_t index = 0;
             for (const auto& vehicleColour : ride->vehicleColours)
             {
-                JS_SetPropertyInt64(ctx, result, index++, ToJSValue(ctx, vehicleColour));
+                SetPropertyInt64(ctx, result.get(), index++, ToJSValue(ctx, vehicleColour));
             }
         }
-        return result;
+        return result.release();
     }
 
     JSValue ScRide::vehicleColours_set(JSContext* ctx, JSValue thisVal, JSValue value)
     {
+        using namespace JS;
         JS_THROW_IF_GAME_STATE_NOT_MUTABLE();
 
         auto ride = GetRide(thisVal);
-        if (ride != nullptr && JS_IsArray(value))
+        if (ride != nullptr)
         {
-            int64_t length;
-            JS_GetLength(ctx, value, &length);
-
-            auto count = std::min(static_cast<size_t>(length), std::size(ride->vehicleColours));
-            for (size_t i = 0; i < count; i++)
-            {
-                JSValue item = JS_GetPropertyInt64(ctx, value, static_cast<int64_t>(i));
-                ride->vehicleColours[i] = JSToVehicleColours(ctx, item);
-                JS_FreeValue(ctx, item);
-            }
+            sfl::static_vector<VehicleColour, Limits::kMaxVehicleColours> newColours;
+            IterateArrayN(ctx, value, newColours.static_capacity, [&newColours](JSContext* ctx2, JSValueConst v) {
+                newColours.emplace_back(JSToVehicleColours(ctx2, v));
+            });
+            std::copy(newColours.begin(), newColours.end(), std::begin(ride->vehicleColours));
         }
         return JS_UNDEFINED;
     }
 
     JSValue ScRide::colourSchemes_get(JSContext* ctx, JSValue thisVal)
     {
-        JSValue result = JS_NewArray(ctx);
+        using namespace JS;
+
+        ScopedValue result = NewArray(ctx);
         auto ride = GetRide(thisVal);
         if (ride != nullptr)
         {
             int64_t index = 0;
             for (const auto& trackColour : ride->trackColours)
             {
-                JS_SetPropertyInt64(ctx, result, index++, ToJSValue(ctx, trackColour));
+                SetPropertyInt64(ctx, result.get(), index++, ToJSValue(ctx, trackColour));
             }
         }
-        return result;
+        return result.release();
     }
 
     JSValue ScRide::colourSchemes_set(JSContext* ctx, JSValue thisVal, JSValue value)
     {
+        using namespace JS;
         JS_THROW_IF_GAME_STATE_NOT_MUTABLE();
 
         auto ride = GetRide(thisVal);
-        if (ride != nullptr && JS_IsArray(value))
+        if (ride != nullptr)
         {
-            int64_t length;
-            JS_GetLength(ctx, value, &length);
-
-            auto count = std::min(static_cast<size_t>(length), std::size(ride->trackColours));
-            for (size_t i = 0; i < count; i++)
-            {
-                JSValue item = JS_GetPropertyInt64(ctx, value, static_cast<int64_t>(i));
-                ride->trackColours[i] = JSToTrackColour(ctx, item);
-                JS_FreeValue(ctx, item);
-            }
+            sfl::static_vector<TrackColour, kNumRideColourSchemes> newColours;
+            IterateArrayN(ctx, value, newColours.static_capacity, [&newColours](JSContext* ctx2, JSValueConst v) {
+                newColours.emplace_back(JSToTrackColour(ctx2, v));
+            });
+            std::copy(newColours.begin(), newColours.end(), std::begin(ride->trackColours));
         }
         return JS_UNDEFINED;
     }
@@ -466,51 +467,52 @@ namespace OpenRCT2::Scripting
 
     JSValue ScRide::stations_get(JSContext* ctx, JSValue thisVal)
     {
-        JSValue result = JS_NewArray(ctx);
+        using namespace JS;
+
+        ScopedValue result = NewArray(ctx);
         auto ride = GetRide(thisVal);
         if (ride != nullptr)
         {
             int64_t index = 0;
             for (const auto& station : ride->getStations())
             {
-                JS_SetPropertyInt64(ctx, result, index++, gScRideStation.New(ctx, ride->id, ride->getStationIndex(&station)));
+                ScopedValue val(ctx, gScRideStation.New(ctx, ride->id, ride->getStationIndex(&station)));
+                SetPropertyInt64(ctx, result.get(), index++, std::move(val));
             }
         }
-        return result;
+        return result.release();
     }
 
     JSValue ScRide::price_get(JSContext* ctx, JSValue thisVal)
     {
-        JSValue result = JS_NewArray(ctx);
+        using namespace JS;
+
+        ScopedValue result = NewArray(ctx);
         auto ride = GetRide(thisVal);
         if (ride != nullptr)
         {
             auto numPrices = ride->getNumPrices();
             for (size_t i = 0; i < numPrices; i++)
             {
-                JS_SetPropertyInt64(ctx, result, static_cast<int64_t>(i), JS_NewInt64(ctx, ride->price[i]));
+                SetPropertyInt64(ctx, result.get(), static_cast<int64_t>(i), NewInt64(ctx, ride->price[i]));
             }
         }
-        return result;
+        return result.release();
     }
 
     JSValue ScRide::price_set(JSContext* ctx, JSValue thisVal, JSValue value)
     {
+        using namespace JS;
         JS_THROW_IF_GAME_STATE_NOT_MUTABLE();
 
         auto ride = GetRide(thisVal);
-        if (ride != nullptr && JS_IsArray(value))
+        if (ride != nullptr)
         {
-            int64_t length;
-            JS_GetLength(ctx, value, &length);
-
-            auto numPrices = std::min(static_cast<size_t>(length), ride->getNumPrices());
-            for (size_t i = 0; i < numPrices; i++)
-            {
-                JSValue item = JS_GetPropertyInt64(ctx, value, static_cast<uint32_t>(i));
-                JS_UNPACK_MONEY64(money, ctx, item);
-                ride->price[i] = std::clamp<money64>(money, kRideMinPrice, kRideMaxPrice);
-            }
+            sfl::static_vector<money64, RCT2::ObjectLimits::kMaxShopItemsPerRideEntry> newPrices;
+            IterateArrayN(ctx, value, ride->getNumPrices(), [&newPrices](JSContext* ctx2, JSValueConst v) {
+                newPrices.emplace_back(std::clamp<money64>(ToInt64(ctx2, v), kRideMinPrice, kRideMaxPrice));
+            });
+            std::copy(newPrices.begin(), newPrices.end(), std::begin(ride->price));
         }
         return JS_UNDEFINED;
     }
@@ -593,21 +595,25 @@ namespace OpenRCT2::Scripting
 
     JSValue ScRide::customerHistory_get(JSContext* ctx, JSValue thisVal)
     {
-        JSValue result = JS_NewArray(ctx);
+        using namespace JS;
+
+        ScopedValue result = NewArray(ctx);
         auto ride = GetRide(thisVal);
         if (ride != nullptr)
         {
             for (int32_t i = 0; i < Limits::kCustomerHistorySize; i++)
             {
-                JS_SetPropertyUint32(ctx, result, i, JS_NewUint32(ctx, ride->numCustomers[i]));
+                SetPropertyUint32(ctx, result.get(), i, NewUint32(ctx, ride->numCustomers[i]));
             }
         }
-        return result;
+        return result.release();
     }
 
     JSValue ScRide::itemsSold_get(JSContext* ctx, JSValue thisVal)
     {
-        JSValue result = JS_NewArray(ctx);
+        using namespace JS;
+
+        ScopedValue result = NewArray(ctx);
         auto ride = GetRide(thisVal);
         if (ride != nullptr)
         {
@@ -616,7 +622,7 @@ namespace OpenRCT2::Scripting
             {
                 if (numPrices > 1)
                 {
-                    JS_SetPropertyUint32(ctx, result, 0, JS_NewUint32(ctx, ride->numSecondaryItemsSold));
+                    SetPropertyUint32(ctx, result.get(), 0, NewUint32(ctx, ride->numSecondaryItemsSold));
                 }
             }
             else
@@ -624,15 +630,15 @@ namespace OpenRCT2::Scripting
                 const auto& rtd = ride->getRideTypeDescriptor();
                 if (numPrices > 0 && rtd.specialType != RtdSpecialType::toilet)
                 {
-                    JS_SetPropertyUint32(ctx, result, 0, JS_NewUint32(ctx, ride->numPrimaryItemsSold));
+                    SetPropertyUint32(ctx, result.get(), 0, NewUint32(ctx, ride->numPrimaryItemsSold));
                     if (numPrices > 1)
                     {
-                        JS_SetPropertyUint32(ctx, result, 1, JS_NewUint32(ctx, ride->numSecondaryItemsSold));
+                        SetPropertyUint32(ctx, result.get(), 1, NewUint32(ctx, ride->numSecondaryItemsSold));
                     }
                 }
             }
         }
-        return result;
+        return result.release();
     }
 
     JSValue ScRide::buildDate_get(JSContext* ctx, JSValue thisVal)
