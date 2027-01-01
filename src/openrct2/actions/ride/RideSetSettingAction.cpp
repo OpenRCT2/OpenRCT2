@@ -54,7 +54,7 @@ namespace OpenRCT2::GameActions
         if (ride == nullptr)
         {
             LOG_ERROR("Ride not found for rideIndex %u.", _rideIndex.ToUnderlying());
-            return Result(Status::invalidParameters, STR_CANT_CHANGE_OPERATING_MODE, STR_ERR_RIDE_NOT_FOUND);
+            return Result(Status::invalidParameters, STR_CANT_CHANGE_RIDE_SETTINGS, STR_ERR_RIDE_NOT_FOUND);
         }
 
         switch (_setting)
@@ -82,28 +82,28 @@ namespace OpenRCT2::GameActions
                 if (_value > 250)
                 {
                     LOG_ERROR("Invalid minimum waiting time: %u", _value);
-                    return Result(Status::invalidParameters, STR_CANT_CHANGE_OPERATING_MODE, STR_ERR_VALUE_OUT_OF_RANGE);
+                    return Result(Status::invalidParameters, STR_CANT_CHANGE_WAITING_TIME, STR_ERR_VALUE_OUT_OF_RANGE);
                 }
                 break;
             case RideSetSetting::maxWaitingTime:
                 if (_value > 250)
                 {
                     LOG_ERROR("Invalid maximum waiting time: %u", _value);
-                    return Result(Status::invalidParameters, STR_CANT_CHANGE_OPERATING_MODE, STR_ERR_VALUE_OUT_OF_RANGE);
+                    return Result(Status::invalidParameters, STR_CANT_CHANGE_WAITING_TIME, STR_ERR_VALUE_OUT_OF_RANGE);
                 }
                 break;
             case RideSetSetting::operation:
                 if (!RideIsValidOperationOption(gameState, *ride))
                 {
                     LOG_ERROR("Invalid operation option value: %u", _value);
-                    return Result(Status::invalidParameters, STR_CANT_CHANGE_OPERATING_MODE, GetOperationErrorMessage(*ride));
+                    return Result(Status::invalidParameters, getOperationErrorTitle(*ride), STR_ERR_VALUE_OUT_OF_RANGE);
                 }
                 break;
             case RideSetSetting::inspectionInterval:
                 if (_value > EnumValue(RideInspection::never))
                 {
                     LOG_ERROR("Invalid inspection interval: %u", _value);
-                    return Result(Status::invalidParameters, STR_CANT_CHANGE_OPERATING_MODE, STR_ERR_VALUE_OUT_OF_RANGE);
+                    return Result(Status::invalidParameters, STR_CANT_CHANGE_INSPECTION_INTERVAL, STR_ERR_VALUE_OUT_OF_RANGE);
                 }
                 break;
             case RideSetSetting::music:
@@ -115,7 +115,7 @@ namespace OpenRCT2::GameActions
                 if (musicObj == nullptr)
                 {
                     LOG_ERROR("Invalid music style: %u", _value);
-                    return Result(Status::invalidParameters, STR_CANT_CHANGE_OPERATING_MODE, STR_ERR_VALUE_OUT_OF_RANGE);
+                    return Result(Status::invalidParameters, STR_CANT_CHANGE_MUSIC_STYLE, STR_ERR_VALUE_OUT_OF_RANGE);
                 }
                 break;
             }
@@ -123,38 +123,38 @@ namespace OpenRCT2::GameActions
                 if (!RideIsValidLiftHillSpeed(gameState, *ride))
                 {
                     LOG_ERROR("Invalid lift hill speed: %u", _value);
-                    return Result(Status::invalidParameters, STR_CANT_CHANGE_OPERATING_MODE, STR_ERR_VALUE_OUT_OF_RANGE);
+                    return Result(Status::invalidParameters, STR_CANT_CHANGE_SPEED, STR_ERR_VALUE_OUT_OF_RANGE);
                 }
                 break;
             case RideSetSetting::numCircuits:
                 if (ride->flags.has(RideFlag::cableLift) && _value > 1)
                 {
                     return Result(
-                        Status::invalidParameters, STR_CANT_CHANGE_OPERATING_MODE,
+                        Status::invalidParameters, STR_CANT_CHANGE_NUMBER_OF_CIRCUITS,
                         STR_MULTICIRCUIT_NOT_POSSIBLE_WITH_CABLE_LIFT_HILL);
                 }
 
                 if (!RideIsValidNumCircuits(gameState))
                 {
                     LOG_ERROR("Invalid number of circuits: %u", _value);
-                    return Result(Status::invalidParameters, STR_CANT_CHANGE_OPERATING_MODE, STR_ERR_VALUE_OUT_OF_RANGE);
+                    return Result(Status::invalidParameters, STR_CANT_CHANGE_NUMBER_OF_CIRCUITS, STR_ERR_VALUE_OUT_OF_RANGE);
                 }
                 break;
             case RideSetSetting::rideType:
                 if (!gameState.cheats.allowArbitraryRideTypeChanges)
                 {
                     LOG_ERROR("Arbitrary ride type changes not allowed.");
-                    return Result(Status::disallowed, STR_CANT_CHANGE_OPERATING_MODE, kStringIdNone);
+                    return Result(Status::disallowed, STR_CANT_CHANGE_RIDE_TYPE, kStringIdNone);
                 }
                 if (_value >= RIDE_TYPE_COUNT)
                 {
                     LOG_ERROR("Invalid ride type: %u", _value);
-                    return Result(Status::disallowed, STR_CANT_CHANGE_OPERATING_MODE, kStringIdNone);
+                    return Result(Status::disallowed, STR_CANT_CHANGE_RIDE_TYPE, STR_INVALID_RIDE_TYPE);
                 }
                 break;
             default:
                 LOG_ERROR("Invalid ride setting %u", static_cast<uint8_t>(_setting));
-                return Result(Status::invalidParameters, STR_CANT_CHANGE_OPERATING_MODE, STR_ERR_VALUE_OUT_OF_RANGE);
+                return Result(Status::invalidParameters, STR_CANT_CHANGE_RIDE_SETTINGS, STR_ERR_VALUE_OUT_OF_RANGE);
         }
 
         return Result();
@@ -166,7 +166,7 @@ namespace OpenRCT2::GameActions
         if (ride == nullptr)
         {
             LOG_ERROR("Ride not found for rideIndex %u", _rideIndex.ToUnderlying());
-            return Result(Status::invalidParameters, STR_CANT_CHANGE_OPERATING_MODE, STR_ERR_RIDE_NOT_FOUND);
+            return Result(Status::invalidParameters, STR_CANT_CHANGE_RIDE_SETTINGS, STR_ERR_RIDE_NOT_FOUND);
         }
 
         switch (_setting)
@@ -285,7 +285,7 @@ namespace OpenRCT2::GameActions
         return _value >= minValue && _value <= maxValue;
     }
 
-    StringId RideSetSettingAction::GetOperationErrorMessage(const Ride& ride) const
+    StringId RideSetSettingAction::getOperationErrorTitle(const Ride& ride) const
     {
         switch (ride.mode)
         {

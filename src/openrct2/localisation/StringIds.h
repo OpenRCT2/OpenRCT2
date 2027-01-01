@@ -644,7 +644,7 @@ enum : StringId
     STR_PEEP_TRACKING_LEFT_PARK = 1935,
     STR_PEEP_TRACKING_NOTIFICATION_BOUGHT_X = 1936,
     // STR_1958    :{COMMA16}
-    // STR_1959    :Can't change number of circuits...
+    STR_CANT_CHANGE_NUMBER_OF_CIRCUITS = 1959,
     STR_SHOP_ITEM_PRICE_LABEL_BALLOON = 1960,
     STR_SHOP_ITEM_PRICE_LABEL_CUDDLY_TOY = 1961,
     STR_SHOP_ITEM_PRICE_LABEL_PARK_MAP = 1962,
@@ -1801,6 +1801,11 @@ enum : StringId
     STR_TRACK_DESIGN_ALREADY_INSTALLED = 7083,
 
     STR_ACTION_CHANGE_MAP_SIZE = 7113,
+    STR_CANT_CHANGE_RIDE_SETTINGS = 7114,
+    STR_CANT_CHANGE_WAITING_TIME = 7115,
+    STR_CANT_CHANGE_INSPECTION_INTERVAL = 7116,
+    STR_CANT_CHANGE_MUSIC_STYLE = 7117,
+    STR_CANT_CHANGE_RIDE_TYPE = 7118,
 
     // Have to include resource strings (from scenarios and objects) for the time being now that language is partially working
     /* MAX_STR_COUNT = 32768 */ // MAX_STR_COUNT - upper limit for number of strings, not the current count strings
