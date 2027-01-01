@@ -279,6 +279,7 @@ Appreciation for contributors who have provided substantial work, but are no lon
 * Nazem Aldroubi (nazem-droubi)
 * Kyan Wai (Pi8765ggy)
 * (TheOhZelly)
+* Markus Klock (markusklock)
 
 ## Toolchain
 * (Balletie) - macOS

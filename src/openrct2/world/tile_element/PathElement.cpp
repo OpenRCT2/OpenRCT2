@@ -21,11 +21,6 @@
 
 namespace OpenRCT2
 {
-    bool PathElement::isSloped() const
-    {
-        return flags2.has(FootpathElementFlag::isSloped);
-    }
-
     void PathElement::setSloped(bool isSloped)
     {
         flags2.set(FootpathElementFlag::isSloped, isSloped);
@@ -41,19 +36,9 @@ namespace OpenRCT2
         flags2.set(FootpathElementFlag::hasJunctionRailings, hasJunctionRailings);
     }
 
-    Direction PathElement::getSlopeDirection() const
-    {
-        return slopeDirection;
-    }
-
     void PathElement::setSlopeDirection(Direction newSlope)
     {
         slopeDirection = newSlope;
-    }
-
-    bool PathElement::isQueue() const
-    {
-        return (type & FOOTPATH_ELEMENT_TYPE_FLAG_IS_QUEUE) != 0;
     }
 
     void PathElement::setIsQueue(bool isQueue)
@@ -83,11 +68,6 @@ namespace OpenRCT2
         flags2.set(FootpathElementFlag::additionIsBroken, isBroken);
     }
 
-    bool PathElement::isBlockedByVehicle() const
-    {
-        return flags2.has(FootpathElementFlag::blockedByVehicle);
-    }
-
     void PathElement::setIsBlockedByVehicle(bool isBlocked)
     {
         flags2.set(FootpathElementFlag::blockedByVehicle, isBlocked);
@@ -101,11 +81,6 @@ namespace OpenRCT2
     void PathElement::setStationIndex(::StationIndex newStationIndex)
     {
         stationIndex = newStationIndex;
-    }
-
-    bool PathElement::isWide() const
-    {
-        return (type & FOOTPATH_ELEMENT_TYPE_FLAG_IS_WIDE) != 0;
     }
 
     void PathElement::setWide(bool isWide)

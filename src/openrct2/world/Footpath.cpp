@@ -1777,11 +1777,6 @@ namespace OpenRCT2
         return objMgr.GetLoadedObject<FootpathRailingsObject>(entryIndex);
     }
 
-    RideId PathElement::getRideIndex() const
-    {
-        return rideIndex;
-    }
-
     void PathElement::setRideIndex(RideId newRideIndex)
     {
         rideIndex = newRideIndex;
@@ -1795,11 +1790,6 @@ namespace OpenRCT2
     void PathElement::setAdditionStatus(uint8_t newStatus)
     {
         additionStatus = newStatus;
-    }
-
-    uint8_t PathElement::getEdges() const
-    {
-        return edgesAndCorners & FOOTPATH_PROPERTIES_EDGES_EDGES_MASK;
     }
 
     void PathElement::setEdges(uint8_t newEdges)
@@ -1817,11 +1807,6 @@ namespace OpenRCT2
     {
         edgesAndCorners &= ~FOOTPATH_PROPERTIES_EDGES_CORNERS_MASK;
         edgesAndCorners |= (newCorners << 4);
-    }
-
-    uint8_t PathElement::getEdgesAndCorners() const
-    {
-        return edgesAndCorners;
     }
 
     void PathElement::setEdgesAndCorners(uint8_t newEdgesAndCorners)

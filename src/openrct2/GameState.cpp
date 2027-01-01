@@ -39,16 +39,11 @@ using namespace OpenRCT2::Scripting;
 
 namespace OpenRCT2
 {
-    static auto _gameState = std::make_unique<GameState_t>();
-
-    GameState_t& getGameState()
-    {
-        return *_gameState;
-    }
+    std::unique_ptr<GameState_t> Detail::gGameState = std::make_unique<GameState_t>();
 
     void swapGameState(std::unique_ptr<GameState_t>& otherState)
     {
-        _gameState.swap(otherState);
+        Detail::gGameState.swap(otherState);
     }
 
     /**

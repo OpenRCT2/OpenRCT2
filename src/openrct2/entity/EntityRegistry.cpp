@@ -106,7 +106,10 @@ namespace OpenRCT2
         {
             return nullptr;
         }
-        Guard::Assert(entityIndex.ToUnderlying() < kMaxEntities, "Tried getting entity %u", entityIndex.ToUnderlying());
+        if (entityIndex.ToUnderlying() >= kMaxEntities)
+        {
+            Guard::Fail("Tried getting entity %u", entityIndex.ToUnderlying());
+        }
         return tryGetEntity(entityIndex);
     }
 

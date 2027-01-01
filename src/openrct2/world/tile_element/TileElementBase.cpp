@@ -23,20 +23,10 @@
 
 namespace OpenRCT2
 {
-    TileElementType TileElementBase::getType() const
-    {
-        return static_cast<TileElementType>((this->type & kTileElementTypeMask) >> 2);
-    }
-
     void TileElementBase::setType(TileElementType newType)
     {
         this->type &= ~kTileElementTypeMask;
         this->type |= ((EnumValue(newType) << 2) & kTileElementTypeMask);
-    }
-
-    Direction TileElementBase::getDirection() const
-    {
-        return this->type & kTileElementDirectionMask;
     }
 
     void TileElementBase::setDirection(Direction direction)
@@ -50,11 +40,6 @@ namespace OpenRCT2
         return DirectionRotate(getDirection(), offset);
     }
 
-    bool TileElementBase::isLastForTile() const
-    {
-        return (this->flags & TILE_ELEMENT_FLAG_LAST_TILE) != 0;
-    }
-
     void TileElementBase::setLastForTile(bool on)
     {
         if (on)
@@ -63,22 +48,12 @@ namespace OpenRCT2
             flags &= ~TILE_ELEMENT_FLAG_LAST_TILE;
     }
 
-    bool TileElementBase::isInvisible() const
-    {
-        return (this->flags & TILE_ELEMENT_FLAG_INVISIBLE) != 0;
-    }
-
     void TileElementBase::setInvisible(bool on)
     {
         if (on)
             flags |= TILE_ELEMENT_FLAG_INVISIBLE;
         else
             flags &= ~TILE_ELEMENT_FLAG_INVISIBLE;
-    }
-
-    bool TileElementBase::isGhost() const
-    {
-        return (this->flags & TILE_ELEMENT_FLAG_GHOST) != 0;
     }
 
     void TileElementBase::setGhost(bool isGhost)
@@ -109,19 +84,9 @@ namespace OpenRCT2
         flags |= (quadrants & kTileElementOccupiedQuadrantsMask);
     }
 
-    int32_t TileElementBase::getBaseZ() const
-    {
-        return baseHeight * kCoordsZStep;
-    }
-
     void TileElementBase::setBaseZ(int32_t newZ)
     {
         baseHeight = (newZ / kCoordsZStep);
-    }
-
-    int32_t TileElementBase::getClearanceZ() const
-    {
-        return clearanceHeight * kCoordsZStep;
     }
 
     void TileElementBase::setClearanceZ(int32_t newZ)

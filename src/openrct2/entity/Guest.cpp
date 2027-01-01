@@ -466,12 +466,6 @@ namespace OpenRCT2
     static void GuestPickRideToGoOn(Guest& guest);
     static Ride* GuestFindBestRideToGoOn(Guest& guest);
 
-    template<>
-    bool EntityBase::is<Guest>() const
-    {
-        return type == EntityType::guest;
-    }
-
     static bool IsValidLocation(const CoordsXYZ& coords)
     {
         if (coords.x != kLocationNull)
@@ -5392,7 +5386,8 @@ namespace OpenRCT2
 
         const auto currentTicks = getGameState().currentTicks;
 
-        if (isActionInterruptableSafely())
+        // Check the flags first: few guests have them, and looking for a level crossing takes a tile lookup.
+        if (peepFlags.hasAny(PeepFlag::waving, PeepFlag::photo, PeepFlag::painting) && isActionInterruptableSafely())
         {
             PeepActionType NewAction = action;
 

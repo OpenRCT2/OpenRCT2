@@ -90,25 +90,40 @@ namespace OpenRCT2
         uint8_t getQueueBannerDirection() const;
         void setQueueBannerDirection(uint8_t direction);
 
-        bool isSloped() const;
+        bool isSloped() const
+        {
+            return flags2.has(FootpathElementFlag::isSloped);
+        }
         void setSloped(bool isSloped);
 
         bool hasJunctionRailings() const;
         void setJunctionRailings(bool hasJunctionRailings);
 
-        Direction getSlopeDirection() const;
+        Direction getSlopeDirection() const
+        {
+            return slopeDirection;
+        }
         void setSlopeDirection(Direction newSlope);
 
-        RideId getRideIndex() const;
+        RideId getRideIndex() const
+        {
+            return rideIndex;
+        }
         void setRideIndex(RideId newRideIndex);
 
         ::StationIndex getStationIndex() const;
         void setStationIndex(::StationIndex newStationIndex);
 
-        bool isWide() const;
+        bool isWide() const
+        {
+            return (type & FOOTPATH_ELEMENT_TYPE_FLAG_IS_WIDE) != 0;
+        }
         void setWide(bool isWide);
 
-        bool isQueue() const;
+        bool isQueue() const
+        {
+            return (type & FOOTPATH_ELEMENT_TYPE_FLAG_IS_QUEUE) != 0;
+        }
         void setIsQueue(bool isQueue);
         bool hasQueueBanner() const;
         void setHasQueueBanner(bool hasQueueBanner);
@@ -116,14 +131,23 @@ namespace OpenRCT2
         bool isBroken() const;
         void setIsBroken(bool isBroken);
 
-        bool isBlockedByVehicle() const;
+        bool isBlockedByVehicle() const
+        {
+            return flags2.has(FootpathElementFlag::blockedByVehicle);
+        }
         void setIsBlockedByVehicle(bool isBlocked);
 
-        uint8_t getEdges() const;
+        uint8_t getEdges() const
+        {
+            return edgesAndCorners & FOOTPATH_PROPERTIES_EDGES_EDGES_MASK;
+        }
         void setEdges(uint8_t newEdges);
         uint8_t getCorners() const;
         void setCorners(uint8_t newCorners);
-        uint8_t getEdgesAndCorners() const;
+        uint8_t getEdgesAndCorners() const
+        {
+            return edgesAndCorners;
+        }
         void setEdgesAndCorners(uint8_t newEdgesAndCorners);
 
         bool hasAddition() const;

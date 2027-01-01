@@ -395,4 +395,23 @@ namespace OpenRCT2
     bool trackTypeIsReverser(TrackElemType trackType);
     bool trackTypeHasSpeedSetting(TrackElemType trackType);
     bool trackTypeIsHelix(TrackElemType trackType);
+
+    // Tops of lift hills only start a block when they have a chain, see TrackElement::isBlockStart().
+    constexpr bool trackTypeCanBeBlockStart(TrackElemType trackType)
+    {
+        switch (trackType)
+        {
+            case TrackElemType::endStation:
+            case TrackElemType::cableLiftHill:
+            case TrackElemType::blockBrakes:
+            case TrackElemType::diagBlockBrakes:
+            case TrackElemType::up25ToFlat:
+            case TrackElemType::up60ToFlat:
+            case TrackElemType::diagUp25ToFlat:
+            case TrackElemType::diagUp60ToFlat:
+                return true;
+            default:
+                return false;
+        }
+    }
 } // namespace OpenRCT2

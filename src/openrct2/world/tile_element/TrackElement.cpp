@@ -31,20 +31,20 @@ namespace OpenRCT2
      */
     bool TrackElement::isBlockStart() const
     {
+        if (!trackTypeCanBeBlockStart(getTrackType()))
+        {
+            return false;
+        }
+
         switch (getTrackType())
         {
-            case TrackElemType::endStation:
-            case TrackElemType::cableLiftHill:
-            case TrackElemType::blockBrakes:
-            case TrackElemType::diagBlockBrakes:
-                return true;
             case TrackElemType::up25ToFlat:
             case TrackElemType::up60ToFlat:
             case TrackElemType::diagUp25ToFlat:
             case TrackElemType::diagUp60ToFlat:
                 return hasChain();
             default:
-                return false;
+                return true;
         }
     }
 

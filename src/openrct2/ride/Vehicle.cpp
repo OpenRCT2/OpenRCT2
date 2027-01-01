@@ -87,12 +87,6 @@ namespace OpenRCT2
         return accelerationDecrease2;
     }
 
-    template<>
-    bool EntityBase::is<Vehicle>() const
-    {
-        return type == EntityType::vehicle;
-    }
-
     static bool vehicle_move_info_valid(
         VehicleTrackSubposition trackSubposition, TrackElemType type, uint8_t direction, int32_t offset)
     {

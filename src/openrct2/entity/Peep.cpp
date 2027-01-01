@@ -117,27 +117,6 @@ namespace OpenRCT2
         PeepAnimationType::withdrawMoney,
     };
 
-    template<>
-    bool EntityBase::is<Peep>() const
-    {
-        return type == EntityType::guest || type == EntityType::staff;
-    }
-
-    uint8_t Peep::getNextDirection() const
-    {
-        return nextFlags.getDirection();
-    }
-
-    bool Peep::getNextIsSloped() const
-    {
-        return nextFlags.has(PeepNextFlag::isSloped);
-    }
-
-    bool Peep::getNextIsSurface() const
-    {
-        return nextFlags.has(PeepNextFlag::isSurface);
-    }
-
     void Peep::setNextFlags(uint8_t next_direction, bool is_sloped, bool is_surface)
     {
         nextFlags = {};
@@ -324,20 +303,15 @@ namespace OpenRCT2
 
     bool Peep::shouldWaitForLevelCrossing() const
     {
-        if (isOnPathBlockedByVehicle())
+        auto curPos = TileCoordsXYZ(getLocation());
+        auto dstPos = TileCoordsXYZ(CoordsXYZ{ getDestination(), nextLoc.z });
+        if (curPos.x == dstPos.x && curPos.y == dstPos.y)
         {
-            // Try to get out of the way
             return false;
         }
 
-        auto curPos = TileCoordsXYZ(getLocation());
-        auto dstPos = TileCoordsXYZ(CoordsXYZ{ getDestination(), nextLoc.z });
-        if ((curPos.x != dstPos.x || curPos.y != dstPos.y) && FootpathIsBlockedByVehicle(dstPos))
-        {
-            return true;
-        }
-
-        return false;
+        // If the current path is blocked as well, try to get out of the way
+        return FootpathIsBlockedByVehicle(dstPos) && !isOnPathBlockedByVehicle();
     }
 
     bool Peep::isOnLevelCrossing() const
@@ -346,7 +320,7 @@ namespace OpenRCT2
         auto pathElement = MapGetFootpathElement(loc);
         if (pathElement != nullptr)
         {
-            return pathElement->asPath()->isLevelCrossing(loc);
+            return pathElement->isLevelCrossing(loc);
         }
         return false;
     }
@@ -1450,21 +1424,6 @@ namespace OpenRCT2
             return true;
         }
         return false;
-    }
-
-    bool Peep::isActionWalking() const
-    {
-        return action == PeepActionType::walking;
-    }
-
-    bool Peep::isActionIdle() const
-    {
-        return action == PeepActionType::idle;
-    }
-
-    bool Peep::isActionInterruptable() const
-    {
-        return isActionIdle() || isActionWalking();
     }
 
     /**

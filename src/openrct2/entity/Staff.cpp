@@ -47,12 +47,6 @@
 
 namespace OpenRCT2
 {
-    template<>
-    bool EntityBase::is<Staff>() const
-    {
-        return type == EntityType::staff;
-    }
-
     /**
      *
      *  rct2: 0x006C0905

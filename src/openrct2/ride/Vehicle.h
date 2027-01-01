@@ -365,11 +365,11 @@ namespace OpenRCT2
         void UpdateReverserCarBogies();
         void handleWaterSplash() const;
         void Claxon() const;
-        void upstopCheck() const;
+        void upstopCheck(const CarEntry& carEntry) const;
         void applyNonstopBlockBrake();
         void applyStopBlockBrake();
         void applyCableLiftBlockBrake(bool brakeClosed);
-        void handleBlockBrake();
+        void handleBlockBrake(const Ride& curRide, const CarEntry& carEntry);
         void updateVelocity();
         void UpdateSpinningCar();
         void UpdateSwingingCar();
