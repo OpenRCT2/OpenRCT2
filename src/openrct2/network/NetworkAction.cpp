@@ -1,5 +1,5 @@
 /*****************************************************************************
- * Copyright (c) 2014-2026 OpenRCT2 developers
+ * Copyright (c) 2014-2027 OpenRCT2 developers
  *
  * For a complete list of all authors, please refer to contributors.md
  * Interested in contributing? Visit https://github.com/OpenRCT2/OpenRCT2
@@ -203,7 +203,6 @@ namespace OpenRCT2::Network
                 GameCommand::placeParkEntrance,
                 GameCommand::removeParkEntrance,
                 GameCommand::placePeepSpawn,
-                GameCommand::changeMapSize,
             },
         },
         NetworkAction{
@@ -274,6 +273,13 @@ namespace OpenRCT2::Network
             STR_ACTION_PATH_DRAG_AREA,
             "PERMISSION_DRAG_PATH_AREA",
             {},
+        },
+        NetworkAction{
+            STR_ACTION_CHANGE_MAP_SIZE,
+            "PERMISSION_CHANGE_MAP_SIZE",
+            {
+                GameCommand::changeMapSize,
+            },
         },
     };
 } // namespace OpenRCT2::Network

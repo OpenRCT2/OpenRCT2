@@ -1,5 +1,5 @@
 /*****************************************************************************
- * Copyright (c) 2014-2026 OpenRCT2 developers
+ * Copyright (c) 2014-2027 OpenRCT2 developers
  *
  * For a complete list of all authors, please refer to contributors.md
  * Interested in contributing? Visit https://github.com/OpenRCT2/OpenRCT2
@@ -74,6 +74,12 @@ namespace OpenRCT2::MapSelection
     void clearSelectedTiles();
     void addSelectedTile(const CoordsXY& coords);
     const std::vector<CoordsXY>& getSelectedTiles();
+
+    bool isTileSelected(const CoordsXY& coords);
+
+    // Replaces the selected-tile set with `tiles`, invalidating only the tiles
+    // whose selection state actually changed
+    void setSelectedTiles(std::vector<CoordsXY>&& tiles);
 
     void invalidate();
 } // namespace OpenRCT2::MapSelection

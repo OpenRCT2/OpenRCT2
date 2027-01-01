@@ -1,5 +1,5 @@
 /*****************************************************************************
- * Copyright (c) 2014-2026 OpenRCT2 developers
+ * Copyright (c) 2014-2027 OpenRCT2 developers
  *
  * For a complete list of all authors, please refer to contributors.md
  * Interested in contributing? Visit https://github.com/OpenRCT2/OpenRCT2
@@ -12,7 +12,7 @@
     #include "Crypt.h"
 
     #include "../platform/Platform.h"
-    #include "IStream.hpp"
+    #include "ISpanStream.hpp"
 
     #include <cstdint>
     #include <cstring>
@@ -147,7 +147,7 @@ private:
 class DerReader
 {
 private:
-    ivstream<uint8_t> _stream;
+    ISpanStream<uint8_t> _stream;
 
     template<typename T>
     T Read(std::istream& stream)

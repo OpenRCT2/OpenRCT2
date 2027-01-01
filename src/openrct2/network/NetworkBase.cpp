@@ -1,5 +1,5 @@
 /*****************************************************************************
- * Copyright (c) 2014-2026 OpenRCT2 developers
+ * Copyright (c) 2014-2027 OpenRCT2 developers
  *
  * For a complete list of all authors, please refer to contributors.md
  * Interested in contributing? Visit https://github.com/OpenRCT2/OpenRCT2
@@ -47,7 +47,7 @@
 // It is used for making sure only compatible builds get connected, even within
 // single OpenRCT2 version.
 
-constexpr uint8_t kStreamVersion = 2;
+constexpr uint8_t kStreamVersion = 5;
 
 const std::string kStreamID = std::string(kOpenRCT2Version) + "-" + std::to_string(kStreamVersion);
 
@@ -1111,6 +1111,7 @@ namespace OpenRCT2::Network
         user->toggleActionPermission(Permission::passwordlessLogin);
         user->toggleActionPermission(Permission::modifyTile);
         user->toggleActionPermission(Permission::editScenarioOptions);
+        user->toggleActionPermission(Permission::changeMapSize);
         user->id = 2;
         group_list.push_back(std::move(user));
 

@@ -1,5 +1,5 @@
 /*****************************************************************************
- * Copyright (c) 2014-2026 OpenRCT2 developers
+ * Copyright (c) 2014-2027 OpenRCT2 developers
  *
  * For a complete list of all authors, please refer to contributors.md
  * Interested in contributing? Visit https://github.com/OpenRCT2/OpenRCT2
@@ -71,6 +71,11 @@ namespace OpenRCT2
     bool FmtString::Token::IsLiteral() const
     {
         return kind == FormatToken::literal;
+    }
+
+    bool FmtString::Token::isNewline() const
+    {
+        return kind == FormatToken::newline || kind == FormatToken::newlineSmall;
     }
 
     bool FmtString::Token::IsCodepoint() const
@@ -234,6 +239,11 @@ namespace OpenRCT2
     bool FmtString::iterator::eol() const
     {
         return index >= str.size();
+    }
+
+    size_t FmtString::iterator::getIndex() const
+    {
+        return index;
     }
 
     FmtString::FmtString(std::string&& s)

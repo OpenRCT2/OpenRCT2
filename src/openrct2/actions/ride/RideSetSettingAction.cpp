@@ -1,5 +1,5 @@
 /*****************************************************************************
- * Copyright (c) 2014-2026 OpenRCT2 developers
+ * Copyright (c) 2014-2027 OpenRCT2 developers
  *
  * For a complete list of all authors, please refer to contributors.md
  * Interested in contributing? Visit https://github.com/OpenRCT2/OpenRCT2
@@ -96,7 +96,7 @@ namespace OpenRCT2::GameActions
                 if (!RideIsValidOperationOption(gameState, *ride))
                 {
                     LOG_ERROR("Invalid operation option value: %u", _value);
-                    return Result(Status::invalidParameters, GetOperationErrorTitle(*ride), STR_ERR_VALUE_OUT_OF_RANGE);
+                    return Result(Status::invalidParameters, getOperationErrorTitle(*ride), STR_ERR_VALUE_OUT_OF_RANGE);
                 }
                 break;
             case RideSetSetting::inspectionInterval:
@@ -285,7 +285,7 @@ namespace OpenRCT2::GameActions
         return _value >= minValue && _value <= maxValue;
     }
 
-    StringId RideSetSettingAction::GetOperationErrorTitle(const Ride& ride) const
+    StringId RideSetSettingAction::getOperationErrorTitle(const Ride& ride) const
     {
         switch (ride.mode)
         {

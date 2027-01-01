@@ -1,5 +1,5 @@
 /*****************************************************************************
- * Copyright (c) 2014-2026 OpenRCT2 developers
+ * Copyright (c) 2014-2027 OpenRCT2 developers
  *
  * For a complete list of all authors, please refer to contributors.md
  * Interested in contributing? Visit https://github.com/OpenRCT2/OpenRCT2
@@ -210,16 +210,9 @@ static void VirtualFloorGetTileProperties(
     }
 
     // See if we are on top of the selection tiles
-    if (gMapSelectFlags.has(MapSelectFlag::enableConstruct))
+    if (gMapSelectFlags.has(MapSelectFlag::enableConstruct) && MapSelection::isTileSelected(loc))
     {
-        for (const auto& tile : MapSelection::getSelectedTiles())
-        {
-            if (tile == loc)
-            {
-                *outLit = true;
-                break;
-            }
-        }
+        *outLit = true;
     }
 
     *tileOwned = MapIsLocationOwned({ loc, height });

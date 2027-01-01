@@ -1,5 +1,5 @@
 /*****************************************************************************
- * Copyright (c) 2014-2026 OpenRCT2 developers
+ * Copyright (c) 2014-2027 OpenRCT2 developers
  *
  * For a complete list of all authors, please refer to contributors.md
  * Interested in contributing? Visit https://github.com/OpenRCT2/OpenRCT2
@@ -11,6 +11,7 @@
 
 #include "../../Context.h"
 #include "../../GameState.h"
+#include "../../OpenRCT2.h"
 #include "../../drawing/Drawing.Screen.h"
 #include "../../scripting/ScriptEngine.h"
 #include "../../ui/UiContext.h"
@@ -34,7 +35,7 @@ namespace OpenRCT2::GameActions
 
     uint16_t MapChangeSizeAction::GetActionFlags() const
     {
-        return GameAction::GetActionFlags() | Flags::AllowWhilePaused;
+        return GameAction::GetActionFlags() | Flags::EditorOnly | Flags::AllowWhilePaused;
     }
 
     void MapChangeSizeAction::Serialise(DataSerialiser& stream)
@@ -46,6 +47,10 @@ namespace OpenRCT2::GameActions
 
     Result MapChangeSizeAction::Query(GameState_t& gameState, Park::ParkData& park) const
     {
+        if (!isInEditorMode() && !gameState.cheats.sandboxMode)
+        {
+            return Result(Status::notInEditorMode, STR_CANT_DO_THIS, kStringIdNone);
+        }
         if (_targetSize.x > kMaximumMapSizeTechnical || _targetSize.y > kMaximumMapSizeTechnical)
         {
             return Result(Status::invalidParameters, STR_CANT_INCREASE_MAP_SIZE_ANY_FURTHER, STR_ERR_VALUE_OUT_OF_RANGE);

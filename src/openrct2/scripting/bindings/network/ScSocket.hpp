@@ -1,5 +1,5 @@
 /*****************************************************************************
- * Copyright (c) 2014-2026 OpenRCT2 developers
+ * Copyright (c) 2014-2027 OpenRCT2 developers
  *
  * For a complete list of all authors, please refer to contributors.md
  * Interested in contributing? Visit https://github.com/OpenRCT2/OpenRCT2
@@ -250,7 +250,7 @@ namespace OpenRCT2::Scripting
         {
             auto data = GetData(thisVal);
             if (!data)
-                return JS_ThrowInternalError(ctx, "Invalid socket");
+                return JS_ThrowTypeError(ctx, "Invalid socket");
 
             data->CloseSocket();
             return JS_DupValue(ctx, thisVal);
@@ -262,7 +262,7 @@ namespace OpenRCT2::Scripting
 
             auto data = GetData(thisVal);
             if (!data)
-                return JS_ThrowInternalError(ctx, "Invalid socket");
+                return JS_ThrowTypeError(ctx, "Invalid socket");
 
             if (data->_socket != nullptr)
             {
@@ -280,7 +280,7 @@ namespace OpenRCT2::Scripting
 
             auto data = GetData(thisVal);
             if (!data)
-                return JS_ThrowInternalError(ctx, "Invalid socket");
+                return JS_ThrowTypeError(ctx, "Invalid socket");
 
             if (data->_socket != nullptr)
             {
@@ -316,7 +316,7 @@ namespace OpenRCT2::Scripting
                 }
                 catch (const std::exception& e)
                 {
-                    return JS_ThrowInternalError(ctx, "%s", e.what());
+                    return JS_ThrowPlainError(ctx, "%s", e.what());
                 }
             }
             return JS_DupValue(ctx, thisVal);
@@ -326,7 +326,7 @@ namespace OpenRCT2::Scripting
         {
             auto data = GetData(thisVal);
             if (!data)
-                return JS_ThrowInternalError(ctx, "Invalid socket");
+                return JS_ThrowTypeError(ctx, "Invalid socket");
 
             try
             {
@@ -353,7 +353,7 @@ namespace OpenRCT2::Scripting
             }
             catch (const std::exception& e)
             {
-                return JS_ThrowInternalError(ctx, "%s", e.what());
+                return JS_ThrowPlainError(ctx, "%s", e.what());
             }
             return JS_DupValue(ctx, thisVal);
         }
@@ -364,7 +364,7 @@ namespace OpenRCT2::Scripting
 
             auto data = GetData(thisVal);
             if (!data)
-                return JS_ThrowInternalError(ctx, "Invalid socket");
+                return JS_ThrowTypeError(ctx, "Invalid socket");
 
             if (data->_disposed)
             {
@@ -379,7 +379,7 @@ namespace OpenRCT2::Scripting
                 }
                 catch (const std::exception&)
                 {
-                    return JS_NewBool(ctx, false);
+                    // Fall through
                 }
             }
             return JS_NewBool(ctx, false);
@@ -392,7 +392,7 @@ namespace OpenRCT2::Scripting
 
             auto data = GetData(thisVal);
             if (!data || data->_disposed)
-                return JS_ThrowInternalError(ctx, "Invalid socket");
+                return JS_ThrowTypeError(ctx, "Invalid socket");
 
             auto eventId = SocketData::GetEventType(eventType);
             if (eventId != SocketData::EVENT_NONE)
@@ -409,7 +409,7 @@ namespace OpenRCT2::Scripting
 
             auto data = GetData(thisVal);
             if (!data || data->_disposed)
-                return JS_ThrowInternalError(ctx, "Invalid socket");
+                return JS_ThrowTypeError(ctx, "Invalid socket");
 
             auto eventId = SocketData::GetEventType(eventType);
             if (eventId != SocketData::EVENT_NONE)
@@ -522,7 +522,7 @@ namespace OpenRCT2::Scripting
         {
             auto data = GetData(thisVal);
             if (!data)
-                return JS_ThrowInternalError(ctx, "Invalid listener");
+                return JS_ThrowTypeError(ctx, "Invalid listener");
 
             if (data->_socket != nullptr)
             {
@@ -535,7 +535,7 @@ namespace OpenRCT2::Scripting
         {
             auto data = GetData(thisVal);
             if (!data)
-                return JS_ThrowInternalError(ctx, "Invalid listener");
+                return JS_ThrowTypeError(ctx, "Invalid listener");
 
             data->CloseSocket();
             return JS_DupValue(ctx, thisVal);
@@ -549,7 +549,7 @@ namespace OpenRCT2::Scripting
 
             auto data = GetData(thisVal);
             if (!data)
-                return JS_ThrowInternalError(ctx, "Invalid listener");
+                return JS_ThrowTypeError(ctx, "Invalid listener");
 
             if (data->_disposed)
             {
@@ -599,7 +599,7 @@ namespace OpenRCT2::Scripting
 
             auto data = GetData(thisVal);
             if (!data || data->_disposed)
-                return JS_ThrowInternalError(ctx, "Invalid listener");
+                return JS_ThrowTypeError(ctx, "Invalid listener");
 
             auto eventId = GetEventType(eventType);
             if (eventId != ListenerData::EVENT_NONE)
@@ -616,7 +616,7 @@ namespace OpenRCT2::Scripting
 
             auto data = GetData(thisVal);
             if (!data || data->_disposed)
-                return JS_ThrowInternalError(ctx, "Invalid listener");
+                return JS_ThrowTypeError(ctx, "Invalid listener");
 
             auto eventId = GetEventType(eventType);
             if (eventId != ListenerData::EVENT_NONE)

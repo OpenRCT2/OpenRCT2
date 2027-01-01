@@ -1,5 +1,5 @@
 /*****************************************************************************
- * Copyright (c) 2014-2026 OpenRCT2 developers
+ * Copyright (c) 2014-2027 OpenRCT2 developers
  *
  * For a complete list of all authors, please refer to contributors.md
  * Interested in contributing? Visit https://github.com/OpenRCT2/OpenRCT2
@@ -1454,7 +1454,9 @@ namespace OpenRCT2::Ui::Windows
                         if (Config::Get().sound.titleMusic == theme.Kind)
                             checkedIndex = numItems;
 
-                        gDropdown.items[numItems++] = Dropdown::MenuLabel(theme.Name);
+                        gDropdown.items[numItems] = Dropdown::MenuLabel(theme.Name);
+                        gDropdown.items[numItems].value = EnumValue(theme.Kind);
+                        numItems++;
                     }
                     ShowDropdown(widget, numItems);
                     gDropdown.items[checkedIndex].setChecked(true);
@@ -1490,16 +1492,7 @@ namespace OpenRCT2::Ui::Windows
                     break;
                 case WIDX_TITLE_MUSIC_DROPDOWN:
                 {
-                    // HACK: When RCT1 is not available, it's not in the dropdown, so indices higher than it should be
-                    // incremented
-                    const bool rct1MusicThemeIsAvailable = isRCT1TitleMusicAvailable();
-                    for (size_t i = 0; i < std::size(TitleThemeOptions) && static_cast<int32_t>(i) <= dropdownIndex; i++)
-                    {
-                        if (TitleThemeOptions[i].Kind == TitleMusicKind::RCT1 && !rct1MusicThemeIsAvailable)
-                            dropdownIndex++;
-                    }
-
-                    Config::Get().sound.titleMusic = TitleThemeOptions[dropdownIndex].Kind;
+                    Config::Get().sound.titleMusic = static_cast<TitleMusicKind>(gDropdown.items[dropdownIndex].value);
                     Config::Save();
                     invalidate();
 

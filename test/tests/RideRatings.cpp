@@ -1,5 +1,5 @@
 /*****************************************************************************
- * Copyright (c) 2014-2026 OpenRCT2 developers
+ * Copyright (c) 2014-2027 OpenRCT2 developers
  *
  * For a complete list of all authors, please refer to contributors.md
  * Interested in contributing? Visit https://github.com/OpenRCT2/OpenRCT2
@@ -106,4 +106,24 @@ TEST_F(RideRatings, BigMap)
 TEST_F(RideRatings, EverythingPark)
 {
     TestRatings("EverythingPark.park", 529);
+}
+
+TEST(RideRatingsHelpers, GetTrackShelteredEighths)
+{
+    Ride ride;
+    ride.numStations = 2;
+    ride.getStation(StationIndex::FromUnderlying(0)).segmentLength = 400;
+    ride.getStation(StationIndex::FromUnderlying(1)).segmentLength = 400;
+
+    ride.shelteredLength = 99;
+    EXPECT_EQ(ride.getTrackShelteredEighths(), 0);
+
+    ride.shelteredLength = 100;
+    EXPECT_EQ(ride.getTrackShelteredEighths(), 1);
+
+    ride.shelteredLength = 400;
+    EXPECT_EQ(ride.getTrackShelteredEighths(), 4);
+
+    ride.shelteredLength = 800;
+    EXPECT_EQ(ride.getTrackShelteredEighths(), 7);
 }

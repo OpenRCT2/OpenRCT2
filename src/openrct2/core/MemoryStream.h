@@ -1,5 +1,5 @@
 /*****************************************************************************
- * Copyright (c) 2014-2026 OpenRCT2 developers
+ * Copyright (c) 2014-2027 OpenRCT2 developers
  *
  * For a complete list of all authors, please refer to contributors.md
  * Interested in contributing? Visit https://github.com/OpenRCT2/OpenRCT2
@@ -15,7 +15,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
-#include <vector>
+#include <span>
 
 namespace OpenRCT2
 {
@@ -41,17 +41,19 @@ namespace OpenRCT2
 
     public:
         MemoryStream() = default;
-        MemoryStream(const MemoryStream& copy);
+        MemoryStream(const MemoryStream&) = delete;
         MemoryStream(MemoryStream&& mv) noexcept;
         explicit MemoryStream(size_t capacity);
-        MemoryStream(const std::vector<uint8_t>& v);
-        MemoryStream(void* data, size_t dataSize, AccessFlags access = { MemoryAccess::read });
-        MemoryStream(const void* data, size_t dataSize)
+        MemoryStream(void* data, size_t dataSize, AccessFlags access = { MemoryAccess::read }) noexcept;
+        MemoryStream(const void* data, size_t dataSize) noexcept
             : MemoryStream(const_cast<void*>(data), dataSize, MemoryAccess::read)
         {
         }
         virtual ~MemoryStream();
 
+        [[nodiscard]] static MemoryStream createCopy(std::span<const uint8_t> data);
+
+        MemoryStream& operator=(const MemoryStream&) = delete;
         MemoryStream& operator=(MemoryStream&& mv) noexcept;
 
         ///////////////////////////////////////////////////////////////////////////
@@ -100,7 +102,7 @@ namespace OpenRCT2
             }
 
             std::memcpy(buffer, _data + _position, N);
-            _position += static_cast<size_t>(N);
+            _position += N;
         }
 
         void Write(const void* buffer, uint64_t length) override;
@@ -110,7 +112,7 @@ namespace OpenRCT2
         {
             EnsureWriteCapacity(N);
             std::memcpy(_data + _position, buffer, N);
-            _position += static_cast<size_t>(N);
+            _position += N;
             _dataSize = std::max(_dataSize, _position);
         }
 

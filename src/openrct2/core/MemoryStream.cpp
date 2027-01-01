@@ -1,5 +1,5 @@
 /*****************************************************************************
- * Copyright (c) 2014-2026 OpenRCT2 developers
+ * Copyright (c) 2014-2027 OpenRCT2 developers
  *
  * For a complete list of all authors, please refer to contributors.md
  * Interested in contributing? Visit https://github.com/OpenRCT2/OpenRCT2
@@ -13,87 +13,60 @@
 #include "Memory.hpp"
 
 #include <cinttypes>
-#include <cstring>
+#include <utility>
 
 namespace OpenRCT2
 {
-    MemoryStream::MemoryStream(const MemoryStream& copy)
-    {
-        _access = copy._access;
-        _dataCapacity = copy._dataCapacity;
-        _dataSize = copy._dataSize;
-
-        if (_access.has(MemoryAccess::owner))
-        {
-            _data = Memory::Allocate<uint8_t>(_dataCapacity);
-            std::memcpy(_data, copy._data, _dataCapacity);
-        }
-    }
-
     MemoryStream::MemoryStream(size_t capacity)
+        : _dataCapacity(capacity)
+        , _data(Memory::Allocate<uint8_t>(capacity))
     {
-        _dataCapacity = capacity;
-        _data = Memory::Allocate<uint8_t>(capacity);
     }
 
-    MemoryStream::MemoryStream(const std::vector<uint8_t>& v)
+    MemoryStream::MemoryStream(void* data, size_t dataSize, AccessFlags access) noexcept
+        : _access(access)
+        , _dataCapacity(dataSize)
+        , _dataSize(dataSize)
+        , _data(static_cast<uint8_t*>(data))
     {
-        _dataCapacity = v.size();
-        _dataSize = v.size();
-        _data = Memory::Allocate<uint8_t>(v.size());
-        std::memcpy(_data, v.data(), v.size());
-    }
-
-    MemoryStream::MemoryStream(void* data, size_t dataSize, AccessFlags access)
-    {
-        _access = access;
-        _dataCapacity = dataSize;
-        _dataSize = dataSize;
-        _data = static_cast<uint8_t*>(data);
     }
 
     MemoryStream::MemoryStream(MemoryStream&& mv) noexcept
         : _access(mv._access)
-        , _dataCapacity(mv._dataCapacity)
-        , _dataSize(mv._dataSize)
-        , _data(mv._data)
-        , _position(mv._position)
+        , _dataCapacity(std::exchange(mv._dataCapacity, 0))
+        , _dataSize(std::exchange(mv._dataSize, 0))
+        , _data(std::exchange(mv._data, nullptr))
+        , _position(std::exchange(mv._position, 0))
     {
-        mv._data = nullptr;
-        mv._position = 0;
-        mv._dataCapacity = 0;
-        mv._dataSize = 0;
     }
 
     MemoryStream::~MemoryStream()
     {
         if (_access.has(MemoryAccess::owner))
             Memory::Free(_data);
+    }
 
-        _data = nullptr;
-        _position = 0;
-        _dataCapacity = 0;
-        _dataSize = 0;
+    MemoryStream MemoryStream::createCopy(std::span<const uint8_t> data)
+    {
+        MemoryStream result(data.size());
+        if (!data.empty())
+        {
+            std::memcpy(result._data, data.data(), data.size());
+            result._dataSize = data.size();
+        }
+        return result;
     }
 
     MemoryStream& MemoryStream::operator=(MemoryStream&& mv) noexcept
     {
-        if (this != &mv)
-        {
-            if (_access.has(MemoryAccess::owner))
-                Memory::Free(_data);
+        MemoryStream tmp(std::move(mv));
 
-            _access = mv._access;
-            _dataCapacity = mv._dataCapacity;
-            _data = mv._data;
-            _dataSize = mv._dataSize;
-            _position = mv._position;
-
-            mv._data = nullptr;
-            mv._position = 0;
-            mv._dataCapacity = 0;
-            mv._dataSize = 0;
-        }
+        using std::swap;
+        swap(_access, tmp._access);
+        swap(_dataCapacity, tmp._dataCapacity);
+        swap(_dataSize, tmp._dataSize);
+        swap(_data, tmp._data);
+        swap(_position, tmp._position);
 
         return *this;
     }

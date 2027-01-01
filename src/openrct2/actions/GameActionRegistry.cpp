@@ -1,5 +1,5 @@
 /*****************************************************************************
- * Copyright (c) 2014-2026 OpenRCT2 developers
+ * Copyright (c) 2014-2027 OpenRCT2 developers
  *
  * For a complete list of all authors, please refer to contributors.md
  * Interested in contributing? Visit https://github.com/OpenRCT2/OpenRCT2
@@ -227,7 +227,7 @@ namespace OpenRCT2::GameActions
     std::optional<GameActionFactory> getFactory(GameCommand id)
     {
         const auto idx = static_cast<size_t>(id);
-        if (idx < std::size(_registry))
+        if (idx < std::size(_registry) && _registry[idx].factory != nullptr)
         {
             return _registry[idx].factory;
         }

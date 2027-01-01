@@ -1,5 +1,5 @@
 /*****************************************************************************
- * Copyright (c) 2014-2026 OpenRCT2 developers
+ * Copyright (c) 2014-2027 OpenRCT2 developers
  *
  * For a complete list of all authors, please refer to contributors.md
  * Interested in contributing? Visit https://github.com/OpenRCT2/OpenRCT2
@@ -39,31 +39,30 @@ namespace OpenRCT2::Drawing
      */
     int32_t getStringWidthNewlined(std::string_view text, FontStyle fontStyle)
     {
-        u8string buffer;
+        int32_t maxWidth = 0;
 
-        std::optional<int32_t> maxWidth;
+        size_t nextWordStart = 0;
         FmtString fmt(text);
-        for (const auto& token : fmt)
+        for (auto it = fmt.begin(), end = fmt.end(); it != end;)
         {
-            if (token.kind == FormatToken::newline || token.kind == FormatToken::newlineSmall)
+            if (it->isNewline())
             {
-                auto width = getStringWidth(buffer, fontStyle);
-                if (!maxWidth.has_value() || maxWidth.value() > width)
-                {
-                    maxWidth = width;
-                }
-                buffer.clear();
+                const size_t lineEnd = it.getIndex();
+                maxWidth = std::max(maxWidth, getStringWidth(text.substr(nextWordStart, lineEnd - nextWordStart), fontStyle));
+
+                ++it; // Skip over the newline token to get the index of the following word
+                nextWordStart = it.getIndex();
             }
             else
             {
-                buffer.append(token.text);
+                ++it;
             }
         }
-        if (!maxWidth.has_value())
+        if (nextWordStart != text.size())
         {
-            maxWidth = getStringWidth(buffer, fontStyle);
+            maxWidth = std::max(maxWidth, getStringWidth(text.substr(nextWordStart), fontStyle));
         }
-        return maxWidth.value();
+        return maxWidth;
     }
 
     /**
@@ -212,7 +211,7 @@ namespace OpenRCT2::Drawing
                     }
                 }
             }
-            else if (token.kind == FormatToken::newline)
+            else if (token.isNewline())
             {
                 buffer.push_back('\0');
 

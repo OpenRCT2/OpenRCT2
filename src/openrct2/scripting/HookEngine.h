@@ -1,5 +1,5 @@
 /*****************************************************************************
- * Copyright (c) 2014-2026 OpenRCT2 developers
+ * Copyright (c) 2014-2027 OpenRCT2 developers
  *
  * For a complete list of all authors, please refer to contributors.md
  * Interested in contributing? Visit https://github.com/OpenRCT2/OpenRCT2
@@ -63,10 +63,9 @@ namespace OpenRCT2::Scripting
         std::shared_ptr<Plugin> Owner;
         JSCallback Function;
 
-        Hook() = default;
-        Hook(uint32_t cookie, const std::shared_ptr<Plugin>& owner, const JSCallback& function)
+        Hook(uint32_t cookie, std::shared_ptr<Plugin> owner, const JSCallback& function)
             : Cookie(cookie)
-            , Owner(owner)
+            , Owner(std::move(owner))
             , Function(function)
         {
         }
@@ -80,6 +79,8 @@ namespace OpenRCT2::Scripting
         HookList() = default;
         HookList(const HookList&) = delete;
         HookList(HookList&& src) = default;
+
+        std::vector<uint32_t> getCookies() const;
     };
 
     class HookEngine

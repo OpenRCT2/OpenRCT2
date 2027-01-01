@@ -1,5 +1,5 @@
 /*****************************************************************************
- * Copyright (c) 2014-2026 OpenRCT2 developers
+ * Copyright (c) 2014-2027 OpenRCT2 developers
  *
  * For a complete list of all authors, please refer to contributors.md
  * Interested in contributing? Visit https://github.com/OpenRCT2/OpenRCT2
@@ -241,6 +241,8 @@ namespace OpenRCT2::GameActions
             trackElement->setRideIndex(_rideIndex);
             trackElement->setMazeEntry(0xFFFF);
             trackElement->setGhost(flags.has(CommandFlag::ghost));
+
+            tileElement = trackElement;
 
             MapInvalidateTileFull(startLoc);
 

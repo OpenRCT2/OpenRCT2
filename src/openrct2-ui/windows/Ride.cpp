@@ -1,5 +1,5 @@
 /*****************************************************************************
- * Copyright (c) 2014-2026 OpenRCT2 developers
+ * Copyright (c) 2014-2027 OpenRCT2 developers
  *
  * For a complete list of all authors, please refer to contributors.md
  * Interested in contributing? Visit https://github.com/OpenRCT2/OpenRCT2
@@ -3142,6 +3142,7 @@ namespace OpenRCT2::Ui::Windows
                 if (availableModes.has(static_cast<RideMode>(i)))
                 {
                     gDropdown.items[numAvailableModes] = Dropdown::MenuLabel(kRideModeNames[i]);
+                    gDropdown.items[numAvailableModes].value = i;
 
                     if (ride->mode == static_cast<RideMode>(i))
                         checkedIndex = numAvailableModes;
@@ -3400,23 +3401,8 @@ namespace OpenRCT2::Ui::Windows
             {
                 case WIDX_MODE_DROPDOWN:
                 {
-                    RideMode rideMode = RideMode::nullMode;
-                    RideModes availableModes = ride->getAvailableModes();
-                    auto modeInDropdownIndex = -1;
-                    for (RideMode rideModeIndex = RideMode::normal; rideModeIndex < RideMode::count; rideModeIndex++)
-                    {
-                        if (availableModes.has(rideModeIndex))
-                        {
-                            modeInDropdownIndex++;
-                            if (modeInDropdownIndex == dropdownIndex)
-                            {
-                                rideMode = rideModeIndex;
-                                break;
-                            }
-                        }
-                    }
-                    if (rideMode != RideMode::nullMode)
-                        SetOperatingSetting(rideId, GameActions::RideSetSetting::mode, static_cast<uint8_t>(rideMode));
+                    SetOperatingSetting(
+                        rideId, GameActions::RideSetSetting::mode, static_cast<uint8_t>(gDropdown.items[dropdownIndex].value));
                     break;
                 }
                 case WIDX_LOAD_DROPDOWN:

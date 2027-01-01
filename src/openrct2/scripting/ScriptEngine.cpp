@@ -1,5 +1,5 @@
 /*****************************************************************************
- * Copyright (c) 2014-2026 OpenRCT2 developers
+ * Copyright (c) 2014-2027 OpenRCT2 developers
  *
  * For a complete list of all authors, please refer to contributors.md
  * Interested in contributing? Visit https://github.com/OpenRCT2/OpenRCT2
@@ -1260,14 +1260,14 @@ std::future<void> ScriptEngine::Eval(const std::string& s)
 }
 
 void ScriptEngine::ExecutePluginCall(
-    const std::shared_ptr<Plugin>& plugin, const JSValue func, const std::vector<JSValue>& args, bool isGameStateMutable,
+    std::shared_ptr<Plugin> plugin, const JSValue func, const std::vector<JSValue>& args, bool isGameStateMutable,
     bool keepArgsAlive)
 {
-    ExecutePluginCall(plugin, func, JS_UNDEFINED, args, isGameStateMutable, keepArgsAlive);
+    ExecutePluginCall(std::move(plugin), func, JS_UNDEFINED, args, isGameStateMutable, keepArgsAlive);
 }
 
 JSValue ScriptEngine::ExecutePluginCall(
-    const std::shared_ptr<Plugin>& plugin, const JSValue func, const JSValue thisValue, const std::vector<JSValue>& args,
+    std::shared_ptr<Plugin> plugin, const JSValue func, const JSValue thisValue, const std::vector<JSValue>& args,
     bool isGameStateMutable, bool keepArgsAlive, bool keepRetValueAlive)
 {
     JSValue ret = JS_UNDEFINED;
@@ -1356,12 +1356,14 @@ void ScriptEngine::RemoveNetworkPlugins()
 
 GameActions::Result ScriptEngine::QueryOrExecuteCustomGameAction(const GameActions::CustomAction& customAction, bool isExecute)
 {
-    JSContext* ctx = _replContext;
     std::string actionz = customAction.GetId();
     auto kvp = _customActions.find(actionz);
     if (kvp != _customActions.end())
     {
         const auto& customActionInfo = kvp->second;
+        // Keep a strong reference to make sure the plugin can't unload before we're done with the context.
+        auto owner = customActionInfo.Owner;
+        JSContext* ctx = owner ? owner->GetContext() : _replContext;
 
         // Deserialise the JSON args
         const std::string& argsz = customAction.GetJson();
@@ -1381,7 +1383,7 @@ GameActions::Result ScriptEngine::QueryOrExecuteCustomGameAction(const GameActio
         }
 
         std::vector<JSValue> pluginCallArgs;
-        if (customActionInfo.Owner->GetTargetAPIVersion() <= kApiVersionCustomActionArgs)
+        if (owner && owner->GetTargetAPIVersion() <= kApiVersionCustomActionArgs)
         {
             pluginCallArgs = { jsArgs };
         }
@@ -1403,12 +1405,12 @@ GameActions::Result ScriptEngine::QueryOrExecuteCustomGameAction(const GameActio
         if (!isExecute)
         {
             jsResult = ExecutePluginCall(
-                customActionInfo.Owner, customActionInfo.Query.callback, JS_UNDEFINED, pluginCallArgs, false, false, true);
+                owner, customActionInfo.Query.callback, JS_UNDEFINED, pluginCallArgs, false, false, true);
         }
         else
         {
             jsResult = ExecutePluginCall(
-                customActionInfo.Owner, customActionInfo.Execute.callback, JS_UNDEFINED, pluginCallArgs, true, false, true);
+                owner, customActionInfo.Execute.callback, JS_UNDEFINED, pluginCallArgs, true, false, true);
         }
 
         GameActions::Result res = JSToGameActionResult(ctx, jsResult);

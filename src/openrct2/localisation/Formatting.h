@@ -1,5 +1,5 @@
 /*****************************************************************************
- * Copyright (c) 2014-2026 OpenRCT2 developers
+ * Copyright (c) 2014-2027 OpenRCT2 developers
  *
  * For a complete list of all authors, please refer to contributors.md
  * Interested in contributing? Visit https://github.com/OpenRCT2/OpenRCT2
@@ -166,6 +166,7 @@ namespace OpenRCT2
             Token() = default;
             Token(FormatToken k, std::string_view s, uint32_t p = 0);
             bool IsLiteral() const;
+            bool isNewline() const;
             bool IsCodepoint() const;
             codepoint_t GetCodepoint() const;
         };
@@ -189,6 +190,7 @@ namespace OpenRCT2
             iterator& operator++();
             iterator operator++(int);
             bool eol() const;
+            size_t getIndex() const;
         };
 
         FmtString() = default;

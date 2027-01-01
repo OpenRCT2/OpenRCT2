@@ -1,5 +1,5 @@
 /*****************************************************************************
- * Copyright (c) 2014-2026 OpenRCT2 developers
+ * Copyright (c) 2014-2027 OpenRCT2 developers
  *
  * For a complete list of all authors, please refer to contributors.md
  * Interested in contributing? Visit https://github.com/OpenRCT2/OpenRCT2
@@ -1166,37 +1166,25 @@ void PaintSurface(PaintSession& session, uint8_t direction, uint16_t height, con
         }
     }
 
-    if (gMapSelectFlags.has(MapSelectFlag::enableConstruct))
+    if (gMapSelectFlags.has(MapSelectFlag::enableConstruct) && MapSelection::isTileSelected(session.MapPosition))
     {
-        const CoordsXY& pos = session.MapPosition;
-
-        for (const auto& tile : MapSelection::getSelectedTiles())
+        FilterPaletteID fpId = FilterPaletteID::paletteSceneryGroundMarker;
+        if (gMapSelectFlags.has(MapSelectFlag::green))
         {
-            if (tile.x != pos.x || tile.y != pos.y)
-            {
-                continue;
-            }
+            fpId = FilterPaletteID::paletteRideGroundMarker;
+        }
 
-            FilterPaletteID fpId = FilterPaletteID::paletteSceneryGroundMarker;
-            if (gMapSelectFlags.has(MapSelectFlag::green))
-            {
-                fpId = FilterPaletteID::paletteRideGroundMarker;
-            }
+        const auto image_id = ImageId(SPR_TERRAIN_SELECTION_CORNER + Byte97B444[surfaceShape], fpId);
+        PaintAttachToPreviousPS(session, image_id, 0, 0);
 
-            const auto image_id = ImageId(SPR_TERRAIN_SELECTION_CORNER + Byte97B444[surfaceShape], fpId);
-            PaintAttachToPreviousPS(session, image_id, 0, 0);
-
-            auto [waterHeight, waterSurfaceShape] = SurfaceGetHeightAboveWater(tileElement, height, surfaceShape);
-            const bool isUnderWater = (surfaceShape != waterSurfaceShape || height != waterHeight);
-            if (isUnderWater)
-            {
-                const auto imageId2 = ImageId(SPR_TERRAIN_SELECTION_CORNER + Byte97B444[waterSurfaceShape], fpId);
-                PaintStruct* backup = session.LastPS;
-                PaintAddImageAsParent(session, imageId2, { 0, 0, waterHeight }, { 32, 32, 0 });
-                session.LastPS = backup;
-            }
-
-            break;
+        auto [waterHeight, waterSurfaceShape] = SurfaceGetHeightAboveWater(tileElement, height, surfaceShape);
+        const bool isUnderWater = (surfaceShape != waterSurfaceShape || height != waterHeight);
+        if (isUnderWater)
+        {
+            const auto imageId2 = ImageId(SPR_TERRAIN_SELECTION_CORNER + Byte97B444[waterSurfaceShape], fpId);
+            PaintStruct* backup = session.LastPS;
+            PaintAddImageAsParent(session, imageId2, { 0, 0, waterHeight }, { 32, 32, 0 });
+            session.LastPS = backup;
         }
     }
 

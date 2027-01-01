@@ -1,5 +1,5 @@
 /*****************************************************************************
- * Copyright (c) 2014-2026 OpenRCT2 developers
+ * Copyright (c) 2014-2027 OpenRCT2 developers
  *
  * For a complete list of all authors, please refer to contributors.md
  * Interested in contributing? Visit https://github.com/OpenRCT2/OpenRCT2
@@ -1800,11 +1800,12 @@ enum : StringId
     STR_TRACK_DESIGN_INSTALLED_SUCCESSFULLY = 7082,
     STR_TRACK_DESIGN_ALREADY_INSTALLED = 7083,
 
-    STR_CANT_CHANGE_RIDE_SETTINGS = 7113,
-    STR_CANT_CHANGE_WAITING_TIME = 7114,
-    STR_CANT_CHANGE_INSPECTION_INTERVAL = 7115,
-    STR_CANT_CHANGE_MUSIC_STYLE = 7116,
-    STR_CANT_CHANGE_RIDE_TYPE = 7117,
+    STR_ACTION_CHANGE_MAP_SIZE = 7113,
+    STR_CANT_CHANGE_RIDE_SETTINGS = 7114,
+    STR_CANT_CHANGE_WAITING_TIME = 7115,
+    STR_CANT_CHANGE_INSPECTION_INTERVAL = 7116,
+    STR_CANT_CHANGE_MUSIC_STYLE = 7117,
+    STR_CANT_CHANGE_RIDE_TYPE = 7118,
 
     // Have to include resource strings (from scenarios and objects) for the time being now that language is partially working
     /* MAX_STR_COUNT = 32768 */ // MAX_STR_COUNT - upper limit for number of strings, not the current count strings

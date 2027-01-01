@@ -1,5 +1,5 @@
 /*****************************************************************************
- * Copyright (c) 2014-2026 OpenRCT2 developers
+ * Copyright (c) 2014-2027 OpenRCT2 developers
  *
  * For a complete list of all authors, please refer to contributors.md
  * Interested in contributing? Visit https://github.com/OpenRCT2/OpenRCT2
@@ -227,7 +227,7 @@ public:
     std::unique_ptr<IStream> GetFileStream(std::string_view path) const override
     {
         auto data = GetFileData(path);
-        return std::make_unique<MemoryStream>(std::move(data));
+        return std::make_unique<MemoryStream>(MemoryStream::createCopy(data));
     }
 
     void SetFileData(std::string_view path, std::vector<uint8_t>&& data) override

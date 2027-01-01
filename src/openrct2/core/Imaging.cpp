@@ -1,5 +1,5 @@
 /*****************************************************************************
- * Copyright (c) 2014-2026 OpenRCT2 developers
+ * Copyright (c) 2014-2027 OpenRCT2 developers
  *
  * For a complete list of all authors, please refer to contributors.md
  * Interested in contributing? Visit https://github.com/OpenRCT2/OpenRCT2
@@ -15,7 +15,7 @@
 #include "../Version.h"
 #include "FileSystem.hpp"
 #include "Guard.hpp"
-#include "IStream.hpp"
+#include "ISpanStream.hpp"
 #include "String.hpp"
 
 #include <algorithm>
@@ -334,7 +334,7 @@ namespace OpenRCT2::Imaging
 
     Image ReadFromBuffer(const std::vector<uint8_t>& buffer, ImageFormat format)
     {
-        ivstream<uint8_t> istream(buffer);
+        ISpanStream<uint8_t> istream(buffer);
         return ReadFromStream(istream, format);
     }
 

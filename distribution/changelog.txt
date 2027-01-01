@@ -1,5 +1,6 @@
 0.5.9 (in development)
 ------------------------------------------------------------------------
+- Feature: [#26612] [Plugin] Add `numInversions`, `numHoles`, `trackShelteredEighths` and `hasWaterSplashOrSpinningTunnel` to ride API.
 - Feature: [#27496] [Plugin] Add `customerHistory` to ride API.
 - Feature: [#27509] [Plugin] Add `isFocused` getter for textbox widgets.
 - Feature: [#27529] [Plugin] Add `itemsSold` to ride API.
@@ -9,6 +10,7 @@
 - Improved: [#27524] The ‘Custom currency configuration’ window is now themeable, copying the Options window by default.
 - Improved: [#27571] The ‘Themes’ window has been reorganised, adding separate tabs for more groups of window classes.
 - Improved: [#27636] The Object Selection debugging info now shows the folder name for unpacked objects instead of ‘object.json’.
+- Change: [#27675] Moved altering the map size to its own multiplayer group permission and limit it to sandbox & scenario editor mode only.
 - Fix: [#10338] Server log is not written if the server name contains characters not allowed in folder names.
 - Fix: [#12717] ‘Minimise fullscreen on focus loss’ only takes effect after restarting the game.
 - Fix: [#15937] Signs placed in multiplayer cannot be edited after previewing a track design that contains a sign.
@@ -18,10 +20,12 @@
 - Fix: [#23105] Items in the Asset Packs window flicker when there is movement in the viewport behind them.
 - Fix: [#24546] Crash when opening the scenery window when no scenery objects are available.
 - Fix: [#26023] Saving a track design of a ride whose name contains characters not allowed in file names creates an empty file.
+- Fix: [#26738] Some .park scenarios do not register high scores correctly.
 - Fix: [#26850] Changing ride settings can show an unrelated operating mode error.
 - Fix: [#26900] Raising land below a very high coaster can sometimes fail with ‘Supports for track above can’t be extended any further!’.
 - Fix: [#27165] Progress window keeps showing the previous stage’s progress count.
 - Fix: [#27253] Crash when demolishing a sign from its window after the sign was replaced by another kind of sign.
+- Fix: [#27386] Server exits silently with SIGPIPE (exit code 141) when hosting multiplayer on macOS.
 - Fix: [#27402] Crash when resizing the map window in languages with long ride labels, e.g. French.
 - Fix: [#27549] Crash when shutting down the game immediately after launch.
 - Fix: [#27565] Object Selection tool cannot focus on subtabs when reporting a selection error (e.g. no Stations selected).
@@ -30,13 +34,19 @@
 - Fix: [#27579] Some malformed custom objects do not load.
 - Fix: [#27591] Crash when a plugin closes a window when the user is typing text in it.
 - Fix: [#27601] Mechanics keep repairing a ride after its breakdown is cleared by a cheat, plugin or debugging tool.
-- Fix: [#27606] Crash when executing invalid custom actions from the interactive terminal.
+- Fix: [#27606, #27667] Crashes when executing custom actions from the interactive terminal.
+- Fix: [#27608] Possible crash when a plugin disposes subscriptions inside a subscription callback.
 - Fix: [#27611] Multiplayer desync on crowded paths when players have their view rotated differently.
 - Fix: [#27622] Instability caused by plugins failing to register themselves because of missing metadata.
 - Fix: [#27635] Opening and closing the research funding dropdown results in an error message.
 - Fix: [#27637] Instability caused by plugins throwing exceptions from the top-level scope.
+- Fix: [#27638] Ride gets a different operating mode than the one selected if certain cheats are toggled while the dropdown is open.
 - Fix: [#27649] Mine Train Coaster diagonal brakes have incorrect supports at some angles.
 - Fix: [#27652] Mine Train Coaster diagonal block brakes draw over the train at some angles.
+- Fix: [#27654] Error windows are too narrow.
+- Fix: [#27663] Save path, player list, server list, and a few more texts do not ellipsise correctly.
+- Fix: [#27665] Ride list lowers the frame rate in parks with many rides.
+- Fix: [#27683] Multiplayer desync when rides with the default music tune open.
 
 0.5.8 (2026-12-06)
 ------------------------------------------------------------------------

@@ -1,5 +1,5 @@
 /*****************************************************************************
- * Copyright (c) 2014-2026 OpenRCT2 developers
+ * Copyright (c) 2014-2027 OpenRCT2 developers
  *
  * For a complete list of all authors, please refer to contributors.md
  * Interested in contributing? Visit https://github.com/OpenRCT2/OpenRCT2
@@ -9,13 +9,12 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
-#include <istream>
 #include <memory>
 #include <stdexcept>
 #include <string>
 #include <string_view>
-#include <vector>
 
 #ifdef __WARN_SUGGEST_FINAL_METHODS__
     #pragma GCC diagnostic push
@@ -244,32 +243,6 @@ class IOException : public std::runtime_error
 public:
     explicit IOException(const std::string& message)
         : std::runtime_error(message)
-    {
-    }
-};
-
-template<typename T>
-class ivstream : public std::istream
-{
-private:
-    class vector_streambuf : public std::basic_streambuf<char, std::char_traits<char>>
-    {
-    public:
-        explicit vector_streambuf(const std::vector<T>& vec)
-        {
-            this->setg(
-                reinterpret_cast<char*>(const_cast<unsigned char*>(vec.data())),
-                reinterpret_cast<char*>(const_cast<unsigned char*>(vec.data())),
-                reinterpret_cast<char*>(const_cast<unsigned char*>(vec.data() + vec.size())));
-        }
-    };
-
-    vector_streambuf _streambuf;
-
-public:
-    ivstream(const std::vector<T>& vec)
-        : std::istream(&_streambuf)
-        , _streambuf(vec)
     {
     }
 };

@@ -1,5 +1,5 @@
 /*****************************************************************************
- * Copyright (c) 2014-2026 OpenRCT2 developers
+ * Copyright (c) 2014-2027 OpenRCT2 developers
  *
  * For a complete list of all authors, please refer to contributors.md
  * Interested in contributing? Visit https://github.com/OpenRCT2/OpenRCT2
@@ -106,8 +106,9 @@ namespace OpenRCT2
 
     class ReplayManager final : public IReplayManager
     {
-        static constexpr uint16_t kReplayVersion = 11;
-        static constexpr uint16_t kReplayMinCompatVersion = 10;
+        static constexpr uint16_t kReplayVersion = 12;
+        // v12 changed vector count field width; reject older replays rather than misparse them.
+        static constexpr uint16_t kReplayMinCompatVersion = 12;
         static constexpr uint32_t kReplayMagic = 0x5243524F; // ORCR.
         static constexpr int kReplayCompressionLevel = 18;
         static constexpr int kNormalRecordingChecksumTicks = 1;
@@ -328,7 +329,8 @@ namespace OpenRCT2
                 throw IOException("Compression Error");
 
             {
-                ReplayRecordFile file{ _currentRecording->magic, _currentRecording->version, stream.GetLength(), compressed };
+                ReplayRecordFile file{ _currentRecording->magic, _currentRecording->version, stream.GetLength(),
+                                       std::move(compressed) };
 
                 FileStream filestream(_currentRecording->filePath, FileMode::write);
                 DataSerialiser fileSerialiser(true, filestream);
@@ -602,7 +604,7 @@ namespace OpenRCT2
                 recFile.data.CopyFromStream(fileStream, fileStream.GetLength());
             }
 
-            return recFile.data;
+            return std::move(recFile.data);
         }
 
         void ReadReplayData(const std::string& file, ReplayRecordData& data)
