@@ -302,11 +302,15 @@ namespace OpenRCT2::Scripting
                 }
                 else
                 {
+                    // We try to stringify the object first, so we can reject malformed entries before they break the entire
+                    // storage.
+                    JS::ScopedValue json(ctx, JS_JSONStringify(ctx, value, JS_UNDEFINED, JS_UNDEFINED));
+
                     auto obj = GetOrCreateNamespaceObject(ctx, data, ns);
                     JS::SetPropertyStr(ctx, obj.get(), n, JS::ScopedValue(ctx, JS_DupValue(ctx, value)));
 
                     auto& scriptEngine = GetContext()->GetScriptEngine();
-                    scriptEngine.SaveSharedStorage();
+                    scriptEngine.SaveSharedStorage(ctx);
                     return JS_UNDEFINED;
                 }
             }

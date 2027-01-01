@@ -305,7 +305,8 @@ namespace OpenRCT2::Scripting::JS
 
         inline auto MakeScopedCStringLen(JSContext* ctx, size_t* plen, JSValueConst val1)
         {
-            return std::unique_ptr<const char, CStringDeleter>(JS_ToCStringLen(ctx, plen, val1), CStringDeleter{ ctx });
+            return std::unique_ptr<const char, CStringDeleter>(
+                ThrowIfNull(JS_ToCStringLen(ctx, plen, val1)), CStringDeleter{ ctx });
         }
 
         inline auto ToStdString(JSContext* ctx, JSValueConst val)
@@ -317,7 +318,6 @@ namespace OpenRCT2::Scripting::JS
 
             size_t len;
             auto buf = MakeScopedCStringLen(ctx, &len, val);
-            ThrowIfNull(buf.get());
             return std::string(buf.get(), len);
         }
 
@@ -340,7 +340,6 @@ namespace OpenRCT2::Scripting::JS
 
             size_t len;
             auto buf = MakeScopedCStringLen(ctx, &len, val.get());
-            ThrowIfNull(buf.get());
             if constexpr (kIsOptional)
             {
                 return std::make_optional<std::string>(buf.get(), len);
@@ -545,6 +544,11 @@ namespace OpenRCT2::Scripting::JS
     inline std::optional<bool> ToOptionalBool(JSContext* ctx, JSValueConst obj, std::string_view property)
     {
         return Detail::ToBool<true>(ctx, obj, property);
+    }
+
+    inline auto MakeScopedCStringLen(JSContext* ctx, size_t* plen, JSValueConst val1)
+    {
+        return Detail::MakeScopedCStringLen(ctx, plen, val1);
     }
 
     template<typename Callback>

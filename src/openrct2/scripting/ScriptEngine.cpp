@@ -67,6 +67,7 @@
     #include "bindings/world/ScTileElement.hpp"
     #include "bindings/world/ScWeather.hpp"
 
+    #include <format>
     #include <memory>
     #include <span>
     #include <stdexcept>
@@ -1960,41 +1961,37 @@ void ScriptEngine::LoadSharedStorage()
             JS::ScopedValue result(
                 _replContext,
                 JS_ParseJSON(_replContext, reinterpret_cast<const char*>(data.data()), data.size() - 1, path.c_str()));
-            if (JS_IsObject(result.get()))
+            if (!JS_IsObject(result.get()))
             {
-                _sharedStorage = std::move(result);
+                throw JS::TypeException(_replContext, "Expected object");
             }
-            else
-            {
-                Console::Error::WriteLine("Unable to load plugin shared storage");
-            }
+            _sharedStorage = std::move(result);
         }
     }
-    catch (const std::exception&)
+    catch (const std::exception& e)
     {
-        Console::Error::WriteLine("Unable to read '%s'", path.c_str());
+        _console.WriteLineError(std::format("Unable to read '{}': {}", path, e.what()));
+    }
+    catch (const JS::Exception& e)
+    {
+        _console.WriteLineError(
+            std::format("Unable to parse '{}': {}", path, Stringify(_replContext, e.extract(_replContext).get())));
     }
 }
 
-void ScriptEngine::SaveSharedStorage()
+void ScriptEngine::SaveSharedStorage(JSContext* ctx)
 {
+    // No try...catch, as this function is called from the JS CFunction.
     auto path = _env.GetFilePath(PathId::pluginStore);
-    try
+    JS::ScopedValue jsonVal(ctx, JS_JSONStringify(ctx, _sharedStorage.get(), JS_UNDEFINED, JS_UNDEFINED));
+    if (!JS_IsString(jsonVal.get()))
     {
-        JS::ScopedValue jsonVal(_replContext, JS_JSONStringify(_replContext, _sharedStorage.get(), JS_UNDEFINED, JS_UNDEFINED));
-        if (JS_IsString(jsonVal.get()))
-        {
-            // inefficient to copy the whole string out first, but we have to do this to avoid breaking the exception flow
-            std::string json = JS::ToStdString(_replContext, jsonVal.get());
-            File::WriteAllBytes(path, json.c_str(), json.size());
-            return;
-        }
-        Console::Error::WriteLine("Unable to stringify shared storage JSON");
+        throw JS::TypeException(ctx, "Expected string");
     }
-    catch (const std::exception&)
-    {
-        Console::Error::WriteLine("Unable to write to '%s'", path.c_str());
-    }
+
+    size_t length;
+    auto view = JS::MakeScopedCStringLen(ctx, &length, jsonVal.get());
+    File::WriteAllBytes(path, view.get(), length);
 }
 
 void ScriptEngine::ClearParkStorage()
@@ -2008,34 +2005,40 @@ void ScriptEngine::ClearParkStorage()
 std::string ScriptEngine::GetParkStorageAsJSON()
 {
     std::string retStr;
-    JS::ScopedValue jsonVal(_replContext, JS_JSONStringify(_replContext, _parkStorage.get(), JS_UNDEFINED, JS_UNDEFINED));
-    if (JS_IsString(jsonVal.get()))
+    try
     {
+        JS::ScopedValue jsonVal(_replContext, JS_JSONStringify(_replContext, _parkStorage.get(), JS_UNDEFINED, JS_UNDEFINED));
         retStr = JS::ToStdString(_replContext, jsonVal.get());
     }
-    else
+    catch (const JS::Exception& e)
     {
-        Console::Error::WriteLine("Could not stringify park storage");
+        _console.WriteLineError(
+            std::format("Could not stringify park storage: {}", Stringify(_replContext, e.extract(_replContext).get())));
     }
     return retStr;
 }
 
 void ScriptEngine::SetParkStorageFromJSON(const std::string& value, const std::string& filename)
 {
+    ClearParkStorage();
     if (value.empty())
     {
-        ClearParkStorage();
         return;
     }
-    JS::ScopedValue result(_replContext, JS_ParseJSON(_replContext, value.c_str(), value.size(), filename.c_str()));
-    if (JS_IsObject(result.get()))
+
+    try
     {
+        JS::ScopedValue result(_replContext, JS_ParseJSON(_replContext, value.c_str(), value.size(), filename.c_str()));
+        if (!JS_IsObject(result.get()))
+        {
+            throw JS::TypeException(_replContext, "Expected object");
+        }
         _parkStorage = std::move(result);
     }
-    else
+    catch (const JS::Exception& e)
     {
-        ClearParkStorage();
-        Console::Error::WriteLine("Could not load park storage");
+        _console.WriteLineError(
+            std::format("Could not parse park storage: {}", Stringify(_replContext, e.extract(_replContext).get())));
     }
 }
 

@@ -262,7 +262,7 @@ namespace OpenRCT2::Scripting
         [[nodiscard]] JS::ScopedValue GameActionResultToJS(
             JSContext* ctx, const GameActions::GameAction& action, const GameActions::Result& result);
 
-        void SaveSharedStorage();
+        void SaveSharedStorage(JSContext* ctx);
 
         IntervalHandle AddInterval(
             const std::shared_ptr<Plugin>& plugin, int32_t delay, bool repeat, const JS::Callback& callback);

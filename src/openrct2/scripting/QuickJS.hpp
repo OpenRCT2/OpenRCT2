@@ -115,12 +115,14 @@ namespace OpenRCT2::Scripting::JS
         }
     }
 
-    inline void ThrowIfNull(const void* val)
+    template<typename T>
+    inline T* ThrowIfNull(T* val)
     {
         if (val == nullptr) [[unlikely]]
         {
             throw InternalException();
         }
+        return val;
     }
 
     template<JSCFunction* Fn>
