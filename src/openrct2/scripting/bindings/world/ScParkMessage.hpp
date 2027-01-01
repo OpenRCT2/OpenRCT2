@@ -46,7 +46,7 @@ namespace OpenRCT2::Scripting
         return {};
     }
 
-    inline News::Item NewsItemFromJS(JSContext* ctx, JSValue value)
+    inline News::Item NewsItemFromJS(JSContext* ctx, JSValueConst value)
     {
         News::Item result{};
         result.type = GetParkMessageType(JS::ToStdString(ctx, value, "type"));

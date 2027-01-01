@@ -371,39 +371,26 @@ namespace OpenRCT2::Scripting
 
     JSValue ScPark::messages_set(JSContext* ctx, JSValue thisVal, JSValue value)
     {
-        size_t queueIndex = 0;
-        size_t archiveIndex = 0;
-        auto& newsItems = getGameState().park.newsItems;
-        JS::IterateArray(ctx, value, [&queueIndex, &archiveIndex, &newsItems](JSContext* ctx2, JSValue item) {
-            auto isArchived = JS::ToOptionalBool(ctx2, item, "isArchived").value_or(false);
+        News::NewsQueue newQueue;
+        News::NewsArchive newArchive;
+
+        JS::IterateArray(ctx, value, [&newQueue, &newArchive](JSContext* ctx2, JSValueConst item) {
+            const bool isArchived = JS::ToBool(ctx2, item, "isArchived");
             auto newsItem = NewsItemFromJS(ctx2, item);
             if (isArchived)
             {
-                if (archiveIndex < newsItems.archive.capacity())
-                {
-                    newsItems.archive[archiveIndex] = newsItem;
-                    archiveIndex++;
-                }
+                newArchive.push_back(std::move(newsItem));
             }
             else
             {
-                if (queueIndex < newsItems.queue.capacity())
-                {
-                    newsItems.queue[queueIndex] = newsItem;
-                    queueIndex++;
-                }
+                newQueue.push_back(std::move(newsItem));
             }
         });
 
-        // End the lists by setting next item to null
-        if (queueIndex < newsItems.queue.capacity())
-        {
-            newsItems.queue[queueIndex].type = News::ItemType::null;
-        }
-        if (archiveIndex < newsItems.archive.capacity())
-        {
-            newsItems.archive[archiveIndex].type = News::ItemType::null;
-        }
+        auto& newsItems = getGameState().park.newsItems;
+        newsItems.archive = std::move(newArchive);
+        newsItems.queue = std::move(newQueue);
+
         return JS_UNDEFINED;
     }
 
