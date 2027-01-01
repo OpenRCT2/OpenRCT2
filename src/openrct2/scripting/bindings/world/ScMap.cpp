@@ -337,6 +337,10 @@ namespace OpenRCT2::Scripting
     template<typename TEntityType, typename TScriptType>
     JSValue createEntityType(JSContext* ctx, JSValue initializer)
     {
+        auto entityPos = CoordsXYZ{ JS::ToOptionalInt(ctx, initializer, "x").value_or(0),
+                                    JS::ToOptionalInt(ctx, initializer, "y").value_or(0),
+                                    JS::ToOptionalInt(ctx, initializer, "z").value_or(0) };
+
         TEntityType* entity = getGameState().entities.createEntity<TEntityType>();
         if (entity == nullptr)
         {
@@ -344,9 +348,6 @@ namespace OpenRCT2::Scripting
             return JS_UNDEFINED;
         }
 
-        auto entityPos = CoordsXYZ{ JS::ToOptionalInt(ctx, initializer, "x").value_or(0),
-                                    JS::ToOptionalInt(ctx, initializer, "y").value_or(0),
-                                    JS::ToOptionalInt(ctx, initializer, "z").value_or(0) };
         entity->moveTo(entityPos);
 
         return TScriptType::New(ctx, entity->id);
@@ -360,6 +361,10 @@ namespace OpenRCT2::Scripting
         JSValue res;
         if (type == "car")
         {
+            auto entityPos = CoordsXYZ{ JS::ToOptionalInt(ctx, initializer, "x").value_or(0),
+                                        JS::ToOptionalInt(ctx, initializer, "y").value_or(0),
+                                        JS::ToOptionalInt(ctx, initializer, "z").value_or(0) };
+
             Vehicle* entity = getGameState().entities.createEntity<Vehicle>();
             if (entity == nullptr)
             {
@@ -368,9 +373,6 @@ namespace OpenRCT2::Scripting
             }
             else
             {
-                auto entityPos = CoordsXYZ{ JS::ToOptionalInt(ctx, initializer, "x").value_or(0),
-                                            JS::ToOptionalInt(ctx, initializer, "y").value_or(0),
-                                            JS::ToOptionalInt(ctx, initializer, "z").value_or(0) };
                 entity->moveTo(entityPos);
 
                 // Reset some important vehicle vars to their null values
