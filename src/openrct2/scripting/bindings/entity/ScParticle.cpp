@@ -84,7 +84,12 @@ namespace OpenRCT2::Scripting
         auto entity = GetCrashedVehicleParticle(thisVal);
         if (entity != nullptr)
         {
-            entity->crashedSpriteBase = CrashParticleTypeMap[value];
+            auto newCrashedVehicleBase = CrashParticleTypeMap.TryGet(value);
+            if (!newCrashedVehicleBase.has_value())
+            {
+                return JS_ThrowRangeError(ctx, "Unknown CrashParticleType '%s'", value.c_str());
+            }
+            entity->crashedSpriteBase = *newCrashedVehicleBase;
             entity->invalidate();
         }
         return JS_UNDEFINED;
@@ -166,65 +171,108 @@ namespace OpenRCT2::Scripting
 
     JSValue ScCrashedVehicleParticle::Launch(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
     {
-        JS_UNPACK_OBJECT(obj, ctx, argv[0]);
+        JSValueConst launchData = argv[0];
         JS_THROW_IF_GAME_STATE_NOT_MUTABLE();
+
+        if (!JS_IsUndefined(launchData) && !JS_IsObject(launchData))
+            return JS_ThrowTypeError(ctx, "Expected object");
+
         auto entity = GetCrashedVehicleParticle(thisVal);
         if (entity != nullptr)
         {
+            using namespace JS;
+
+            if (JS_IsUndefined(launchData))
+            {
+                entity->setSpriteData();
+                entity->launch();
+                return JS_UNDEFINED;
+            }
+
+            auto colours = GetPropertyStr(ctx, launchData, "colours");
+            auto acceleration = GetPropertyStr(ctx, launchData, "acceleration");
+            auto velocity = GetPropertyStr(ctx, launchData, "velocity");
+            auto timeToLive = GetPropertyStr(ctx, launchData, "timeToLive");
+            auto frame = GetPropertyStr(ctx, launchData, "frame");
+            auto crashParticleType = GetPropertyStr(ctx, launchData, "crashParticleType");
+
+            std::optional<std::array<Drawing::Colour, 2>> newColours;
+            if (!JS_IsUndefined(colours.get()))
+            {
+                newColours = std::array{ static_cast<Drawing::Colour>(ToUint(ctx, colours.get(), "body")),
+                                         static_cast<Drawing::Colour>(ToUint(ctx, colours.get(), "trim")) };
+            }
+
+            std::optional<CoordsXYZ> newAcceleration;
+            if (!JS_IsUndefined(acceleration.get()))
+            {
+                newAcceleration = ToCoordsXYZ(ctx, acceleration.get());
+            }
+
+            std::optional<CoordsXYZ> newVelocity;
+            if (!JS_IsUndefined(velocity.get()))
+            {
+                newVelocity = ToCoordsXYZ(ctx, velocity.get());
+            }
+
+            std::optional<uint16_t> newTimeToLive;
+            if (!JS_IsUndefined(timeToLive.get()))
+            {
+                newTimeToLive = ToUint(ctx, timeToLive.get());
+            }
+
+            std::optional<uint16_t> newFrame;
+            if (!JS_IsUndefined(frame.get()))
+            {
+                newFrame = std::min<uint32_t>(ToUint(ctx, frame.get()), kCrashedVehicleParticleNumberSprites - 1)
+                    * kCrashedVehicleParticleFrameToSprite;
+            }
+
+            std::optional<uint16_t> newCrashedSpriteBase;
+            if (!JS_IsUndefined(crashParticleType.get()))
+            {
+                auto key = ToStdString(ctx, crashParticleType.get());
+                newCrashedSpriteBase = CrashParticleTypeMap.TryGet(key);
+                if (!newCrashedSpriteBase.has_value())
+                {
+                    throw JS::RangeException(ctx, "Unknown CrashParticleType '{}'", key);
+                }
+            }
+
             entity->setSpriteData();
             entity->launch();
 
-            if (JS_IsUndefined(obj))
-                return JS_UNDEFINED;
+            if (newColours.has_value())
+            {
+                entity->colour[0] = (*newColours)[0];
+                entity->colour[1] = (*newColours)[1];
+            }
+            if (newAcceleration.has_value())
+            {
+                entity->accelerationX = newAcceleration->x;
+                entity->accelerationY = newAcceleration->y;
+                entity->accelerationZ = newAcceleration->z;
+            }
+            if (newVelocity.has_value())
+            {
+                entity->velocityX = newVelocity->x;
+                entity->velocityY = newVelocity->y;
+                entity->velocityZ = newVelocity->z;
+            }
+            if (newTimeToLive.has_value())
+            {
+                entity->timeToLive = *newTimeToLive;
+            }
+            if (newFrame.has_value())
+            {
+                entity->frame = *newFrame;
+            }
+            if (newCrashedSpriteBase.has_value())
+            {
+                entity->crashedSpriteBase = *newCrashedSpriteBase;
+            }
 
-            auto colours = JS_GetPropertyStr(ctx, obj, "colours");
-            auto acceleration = JS_GetPropertyStr(ctx, obj, "acceleration");
-            auto velocity = JS_GetPropertyStr(ctx, obj, "velocity");
-            auto timeToLive = JS_GetPropertyStr(ctx, obj, "timeToLive");
-            auto frame = JS_GetPropertyStr(ctx, obj, "frame");
-            auto crashParticleType = JS_GetPropertyStr(ctx, obj, "crashParticleType");
-
-            if (JS_IsObject(colours))
-            {
-                entity->colour[0] = static_cast<Drawing::Colour>(JS::ToUint(ctx, colours, "body"));
-                entity->colour[1] = static_cast<Drawing::Colour>(JS::ToUint(ctx, colours, "trim"));
-            }
-            if (JS_IsObject(acceleration))
-            {
-                auto accelerationXYZ = JS::ToCoordsXYZ(ctx, acceleration);
-                entity->accelerationX = accelerationXYZ.x;
-                entity->accelerationY = accelerationXYZ.y;
-                entity->accelerationZ = accelerationXYZ.z;
-            }
-            if (JS_IsObject(velocity))
-            {
-                auto velocityXYZ = JS::ToCoordsXYZ(ctx, velocity);
-                entity->velocityX = velocityXYZ.x;
-                entity->velocityY = velocityXYZ.y;
-                entity->velocityZ = velocityXYZ.z;
-            }
-            if (JS_IsNumber(timeToLive))
-            {
-                entity->timeToLive = JS::ToUint(ctx, timeToLive);
-            }
-            if (JS_IsNumber(frame))
-            {
-                entity->frame = std::clamp<uint16_t>(JS::ToUint(ctx, frame), 0, kCrashedVehicleParticleNumberSprites - 1)
-                    * kCrashedVehicleParticleFrameToSprite;
-            }
-            if (JS_IsString(crashParticleType))
-            {
-                auto key = JS::ToStdString(ctx, crashParticleType);
-                entity->crashedSpriteBase = CrashParticleTypeMap[key];
-            }
             entity->invalidate();
-
-            JS_FreeValue(ctx, colours);
-            JS_FreeValue(ctx, acceleration);
-            JS_FreeValue(ctx, velocity);
-            JS_FreeValue(ctx, timeToLive);
-            JS_FreeValue(ctx, frame);
-            JS_FreeValue(ctx, crashParticleType);
         }
         return JS_UNDEFINED;
     }
@@ -234,12 +282,14 @@ namespace OpenRCT2::Scripting
         auto entity = GetCrashedVehicleParticle(thisVal);
         if (entity != nullptr)
         {
-            JSValue obj = JS_NewObject(ctx);
-            JS_SetPropertyStr(ctx, obj, "body", JS_NewInt32(ctx, EnumValue(entity->colour[0])));
-            JS_SetPropertyStr(ctx, obj, "trim", JS_NewInt32(ctx, EnumValue(entity->colour[1])));
-            return obj;
+            using namespace JS;
+
+            ScopedValue obj = NewObject(ctx);
+            SetPropertyStr(ctx, obj.get(), "body", NewInt32(ctx, EnumValue(entity->colour[0])));
+            SetPropertyStr(ctx, obj.get(), "trim", NewInt32(ctx, EnumValue(entity->colour[1])));
+            return obj.release();
         }
-        return JS_NULL;
+        return JS_UNDEFINED;
     }
     JSValue ScCrashedVehicleParticle::colours_set(JSContext* ctx, JSValue thisVal, JSValue jsValue)
     {

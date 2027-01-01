@@ -3315,6 +3315,7 @@ declare global {
         colours?: CrashedVehicleColour;
         timeToLive?: number;
         velocity?: CoordsXYZ;
+        acceleration?: CoordsXYZ;
         crashParticleType?: CrashParticleType;
         frame?: number;
     }
