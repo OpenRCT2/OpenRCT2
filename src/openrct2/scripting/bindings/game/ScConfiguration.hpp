@@ -103,10 +103,9 @@ namespace OpenRCT2::Scripting
                 do
                 {
                     auto [next, remainder] = GetNextNamespace(k);
-                    auto oldStore = std::move(store);
-                    store = GetPropertyStr(ctx, oldStore.get(), next);
+                    auto oldStore = std::exchange(store, GetPropertyStr(ctx, store.get(), next));
                     k = remainder;
-                    end = JS_IsUndefined(store.get()) || remainder.empty();
+                    end = !JS_IsObject(store.get()) || remainder.empty();
                 } while (!end);
             }
             return store;

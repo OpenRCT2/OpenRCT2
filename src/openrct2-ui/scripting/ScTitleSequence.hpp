@@ -163,14 +163,14 @@ namespace OpenRCT2::Scripting
                 return SetZoomCommand{ static_cast<uint8_t>(zoom.value()) };
             }
             case TitleScript::follow:
-                if (auto id = JS::ToOptionalInt(ctx, value, "id"); id.has_value())
+            {
+                JS::ScopedValue id = JS::GetPropertyStr(ctx, value, "id");
+                if (!JS_IsNull(id.get()))
                 {
-                    return FollowEntityCommand{ EntityId::FromUnderlying(id.value()) };
+                    return FollowEntityCommand{ EntityId::FromUnderlying(JS::ToInt(ctx, id.get())) };
                 }
-                else
-                {
-                    return FollowEntityCommand{ EntityId::GetNull() };
-                }
+                return FollowEntityCommand{ EntityId::GetNull() };
+            }
             case TitleScript::speed:
             {
                 auto speed = JS::ToOptionalInt(ctx, value, "speed");

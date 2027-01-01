@@ -81,12 +81,25 @@ namespace OpenRCT2::Scripting
         result.MaxWidth = ToOptionalInt(ctx, d, "maxWidth");
         result.RatioWidth = ToOptionalInt(ctx, d, "ratioWidth");
 
-        auto width = ToOptionalInt(ctx, d, "width");
+        // FlexUI 0.1.0-prerelease.23 sometimes passes a string to 'width', expecting nullopt.
+        std::optional<int32_t> width;
+        try
+        {
+            width = ToOptionalInt(ctx, d, "width");
+        }
+        catch (const TypeException& e)
+        {
+            if (GetTargetAPIVersion() >= kApiVersionStrictTypeChecks)
+            {
+                throw;
+            }
+            // Discard the JS exception
+            e.extract(ctx);
+        }
         if (width.has_value())
         {
-            result.MinWidth = width.value();
-            result.MaxWidth = result.MinWidth;
-            result.RatioWidth = std::nullopt;
+            result.MinWidth = result.MaxWidth = width.value();
+            result.RatioWidth.reset();
         }
         else if (!result.RatioWidth)
         {

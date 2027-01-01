@@ -79,7 +79,7 @@ namespace OpenRCT2::Scripting
             }
             else
             {
-                return JS_ThrowPlainError(ctx, "Invalid plugin name.");
+                return JS_ThrowTypeError(ctx, "Invalid plugin name.");
             }
             return result;
         }
