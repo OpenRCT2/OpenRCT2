@@ -81,6 +81,24 @@ namespace OpenRCT2::Scripting::JS
         }
     };
 
+    class RangeException : public Exception
+    {
+    public:
+        using Exception::Exception;
+
+        RangeException(JSContext* ctx, std::string_view message) noexcept
+        {
+            JS_ThrowRangeError(ctx, "%.*s", static_cast<int>(message.size()), message.empty() ? "" : message.data());
+        }
+
+        template<typename... Args>
+            requires(sizeof...(Args) > 0)
+        RangeException(JSContext* ctx, std::format_string<Args...> message, Args&&... args)
+        {
+            JS_ThrowRangeError(ctx, "%s", std::format(message, std::forward<Args>(args)...).c_str());
+        }
+    };
+
     inline void ThrowIfIsException(JSValueConst val)
     {
         if (JS_IsException(val)) [[unlikely]]

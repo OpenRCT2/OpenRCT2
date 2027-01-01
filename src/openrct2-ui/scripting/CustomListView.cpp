@@ -51,7 +51,7 @@ namespace OpenRCT2::Scripting
         if (s == "descending")
             return ColumnSortOrder::descending;
 
-        throw JS::TypeException(ctx, "Unknown column sort order '{}'", s);
+        throw JS::RangeException(ctx, "Unknown column sort order '{}'", s);
     }
 
     static JS::ScopedValue ColumnSortOrderToJS(JSContext* ctx, ColumnSortOrder value)
@@ -142,7 +142,7 @@ namespace OpenRCT2::Scripting
             }
             else
             {
-                throw TypeException(ctx, "Unknown list view item type '{}'", type);
+                throw RangeException(ctx, "Unknown list view item type '{}'", type);
             }
         }
         else
@@ -211,7 +211,7 @@ namespace OpenRCT2::Scripting
         if (value == "none")
             return ScrollbarType::none;
 
-        throw JS::TypeException(ctx, "Unknown scrollbar type '{}'", value);
+        throw JS::RangeException(ctx, "Unknown scrollbar type '{}'", value);
     }
 
     JS::ScopedValue ScrollbarTypeToJS(JSContext* ctx, const ScrollbarType value)

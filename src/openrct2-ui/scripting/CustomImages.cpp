@@ -315,7 +315,7 @@ namespace OpenRCT2::Scripting
                 break;
             }
             default:
-                throw std::runtime_error("Unsupported pixel data type.");
+                throw JS::RangeException(ctx, "Unsupported pixel data type.");
         }
         return imageData;
     }

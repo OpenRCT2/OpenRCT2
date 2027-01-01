@@ -105,14 +105,8 @@ namespace OpenRCT2::Scripting
         {
             JS_UNPACK_OBJECT(range, ctx, argv[0]);
 
-            auto start = JS::ToOptionalInt64(ctx, range, "start");
-            auto count = JS::ToOptionalInt64(ctx, range, "count");
-            if (!start.has_value() || !count.has_value())
-            {
-                return JS_ThrowTypeError(ctx, "Invalid argument");
-            }
-
-            ImageList imageList(start.value(), count.value());
+            using namespace JS;
+            ImageList imageList(ToInt64(ctx, range, "start"), ToInt64(ctx, range, "count"));
 
             auto& scriptEngine = GetContext()->GetScriptEngine();
             auto plugin = scriptEngine.GetExecInfo().GetCurrentPlugin();
@@ -165,12 +159,10 @@ namespace OpenRCT2::Scripting
         {
             JS_UNPACK_INT32(id, ctx, argv[0]);
             JS_UNPACK_OBJECT(size, ctx, argv[1]);
-            auto width = JS::ToOptionalInt64(ctx, size, "width");
-            auto height = JS::ToOptionalInt64(ctx, size, "height");
-            if (!width.has_value() || !height.has_value())
-            {
-                return JS_ThrowTypeError(ctx, "Invalid size argument");
-            }
+
+            using namespace JS;
+            ScreenSize screenSize(ToInt(ctx, size, "width"), ToInt(ctx, size, "height"));
+
             JS_UNPACK_CALLBACK(callback, ctx, argv[2]);
 
             auto& scriptEngine = GetContext()->GetScriptEngine();
@@ -180,8 +172,7 @@ namespace OpenRCT2::Scripting
                 return JS_ThrowPlainError(ctx, "This plugin did not allocate the specified image range.");
             }
 
-            JSDrawCustomImage(
-                ctx, scriptEngine, id, { static_cast<int32_t>(width.value()), static_cast<int32_t>(height.value()) }, callback);
+            JSDrawCustomImage(ctx, scriptEngine, id, screenSize, callback);
             return JS_UNDEFINED;
         }
 

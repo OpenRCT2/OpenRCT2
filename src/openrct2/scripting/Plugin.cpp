@@ -151,7 +151,7 @@ static PluginType parsePluginType(JSContext* ctx, std::string_view type)
         return PluginType::remote;
     if (type == "intransient")
         return PluginType::intransient;
-    throw JS::TypeException(ctx, "Unknown plugin type.");
+    throw JS::RangeException(ctx, "Unknown plugin type.");
 }
 
 JSValue Plugin::SetMetadata(JSContext* ctx, JSValueConst* argv)

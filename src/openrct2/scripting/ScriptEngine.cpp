@@ -1637,46 +1637,41 @@ public:
 
     void Visit(std::string_view name, bool& param) override
     {
-        using namespace JS;
-        try
-        {
-            param = ToBool(_ctx, _jsValue, name);
-        }
-        catch (const TypeException& e)
-        {
-            _errors.emplace_back(e.extract(_ctx));
-        }
+        VisitInternal(name, param, &JS::ToBool);
     }
 
     void Visit(std::string_view name, int32_t& param) override
     {
-        using namespace JS;
-        try
-        {
-            param = ToInt(_ctx, _jsValue, name);
-        }
-        catch (const TypeException& e)
-        {
-            _errors.emplace_back(e.extract(_ctx));
-        }
+        VisitInternal(name, param, &JS::ToInt);
     }
 
     void Visit(std::string_view name, std::string& param) override
     {
-        using namespace JS;
-        try
-        {
-            param = ToStdString(_ctx, _jsValue, name);
-        }
-        catch (const TypeException& e)
-        {
-            _errors.emplace_back(e.extract(_ctx));
-        }
+        VisitInternal(name, param, &JS::ToStdString);
     }
 
     std::span<JS::ScopedValue> getErrors()
     {
         return _errors;
+    }
+
+private:
+    template<typename T>
+    void VisitInternal(std::string_view name, T& param, T (*getter)(JSContext*, JSValueConst, std::string_view))
+    {
+        try
+        {
+            param = getter(_ctx, _jsValue, name);
+        }
+        catch (const JS::InternalException&)
+        {
+            // Exception from within the engine - we shouldn't continue.
+            throw;
+        }
+        catch (const JS::Exception& e)
+        {
+            _errors.emplace_back(e.extract(_ctx));
+        }
     }
 };
 
