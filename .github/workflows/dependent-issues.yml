@@ -18,6 +18,10 @@ on:
     - cron: '23 */2 * * *'
 jobs:
   check:
+    permissions:
+      issues: write        # labels and comments
+      pull-requests: write # labels and comments on PRs
+      statuses: write      # commit status on PRs
     runs-on: ubuntu-slim
     steps:
       - uses: z0al/dependent-issues@v1

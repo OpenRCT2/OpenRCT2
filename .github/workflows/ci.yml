@@ -27,6 +27,10 @@ on:
           - release-signing
         default: test-signing
 
+# Jobs that need more than this declare their own permissions.
+permissions:
+  contents: read
+
 defaults:
   run:
     shell: bash
@@ -188,6 +192,9 @@ jobs:
             tracks.dat
   windows:
     name: Windows
+    permissions:
+      actions: read # SignPath reads the job details and downloads the unsigned artifacts
+      contents: read
     runs-on: ${{ matrix.runs_on }}
     needs: [check-code-formatting, build_variables, g2dat]
     strategy:
@@ -777,6 +784,8 @@ jobs:
           name: OpenRCT2-${{ needs.build_variables.outputs.name }}-emscripten
   release:
     name: Release
+    permissions:
+      contents: write # creating the draft release for tags
     runs-on: ubuntu-slim
     needs: [build_variables, linux-portable, android, linux-appimage, macos-universal, windows]
     steps:

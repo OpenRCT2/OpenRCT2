@@ -11,6 +11,9 @@ on:
 
 jobs:
   clang-tidy-check:
+    permissions:
+      contents: read
+      pull-requests: read
     runs-on: ubuntu-latest
     container: openrct2/openrct2-build:20-noble
     steps:

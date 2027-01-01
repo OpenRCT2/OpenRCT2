@@ -5,6 +5,8 @@ on:
 
 jobs:
   stale:
+    permissions:
+      issues: write
     runs-on: ubuntu-slim
     if: github.repository == 'OpenRCT2/OpenRCT2'
     steps:

@@ -5,6 +5,8 @@ on:
       - opened
 jobs:
   backtrace_commit_correction:
+    permissions:
+      issues: write
     runs-on: ubuntu-slim
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
