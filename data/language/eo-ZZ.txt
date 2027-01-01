@@ -3851,3 +3851,32 @@ STR_7081    :Arĝento
 STR_7082    :Instalado de trakdesegnaĵo sukcesis
 STR_7083    :Trakdesegnaĵo jam estis instalita
 STR_7084    :Terostilo-elektilo. Alklaku iun ajn blokon sur la mapo por elekti la saman stilon por terecigi.
+STR_7085    :Aliĝi al plurludanta servilo
+STR_7086    :Gastigi novan servilon
+STR_7087    :Komenci de scenaro…
+STR_7088    :Komenci de konservita ludo…
+STR_7089    :Publike anonci servilon al la OpenRCT2-servilolisto
+STR_7090    :Ludantoj enretaj: {BLACK}{COMMA32}
+STR_7091    :Aldoni
+STR_7092    :Forigi
+STR_7093    :Renomi
+STR_7094    :Redakti permesojn por grupo:
+STR_7095    :Administri grupojn:
+STR_7096    :Defaŭlta grupo por novaj ludantoj:
+STR_7097    :Malfermi la esplorado-fenestron por esplori pli da atrakcioj kaj pejzaĝo, agordi prioritatojn kaj agordi financadon.
+STR_7098    :Agordi prioritatojn por esplorado kaj disvolvado
+STR_7099    :Agordi financadon por esplorado kaj disvolvado
+STR_7100    :Ne povas konservi ĉi tiun dosieron…
+STR_7101    :Agordoj de temo
+STR_7102    :Ĝeneralaj fenestroj
+STR_7103    :Ŝargi/konservi-fenestroj
+STR_7104    :Parko-fenestroj
+STR_7105    :Ilo-fenestroj
+STR_7106    :Atrakcio-fenestroj
+STR_7107    :Gasto/dungitaro-fenestroj
+STR_7108    :Agordo-fenestroj
+STR_7109    :Trompoj/sencimigo-fenestroj
+STR_7110    :Plurludantaj fenestroj
+STR_7111    :Redaktilo-fenestroj
+STR_7112    :Averto-fenestroj
+STR_7113    :Ŝanĝi grandon de mapo

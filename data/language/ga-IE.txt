@@ -3875,3 +3875,16 @@ STR_7096    :Grúpa réamhshocraithe d’imreoirí nua:
 STR_7097    :Oscail an fhuinneog thaighde chun tuilleadh marcaíochtaí agus radharcra a thaighde, tosaíochtaí a shocrú agus ciste a shocrú.
 STR_7098    :Socraigh tosaíochtaí le haghaidh taighde ⁊ forbartha
 STR_7099    :Socraigh ciste le haghaidh taighde ⁊ forbartha
+STR_7100    :Ní féidir an comhad seo a shábháil…
+STR_7101    :Socruithe téama
+STR_7102    :Fuinneoga ginearálta
+STR_7103    :Fuinneoga lódála/sábhála
+STR_7104    :Fuinneoga páirce
+STR_7105    :Fuinneoga uirlisí
+STR_7106    :Fuinneoga marcaíochta
+STR_7107    :Fuinneoga aoi/foirne
+STR_7108    :Fuinneoga roghanna
+STR_7109    :Fuinneoga cleas/dífhabhtúcháin
+STR_7110    :Fuinneoga ilimreoirí
+STR_7111    :Fuinneoga eagarthóra
+STR_7112    :Fuinneoga leide
