@@ -18,7 +18,7 @@ jobs:
     container: openrct2/openrct2-build:20-noble
     steps:
     - uses: actions/checkout@v7
-    - uses: ZehMatt/clang-tidy-annotations@v1
+    - uses: ZehMatt/clang-tidy-annotations@dd5462c2bb380e4c983a85ce14f42952b723d2f3 # v1.1.2
       with:
         build_dir: 'build'
         cmake_args: '-G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=Debug -DDISABLE_DISCORD_RPC=ON'

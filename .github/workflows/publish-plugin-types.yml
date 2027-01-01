@@ -38,7 +38,7 @@ jobs:
       - name: Get latest release tag
         if: github.ref == 'refs/heads/develop'
         id: describe
-        uses: proudust/gh-describe@v2
+        uses: proudust/gh-describe@9b42731dd866e3cd8165a65f94cc58613def3114 # v2.2.2
         with:
           match: 'v*'
 
