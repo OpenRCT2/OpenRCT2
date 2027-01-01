@@ -36,8 +36,8 @@ defaults:
     shell: bash
 env:
   OPENRCT2_BUILD_SERVER: GitHub
-  OPENRCT2_ORG_TOKEN: ${{ secrets.OPENRCT2_ORG_TOKEN }}
-  BACKTRACE_IO_TOKEN: ${{ secrets.BACKTRACE_IO_TOKEN }}
+  # scripts/setenv only checks whether this is set, so do not expose the actual token to every step.
+  OPENRCT2_ORG_TOKEN: ${{ secrets.OPENRCT2_ORG_TOKEN && 'set' || '' }}
   OPENRCT2_VERSION: 0.5.8
 
 # https://docs.github.com/en/actions/using-jobs/using-concurrency#example-using-a-fallback-value
@@ -328,6 +328,8 @@ jobs:
           paths: "artifacts/test-**.xml"
         if: matrix.platform != 'arm64'
       - name: Upload symbols (backtrace.io)
+        env:
+          BACKTRACE_IO_TOKEN: ${{ secrets.BACKTRACE_IO_TOKEN }}
         run: |
           . scripts/setenv
           if [[ "$OPENRCT2_PUSH" == "true" ]]; then
