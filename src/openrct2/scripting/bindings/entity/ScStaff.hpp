@@ -33,7 +33,8 @@ namespace OpenRCT2::Scripting
     private:
         static void Finalize(JSRuntime* rt, JSValue thisVal);
         static Staff* GetStaff(JSValue thisVal);
-        static void ModifyArea(JSContext* ctx, JSValue thisVal, JSValue coordsOrRange, bool reset);
+        static void ModifyArea(
+            JSContext* ctx, JSValueConst thisVal, JSValueConst coordsOrRange, bool reset, bool clearPrevious = false);
 
         static JSValue tiles_get(JSContext* ctx, JSValue thisVal);
         static JSValue tiles_set(JSContext* ctx, JSValue thisVal, JSValue value);

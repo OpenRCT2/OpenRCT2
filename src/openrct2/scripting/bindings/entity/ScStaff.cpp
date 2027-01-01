@@ -639,32 +639,40 @@ namespace OpenRCT2::Scripting
         return getGameState().entities.getEntity<Staff>(data->staffId);
     }
 
-    void ScPatrolArea::ModifyArea(JSContext* ctx, JSValue thisVal, JSValue coordsOrRange, bool reset)
+    void ScPatrolArea::ModifyArea(
+        JSContext* ctx, JSValueConst thisVal, JSValueConst coordsOrRange, bool reset, bool clearPrevious)
     {
         auto staff = GetStaff(thisVal);
         if (staff != nullptr)
         {
+            std::vector<CoordsXY> newCoords;
             if (JS_IsArray(coordsOrRange))
             {
-                JS::IterateArray(ctx, coordsOrRange, [staff, reset](JSContext* ctx2, JSValue v) {
-                    auto coord = JS::ToCoordsXY(ctx2, v);
-                    staff->setPatrolArea(coord, reset);
-                    MapInvalidateTileFull(coord);
+                JS::IterateArray(ctx, coordsOrRange, [&newCoords](JSContext* ctx2, JSValueConst v) {
+                    newCoords.emplace_back(JS::ToCoordsXY(ctx2, v));
                 });
             }
             else
             {
-                MapRange mapRange = { JS::ToCoordsXY(ctx, coordsOrRange, "leftTop"),
-                                      JS::ToCoordsXY(ctx, coordsOrRange, "rightBottom") };
+                const MapRange mapRange = { JS::ToCoordsXY(ctx, coordsOrRange, "leftTop"),
+                                            JS::ToCoordsXY(ctx, coordsOrRange, "rightBottom") };
                 for (int32_t y = mapRange.getY1(); y <= mapRange.getY2(); y += kCoordsXYStep)
                 {
                     for (int32_t x = mapRange.getX1(); x <= mapRange.getX2(); x += kCoordsXYStep)
                     {
-                        CoordsXY coord(x, y);
-                        staff->setPatrolArea(coord, reset);
-                        MapInvalidateTileFull(coord);
+                        newCoords.emplace_back(x, y);
                     }
                 }
+            }
+
+            if (clearPrevious)
+            {
+                staff->clearPatrolArea();
+            }
+            for (const auto& coord : newCoords)
+            {
+                staff->setPatrolArea(coord, reset);
+                MapInvalidateTileFull(coord);
             }
             UpdateConsolidatedPatrolAreas();
         }
@@ -691,19 +699,11 @@ namespace OpenRCT2::Scripting
         return array.release();
     }
 
-    JSValue ScPatrolArea::tiles_set(JSContext* ctx, JSValue thisVal, JSValue value)
+    JSValue ScPatrolArea::tiles_set(JSContext* ctx, JSValue thisVal, JSValue jsValue)
     {
+        JS_UNPACK_ARRAY(value, ctx, jsValue);
         JS_THROW_IF_GAME_STATE_NOT_MUTABLE();
-
-        auto staff = GetStaff(thisVal);
-        if (staff != nullptr)
-        {
-            staff->clearPatrolArea();
-            if (JS_IsArray(value))
-            {
-                ModifyArea(ctx, thisVal, value, true);
-            }
-        }
+        ModifyArea(ctx, thisVal, value, true, true);
         return JS_UNDEFINED;
     }
 
