@@ -183,6 +183,7 @@ private:
         int64_t arrayLen;
         if (JS_GetLength(_context, val, &arrayLen) < 0)
         {
+            JS_FreeValue(_context, JS_GetException(_context));
             _ss << "[error printing array]";
         }
         else if (arrayLen == 0)
@@ -250,10 +251,10 @@ private:
         JS::ScopedValue propsObj(_context, JS_DupValue(_context, val));
         while (true)
         {
-            JS::ScopedValue nextPropsObj(_context, JS_GetPrototype(_context, propsObj.get()));
-            if (JS_IsNull(nextPropsObj.get()))
+            JS::ScopedValue nextPropsObj = CheckedProperty(JS_GetPrototype(_context, propsObj.get()));
+            if (JS_IsUndefined(nextPropsObj.get()) || JS_IsNull(nextPropsObj.get()))
             {
-                // The prototype of the Object prototype is null.
+                // The prototype of the Object prototype is null or revoked.
                 break;
             }
 
@@ -261,8 +262,9 @@ private:
             uint32_t propsLen;
             if (JS_GetOwnPropertyNames(
                     _context, &props, &propsLen, propsObj.get(), JS_GPN_STRING_MASK | JS_GPN_SYMBOL_MASK | JS_GPN_PRIVATE_MASK)
-                == -1)
+                < 0)
             {
+                JS_FreeValue(_context, JS_GetException(_context));
                 break;
             }
             propsVec.reserve(propsLen);
