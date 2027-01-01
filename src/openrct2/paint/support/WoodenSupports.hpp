@@ -16,7 +16,7 @@
 template<OpenRCT2::TrackElemType trackType>
 bool DrawSupportForSequenceA(
     PaintSession& session, const WoodenSupportType supportType, const uint8_t sequence, const Direction direction,
-    const int32_t height, const ImageId imageTemplate)
+    const int32_t height, const ImageId imageTemplate, const std::source_location& source = std::source_location::current())
 {
     const auto& ted = OpenRCT2::TrackMetadata::GetTrackElementDescriptor(trackType);
     const auto& sequenceDesc = ted.sequenceData.sequences[sequence];
@@ -28,13 +28,13 @@ bool DrawSupportForSequenceA(
     const Direction supportRotation = (direction + sequenceDesc.extraSupportRotation) & 3;
 
     return WoodenASupportsPaintSetupRotated(
-        session, supportType, desc.subType, supportRotation, height, imageTemplate, desc.transitionType);
+        session, supportType, desc.subType, supportRotation, height, imageTemplate, desc.transitionType, { source, true });
 }
 
 template<OpenRCT2::TrackElemType trackType>
 bool DrawSupportForSequenceB(
     PaintSession& session, const WoodenSupportType supportType, const uint8_t sequence, const Direction direction,
-    const int32_t height, const ImageId imageTemplate)
+    const int32_t height, const ImageId imageTemplate, const std::source_location& source = std::source_location::current())
 {
     const auto& ted = OpenRCT2::TrackMetadata::GetTrackElementDescriptor(trackType);
     const auto& sequenceDesc = ted.sequenceData.sequences[sequence];
@@ -46,5 +46,5 @@ bool DrawSupportForSequenceB(
     const Direction supportRotation = (direction + sequenceDesc.extraSupportRotation) & 3;
 
     return WoodenBSupportsPaintSetupRotated(
-        session, supportType, desc.subType, supportRotation, height, imageTemplate, desc.transitionType);
+        session, supportType, desc.subType, supportRotation, height, imageTemplate, desc.transitionType, { source, true });
 }

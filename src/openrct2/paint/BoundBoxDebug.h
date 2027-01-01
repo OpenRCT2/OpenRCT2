@@ -12,6 +12,7 @@
 #include "../drawing/ImageId.hpp"
 #include "../world/Location.hpp"
 #include "Boundbox.h"
+#include "SupportDebug.h"
 
 #include <atomic>
 #include <cstdint>
@@ -55,6 +56,7 @@ namespace OpenRCT2::BoundBoxDebug
         int32_t baseZ{};
         ViewportInteractionItem item{};
         std::source_location source{};
+        std::optional<SupportDebug::Key> support;
     };
 
     struct Override
@@ -78,6 +80,7 @@ namespace OpenRCT2::BoundBoxDebug
         const Record* find(const PaintStruct* ps) const;
 
         std::vector<Record> records;
+        std::vector<SupportDebug::Record> supports;
         // When set, used instead of the image of any entity. Allows vehicles to be painted without their object.
         std::optional<ImageId> entityImage;
 
@@ -102,6 +105,9 @@ namespace OpenRCT2::BoundBoxDebug
     void removeOverride(const Key& key);
     void clearOverrides();
     std::vector<Override> getOverrides();
+
+    /** The recorder of the current thread, if any. */
+    Recorder* getRecorder();
 
     void setHighlight(const std::optional<Key>& key);
     bool isHighlighted(ImageIndex image);

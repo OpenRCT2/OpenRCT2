@@ -124,6 +124,7 @@ namespace OpenRCT2::BoundBoxScan
         std::optional<Piece> piece;
         uint8_t sequence{};
         BoundBoxTrain::Position trainPosition{};
+        CoordsXY tile{};
     };
 
     struct Problem
@@ -138,6 +139,9 @@ namespace OpenRCT2::BoundBoxScan
      * Track from the original game comes last. A sprite that is used in several places is only listed once.
      */
     std::vector<Problem> findProblems(uint8_t rotation, const std::vector<Rule>& rules = {});
+
+    /** The tile of a part of the piece that the train is on. */
+    CoordsXY getTile(const BoundBoxTrain::Position& position, uint8_t sequence);
 
     /** Returns the sprites at a position on the screen that have a pixel there, starting with the one in front. */
     std::vector<PickedSprite> pick(const Viewport& viewport, const ScreenCoordsXY& screenCoords);

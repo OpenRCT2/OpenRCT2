@@ -3892,8 +3892,8 @@ STR_7120    :Next wrong spot
 STR_7121    :Moves the train to the next position where it is on the wrong side of the selected sprite
 STR_7122    :Copy C++
 STR_7123    :Copy all changes
-STR_7124    :Copies every changed box, with the file and line that it comes from
-STR_7125    :Copies the box the way it is written in the paint functions
+STR_7124    :Copies every changed box and support, with the file and line that it comes from
+STR_7125    :Copies the box or support the way it is written in the paint functions
 STR_7126    :Next
 STR_7127    :Selects the sprite behind this one
 STR_7128    :Offset:
@@ -3902,10 +3902,10 @@ STR_7130    :Select sprite
 STR_7131    :Click a sprite in the park to select it
 STR_7132    :Previous
 STR_7133    :Selects the sprite in front of this one
-STR_7134    :Reset this box
-STR_7135    :Reset all boxes
-STR_7136    :Undoes the changes to all boxes
-STR_7137    :Undoes the changes to this box
+STR_7134    :Reset this
+STR_7135    :Reset all
+STR_7136    :Undoes the changes to all boxes and supports
+STR_7137    :Undoes the changes to this box or support
 STR_7138    :Size:
 STR_7139    :Suggest box
 STR_7140    :Looks for the box that draws the train on the right side in every view. The result does not depend on the current box. This can take several seconds.
@@ -3928,3 +3928,17 @@ STR_7156    :Forwards
 STR_7157    :Moves the train forward along the track
 STR_7158    :Down
 STR_7159    :Up
+STR_7160    :Box
+STR_7161    :Changes the bounding box of the selected sprite
+STR_7162    :Support
+STR_7163    :Changes the support that the selected sprite belongs to
+STR_7164    :Add support
+STR_7165    :Adds a metal support to the selected part of the track piece
+STR_7166    :Type:
+STR_7167    :Place:
+STR_7168    :Slope:
+STR_7169    :Height:
+STR_7170    :Extra:
+STR_7171    :Turn:
+STR_7172    :Hide support
+STR_7173    :Leaves out this support

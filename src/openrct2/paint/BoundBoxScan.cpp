@@ -1248,7 +1248,9 @@ namespace OpenRCT2::BoundBoxScan
                 if (std::any_of(problems.begin(), problems.end(), isSameSprite))
                     continue;
 
-                Problem problem{ { result.record, piece, result.sequence, position }, result.numWrong, result.numKnown };
+                Problem problem{ { result.record, piece, result.sequence, position, getTile(position, result.sequence) },
+                                 result.numWrong,
+                                 result.numKnown };
                 problem.sprite.trainPosition.step = result.wrongSteps[result.wrongSteps.size() / 2];
                 problems.push_back(std::move(problem));
             }
@@ -1259,6 +1261,12 @@ namespace OpenRCT2::BoundBoxScan
             return isOriginalA != isOriginalB ? isOriginalB : a.numWrong > b.numWrong;
         });
         return problems;
+    }
+
+    CoordsXY getTile(const BoundBoxTrain::Position& position, uint8_t sequence)
+    {
+        const auto& clearance = GetTrackElementDescriptor(position.type).sequenceData.sequences[sequence].clearance;
+        return position.origin + CoordsXY{ clearance.x, clearance.y }.rotate(position.origin.direction);
     }
 
     std::vector<PickedSprite> pick(const Viewport& viewport, const ScreenCoordsXY& screenCoords)
@@ -1287,7 +1295,7 @@ namespace OpenRCT2::BoundBoxScan
             if (record == nullptr || !getMask(ps.image_id.GetIndex()).get(at.x, at.y))
                 return;
 
-            PickedSprite picked{ *record, std::nullopt, 0, {} };
+            PickedSprite picked{ *record, std::nullopt, 0, {}, ps.MapPos };
             if (ps.InteractionItem == ViewportInteractionItem::ride && ps.Element != nullptr
                 && ps.Element->getType() == TileElementType::track)
             {

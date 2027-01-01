@@ -18,6 +18,7 @@
 #include "../paint/Boundbox.h"
 #include "../paint/Paint.SessionFlags.h"
 #include "../paint/Paint.h"
+#include "../paint/SupportDebug.h"
 #include "../paint/support/MetalSupports.h"
 #include "../paint/tile_element/Paint.TileElement.h"
 #include "../paint/tile_element/Paint.Track.h"
@@ -2018,6 +2019,9 @@ void PaintTrack(PaintSession& session, Direction direction, int32_t height, cons
         const auto& rtd = GetRideTypeDescriptor(trackElement.getRideType());
         bool isInverted = trackElement.isInverted() && rtd.flags.has(RtdFlag::hasInvertedVariant);
         const auto trackDrawerEntry = getTrackDrawerEntry(rtd, isInverted, trackTypeIsCovered(trackType));
+
+        if (SupportDebug::isActive())
+            SupportDebug::paintAdditions(session, direction, height, trackElement);
 
         trackType = uncoverTrackType(trackType);
         TrackPaintFunction paintFunction = GetTrackPaintFunction(trackDrawerEntry.trackStyle, trackType);

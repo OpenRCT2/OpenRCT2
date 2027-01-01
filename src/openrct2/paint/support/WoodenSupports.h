@@ -9,6 +9,8 @@
 
 #pragma once
 
+#include "../SupportDebug.h"
+
 #include <cstdint>
 
 using Direction = uint8_t;
@@ -90,22 +92,28 @@ namespace OpenRCT2
 
 bool WoodenASupportsPaintSetup(
     PaintSession& session, WoodenSupportType supportType, WoodenSupportSubType subType, int32_t height, ImageId imageTemplate,
-    WoodenSupportTransitionType transitionType = WoodenSupportTransitionType::none, Direction direction = 0);
+    WoodenSupportTransitionType transitionType = WoodenSupportTransitionType::none, Direction direction = 0,
+    const OpenRCT2::SupportDebug::Source& source = std::source_location::current());
 bool WoodenASupportsPaintSetupRotated(
     PaintSession& session, WoodenSupportType supportType, WoodenSupportSubType subType, Direction direction, int32_t height,
-    ImageId imageTemplate, WoodenSupportTransitionType transitionType = WoodenSupportTransitionType::none);
+    ImageId imageTemplate, WoodenSupportTransitionType transitionType = WoodenSupportTransitionType::none,
+    const OpenRCT2::SupportDebug::Source& source = std::source_location::current());
 bool WoodenBSupportsPaintSetup(
     PaintSession& session, WoodenSupportType supportType, WoodenSupportSubType subType, int32_t height, ImageId imageTemplate,
-    WoodenSupportTransitionType transitionType = WoodenSupportTransitionType::none, Direction direction = 0);
+    WoodenSupportTransitionType transitionType = WoodenSupportTransitionType::none, Direction direction = 0,
+    const OpenRCT2::SupportDebug::Source& source = std::source_location::current());
 bool WoodenBSupportsPaintSetupRotated(
     PaintSession& session, WoodenSupportType supportType, WoodenSupportSubType subType, Direction direction, int32_t height,
-    ImageId imageTemplate, WoodenSupportTransitionType transitionType = WoodenSupportTransitionType::none);
+    ImageId imageTemplate, WoodenSupportTransitionType transitionType = WoodenSupportTransitionType::none,
+    const OpenRCT2::SupportDebug::Source& source = std::source_location::current());
 bool PathBoxSupportsPaintSetup(
     PaintSession& session, WoodenSupportSubType supportType, bool isSloped, Direction slopeRotation, int32_t height,
     ImageId imageTemplate, const OpenRCT2::PathRailingsDescriptor& pathPaintInfo);
 bool DrawSupportForSequenceA(
     PaintSession& session, WoodenSupportType supportType, OpenRCT2::TrackElemType trackType, uint8_t sequence,
-    Direction direction, int32_t height, ImageId imageTemplate);
+    Direction direction, int32_t height, ImageId imageTemplate,
+    const std::source_location& source = std::source_location::current());
 bool DrawSupportForSequenceB(
     PaintSession& session, WoodenSupportType supportType, OpenRCT2::TrackElemType trackType, uint8_t sequence,
-    Direction direction, int32_t height, ImageId imageTemplate);
+    Direction direction, int32_t height, ImageId imageTemplate,
+    const std::source_location& source = std::source_location::current());

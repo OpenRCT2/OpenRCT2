@@ -423,6 +423,7 @@
     <ClInclude Include="paint\entity\Paint.SteamParticle.h" />
     <ClInclude Include="paint\entity\Paint.Vehicle.h" />
     <ClInclude Include="paint\entity\Paint.VehicleCrashParticle.h" />
+    <ClInclude Include="paint\SupportDebug.h" />
     <ClInclude Include="paint\support\MetalSupports.h" />
     <ClInclude Include="paint\support\WoodenSupports.h" />
     <ClInclude Include="paint\tile_element\Paint.Banner.h" />
@@ -1058,6 +1059,7 @@
     <ClCompile Include="paint\entity\Paint.SteamParticle.cpp" />
     <ClCompile Include="paint\entity\Paint.Vehicle.cpp" />
     <ClCompile Include="paint\entity\Paint.VehicleCrashParticle.cpp" />
+    <ClCompile Include="paint\SupportDebug.cpp" />
     <ClCompile Include="paint\support\MetalSupports.cpp" />
     <ClCompile Include="paint\support\WoodenSupports.cpp" />
     <ClCompile Include="paint\tile_element\Paint.Banner.cpp" />

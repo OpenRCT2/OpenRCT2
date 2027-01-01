@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <array>
+#include <openrct2-ui/interface/Dropdown.h>
 #include <openrct2-ui/interface/Widget.h>
 #include <openrct2-ui/interface/Window.h>
 #include <openrct2-ui/windows/Windows.h>
@@ -23,6 +24,9 @@
 #include <openrct2/paint/BoundBoxDebug.h>
 #include <openrct2/paint/BoundBoxScan.h>
 #include <openrct2/paint/BoundBoxTrain.h>
+#include <openrct2/paint/SupportDebug.h>
+#include <openrct2/ride/RideData.h>
+#include <openrct2/ride/TrackStyle.h>
 #include <openrct2/ui/UiContext.h>
 #include <openrct2/ui/WindowManager.h>
 #include <set>
@@ -45,6 +49,9 @@ namespace OpenRCT2::Ui::Windows
         WIDX_DOWN,
         WIDX_UP,
         WIDX_INFO,
+        WIDX_EDIT_BOX,
+        WIDX_EDIT_SUPPORT,
+        WIDX_ADD_SUPPORT,
         WIDX_SPINNERS,
         WIDX_SPINNERS_END = WIDX_SPINNERS + 6 * 3,
         WIDX_ORDER_AUTO = WIDX_SPINNERS_END,
@@ -55,6 +62,19 @@ namespace OpenRCT2::Ui::Windows
         WIDX_TRAIN_FORWARDS,
         WIDX_NEXT_WRONG_SPOT,
         WIDX_SUGGEST,
+        WIDX_SUPPORT_TYPE,
+        WIDX_SUPPORT_TYPE_DROPDOWN,
+        WIDX_SUPPORT_PLACE,
+        WIDX_SUPPORT_PLACE_DROPDOWN,
+        WIDX_SUPPORT_TRANSITION,
+        WIDX_SUPPORT_TRANSITION_DROPDOWN,
+        WIDX_SUPPORT_HEIGHT,
+        WIDX_SUPPORT_HEIGHT_UP,
+        WIDX_SUPPORT_HEIGHT_DOWN,
+        WIDX_SUPPORT_EXTRA,
+        WIDX_SUPPORT_EXTRA_UP,
+        WIDX_SUPPORT_EXTRA_DOWN,
+        WIDX_SUPPORT_HIDE,
         WIDX_RESULT,
         WIDX_RESET,
         WIDX_RESET_ALL,
@@ -63,7 +83,7 @@ namespace OpenRCT2::Ui::Windows
     };
 
     static constexpr StringId kWindowTitle = STR_BOUND_BOX_EDITOR_TITLE;
-    static constexpr ScreenSize kWindowSize = { 330, 320 };
+    static constexpr ScreenSize kWindowSize = { 330, 340 };
     static constexpr ScreenSize kMaxWindowSize = { 1200, 800 };
     static constexpr int32_t kMargin = 6;
     static constexpr int32_t kGap = 4;
@@ -88,6 +108,11 @@ namespace OpenRCT2::Ui::Windows
         return makeHoldableSpinnerWidgets({ 0, 0 }, { 40, 13 }, WidgetType::spinner, WindowColour::secondary);
     }
 
+    static constexpr auto makeDropdown()
+    {
+        return makeDropdownWidgets({ 0, 0 }, { 40, 14 }, WidgetType::dropdownMenu, WindowColour::secondary, kStringIdNone);
+    }
+
     static constexpr auto kWidgets = makeWidgets(
         makeWindowShim(kWindowTitle, kWindowSize),
         makeWidget({ 0, 14 }, { kWindowSize.width, kWindowSize.height - 14 }, WidgetType::resize, WindowColour::secondary),
@@ -97,8 +122,11 @@ namespace OpenRCT2::Ui::Windows
         makeButton(STR_BOUND_BOX_EDITOR_PICK, STR_BOUND_BOX_EDITOR_PICK_TIP),
         makeButton(STR_BOUND_BOX_EDITOR_DOWN, STR_BOUND_BOX_EDITOR_DOWN_TIP),
         makeButton(STR_BOUND_BOX_EDITOR_UP, STR_BOUND_BOX_EDITOR_UP_TIP),
-        makeWidget({ 0, 0 }, { 1, 1 }, WidgetType::empty, WindowColour::secondary), makeSpinner(), makeSpinner(), makeSpinner(),
-        makeSpinner(), makeSpinner(), makeSpinner(),
+        makeWidget({ 0, 0 }, { 1, 1 }, WidgetType::empty, WindowColour::secondary),
+        makeButton(STR_BOUND_BOX_EDITOR_EDIT_BOX, STR_BOUND_BOX_EDITOR_EDIT_BOX_TIP),
+        makeButton(STR_BOUND_BOX_EDITOR_EDIT_SUPPORT, STR_BOUND_BOX_EDITOR_EDIT_SUPPORT_TIP),
+        makeButton(STR_BOUND_BOX_EDITOR_ADD_SUPPORT, STR_BOUND_BOX_EDITOR_ADD_SUPPORT_TIP), makeSpinner(), makeSpinner(),
+        makeSpinner(), makeSpinner(), makeSpinner(), makeSpinner(),
         makeButton(STR_BOUND_BOX_EDITOR_TRAIN_AUTO, STR_BOUND_BOX_EDITOR_TRAIN_AUTO_TIP),
         makeButton(STR_BOUND_BOX_EDITOR_TRAIN_IN_FRONT, STR_BOUND_BOX_EDITOR_TRAIN_IN_FRONT_TIP),
         makeButton(STR_BOUND_BOX_EDITOR_TRAIN_BEHIND, STR_BOUND_BOX_EDITOR_TRAIN_BEHIND_TIP),
@@ -106,7 +134,9 @@ namespace OpenRCT2::Ui::Windows
         makeHoldableButton(STR_BOUND_BOX_EDITOR_BACKWARDS, STR_BOUND_BOX_EDITOR_BACKWARDS_TIP),
         makeHoldableButton(STR_BOUND_BOX_EDITOR_FORWARDS, STR_BOUND_BOX_EDITOR_FORWARDS_TIP),
         makeButton(STR_BOUND_BOX_EDITOR_NEXT_WRONG_SPOT, STR_BOUND_BOX_EDITOR_NEXT_WRONG_SPOT_TIP),
-        makeButton(STR_BOUND_BOX_EDITOR_SUGGEST, STR_BOUND_BOX_EDITOR_SUGGEST_TIP),
+        makeButton(STR_BOUND_BOX_EDITOR_SUGGEST, STR_BOUND_BOX_EDITOR_SUGGEST_TIP), makeDropdown(), makeDropdown(),
+        makeDropdown(), makeSpinner(), makeSpinner(),
+        makeButton(STR_BOUND_BOX_EDITOR_HIDE_SUPPORT, STR_BOUND_BOX_EDITOR_HIDE_SUPPORT_TIP),
         makeWidget({ 0, 0 }, { 1, 1 }, WidgetType::empty, WindowColour::secondary),
         makeButton(STR_BOUND_BOX_EDITOR_RESET, STR_BOUND_BOX_EDITOR_RESET_TIP),
         makeButton(STR_BOUND_BOX_EDITOR_RESET_ALL, STR_BOUND_BOX_EDITOR_RESET_ALL_TIP),
@@ -122,6 +152,10 @@ namespace OpenRCT2::Ui::Windows
         size_t _selected = 0;
         std::vector<BoundBoxScan::Rule> _rules;
         std::array<std::string, 6> _values;
+        std::array<std::string, 5> _supportValues;
+        std::optional<SupportDebug::Key> _support;
+        CoordsXY _supportTile;
+        bool _editSupport = false;
         std::vector<std::string> _result;
         std::vector<int32_t> _wrongSteps;
         std::vector<BoundBoxScan::Problem> _problems;
@@ -174,10 +208,112 @@ namespace OpenRCT2::Ui::Windows
         {
             _selected = index;
             const auto* sprite = getSelected();
-            BoundBoxDebug::setHighlight(sprite != nullptr ? std::optional(sprite->record.key) : std::nullopt);
-            check();
+            _support = sprite != nullptr ? sprite->record.support : std::nullopt;
+            if (sprite != nullptr)
+                _supportTile = sprite->tile;
+            setEditSupport(_support.has_value());
             updateTrain();
+        }
+
+        void setEditSupport(bool editSupport)
+        {
+            _editSupport = editSupport;
+            const auto* sprite = getSelected();
+            SupportDebug::setHighlight(_editSupport ? _support : std::nullopt);
+            BoundBoxDebug::setHighlight(!_editSupport && sprite != nullptr ? std::optional(sprite->record.key) : std::nullopt);
+            check();
             GfxInvalidateScreen();
+        }
+
+        void addSupport()
+        {
+            const auto* sprite = getSelected();
+            if (sprite == nullptr || !sprite->piece.has_value())
+                return;
+            const auto& piece = *sprite->piece;
+            const auto drawer = getTrackDrawerEntry(
+                GetRideTypeDescriptor(piece.rideType), piece.inverted, trackTypeIsCovered(piece.type));
+            const auto& source = _support.has_value() ? _support->source.location : sprite->record.source;
+            _support = SupportDebug::addSupport(
+                { piece.rideType, piece.inverted, piece.type, sprite->sequence },
+                { .function = SupportDebug::Function::metalA,
+                  .isRotated = true,
+                  .type = drawer.supportType.generic,
+                  .place = EnumValue(MetalSupportPlace::centre) },
+                source);
+            _supportTile = sprite->tile;
+            setEditSupport(true);
+        }
+
+        void applySupport(const SupportDebug::Support& support)
+        {
+            SupportDebug::setSupport(*_support, support);
+            check();
+            GfxInvalidateScreen();
+        }
+
+        void checkSupport()
+        {
+            if (SupportDebug::getSupport(*_support).isHidden)
+            {
+                _result.push_back("This support is hidden.");
+                return;
+            }
+            bool isDrawn = false;
+            bool hasOtherValues = false;
+            const auto* mainWindow = WindowGetMain();
+            const auto current = mainWindow != nullptr && mainWindow->viewport != nullptr ? mainWindow->viewport->rotation : 0;
+            for (uint8_t rotation = 0; rotation < kNumOrthogonalDirections; rotation++)
+            {
+                const auto records = SupportDebug::getSupports(_supportTile, rotation);
+                const auto isSame = [&](const auto& record) { return record.key == *_support; };
+                if (rotation == current)
+                {
+                    isDrawn = std::any_of(
+                        records.begin(), records.end(), [&](const auto& record) { return isSame(record) && record.isDrawn; });
+                }
+                hasOtherValues |= std::none_of(records.begin(), records.end(), isSame)
+                    && std::any_of(records.begin(), records.end(),
+                                   [&](const auto& record) { return record.key.source == _support->source; });
+            }
+            if (!isDrawn)
+            {
+                _result.push_back("Not drawn: something below is in the way,");
+                _result.push_back("or there is no room or sprite for this support.");
+            }
+            if (hasOtherValues)
+            {
+                _result.push_back("This line uses other values in other directions.");
+                _result.push_back("Rotate the view to change those.");
+            }
+            if (_support->source.isTrackData)
+                _result.push_back("These values come from the track element descriptor.");
+        }
+
+        void showSupportDropdown(WidgetIndex widgetIndex)
+        {
+            const auto support = SupportDebug::getSupport(*_support);
+            auto names = SupportDebug::getTransitionNames();
+            auto selected = static_cast<uint8_t>(support.transition + 1);
+            if (widgetIndex == WIDX_SUPPORT_TYPE)
+            {
+                names = SupportDebug::getTypeNames(support.function);
+                selected = support.type;
+            }
+            else if (widgetIndex == WIDX_SUPPORT_PLACE)
+            {
+                names = SupportDebug::getPlaceNames(support.function);
+                selected = support.place;
+            }
+            for (size_t i = 0; i < names.size(); i++)
+                gDropdown.items[i] = Dropdown::MenuLabel(names[i]);
+
+            const auto& widget = widgets[widgetIndex];
+            WindowDropdownShowTextCustomWidth(
+                windowPos + ScreenCoordsXY{ widget.left, widget.top }, widget.height(), colours[1], 0, {}, names.size(),
+                widget.width() - 4);
+            if (selected < names.size())
+                gDropdown.items[selected].setChecked(true);
         }
 
         void updateTrain()
@@ -250,6 +386,7 @@ namespace OpenRCT2::Ui::Windows
                 auto sprite = problem;
                 sprite.record = result.record;
                 sprite.sequence = result.sequence;
+                sprite.tile = BoundBoxScan::getTile(problem.trainPosition, result.sequence);
                 _sprites.push_back(std::move(sprite));
             }
             std::reverse(_sprites.begin(), _sprites.end());
@@ -278,6 +415,11 @@ namespace OpenRCT2::Ui::Windows
             _result.clear();
             _wrongSteps.clear();
             invalidate();
+            if (_editSupport)
+            {
+                checkSupport();
+                return;
+            }
             const auto* sprite = getSelected();
             if (sprite == nullptr || !sprite->piece.has_value())
                 return;
@@ -337,6 +479,23 @@ namespace OpenRCT2::Ui::Windows
                     + std::to_string(suggestion->numWrongBefore) + ".");
         }
 
+        void deselectAddedSupport()
+        {
+            if (!_support.has_value() || _support->source.addition == 0)
+                return;
+            const auto* sprite = getSelected();
+            _support = sprite != nullptr ? sprite->record.support : std::nullopt;
+            if (_support.has_value() && _support->source.addition != 0)
+                _support = std::nullopt;
+        }
+
+        void resetSupport()
+        {
+            SupportDebug::resetSupport(*_support);
+            deselectAddedSupport();
+            setEditSupport(_support.has_value());
+        }
+
         void copy(bool all)
         {
             std::string text;
@@ -344,6 +503,11 @@ namespace OpenRCT2::Ui::Windows
             {
                 for (const auto& entry : BoundBoxDebug::getOverrides())
                     text += BoundBoxDebug::toSourceCode(entry) + "\n";
+                text += SupportDebug::getChangesAsSourceCode();
+            }
+            else if (_editSupport)
+            {
+                text = SupportDebug::toSourceCode(*_support, SupportDebug::getSupport(*_support));
             }
             else if (const auto* sprite = getSelected(); sprite != nullptr)
             {
@@ -372,6 +536,7 @@ namespace OpenRCT2::Ui::Windows
         void onClose() override
         {
             BoundBoxDebug::setHighlight(std::nullopt);
+            SupportDebug::setHighlight(std::nullopt);
             BoundBoxTrain::hide();
             if (isToolActive(WindowClass::boundBoxEditor))
                 ToolCancel();
@@ -383,6 +548,37 @@ namespace OpenRCT2::Ui::Windows
             if (widgetIndex == WIDX_TRAIN_BACKWARDS || widgetIndex == WIDX_TRAIN_FORWARDS)
             {
                 moveTrain(widgetIndex == WIDX_TRAIN_FORWARDS ? 1 : -1);
+                return;
+            }
+            if (widgetIndex >= WIDX_SUPPORT_TYPE && widgetIndex < WIDX_SUPPORT_HIDE)
+            {
+                if (!_support.has_value())
+                    return;
+                auto support = SupportDebug::getSupport(*_support);
+                switch (widgetIndex)
+                {
+                    case WIDX_SUPPORT_TYPE_DROPDOWN:
+                    case WIDX_SUPPORT_PLACE_DROPDOWN:
+                    case WIDX_SUPPORT_TRANSITION_DROPDOWN:
+                        showSupportDropdown(widgetIndex - 1);
+                        return;
+                    case WIDX_SUPPORT_HEIGHT_UP:
+                    case WIDX_SUPPORT_HEIGHT_DOWN:
+                        support.height += widgetIndex == WIDX_SUPPORT_HEIGHT_UP ? 1 : -1;
+                        support.height = std::clamp(support.height, -512, 512);
+                        break;
+                    case WIDX_SUPPORT_EXTRA_UP:
+                    case WIDX_SUPPORT_EXTRA_DOWN:
+                    {
+                        const auto change = widgetIndex == WIDX_SUPPORT_EXTRA_UP ? 1 : -1;
+                        if (SupportDebug::isWooden(support.function))
+                            support.turn = (support.turn + change) & 3;
+                        else
+                            support.heightExtra = std::clamp(support.heightExtra + change, -256, 256);
+                        break;
+                    }
+                }
+                applySupport(support);
                 return;
             }
             if (widgetIndex < WIDX_SPINNERS || widgetIndex >= WIDX_SPINNERS_END)
@@ -418,6 +614,23 @@ namespace OpenRCT2::Ui::Windows
                 case WIDX_UP:
                     select((_selected + _sprites.size() - 1) % _sprites.size());
                     break;
+                case WIDX_EDIT_BOX:
+                    setEditSupport(false);
+                    break;
+                case WIDX_EDIT_SUPPORT:
+                    setEditSupport(true);
+                    break;
+                case WIDX_ADD_SUPPORT:
+                    addSupport();
+                    break;
+                case WIDX_SUPPORT_HIDE:
+                    if (_support.has_value())
+                    {
+                        auto support = SupportDebug::getSupport(*_support);
+                        support.isHidden = !support.isHidden;
+                        applySupport(support);
+                    }
+                    break;
                 case WIDX_ORDER_AUTO:
                     setRule(Order::unknown);
                     break;
@@ -448,15 +661,18 @@ namespace OpenRCT2::Ui::Windows
                     suggest();
                     break;
                 case WIDX_RESET:
-                    if (const auto* sprite = getSelected(); sprite != nullptr)
+                    if (_editSupport)
+                        resetSupport();
+                    else if (const auto* sprite = getSelected(); sprite != nullptr)
                         applyBox(sprite->record.key.box);
                     break;
                 case WIDX_RESET_ALL:
                     BoundBoxDebug::clearOverrides();
+                    SupportDebug::resetAll();
                     for (auto& sprite : _sprites)
                         sprite.record.box = sprite.record.key.box;
-                    check();
-                    GfxInvalidateScreen();
+                    deselectAddedSupport();
+                    setEditSupport(_editSupport && _support.has_value());
                     break;
                 case WIDX_COPY:
                     copy(false);
@@ -465,6 +681,20 @@ namespace OpenRCT2::Ui::Windows
                     copy(true);
                     break;
             }
+        }
+
+        void onDropdown(WidgetIndex widgetIndex, int32_t selectedIndex) override
+        {
+            if (selectedIndex == -1 || !_support.has_value())
+                return;
+            auto support = SupportDebug::getSupport(*_support);
+            if (widgetIndex == WIDX_SUPPORT_TYPE_DROPDOWN)
+                support.type = static_cast<uint8_t>(selectedIndex);
+            else if (widgetIndex == WIDX_SUPPORT_PLACE_DROPDOWN)
+                support.place = static_cast<uint8_t>(selectedIndex);
+            else if (widgetIndex == WIDX_SUPPORT_TRANSITION_DROPDOWN)
+                support.transition = static_cast<uint8_t>(selectedIndex - 1);
+            applySupport(support);
         }
 
         void onToolDown(WidgetIndex widgetIndex, const ScreenCoordsXY& screenCoords) override
@@ -509,6 +739,60 @@ namespace OpenRCT2::Ui::Windows
             }
         }
 
+        void placeSupportWidgets(int32_t y)
+        {
+            const auto available = width - kLabelWidth - kMargin;
+            for (const auto widget : { WIDX_SUPPORT_TYPE, WIDX_SUPPORT_PLACE, WIDX_SUPPORT_TRANSITION })
+            {
+                resizeDropdown(widget, { kLabelWidth, y }, { available, kButtonHeight });
+                y += kRowHeight;
+            }
+            const auto half = (width - kMargin) / 2;
+            resizeSpinner(WIDX_SUPPORT_HEIGHT, { kLabelWidth, y }, { half - kLabelWidth, 13 });
+            resizeSpinner(WIDX_SUPPORT_EXTRA, { half + kLabelWidth, y }, { half - kLabelWidth, 13 });
+            placeRow(kMargin, y + kRowHeight, WIDX_SUPPORT_HIDE, 1);
+        }
+
+        void prepareSupportWidgets()
+        {
+            for (WidgetIndex i = WIDX_SPINNERS; i < WIDX_SUPPORT_TYPE; i++)
+                widgets[i].setVisible(!_editSupport);
+            for (WidgetIndex i = WIDX_SUPPORT_TYPE; i <= WIDX_SUPPORT_HIDE; i++)
+                widgets[i].setVisible(_editSupport);
+
+            const auto* sprite = getSelected();
+            setWidgetDisabled(WIDX_EDIT_BOX, sprite == nullptr);
+            setWidgetDisabled(WIDX_EDIT_SUPPORT, !_support.has_value());
+            setWidgetDisabled(WIDX_ADD_SUPPORT, sprite == nullptr || !sprite->piece.has_value());
+            setWidgetPressed(WIDX_EDIT_BOX, sprite != nullptr && !_editSupport);
+            setWidgetPressed(WIDX_EDIT_SUPPORT, _editSupport);
+            if (!_editSupport)
+                return;
+
+            const auto support = SupportDebug::getSupport(*_support);
+            const auto isWooden = SupportDebug::isWooden(support.function);
+            const auto hasPlace = support.function != SupportDebug::Function::metalSideBySide;
+            const auto getName = [](std::span<const char* const> names, size_t index) {
+                return std::string(index < names.size() ? names[index] : "");
+            };
+            _supportValues = {
+                getName(SupportDebug::getTypeNames(support.function), support.type),
+                hasPlace ? getName(SupportDebug::getPlaceNames(support.function), support.place) : "",
+                isWooden ? getName(SupportDebug::getTransitionNames(), static_cast<uint8_t>(support.transition + 1)) : "",
+                std::to_string(support.height),
+                std::to_string(isWooden ? support.turn : support.heightExtra),
+            };
+            constexpr WidgetIndex kValueWidgets[] = { WIDX_SUPPORT_TYPE, WIDX_SUPPORT_PLACE, WIDX_SUPPORT_TRANSITION,
+                                                      WIDX_SUPPORT_HEIGHT, WIDX_SUPPORT_EXTRA };
+            for (size_t i = 0; i < _supportValues.size(); i++)
+                widgets[kValueWidgets[i]].setString(_supportValues[i].c_str());
+            setWidgetDisabled(WIDX_SUPPORT_PLACE, !hasPlace);
+            setWidgetDisabled(WIDX_SUPPORT_PLACE_DROPDOWN, !hasPlace);
+            setWidgetDisabled(WIDX_SUPPORT_TRANSITION, !isWooden);
+            setWidgetDisabled(WIDX_SUPPORT_TRANSITION_DROPDOWN, !isWooden);
+            setWidgetPressed(WIDX_SUPPORT_HIDE, support.isHidden);
+        }
+
         void placeWidgets()
         {
             auto y = widgets[WIDX_TITLE].bottom + 5;
@@ -522,6 +806,9 @@ namespace OpenRCT2::Ui::Windows
             widgets[WIDX_INFO].top = y;
             widgets[WIDX_INFO].bottom = y + kNumInfoLines * kLineHeight;
             y = widgets[WIDX_INFO].bottom + 6;
+            placeRow(kMargin, y, WIDX_EDIT_BOX, 3);
+            y += kRowHeight + 2;
+            placeSupportWidgets(y);
 
             const auto available = width - kLabelWidth - kMargin + kGap;
             for (int32_t i = 0; i < 6; i++)
@@ -552,6 +839,7 @@ namespace OpenRCT2::Ui::Windows
         void onPrepareDraw() override
         {
             placeWidgets();
+            prepareSupportWidgets();
             auto* sprite = getSelected();
             const bool canEdit = sprite != nullptr && isEditable(*sprite);
             const bool canCheck = canEdit && sprite->piece.has_value();
@@ -575,7 +863,7 @@ namespace OpenRCT2::Ui::Windows
             setWidgetDisabled(WIDX_PREVIOUS_PROBLEM, _problems.size() < 2);
             setWidgetDisabled(WIDX_NEXT_PROBLEM, _problems.size() < 2);
             setWidgetPressed(WIDX_TRAIN, hasTrain);
-            setWidgetDisabled(WIDX_RESET, !canEdit);
+            setWidgetDisabled(WIDX_RESET, !canEdit && !_editSupport);
             setWidgetDisabled(WIDX_COPY, sprite == nullptr);
 
             const auto rule = sprite != nullptr ? getRule(sprite->record.key) : Order::unknown;
@@ -625,13 +913,26 @@ namespace OpenRCT2::Ui::Windows
                 }
             };
 
-            const auto labelX = windowPos.x + 8;
-            drawText(rt, { labelX, windowPos.y + widgets[WIDX_SPINNERS].top + 1 }, STR_BOUND_BOX_EDITOR_OFFSET, { colours[1] });
-            drawText(
-                rt, { labelX, windowPos.y + widgets[WIDX_SPINNERS + 3 * 3].top + 1 }, STR_BOUND_BOX_EDITOR_SIZE,
-                { colours[1] });
-            drawText(
-                rt, { labelX, windowPos.y + widgets[WIDX_ORDER_AUTO].top + 2 }, STR_BOUND_BOX_EDITOR_TRAIN, { colours[1] });
+            const auto drawLabel = [&](WidgetIndex widget, StringId label) {
+                const auto& w = widgets[widget];
+                drawText(rt, windowPos + ScreenCoordsXY{ w.left - kLabelWidth + 8, w.top + 1 }, label, { colours[1] });
+            };
+            if (_editSupport)
+            {
+                const auto isWooden = SupportDebug::isWooden(_support->support.function);
+                drawLabel(WIDX_SUPPORT_TYPE, STR_BOUND_BOX_EDITOR_SUPPORT_TYPE);
+                drawLabel(WIDX_SUPPORT_PLACE, STR_BOUND_BOX_EDITOR_SUPPORT_PLACE);
+                drawLabel(WIDX_SUPPORT_TRANSITION, STR_BOUND_BOX_EDITOR_SUPPORT_SLOPE);
+                drawLabel(WIDX_SUPPORT_HEIGHT, STR_BOUND_BOX_EDITOR_SUPPORT_HEIGHT);
+                drawLabel(
+                    WIDX_SUPPORT_EXTRA, isWooden ? STR_BOUND_BOX_EDITOR_SUPPORT_TURN : STR_BOUND_BOX_EDITOR_SUPPORT_EXTRA);
+            }
+            else
+            {
+                drawLabel(WIDX_SPINNERS, STR_BOUND_BOX_EDITOR_OFFSET);
+                drawLabel(WIDX_SPINNERS + 3 * 3, STR_BOUND_BOX_EDITOR_SIZE);
+                drawLabel(WIDX_ORDER_AUTO, STR_BOUND_BOX_EDITOR_TRAIN);
+            }
 
             const auto* sprite = getSelected();
             if (sprite == nullptr)
@@ -651,9 +952,8 @@ namespace OpenRCT2::Ui::Windows
             else if (sprite->piece.has_value())
                 details = "Piece " + std::to_string(EnumValue(sprite->piece->type)) + ", part "
                     + std::to_string(sprite->sequence) + ", direction " + std::to_string(sprite->piece->direction);
-            drawLines(
-                WIDX_INFO,
-                { position, BoundBoxDebug::sourceName(record.source), BoundBoxDebug::functionName(record.source), details });
+            const auto& source = _editSupport ? _support->source.location : record.source;
+            drawLines(WIDX_INFO, { position, BoundBoxDebug::sourceName(source), BoundBoxDebug::functionName(source), details });
             std::vector<std::string> lines;
             for (auto line : { getProblemText(), getTrainText() })
             {

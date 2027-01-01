@@ -503,38 +503,65 @@ static bool MetalSupportsPaintSetupCommon(
     return true;
 }
 
-bool MetalASupportsPaintSetup(
-    PaintSession& session, MetalSupportType supportType, MetalSupportPlace placement, const int32_t heightExtra, int32_t height,
-    ImageId imageTemplate)
+template<bool typeB>
+static bool MetalSupportsPaintSetup(
+    PaintSession& session, const MetalSupportType supportType, const MetalSupportPlace placement, const Direction direction,
+    const bool isRotated, const int32_t heightExtra, const int32_t height, const ImageId imageTemplate,
+    const SupportDebug::Source& source)
 {
-    auto supportGraphic = RotateMetalSupportGraphic(supportType, 0);
-    return MetalSupportsPaintSetupCommon<false>(session, supportGraphic, placement, heightExtra, height, imageTemplate);
+    const auto paint = [&](MetalSupportType type, MetalSupportPlace place, int32_t extra, int32_t z, ImageId image) {
+        if (isRotated)
+            place = kMetalSupportPlacementRotated[EnumValue(place)][direction];
+        return MetalSupportsPaintSetupCommon<typeB>(
+            session, RotateMetalSupportGraphic(type, direction), place, extra, z, image);
+    };
+    if (!SupportDebug::isActive()) [[likely]]
+        return paint(supportType, placement, heightExtra, height, imageTemplate);
+
+    SupportDebug::Call call(
+        session,
+        { .function = typeB ? SupportDebug::Function::metalB : SupportDebug::Function::metalA,
+          .isRotated = isRotated,
+          .type = static_cast<uint8_t>(supportType),
+          .place = EnumValue(placement),
+          .heightExtra = heightExtra },
+        height, source);
+    const auto& support = call.support;
+    return !support.isHidden
+        && paint(
+            static_cast<MetalSupportType>(support.type), static_cast<MetalSupportPlace>(support.place), support.heightExtra,
+            call.height, call.getImageTemplate(imageTemplate));
+}
+
+bool MetalASupportsPaintSetup(
+    PaintSession& session, const MetalSupportType supportType, const MetalSupportPlace placement, const int32_t heightExtra,
+    const int32_t height, const ImageId imageTemplate, const SupportDebug::Source& source)
+{
+    return MetalSupportsPaintSetup<false>(
+        session, supportType, placement, 0, false, heightExtra, height, imageTemplate, source);
 }
 
 bool MetalASupportsPaintSetupRotated(
-    PaintSession& session, MetalSupportType supportType, MetalSupportPlace placement, Direction direction,
-    const int32_t heightExtra, int32_t height, ImageId imageTemplate)
+    PaintSession& session, const MetalSupportType supportType, const MetalSupportPlace placement, const Direction direction,
+    const int32_t heightExtra, const int32_t height, const ImageId imageTemplate, const SupportDebug::Source& source)
 {
-    auto supportGraphic = RotateMetalSupportGraphic(supportType, direction);
-    placement = kMetalSupportPlacementRotated[EnumValue(placement)][direction];
-    return MetalSupportsPaintSetupCommon<false>(session, supportGraphic, placement, heightExtra, height, imageTemplate);
+    return MetalSupportsPaintSetup<false>(
+        session, supportType, placement, direction, true, heightExtra, height, imageTemplate, source);
 }
 
 bool MetalBSupportsPaintSetup(
     PaintSession& session, const MetalSupportType supportType, const MetalSupportPlace placement, const int32_t heightExtra,
-    int32_t height, const ImageId imageTemplate)
+    const int32_t height, const ImageId imageTemplate, const SupportDebug::Source& source)
 {
-    auto supportGraphic = RotateMetalSupportGraphic(supportType, 0);
-    return MetalSupportsPaintSetupCommon<true>(session, supportGraphic, placement, heightExtra, height, imageTemplate);
+    return MetalSupportsPaintSetup<true>(session, supportType, placement, 0, false, heightExtra, height, imageTemplate, source);
 }
 
 bool MetalBSupportsPaintSetupRotated(
     PaintSession& session, const MetalSupportType supportType, const MetalSupportPlace placement, const Direction direction,
-    const int32_t heightExtra, const int32_t height, const ImageId imageTemplate)
+    const int32_t heightExtra, const int32_t height, const ImageId imageTemplate, const SupportDebug::Source& source)
 {
-    auto supportGraphic = RotateMetalSupportGraphic(supportType, direction);
-    const auto rotatedPlacement = kMetalSupportPlacementRotated[EnumValue(placement)][direction];
-    return MetalSupportsPaintSetupCommon<true>(session, supportGraphic, rotatedPlacement, heightExtra, height, imageTemplate);
+    return MetalSupportsPaintSetup<true>(
+        session, supportType, placement, direction, true, heightExtra, height, imageTemplate, source);
 }
 
 static inline MetalSupportGraphic RotateMetalSupportGraphic(const MetalSupportType supportType, const Direction direction)
@@ -543,8 +570,8 @@ static inline MetalSupportGraphic RotateMetalSupportGraphic(const MetalSupportTy
     return kMetalSupportGraphicRotated[EnumValue(supportType)][direction];
 }
 
-void DrawSupportsSideBySide(
-    PaintSession& session, const Direction direction, const uint16_t height, const ImageId colour,
+static void DrawSupportsSideBySideCommon(
+    PaintSession& session, const Direction direction, const int32_t height, const ImageId colour,
     const MetalSupportType supportType, const int32_t heightExtra)
 {
     auto graphic = RotateMetalSupportGraphic(supportType, direction);
@@ -558,6 +585,31 @@ void DrawSupportsSideBySide(
     {
         MetalSupportsPaintSetupCommon<false>(session, graphic, MetalSupportPlace::topLeftSide, heightExtra, height, colour);
         MetalSupportsPaintSetupCommon<false>(session, graphic, MetalSupportPlace::bottomRightSide, heightExtra, height, colour);
+    }
+}
+
+void DrawSupportsSideBySide(
+    PaintSession& session, const Direction direction, const uint16_t height, const ImageId colour,
+    const MetalSupportType supportType, const int32_t heightExtra, const SupportDebug::Source& source)
+{
+    if (!SupportDebug::isActive()) [[likely]]
+    {
+        DrawSupportsSideBySideCommon(session, direction, height, colour, supportType, heightExtra);
+        return;
+    }
+
+    SupportDebug::Call call(
+        session,
+        { .function = SupportDebug::Function::metalSideBySide,
+          .isRotated = true,
+          .type = static_cast<uint8_t>(supportType),
+          .heightExtra = heightExtra },
+        height, source);
+    if (!call.support.isHidden)
+    {
+        DrawSupportsSideBySideCommon(
+            session, direction, call.height, call.getImageTemplate(colour), static_cast<MetalSupportType>(call.support.type),
+            call.support.heightExtra);
     }
 }
 

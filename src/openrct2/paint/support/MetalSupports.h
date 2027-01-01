@@ -9,6 +9,8 @@
 
 #pragma once
 
+#include "../SupportDebug.h"
+
 #include <cstdint>
 
 using Direction = uint8_t;
@@ -118,20 +120,20 @@ struct PaintSession;
 /** @deprecated */
 bool MetalASupportsPaintSetup(
     PaintSession& session, MetalSupportType supportType, MetalSupportPlace placement, int32_t heightExtra, int32_t height,
-    ImageId imageTemplate);
+    ImageId imageTemplate, const OpenRCT2::SupportDebug::Source& source = std::source_location::current());
 bool MetalASupportsPaintSetupRotated(
     PaintSession& session, MetalSupportType supportType, MetalSupportPlace placement, Direction direction, int32_t heightExtra,
-    int32_t height, ImageId imageTemplate);
+    int32_t height, ImageId imageTemplate, const OpenRCT2::SupportDebug::Source& source = std::source_location::current());
 /** @deprecated */
 bool MetalBSupportsPaintSetup(
     PaintSession& session, MetalSupportType supportType, MetalSupportPlace placement, int32_t heightExtra, int32_t height,
-    ImageId imageTemplate);
+    ImageId imageTemplate, const OpenRCT2::SupportDebug::Source& source = std::source_location::current());
 bool MetalBSupportsPaintSetupRotated(
     PaintSession& session, MetalSupportType supportType, MetalSupportPlace placement, Direction direction, int32_t heightExtra,
-    int32_t height, ImageId imageTemplate);
+    int32_t height, ImageId imageTemplate, const OpenRCT2::SupportDebug::Source& source = std::source_location::current());
 void DrawSupportsSideBySide(
-    PaintSession& session, Direction direction, uint16_t height, ImageId colour, MetalSupportType type,
-    int32_t heightExtra = 0);
+    PaintSession& session, Direction direction, uint16_t height, ImageId colour, MetalSupportType type, int32_t heightExtra = 0,
+    const OpenRCT2::SupportDebug::Source& source = std::source_location::current());
 bool PathPoleSupportsPaintSetup(
     PaintSession& session, MetalSupportPlace supportPlace, bool isSloped, int32_t height, ImageId imageTemplate,
     const OpenRCT2::PathRailingsDescriptor& railings);

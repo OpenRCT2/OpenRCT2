@@ -557,6 +557,38 @@ inline bool WoodenABSupportsPaintSetupCommon(
     return hasSupports;
 }
 
+template<uint8_t zOffset, bool doHeightStepsCheck>
+static bool WoodenSupportsPaintSetup(
+    PaintSession& session, const SupportDebug::Function function, const WoodenSupportType supportType,
+    const WoodenSupportSubType subType, const Direction direction, const bool isRotated, const int32_t height,
+    const ImageId imageTemplate, const WoodenSupportTransitionType transitionType, const SupportDebug::Source& source)
+{
+    assert(subType != WoodenSupportSubType::null);
+    const auto paint = [&](WoodenSupportType type, WoodenSupportSubType sub, Direction dir, int32_t z,
+                           WoodenSupportTransitionType transition, ImageId image) {
+        if (isRotated)
+            sub = rotatedWoodenSupportSubTypes[EnumValue(sub)][dir];
+        return WoodenABSupportsPaintSetupCommon<zOffset, doHeightStepsCheck>(session, type, sub, z, image, transition, dir);
+    };
+    if (!SupportDebug::isActive()) [[likely]]
+        return paint(supportType, subType, direction, height, transitionType, imageTemplate);
+
+    SupportDebug::Call call(
+        session,
+        { .function = function,
+          .isRotated = isRotated,
+          .type = EnumValue(supportType),
+          .place = EnumValue(subType),
+          .transition = EnumValue(transitionType) },
+        height, source);
+    const auto& support = call.support;
+    return !support.isHidden
+        && paint(
+            static_cast<WoodenSupportType>(support.type), static_cast<WoodenSupportSubType>(support.place),
+            (direction + support.turn) & 3, call.height, static_cast<WoodenSupportTransitionType>(support.transition),
+            call.getImageTemplate(imageTemplate));
+}
+
 /**
  * Adds paint structs for wooden supports.
  *  rct2: 0x006629BC
@@ -569,19 +601,20 @@ inline bool WoodenABSupportsPaintSetupCommon(
  */
 bool WoodenASupportsPaintSetup(
     PaintSession& session, WoodenSupportType supportType, WoodenSupportSubType subType, int32_t height, ImageId imageTemplate,
-    WoodenSupportTransitionType transitionType, Direction direction)
+    WoodenSupportTransitionType transitionType, Direction direction, const SupportDebug::Source& source)
 {
-    return WoodenABSupportsPaintSetupCommon<11, false>(
-        session, supportType, subType, height, imageTemplate, transitionType, direction);
+    return WoodenSupportsPaintSetup<11, false>(
+        session, SupportDebug::Function::woodenA, supportType, subType, direction, false, height, imageTemplate, transitionType,
+        source);
 }
 
 bool WoodenASupportsPaintSetupRotated(
     PaintSession& session, WoodenSupportType supportType, WoodenSupportSubType subType, Direction direction, int32_t height,
-    ImageId imageTemplate, WoodenSupportTransitionType transitionType)
+    ImageId imageTemplate, WoodenSupportTransitionType transitionType, const SupportDebug::Source& source)
 {
-    assert(subType != WoodenSupportSubType::null);
-    subType = rotatedWoodenSupportSubTypes[EnumValue(subType)][direction];
-    return WoodenASupportsPaintSetup(session, supportType, subType, height, imageTemplate, transitionType, direction);
+    return WoodenSupportsPaintSetup<11, false>(
+        session, SupportDebug::Function::woodenA, supportType, subType, direction, true, height, imageTemplate, transitionType,
+        source);
 }
 
 /**
@@ -598,19 +631,20 @@ bool WoodenASupportsPaintSetupRotated(
  */
 bool WoodenBSupportsPaintSetup(
     PaintSession& session, WoodenSupportType supportType, WoodenSupportSubType subType, int32_t height, ImageId imageTemplate,
-    WoodenSupportTransitionType transitionType, Direction direction)
+    WoodenSupportTransitionType transitionType, Direction direction, const SupportDebug::Source& source)
 {
-    return WoodenABSupportsPaintSetupCommon<3, true>(
-        session, supportType, subType, height, imageTemplate, transitionType, direction);
+    return WoodenSupportsPaintSetup<3, true>(
+        session, SupportDebug::Function::woodenB, supportType, subType, direction, false, height, imageTemplate, transitionType,
+        source);
 }
 
 bool WoodenBSupportsPaintSetupRotated(
     PaintSession& session, WoodenSupportType supportType, WoodenSupportSubType subType, Direction direction, int32_t height,
-    ImageId imageTemplate, WoodenSupportTransitionType transitionType)
+    ImageId imageTemplate, WoodenSupportTransitionType transitionType, const SupportDebug::Source& source)
 {
-    assert(subType != WoodenSupportSubType::null);
-    subType = rotatedWoodenSupportSubTypes[EnumValue(subType)][direction];
-    return WoodenBSupportsPaintSetup(session, supportType, subType, height, imageTemplate, transitionType, direction);
+    return WoodenSupportsPaintSetup<3, true>(
+        session, SupportDebug::Function::woodenB, supportType, subType, direction, true, height, imageTemplate, transitionType,
+        source);
 }
 
 /**
@@ -658,7 +692,7 @@ bool PathBoxSupportsPaintSetup(
 
 bool DrawSupportForSequenceA(
     PaintSession& session, const WoodenSupportType supportType, const TrackElemType trackType, const uint8_t sequence,
-    const Direction direction, const int32_t height, const ImageId imageTemplate)
+    const Direction direction, const int32_t height, const ImageId imageTemplate, const std::source_location& source)
 {
     const auto& ted = TrackMetadata::GetTrackElementDescriptor(trackType);
     const auto& sequenceDesc = ted.sequenceData.sequences[sequence];
@@ -670,12 +704,12 @@ bool DrawSupportForSequenceA(
     const Direction supportRotation = (direction + sequenceDesc.extraSupportRotation) & 3;
 
     return WoodenASupportsPaintSetupRotated(
-        session, supportType, desc.subType, supportRotation, height, imageTemplate, desc.transitionType);
+        session, supportType, desc.subType, supportRotation, height, imageTemplate, desc.transitionType, { source, true });
 }
 
 bool DrawSupportForSequenceB(
     PaintSession& session, const WoodenSupportType supportType, const TrackElemType trackType, const uint8_t sequence,
-    const Direction direction, const int32_t height, const ImageId imageTemplate)
+    const Direction direction, const int32_t height, const ImageId imageTemplate, const std::source_location& source)
 {
     const auto& ted = TrackMetadata::GetTrackElementDescriptor(trackType);
     const auto& sequenceDesc = ted.sequenceData.sequences[sequence];
@@ -687,5 +721,5 @@ bool DrawSupportForSequenceB(
     const Direction supportRotation = (direction + sequenceDesc.extraSupportRotation) & 3;
 
     return WoodenBSupportsPaintSetupRotated(
-        session, supportType, desc.subType, supportRotation, height, imageTemplate, desc.transitionType);
+        session, supportType, desc.subType, supportRotation, height, imageTemplate, desc.transitionType, { source, true });
 }

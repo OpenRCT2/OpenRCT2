@@ -129,6 +129,11 @@ namespace OpenRCT2::BoundBoxDebug
         updateActive();
     }
 
+    Recorder* getRecorder()
+    {
+        return _recorder;
+    }
+
     bool isHighlighted(ImageIndex image)
     {
         std::shared_lock lock(_mutex);
@@ -181,6 +186,7 @@ namespace OpenRCT2::BoundBoxDebug
         record.baseZ = offset.z;
         record.item = session.InteractionType;
         record.source = source;
+        record.support = SupportDebug::Call::getCurrentKey();
         record.key.image = image.GetIndex();
         record.key.direction = _direction;
         record.key.box = swapAxes(box, _direction);
@@ -214,6 +220,7 @@ namespace OpenRCT2::BoundBoxDebug
     {
         if (_recorder == nullptr || ps == nullptr)
             return;
+        SupportDebug::Call::setCurrentDrawn();
         state.record.ps = ps;
         _recorder->records.push_back(state.record);
     }
