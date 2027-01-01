@@ -24,6 +24,8 @@
 #include <sfl/segmented_vector.hpp>
 #include <sfl/static_vector.hpp>
 #include <source_location>
+#include <utility>
+#include <vector>
 
 enum class ViewportInteractionItem : uint8_t;
 
@@ -205,6 +207,7 @@ struct PaintSession : public PaintSessionCore
 {
     OpenRCT2::Drawing::RenderTarget rt;
     PaintNodeStorage paintEntries;
+    std::vector<std::pair<PaintStructBoundBox, ViewportInteractionItem>> boundBoxesOnTop;
 
     PaintStruct* AllocateNormalPaintEntry() noexcept
     {

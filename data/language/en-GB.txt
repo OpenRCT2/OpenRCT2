@@ -3888,8 +3888,8 @@ STR_7110    :Multiplayer windows
 STR_7111    :Editor windows
 STR_7112    :Prompt windows
 STR_7119    :Bounding box editor
-STR_7120    :Check train order
-STR_7121    :Runs a train through this track piece and counts at how many positions it is drawn on the wrong side of the selected sprite
+STR_7120    :Next wrong spot
+STR_7121    :Moves the train to the next position where it is on the wrong side of the selected sprite
 STR_7122    :Copy C++
 STR_7123    :Copy all changes
 STR_7124    :Copies every changed box, with the file and line that it comes from
@@ -3908,7 +3908,7 @@ STR_7136    :Undoes the changes to all boxes
 STR_7137    :Undoes the changes to this box
 STR_7138    :Size:
 STR_7139    :Suggest box
-STR_7140    :Looks for the smallest change that draws the train on the right side. This can take several seconds.
+STR_7140    :Looks for the box that draws the train on the right side in every view. The result does not depend on the current box. This can take several seconds.
 STR_7141    :Train is:
 STR_7142    :Automatic
 STR_7143    :Works out whether the train should be in front of or behind this sprite from its position and orientation
@@ -3916,3 +3916,15 @@ STR_7144    :Behind
 STR_7145    :The train should always be behind this sprite
 STR_7146    :In front
 STR_7147    :The train should always be in front of this sprite
+STR_7148    :Find problems
+STR_7149    :Checks all roller coaster track in the park, and goes to the first place where the train is on the wrong side of the track. Track that is not from the original game comes first.
+STR_7150    :Goes to the previous problem
+STR_7151    :Goes to the next problem
+STR_7152    :Show train
+STR_7153    :Shows a train of this ride standing still on the selected track piece. It is not saved with the park.
+STR_7154    :Backwards
+STR_7155    :Moves the train back along the track
+STR_7156    :Forwards
+STR_7157    :Moves the train forward along the track
+STR_7158    :Down
+STR_7159    :Up

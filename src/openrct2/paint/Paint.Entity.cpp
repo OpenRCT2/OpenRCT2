@@ -16,6 +16,7 @@
 #include "../profiling/Profiling.h"
 #include "../ride/TrackDesign.h"
 #include "../world/Map.h"
+#include "BoundBoxTrain.h"
 #include "Paint.h"
 #include "entity/Paint.Balloon.h"
 #include "entity/Paint.CrashSplashParticle.h"
@@ -179,4 +180,6 @@ void EntityPaintSetup(PaintSession& session, const CoordsXY& pos)
                 break;
         }
     }
+
+    BoundBoxTrain::paint(session, pos);
 }

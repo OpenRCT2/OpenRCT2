@@ -24,6 +24,7 @@
 #include "../ride/Vehicle.h"
 #include "../ride/VehicleSubpositionData.h"
 #include "../ride/ted/TrackElementDescriptor.h"
+#include "../world/Map.h"
 #include "../world/tile_element/TileElement.h"
 #include "../world/tile_element/TrackElement.h"
 #include "Paint.h"
@@ -37,6 +38,8 @@
 #include <memory>
 #include <numbers>
 #include <set>
+#include <string_view>
+#include <tuple>
 #include <unordered_map>
 
 using namespace OpenRCT2::Drawing;
@@ -51,8 +54,6 @@ namespace OpenRCT2::BoundBoxScan
     static constexpr int32_t kCarRadiusY = 9;
     static constexpr double kCarCentre = 7;
     static constexpr int32_t kMinHangingHeight = 20;
-    // How far along the piece track still counts as what the car is on, and from where it is another part of the piece. Track
-    // in between is just ahead of or behind the car, where both orders can look right.
     static constexpr int32_t kOwnTrackSteps = 8;
     static constexpr int32_t kOtherTrackSteps = 40;
     static constexpr ImageIndex kCarImage = SPR_TEMP_PARK_PREVIEW;
@@ -92,12 +93,18 @@ namespace OpenRCT2::BoundBoxScan
         int32_t left{}, top{}, width{}, height{};
         std::vector<PaletteIndex> pixels;
 
-        bool get(int32_t x, int32_t y) const
+        PaletteIndex getColour(int32_t x, int32_t y) const
         {
             x -= left;
             y -= top;
-            return x >= 0 && y >= 0 && x < width && y < height
-                && pixels[static_cast<size_t>(y) * width + x] != PaletteIndex::transparent;
+            if (x < 0 || y < 0 || x >= width || y >= height)
+                return PaletteIndex::transparent;
+            return pixels[static_cast<size_t>(y) * width + x];
+        }
+
+        bool get(int32_t x, int32_t y) const
+        {
+            return getColour(x, y) != PaletteIndex::transparent;
         }
     };
 
@@ -110,13 +117,20 @@ namespace OpenRCT2::BoundBoxScan
         const Mask* mask{};
     };
 
+    static bool isTrack(const BoundBoxDebug::Record& record)
+    {
+        const std::string_view file = record.source.file_name();
+        return file.find("upports") == std::string_view::npos && !file.ends_with("TrackPaint.cpp");
+    }
+
     static const Mask& getMask(ImageIndex image)
     {
         static std::unordered_map<ImageIndex, Mask> cache;
         auto [it, inserted] = cache.try_emplace(image);
         auto& mask = it->second;
-        if (!inserted)
+        if (!inserted && image < SPR_IMAGE_LIST_BEGIN)
             return mask;
+        mask = {};
 
         const auto* g1 = GfxGetG1Element(image);
         if (g1 == nullptr || g1->width <= 0 || g1->height <= 0)
@@ -324,7 +338,11 @@ namespace OpenRCT2::BoundBoxScan
             , _ted(GetTrackElementDescriptor(piece.type))
             , _rtd(GetRideTypeDescriptor(piece.rideType))
             , _elementDirection((piece.direction - piece.rotation) & 3)
-            , _isHanging(piece.inverted || _rtd.Heights.VehicleZOffset >= kMinHangingHeight)
+            , _isHanging(
+                  (piece.inverted && piece.type != TrackElemType::flyerHalfLoopInvertedDown)
+                  || _rtd.Heights.VehicleZOffset >= kMinHangingHeight)
+            , _isInsideTrack(
+                  piece.rideType == RIDE_TYPE_BOBSLEIGH_COASTER || piece.rideType == RIDE_TYPE_HEARTLINE_TWISTER_COASTER)
             , _extraHeight(piece.inverted ? 16 : 0)
             , _session(std::make_unique<PaintSession>())
             , _ride(std::make_unique<Ride>())
@@ -436,6 +454,8 @@ namespace OpenRCT2::BoundBoxScan
             const auto& step = _steps[stepIndex];
             if (!step.up.has_value())
                 return Order::unknown;
+            if (!isTrack(sprite.record))
+                return Order::unknown;
             const auto& section = getSection(sprite);
 
             int32_t votesFront = 0;
@@ -450,6 +470,8 @@ namespace OpenRCT2::BoundBoxScan
                 const auto apart = std::abs(static_cast<int32_t>(other) - static_cast<int32_t>(stepIndex));
                 if (apart <= kOwnTrackSteps)
                 {
+                    if (_isInsideTrack)
+                        return Order::unknown;
                     const auto facing = step.up->dot(getViewVector(_piece.rotation)) * (_isHanging ? -1 : 1);
                     if (facing > 0.3)
                         votesFront++;
@@ -509,6 +531,7 @@ namespace OpenRCT2::BoundBoxScan
         const RideTypeDescriptor& _rtd;
         uint8_t _elementDirection;
         bool _isHanging;
+        bool _isInsideTrack;
         int32_t _extraHeight;
         std::unique_ptr<PaintSession> _session;
         std::unique_ptr<Ride> _ride;
@@ -551,7 +574,6 @@ namespace OpenRCT2::BoundBoxScan
             const auto* info = gTrackVehicleInfo[EnumValue(VehicleTrackSubposition::standard)][typeAndDirection]->info;
             const auto view = CoordsXY{ 1, 1 }.rotate((4 - _piece.rotation) & 3);
 
-            // Positions are relative to where the train enters the piece, which is at the top of pieces that go down.
             const auto startHeight = _ted.coordinates.zBegin + _rtd.Heights.VehicleZOffset + _extraHeight;
 
             for (int32_t i = 0; i < count; i++)
@@ -645,6 +667,7 @@ namespace OpenRCT2::BoundBoxScan
                     std::begin(s.Quadrants) + s.QuadrantBackIndex, std::begin(s.Quadrants) + s.QuadrantFrontIndex + 1, nullptr);
             }
             s.paintEntries.clear();
+            s.boundBoxesOnTop.clear();
         }
 
         void paintSequence(const Sequence& sequence)
@@ -825,31 +848,30 @@ namespace OpenRCT2::BoundBoxScan
         return scanScene(scene, rules);
     }
 
-    static std::vector<BoundBoxXYZ> getCandidates(const BoundBoxXYZ& original, int32_t spriteHeight)
+    /** The boxes to try, which only depend on the source code and not on any changes made in the editor. */
+    static std::vector<BoundBoxXYZ> getCandidates(const BoundBoxXYZ& original, int32_t height)
     {
-        std::vector<BoundBoxXYZ> result;
-        const auto add = [&](CoordsXYZ offset, CoordsXYZ length) { result.push_back({ offset, length }); };
+        std::vector<BoundBoxXYZ> result{ original };
+        const auto add = [&](const CoordsXYZ& offset, const CoordsXYZ& length) { result.push_back({ offset, length }); };
 
-        for (int32_t z = -16; z <= spriteHeight + 32; z += 4)
+        for (int32_t z = -16; z <= height + 16; z += 4)
             add({ original.offset.x, original.offset.y, z }, original.length);
         for (int32_t d = -32; d <= 32; d += 4)
         {
             add({ original.offset.x + d, original.offset.y, original.offset.z }, original.length);
             add({ original.offset.x, original.offset.y + d, original.offset.z }, original.length);
         }
-        for (int32_t z = 0; z <= spriteHeight + 32; z += 4)
+
+        for (int32_t z = 0; z <= height + 16; z += 8)
         {
             add({ 0, 6, z }, { 32, 20, 3 });
             add({ 6, 0, z }, { 20, 32, 3 });
             add({ 0, 0, z }, { 32, 32, 3 });
         }
-        for (const auto height : { 26, 64, 119 })
+        for (int32_t d = 0; d < kCoordsXYStep; d += 2)
         {
-            for (const auto d : { 0, 4, 8, 16, 24, 27, 30, 31 })
-            {
-                add({ 0, d, 0 }, { 32, 1, height });
-                add({ d, 0, 0 }, { 1, 32, height });
-            }
+            add({ 0, d, 0 }, { 32, 1, height });
+            add({ d, 0, 0 }, { 1, 32, height });
         }
         return result;
     }
@@ -861,117 +883,225 @@ namespace OpenRCT2::BoundBoxScan
         return std::abs(o.x) + std::abs(o.y) + std::abs(o.z) + std::abs(l.x) + std::abs(l.y) + std::abs(l.z);
     }
 
-    std::optional<Suggestion> suggest(const Piece& piece, const BoundBoxDebug::Key& key, const std::vector<Rule>& rules)
+    /** Whether a box stays within its tile, or at least within the part of the map that the original box covers. */
+    static bool isOnTile(const BoundBoxXYZ& box, const BoundBoxXYZ& original)
     {
-        if (!canScan(piece))
-            return std::nullopt;
+        const auto fits = [](int32_t offset, int32_t length, int32_t originalOffset, int32_t originalLength) {
+            return offset >= std::min(0, originalOffset)
+                && offset + length <= std::max(kCoordsXYStep, originalOffset + originalLength);
+        };
+        return fits(box.offset.x, box.length.x, original.offset.x, original.length.x)
+            && fits(box.offset.y, box.length.y, original.offset.y, original.length.y);
+    }
 
-        std::optional<BoundBoxXYZ> existing;
-        for (const auto& entry : BoundBoxDebug::getOverrides())
-        {
-            if (entry.key == key)
-                existing = entry.box;
-        }
-        const auto current = existing.value_or(key.box);
-
-        Scene scene(piece);
+    /** Tests boxes for a sprite in every view, and in every piece that it is used in. */
+    class BoxTester
+    {
+    public:
         struct Score
         {
             int32_t own{};
             int32_t others{};
         };
-        const auto getScore = [&]() {
-            Score score;
-            for (const auto& result : scanScene(scene, rules))
-                (result.record.key == key ? score.own : score.others) += result.numWrong;
-            return score;
-        };
 
-        const auto before = getScore();
-        if (before.own == 0)
-            return std::nullopt;
-
-        auto candidates = getCandidates(current, 96);
-        std::stable_sort(candidates.begin(), candidates.end(), [&](const BoundBoxXYZ& a, const BoundBoxXYZ& b) {
-            return getDifference(a, current) < getDifference(b, current);
-        });
-
-        const auto getTrackOrder = [&]() {
-            std::vector<PaintedSprite> order = scene.paint(nullptr, scene.getFullArea()).sprites;
-            return order;
-        };
-        const auto overlaps = [](const PaintedSprite& a, const PaintedSprite& b) {
-            int32_t count = 0;
-            for (int32_t y = 0; y < a.mask->height; y++)
+        BoxTester(const Piece& piece, const BoundBoxDebug::Key& key, const std::vector<Rule>& rules)
+            : _key(key)
+            , _rules(rules)
+        {
+            for (const auto& entry : BoundBoxDebug::getOverrides())
             {
-                for (int32_t x = 0; x < a.mask->width; x++)
+                if (entry.key == key)
+                    _existing = entry;
+            }
+            BoundBoxDebug::removeOverride(key);
+
+            for (uint16_t type = 0; type < EnumValue(TrackElemType::count); type++)
+            {
+                auto other = piece;
+                other.type = static_cast<TrackElemType>(type);
+                if (key.direction == BoundBoxDebug::kNoDirection && other.type != piece.type)
+                    continue;
+                for (uint8_t direction = 0; direction < kNumOrthogonalDirections; direction++)
                 {
-                    const auto px = a.mask->left + x;
-                    const auto py = a.mask->top + y;
-                    const auto d = a.screenPos - b.screenPos;
-                    if (a.mask->get(px, py) && b.mask->get(px + d.x, py + d.y) && ++count >= kMinOverlapPixels)
-                        return true;
+                    other.direction = direction;
+                    const auto sprites = getSprites(other);
+                    const auto it = std::find_if(
+                        sprites.begin(), sprites.end(), [&](const SpriteResult& sprite) { return sprite.record.key == key; });
+                    if (it == sprites.end())
+                        continue;
+                    for (uint8_t rotation = 0; rotation < kNumOrthogonalDirections; rotation++)
+                    {
+                        other.rotation = rotation;
+                        _uses.push_back({ std::make_unique<Scene>(other), {} });
+                        initNeighbours(_uses.back());
+                    }
                 }
             }
-            return false;
-        };
+        }
+
+        ~BoxTester()
+        {
+            if (_existing.has_value())
+                BoundBoxDebug::setOverride(_key, _existing->box, _existing->source);
+            else
+                BoundBoxDebug::removeOverride(_key);
+        }
+
+        BoxTester(const BoxTester&) = delete;
+        BoxTester& operator=(const BoxTester&) = delete;
+
+        BoundBoxXYZ getCurrentBox() const
+        {
+            return _existing.has_value() ? _existing->box : _key.box;
+        }
+
+        Score getScore(const BoundBoxXYZ& box)
+        {
+            BoundBoxDebug::setOverride(_key, box, std::source_location::current());
+            Score score;
+            for (const auto& use : _uses)
+            {
+                for (const auto& result : scanScene(*use.scene, _rules))
+                    (result.record.key == _key ? score.own : score.others) += result.numWrong;
+            }
+            return score;
+        }
+
+        /** Whether the piece itself, without a train, still looks the same. */
+        bool looksTheSame(const BoundBoxXYZ& box)
+        {
+            BoundBoxDebug::setOverride(_key, box, std::source_location::current());
+            return std::all_of(_uses.begin(), _uses.end(), [&](const Use& use) {
+                const auto order = use.scene->paint(nullptr, use.scene->getFullArea()).sprites;
+                const auto own = std::find_if(
+                    order.begin(), order.end(), [&](const PaintedSprite& sprite) { return sprite.record.key == _key; });
+                int32_t numChangedPixels = 0;
+                for (const auto& neighbour : use.neighbours)
+                {
+                    const auto it = std::find_if(order.begin(), order.end(), [&](const PaintedSprite& sprite) {
+                        return sprite.record.key == neighbour.key && sprite.sequence == neighbour.sequence;
+                    });
+                    if (it != order.end() && (it < own) != neighbour.isDrawnBefore)
+                        numChangedPixels += neighbour.numPixels;
+                }
+                return numChangedPixels <= kMaxChangedPixels;
+            });
+        }
+
+    private:
+        static constexpr int32_t kMaxChangedPixels = 12;
+
         struct Neighbour
         {
             BoundBoxDebug::Key key;
             uint8_t sequence;
-            bool drawnBefore;
+            bool isDrawnBefore;
+            int32_t numPixels;
         };
-        std::vector<Neighbour> neighbours;
+
+        struct Use
         {
-            const auto order = getTrackOrder();
-            for (size_t i = 0; i < order.size(); i++)
+            std::unique_ptr<Scene> scene;
+            std::vector<Neighbour> neighbours;
+        };
+
+        BoundBoxDebug::Key _key;
+        std::vector<Rule> _rules;
+        std::optional<BoundBoxDebug::Override> _existing;
+        std::vector<Use> _uses;
+
+        /** The number of pixels that depend on which of the two is in front. */
+        static int32_t countDifferentPixels(const PaintedSprite& a, const PaintedSprite& b)
+        {
+            const auto distance = a.screenPos - b.screenPos;
+            int32_t count = 0;
+            for (int32_t y = a.mask->top; y < a.mask->top + a.mask->height; y++)
             {
-                if (!(order[i].record.key == key))
-                    continue;
-                for (size_t j = 0; j < order.size(); j++)
+                for (int32_t x = a.mask->left; x < a.mask->left + a.mask->width; x++)
                 {
-                    if (i != j && overlaps(order[i], order[j]))
-                        neighbours.push_back({ order[j].record.key, order[j].sequence, j < i });
+                    const auto colourA = a.mask->getColour(x, y);
+                    const auto colourB = b.mask->getColour(x + distance.x, y + distance.y);
+                    if (colourA != PaletteIndex::transparent && colourB != PaletteIndex::transparent && colourA != colourB)
+                        count++;
                 }
-                break;
+            }
+            return count;
+        }
+
+        void initNeighbours(Use& use)
+        {
+            const auto order = use.scene->paint(nullptr, use.scene->getFullArea()).sprites;
+            const auto own = std::find_if(
+                order.begin(), order.end(), [&](const PaintedSprite& sprite) { return sprite.record.key == _key; });
+            if (own == order.end())
+                return;
+            for (auto it = order.begin(); it != order.end(); ++it)
+            {
+                const auto numPixels = it == own ? 0 : countDifferentPixels(*own, *it);
+                if (numPixels > 0)
+                    use.neighbours.push_back({ it->record.key, it->sequence, it < own, numPixels });
             }
         }
-        const auto keepsTrackOrder = [&]() {
-            const auto order = getTrackOrder();
-            const auto own = std::find_if(
-                order.begin(), order.end(), [&](const PaintedSprite& s) { return s.record.key == key; });
-            if (own == order.end())
-                return false;
-            return std::all_of(neighbours.begin(), neighbours.end(), [&](const Neighbour& n) {
-                const auto it = std::find_if(order.begin(), order.end(), [&](const PaintedSprite& s) {
-                    return s.record.key == n.key && s.sequence == n.sequence;
-                });
-                return it == order.end() || (it < own) == n.drawnBefore;
-            });
-        };
+    };
 
-        std::optional<Suggestion> best;
-        for (const auto& candidate : candidates)
+    std::optional<Suggestion> suggest(const Piece& piece, const BoundBoxDebug::Key& key, const std::vector<Rule>& rules)
+    {
+        if (!canScan(piece))
+            return std::nullopt;
+
+        BoxTester tester(piece, key, rules);
+        const auto current = tester.getScore(tester.getCurrentBox());
+        const auto original = tester.getScore(key.box);
+        if (current.own == 0)
+            return std::nullopt;
+
+        struct Candidate
         {
-            if (getDifference(candidate, current) == 0)
+            BoundBoxXYZ box{};
+            int32_t numWrong{};
+            bool isOnTile{};
+            int32_t numSafeNudges{};
+        };
+        std::vector<Candidate> best;
+        const auto height = std::clamp(getMask(key.image).height, 26, 96);
+        for (const auto& box : getCandidates(key.box, height))
+        {
+            if (!tester.looksTheSame(box))
                 continue;
-            BoundBoxDebug::setOverride(key, candidate, std::source_location::current());
-            if (!keepsTrackOrder())
+            const auto score = tester.getScore(box);
+            if (score.others > original.others)
                 continue;
-            const auto score = getScore();
-            if (score.others > before.others || score.own >= before.own)
-                continue;
-            if (!best.has_value() || score.own < best->numWrongAfter)
-                best = Suggestion{ candidate, before.own, score.own };
-            if (score.own == 0)
-                break;
+            if (!best.empty() && score.own < best.front().numWrong)
+                best.clear();
+            if (best.empty() || score.own == best.front().numWrong)
+                best.push_back({ box, score.own, isOnTile(box, key.box), 0 });
         }
+        if (best.empty() || best.front().numWrong * 2 > std::min(current.own, original.own))
+            return std::nullopt;
 
-        if (existing.has_value())
-            BoundBoxDebug::setOverride(key, *existing, std::source_location::current());
-        else
-            BoundBoxDebug::removeOverride(key);
-        return best;
+        constexpr size_t kMaxFinalists = 24;
+        std::stable_sort(best.begin(), best.end(), [&](const Candidate& a, const Candidate& b) {
+            if (a.isOnTile != b.isOnTile)
+                return a.isOnTile;
+            return getDifference(a.box, key.box) < getDifference(b.box, key.box);
+        });
+        if (best.size() > kMaxFinalists)
+            best.resize(kMaxFinalists);
+        for (auto& candidate : best)
+        {
+            for (const auto& nudge : { CoordsXYZ{ -2, 0, 0 }, CoordsXYZ{ 2, 0, 0 }, CoordsXYZ{ 0, -2, 0 }, CoordsXYZ{ 0, 2, 0 },
+                                       CoordsXYZ{ 0, 0, -2 }, CoordsXYZ{ 0, 0, 2 } })
+            {
+                if (tester.getScore({ candidate.box.offset + nudge, candidate.box.length }).own <= candidate.numWrong)
+                    candidate.numSafeNudges++;
+            }
+        }
+        const auto winner = std::max_element(best.begin(), best.end(), [](const Candidate& a, const Candidate& b) {
+            return std::pair(a.isOnTile, a.numSafeNudges) < std::pair(b.isOnTile, b.numSafeNudges);
+        });
+        if (getDifference(winner->box, tester.getCurrentBox()) == 0)
+            return std::nullopt;
+        return Suggestion{ winner->box, current.own, winner->numWrong };
     }
 
     Image render(const Piece& piece, const BoundBoxDebug::Key& key, int32_t stepIndex)
@@ -1067,6 +1197,70 @@ namespace OpenRCT2::BoundBoxScan
         return image;
     }
 
+    static std::optional<Piece> getPiece(const TrackElement& track, uint8_t rotation)
+    {
+        Piece piece{ track.getRideType(),
+                     track.getTrackType(),
+                     track.isInverted(),
+                     track.getDirectionWithOffset(rotation),
+                     rotation,
+                     getDefaultDrawOrder(track.getRideType(), track.isInverted()) };
+        const auto* ride = GetRide(track.getRideIndex());
+        const auto* rideEntry = ride != nullptr ? ride->getRideEntry() : nullptr;
+        if (rideEntry != nullptr)
+        {
+            const auto carIndex = rideEntry->DefaultCar + (track.isInverted() ? 1 : 0);
+            piece.drawOrder = rideEntry->Cars[std::min<size_t>(carIndex, std::size(rideEntry->Cars) - 1)].drawOrder;
+        }
+        return canScan(piece) ? std::optional(piece) : std::nullopt;
+    }
+
+    static BoundBoxTrain::Position getTrainPosition(const CoordsXYE& element)
+    {
+        const auto* track = element.element->asTrack();
+        const auto origin = GetTrackSegmentOrigin(element);
+        return { track->getRideIndex(), origin.value_or(CoordsXYZD{}), track->getTrackType(), 0 };
+    }
+
+    std::vector<Problem> findProblems(uint8_t rotation, const std::vector<Rule>& rules)
+    {
+        std::vector<Problem> problems;
+        std::set<std::tuple<ride_type_t, TrackElemType, bool, uint8_t, uint8_t>> scanned;
+
+        TileElementIterator it;
+        TileElementIteratorBegin(&it);
+        while (TileElementIteratorNext(&it))
+        {
+            const auto* track = it.element->asTrack();
+            if (track == nullptr || track->isGhost() || track->getSequenceIndex() != 0)
+                continue;
+            const auto piece = getPiece(*track, rotation);
+            if (!piece.has_value()
+                || !scanned.emplace(piece->rideType, piece->type, piece->inverted, piece->direction, piece->drawOrder).second)
+                continue;
+
+            const auto position = getTrainPosition({ TileCoordsXY{ it.x, it.y }.toCoordsXY(), it.element });
+            for (const auto& result : scan(*piece, rules))
+            {
+                if (result.numWrong == 0 || result.isBrief())
+                    continue;
+                const auto isSameSprite = [&](const Problem& p) { return p.sprite.record.key == result.record.key; };
+                if (std::any_of(problems.begin(), problems.end(), isSameSprite))
+                    continue;
+
+                Problem problem{ { result.record, piece, result.sequence, position }, result.numWrong, result.numKnown };
+                problem.sprite.trainPosition.step = result.wrongSteps[result.wrongSteps.size() / 2];
+                problems.push_back(std::move(problem));
+            }
+        }
+        std::stable_sort(problems.begin(), problems.end(), [](const Problem& a, const Problem& b) {
+            const auto isOriginalA = a.sprite.record.key.image < SPR_G1_END;
+            const auto isOriginalB = b.sprite.record.key.image < SPR_G1_END;
+            return isOriginalA != isOriginalB ? isOriginalB : a.numWrong > b.numWrong;
+        });
+        return problems;
+    }
+
     std::vector<PickedSprite> pick(const Viewport& viewport, const ScreenCoordsXY& screenCoords)
     {
         const auto offset = screenCoords - viewport.pos;
@@ -1093,20 +1287,13 @@ namespace OpenRCT2::BoundBoxScan
             if (record == nullptr || !getMask(ps.image_id.GetIndex()).get(at.x, at.y))
                 return;
 
-            PickedSprite picked{ *record, std::nullopt, 0 };
+            PickedSprite picked{ *record, std::nullopt, 0, {} };
             if (ps.InteractionItem == ViewportInteractionItem::ride && ps.Element != nullptr
                 && ps.Element->getType() == TileElementType::track)
             {
                 const auto* track = ps.Element->asTrack();
-                Piece piece{ track->getRideType(), track->getTrackType(),
-                             track->isInverted(),  ps.Element->getDirectionWithOffset(viewport.rotation),
-                             viewport.rotation,    getDefaultDrawOrder(track->getRideType()) };
-                const auto* ride = GetRide(track->getRideIndex());
-                const auto* rideEntry = ride != nullptr ? ride->getRideEntry() : nullptr;
-                if (rideEntry != nullptr)
-                    piece.drawOrder = rideEntry->Cars[rideEntry->DefaultCar].drawOrder;
-                if (canScan(piece))
-                    picked.piece = piece;
+                picked.piece = getPiece(*track, viewport.rotation);
+                picked.trainPosition = getTrainPosition({ ps.MapPos, ps.Element });
                 picked.sequence = track->getSequenceIndex();
             }
             result.push_back(std::move(picked));
@@ -1121,23 +1308,58 @@ namespace OpenRCT2::BoundBoxScan
         return result;
     }
 
-    uint8_t getDefaultDrawOrder(ride_type_t rideType)
+    uint8_t getDefaultDrawOrder(ride_type_t rideType, bool inverted)
     {
+        if (inverted)
+            return 2;
+
         switch (rideType)
         {
-            case RIDE_TYPE_TWISTER_ROLLER_COASTER:
-            case RIDE_TYPE_HYPER_TWISTER:
-            case RIDE_TYPE_SINGLE_RAIL_ROLLER_COASTER:
-                return 8;
+            case RIDE_TYPE_INVERTED_ROLLER_COASTER:
+            case RIDE_TYPE_COMPACT_INVERTED_COASTER:
+            case RIDE_TYPE_INVERTED_IMPULSE_COASTER:
+                return 1;
+            case RIDE_TYPE_INVERTED_HAIRPIN_COASTER:
+            case RIDE_TYPE_MINI_SUSPENDED_COASTER:
+                return 2;
+            case RIDE_TYPE_SUSPENDED_SWINGING_COASTER:
+                return 4;
+            case RIDE_TYPE_CLASSIC_STAND_UP_ROLLER_COASTER:
+            case RIDE_TYPE_CLASSIC_WOODEN_ROLLER_COASTER:
+            case RIDE_TYPE_CLASSIC_WOODEN_TWISTER_ROLLER_COASTER:
+            case RIDE_TYPE_FLYING_ROLLER_COASTER:
+            case RIDE_TYPE_LAY_DOWN_ROLLER_COASTER:
+            case RIDE_TYPE_MINE_TRAIN_COASTER:
+            case RIDE_TYPE_MINI_ROLLER_COASTER:
+            case RIDE_TYPE_SIDE_FRICTION_ROLLER_COASTER:
+            case RIDE_TYPE_SPINNING_WILD_MOUSE:
+            case RIDE_TYPE_WOODEN_ROLLER_COASTER:
+                return 6;
+            case RIDE_TYPE_ALPINE_COASTER:
+            case RIDE_TYPE_BOBSLEIGH_COASTER:
+            case RIDE_TYPE_HYBRID_COASTER:
+            case RIDE_TYPE_LSM_LAUNCHED_ROLLER_COASTER:
+            case RIDE_TYPE_MULTI_DIMENSION_ROLLER_COASTER:
             case RIDE_TYPE_STAND_UP_ROLLER_COASTER:
             case RIDE_TYPE_VERTICAL_DROP_ROLLER_COASTER:
                 return 7;
-            case RIDE_TYPE_LIM_LAUNCHED_ROLLER_COASTER:
+            case RIDE_TYPE_AIR_POWERED_VERTICAL_COASTER:
+            case RIDE_TYPE_CLASSIC_MINI_ROLLER_COASTER:
+            case RIDE_TYPE_HYPER_TWISTER:
+            case RIDE_TYPE_JUNIOR_ROLLER_COASTER:
+            case RIDE_TYPE_SINGLE_RAIL_ROLLER_COASTER:
+            case RIDE_TYPE_STEEL_WILD_MOUSE:
+            case RIDE_TYPE_TWISTER_ROLLER_COASTER:
+            case RIDE_TYPE_WATER_COASTER:
+            case RIDE_TYPE_WOODEN_WILD_MOUSE:
+                return 8;
             case RIDE_TYPE_HYPERCOASTER:
+            case RIDE_TYPE_LIM_LAUNCHED_ROLLER_COASTER:
                 return 9;
-            case RIDE_TYPE_FLYING_ROLLER_COASTER:
-            case RIDE_TYPE_LAY_DOWN_ROLLER_COASTER:
-                return 6;
+            case RIDE_TYPE_HEARTLINE_TWISTER_COASTER:
+                return 11;
+            case RIDE_TYPE_REVERSER_ROLLER_COASTER:
+                return 12;
             default:
                 return 5;
         }

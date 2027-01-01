@@ -14,6 +14,7 @@
 #include "../ride/RideTypes.h"
 #include "../ride/ted/TrackElemType.h"
 #include "BoundBoxDebug.h"
+#include "BoundBoxTrain.h"
 
 #include <cstdint>
 #include <optional>
@@ -104,8 +105,9 @@ namespace OpenRCT2::BoundBoxScan
     std::vector<SpriteResult> scan(const Piece& piece, const std::vector<Rule>& rules = {});
 
     /**
-     * Looks for the smallest change to the box of a sprite that puts the train on the right side in every position, without
-     * making things worse for the other sprites of the piece. Returns nothing if there is no improvement.
+     * Looks for the box that puts the train on the right side in the most positions, in every view and every piece that uses
+     * the sprite. The result does not depend on changes that were already made to the box. Returns nothing if no box makes a
+     * real difference, or if the best one is already in use.
      */
     std::optional<Suggestion> suggest(const Piece& piece, const BoundBoxDebug::Key& key, const std::vector<Rule>& rules = {});
 
@@ -121,11 +123,25 @@ namespace OpenRCT2::BoundBoxScan
         // Only available for sprites of track that can be scanned.
         std::optional<Piece> piece;
         uint8_t sequence{};
+        BoundBoxTrain::Position trainPosition{};
     };
+
+    struct Problem
+    {
+        PickedSprite sprite{};
+        int32_t numWrong{};
+        int32_t numKnown{};
+    };
+
+    /**
+     * Checks all track in the park, and returns the sprites that have the train on the wrong side, starting with the worst.
+     * Track from the original game comes last. A sprite that is used in several places is only listed once.
+     */
+    std::vector<Problem> findProblems(uint8_t rotation, const std::vector<Rule>& rules = {});
 
     /** Returns the sprites at a position on the screen that have a pixel there, starting with the one in front. */
     std::vector<PickedSprite> pick(const Viewport& viewport, const ScreenCoordsXY& screenCoords);
 
     /** The set of vehicle boxes used by most of the official vehicles for a ride type. */
-    uint8_t getDefaultDrawOrder(ride_type_t rideType);
+    uint8_t getDefaultDrawOrder(ride_type_t rideType, bool inverted);
 } // namespace OpenRCT2::BoundBoxScan

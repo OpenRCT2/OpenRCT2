@@ -9,6 +9,7 @@
 
 #include "../Context.h"
 #include "../OpenRCT2.h"
+#include "../PlatformEnvironment.h"
 #include "../SpriteIds.h"
 #include "../core/Console.hpp"
 #include "../core/File.h"
@@ -134,7 +135,7 @@ namespace OpenRCT2
                             inverted,
                             direction,
                             0,
-                            _drawOrder >= 0 ? static_cast<uint8_t>(_drawOrder & 15) : BoundBoxScan::getDefaultDrawOrder(rideType)
+                            _drawOrder >= 0 ? static_cast<uint8_t>(_drawOrder & 15) : BoundBoxScan::getDefaultDrawOrder(rideType, inverted)
                         };
                         if (BoundBoxScan::canScan(piece))
                             result.push_back(piece);
@@ -149,6 +150,11 @@ namespace OpenRCT2
     {
         gOpenRCT2Headless = true;
         const auto context = CreateContext();
+        const auto& env = context->GetPlatformEnvironment();
+        if (File::Exists(env.FindFile(DirBase::rct2, DirId::data, u8"g1.dat")))
+            GfxLoadG1(env);
+        else
+            Console::WriteLine("There is no g1.dat, so original track pieces are skipped.");
         GfxLoadG2PalettesFontsTracks();
         if (GfxGetG1Element(SPR_TRACKS_BEGIN) == nullptr)
         {

@@ -171,6 +171,11 @@ static constexpr CoordsXYZ RotateBoundBoxSize(const CoordsXYZ& bbSize, const uin
     return output;
 }
 
+static bool isBoundBoxHighlighted(ImageId imageId)
+{
+    return BoundBoxDebug::isActive() && BoundBoxDebug::isHighlighted(imageId.GetIndex());
+}
+
 /**
  * Extracted from 0x0098196c, 0x0098197c, 0x0098198c, 0x0098199c
  */
@@ -189,13 +194,22 @@ static PaintStruct* CreateNormalPaintStructImpl(
 
     const auto imagePos = Translate3DTo2DWithZ(session.CurrentRotation, swappedRotCoord);
 
-    if (!imageWithinRT(imagePos, *g1, session.rt))
+    const auto rotBoundBoxOffset = CoordsXYZ{ boundBox.offset.rotate(swappedRotation), boundBox.offset.z };
+    const auto rotBoundBoxSize = RotateBoundBoxSize(boundBox.length, session.CurrentRotation);
+
+    const bool isImageVisible = imageWithinRT(imagePos, *g1, session.rt);
+    if ((gPaintBoundingBoxes && !isImageVisible) || isBoundBoxHighlighted(image_id))
+    {
+        const auto begin = rotBoundBoxOffset + CoordsXYZ{ session.SpritePosition.x, session.SpritePosition.y, 0 };
+        session.boundBoxesOnTop.push_back(
+            { { begin.x, begin.y, begin.z, begin.x + rotBoundBoxSize.x, begin.y + rotBoundBoxSize.y,
+                begin.z + rotBoundBoxSize.z },
+              session.InteractionType });
+    }
+    if (!isImageVisible)
     {
         return nullptr;
     }
-
-    const auto rotBoundBoxOffset = CoordsXYZ{ boundBox.offset.rotate(swappedRotation), boundBox.offset.z };
-    const auto rotBoundBoxSize = RotateBoundBoxSize(boundBox.length, session.CurrentRotation);
 
     auto* ps = session.AllocateNormalPaintEntry();
     if (ps == nullptr)
@@ -321,6 +335,12 @@ void PaintSessionGenerateRotate(PaintSession& session)
 
         const auto loc3 = mapTile + adjacentTiles[2];
         EntityPaintSetup(session, loc3);
+
+        if (gPaintBoundingBoxes || BoundBoxDebug::isActive())
+        {
+            TileElementPaintSetup(session, loc1);
+            TileElementPaintSetup(session, loc3);
+        }
 
         mapTile += nextVerticalTile;
     }
@@ -726,7 +746,7 @@ static inline void PaintDrawStruct(PaintSession& session, PaintStruct* ps)
         }
     }
     auto imageId = PaintPSColourifyImage(ps, ps->image_id, session.ViewFlags);
-    if (gPaintBoundingBoxes || (BoundBoxDebug::isActive() && BoundBoxDebug::isHighlighted(*ps)))
+    if (gPaintBoundingBoxes)
     {
         PaintPSImageWithBoundingBoxes(session, ps, imageId, screenPos.x, screenPos.y);
     }
@@ -756,6 +776,14 @@ void PaintDrawStructs(PaintSession& session)
     for (PaintStruct* ps = session.PaintHead; ps != nullptr; ps = ps->NextQuadrantEntry)
     {
         PaintDrawStruct(session, ps);
+    }
+
+    for (const auto& [bounds, item] : session.boundBoxesOnTop)
+    {
+        PaintStruct ps{};
+        ps.Bounds = bounds;
+        ps.InteractionItem = item;
+        PaintPSImageWithBoundingBoxes(session, &ps, ImageId(), 0, 0);
     }
 }
 
@@ -837,7 +865,10 @@ static void PaintPSImageWithBoundingBoxes(PaintSession& session, PaintStruct* ps
     GfxDrawLine(rt, { screenCoordBackTop, screenCoordLeftTop }, colour);
     GfxDrawLine(rt, { screenCoordBackTop, screenCoordRightTop }, colour);
 
-    GfxDrawSprite(rt, imageId, { x, y });
+    if (imageId.HasValue())
+    {
+        GfxDrawSprite(rt, imageId, { x, y });
+    }
 
     // vertical front
     GfxDrawLine(rt, { screenCoordFrontTop, screenCoordFrontBottom }, colour);

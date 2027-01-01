@@ -104,7 +104,7 @@ namespace OpenRCT2::BoundBoxDebug
     std::vector<Override> getOverrides();
 
     void setHighlight(const std::optional<Key>& key);
-    bool isHighlighted(const PaintStruct& ps);
+    bool isHighlighted(ImageIndex image);
 
     /** Formats a box the way it is written in the paint functions, e.g. "{ { 0, 6, height + 0 }, { 32, 20, 3 } }". */
     std::string toSourceCode(const BoundBoxXYZ& box);

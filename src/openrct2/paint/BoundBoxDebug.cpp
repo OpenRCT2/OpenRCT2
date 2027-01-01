@@ -129,10 +129,10 @@ namespace OpenRCT2::BoundBoxDebug
         updateActive();
     }
 
-    bool isHighlighted(const PaintStruct& ps)
+    bool isHighlighted(ImageIndex image)
     {
         std::shared_lock lock(_mutex);
-        return _highlight.has_value() && ps.image_id.GetIndex() == _highlight->image;
+        return _highlight.has_value() && image == _highlight->image;
     }
 
     std::string toSourceCode(const BoundBoxXYZ& box)
