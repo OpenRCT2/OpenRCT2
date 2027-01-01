@@ -11,6 +11,7 @@
 
 #ifdef ENABLE_SCRIPTING
 
+    #include <openrct2/scripting/ScriptEngine.h>
     #include <openrct2/world/MapSelection.h>
 
 namespace OpenRCT2::Scripting
@@ -37,20 +38,22 @@ namespace OpenRCT2::Scripting
 
         static JSValue range_get(JSContext* ctx, JSValue thisVal)
         {
+            using namespace JS;
             if (gMapSelectFlags.has(MapSelectFlag::enable))
             {
-                JSValue range = JS_NewObject(ctx);
+                ScopedValue range = NewObject(ctx);
 
-                JSValue leftTop = JS_NewObject(ctx);
-                JS_SetPropertyStr(ctx, leftTop, "x", JS_NewInt32(ctx, gMapSelectPositionA.x));
-                JS_SetPropertyStr(ctx, leftTop, "y", JS_NewInt32(ctx, gMapSelectPositionA.y));
-                JS_SetPropertyStr(ctx, range, "leftTop", leftTop);
+                ScopedValue leftTop = NewObject(ctx);
+                SetPropertyStr(ctx, leftTop.get(), "x", NewInt32(ctx, gMapSelectPositionA.x));
+                SetPropertyStr(ctx, leftTop.get(), "y", NewInt32(ctx, gMapSelectPositionA.y));
 
-                JSValue rightBottom = JS_NewObject(ctx);
-                JS_SetPropertyStr(ctx, rightBottom, "x", JS_NewInt32(ctx, gMapSelectPositionB.x));
-                JS_SetPropertyStr(ctx, rightBottom, "y", JS_NewInt32(ctx, gMapSelectPositionB.y));
-                JS_SetPropertyStr(ctx, range, "rightBottom", rightBottom);
-                return range;
+                ScopedValue rightBottom = NewObject(ctx);
+                SetPropertyStr(ctx, rightBottom.get(), "x", NewInt32(ctx, gMapSelectPositionB.x));
+                SetPropertyStr(ctx, rightBottom.get(), "y", NewInt32(ctx, gMapSelectPositionB.y));
+
+                SetPropertyStr(ctx, range.get(), "leftTop", std::move(leftTop));
+                SetPropertyStr(ctx, range.get(), "rightBottom", std::move(rightBottom));
+                return range.release();
             }
 
             return JS_NULL;
@@ -81,20 +84,21 @@ namespace OpenRCT2::Scripting
 
         static JSValue tiles_get(JSContext* ctx, JSValue thisVal)
         {
-            JSValue tiles = JS_NewArray(ctx);
+            using namespace JS;
+            ScopedValue tiles = NewArray(ctx);
             if (gMapSelectFlags.has(MapSelectFlag::enableConstruct))
             {
                 int64_t index = 0;
                 for (const auto& tile : MapSelection::getSelectedTiles())
                 {
-                    JSValue val = JS_NewObject(ctx);
-                    JS_SetPropertyStr(ctx, val, "x", JS_NewInt32(ctx, tile.x));
-                    JS_SetPropertyStr(ctx, val, "y", JS_NewInt32(ctx, tile.y));
-                    JS_SetPropertyInt64(ctx, tiles, index, val);
+                    ScopedValue val = NewObject(ctx);
+                    SetPropertyStr(ctx, val.get(), "x", NewInt32(ctx, tile.x));
+                    SetPropertyStr(ctx, val.get(), "y", NewInt32(ctx, tile.y));
+                    SetPropertyInt64(ctx, tiles.get(), index, std::move(val));
                     index++;
                 }
             }
-            return tiles;
+            return tiles.release();
         }
 
         static JSValue tiles_set(JSContext* ctx, JSValue thisVal, JSValue value)
@@ -133,7 +137,7 @@ namespace OpenRCT2::Scripting
         }
 
     private:
-        static std::optional<CoordsXY> GetCoordsXY(JSContext* ctx, JSValue jsCoords)
+        static std::optional<CoordsXY> GetCoordsXY(JSContext* ctx, JSValueConst jsCoords)
         {
             if (JS_IsObject(jsCoords))
             {
@@ -147,18 +151,17 @@ namespace OpenRCT2::Scripting
             return std::nullopt;
         }
 
-        static std::optional<MapRange> GetMapRange(JSContext* ctx, JSValue jsMapRange)
+        static std::optional<MapRange> GetMapRange(JSContext* ctx, JSValueConst jsMapRange)
         {
+            using namespace JS;
             if (JS_IsObject(jsMapRange))
             {
-                JSValue jsLeftTop = JS_GetPropertyStr(ctx, jsMapRange, "leftTop");
-                auto leftTop = GetCoordsXY(ctx, jsLeftTop);
-                JS_FreeValue(ctx, jsLeftTop);
+                ScopedValue jsLeftTop = GetPropertyStr(ctx, jsMapRange, "leftTop");
+                auto leftTop = GetCoordsXY(ctx, jsLeftTop.get());
                 if (leftTop.has_value())
                 {
-                    JSValue jsRightBottom = JS_GetPropertyStr(ctx, jsMapRange, "rightBottom");
-                    auto rightBottom = GetCoordsXY(ctx, jsRightBottom);
-                    JS_FreeValue(ctx, jsRightBottom);
+                    ScopedValue jsRightBottom = GetPropertyStr(ctx, jsMapRange, "rightBottom");
+                    auto rightBottom = GetCoordsXY(ctx, jsRightBottom.get());
                     if (rightBottom.has_value())
                     {
                         return MapRange(leftTop->x, leftTop->y, rightBottom->x, rightBottom->y);
