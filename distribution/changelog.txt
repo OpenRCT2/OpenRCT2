@@ -41,6 +41,7 @@
 - Fix: [#27635] Opening and closing the research funding dropdown results in an error message.
 - Fix: [#27637] Instability caused by plugins throwing exceptions from the top-level scope.
 - Fix: [#27638] Ride gets a different operating mode than the one selected if certain cheats are toggled while the dropdown is open.
+- Fix: [#27643] Android viewport stuck at saved window size.
 - Fix: [#27649] Mine Train Coaster diagonal brakes have incorrect supports at some angles.
 - Fix: [#27652] Mine Train Coaster diagonal block brakes draw over the train at some angles.
 - Fix: [#27654] Error windows are too narrow.

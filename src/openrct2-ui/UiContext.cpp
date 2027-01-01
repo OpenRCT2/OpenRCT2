@@ -833,6 +833,17 @@ private:
         SetCursorTrap(Config::Get().general.trapCursor);
         _platformUiContext->SetWindowIcon(_window);
 
+        // Some platforms (Android) can have the window size stale, e.g. from different rotation.
+        // Query the actual window size.
+        int32_t actualWidth = 0;
+        int32_t actualHeight = 0;
+        SDL_GetWindowSize(_window, &actualWidth, &actualHeight);
+        if (actualWidth > 0 && actualHeight > 0)
+        {
+            width = actualWidth;
+            height = actualHeight;
+        }
+
         // Initialise the surface, palette and draw buffer
         DrawingEngineInit();
         InferDisplayDPI();
