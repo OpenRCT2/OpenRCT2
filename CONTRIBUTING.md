@@ -29,6 +29,10 @@ You will find more information there.
 # Contributing code
 Please read [How To Contribute](https://github.com/OpenRCT2/OpenRCT2/wiki/How-To-Contribute)
 
+You must build your changes and test them in-game before opening a pull request, and describe what you tested. Pull requests that
+have not been built and tested will be closed without review. If in-game testing does not apply (e.g. documentation or
+CI), explain why instead.
+
 ## Code hints
 ### Adding new strings
 If you need to add a new localisable string to OpenRCT2, please add your new string entry to ```./data/language/en-GB.txt```.
