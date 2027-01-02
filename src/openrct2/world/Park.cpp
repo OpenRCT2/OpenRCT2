@@ -159,7 +159,7 @@ namespace OpenRCT2::Park
                 {
                     suggestedMaxGuests = suggestedGuestMaximum.value();
                 }
-                suggestedMaxGuests = std::clamp<uint16_t>(suggestedMaxGuests, 0, UINT16_MAX);
+                suggestedMaxGuests = std::min<uint32_t>(suggestedMaxGuests, UINT16_MAX);
             }
             catch (const Exception& e)
             {
