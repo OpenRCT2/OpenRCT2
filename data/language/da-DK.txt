@@ -3798,3 +3798,6 @@ STR_7025    :Gør Synlig
 STR_7026    :Gør hele forlystelsen synlig
 STR_7028    :Kvart spiral op
 STR_7029    :Kvart spiral ned
+STR_7030    :{WINDOW_COLOUR_2}Gæster underholdt: {BLACK}{COMMA32}
+STR_7031    :Slå voksende græs fra
+STR_7032    :Slå græsvækst fra, så græsset ikke længere vokser.
