@@ -48,7 +48,10 @@ namespace OpenRCT2
         hasSupportBaseSprite,
         drawPathOverSupports, // When elevated
         noQueueBanner,
+        directionalSupports,
+        wideRailings,
     };
+
     using RailingEntryFlags = FlagHolder<uint8_t, RailingEntryFlag>;
 
     struct PathSurfaceDescriptor
