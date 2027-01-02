@@ -18,9 +18,13 @@ on:
     - cron: '23 */2 * * *'
 jobs:
   check:
+    permissions:
+      issues: write        # labels and comments
+      pull-requests: write # labels and comments on PRs
+      statuses: write      # commit status on PRs
     runs-on: ubuntu-slim
     steps:
-      - uses: z0al/dependent-issues@v1
+      - uses: z0al/dependent-issues@950226e7ca8fc43dc209a7febf67c655af3bdb43 # v1.5.2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
