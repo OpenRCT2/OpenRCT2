@@ -27,6 +27,7 @@
 #include <openrct2/drawing/Rectangle.h>
 #include <openrct2/drawing/Text.h>
 #include <openrct2/localisation/Formatter.h>
+#include <openrct2/localisation/Formatting.h>
 #include <openrct2/object/ObjectManager.h>
 #include <openrct2/ride/RideConstruction.h>
 #include <openrct2/ride/RideData.h>
@@ -251,21 +252,14 @@ namespace OpenRCT2::Ui::Windows
                 else
                 {
                     // Maximum speed
-                    {
-                        uint16_t speed = ToHumanReadableSpeed(td.statistics.maxSpeed << 16);
-                        auto ft = Formatter();
-                        ft.Add<uint16_t>(speed);
-                        drawText(rt, screenPos, STR_MAX_SPEED, ft);
-                        screenPos.y += kListRowHeight;
-                    }
+                    drawText(rt, screenPos, FormatStringID(STR_MAX_SPEED, ToHumanReadableSpeed(td.statistics.maxSpeed << 16)));
+                    screenPos.y += kListRowHeight;
+
                     // Average speed
-                    {
-                        uint16_t speed = ToHumanReadableSpeed(td.statistics.averageSpeed << 16);
-                        auto ft = Formatter();
-                        ft.Add<uint16_t>(speed);
-                        drawText(rt, screenPos, STR_AVERAGE_SPEED, ft);
-                        screenPos.y += kListRowHeight;
-                    }
+                    drawText(
+                        rt, screenPos,
+                        FormatStringID(STR_AVERAGE_SPEED, ToHumanReadableSpeed(td.statistics.averageSpeed << 16)));
+                    screenPos.y += kListRowHeight;
                 }
 
                 // Ride length

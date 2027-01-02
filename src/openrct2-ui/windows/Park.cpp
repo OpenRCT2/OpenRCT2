@@ -932,22 +932,20 @@ namespace OpenRCT2::Ui::Windows
                 + ScreenCoordsXY{ widgets[WIDX_PAGE_BACKGROUND].left + 4, widgets[WIDX_PAGE_BACKGROUND].top + 4 };
 
             // Draw park size
-            auto parkSize = _parkData.size * 10;
+            uint64_t parkSize = _parkData.size * 10uLL;
             auto stringIndex = STR_PARK_SIZE_METRIC_LABEL;
             if (Config::Get().general.measurementFormat == MeasurementFormat::imperial)
             {
                 stringIndex = STR_PARK_SIZE_IMPERIAL_LABEL;
                 parkSize = SquaredMetresToSquaredFeet(parkSize);
             }
-            auto ft = Formatter();
-            ft.Add<uint32_t>(parkSize);
-            drawText(rt, screenCoords, stringIndex, ft);
+            drawText(rt, screenCoords, FormatStringID(stringIndex, parkSize));
             screenCoords.y += kListRowHeight;
 
             // Draw number of rides / attractions
             if (_numberOfRides != -1)
             {
-                ft = Formatter();
+                auto ft = Formatter();
                 ft.Add<uint32_t>(_numberOfRides);
                 drawText(rt, screenCoords, STR_NUMBER_OF_RIDES_LABEL, ft);
             }
@@ -956,14 +954,14 @@ namespace OpenRCT2::Ui::Windows
             // Draw number of staff
             if (_numberOfStaff != -1)
             {
-                ft = Formatter();
+                auto ft = Formatter();
                 ft.Add<uint32_t>(_numberOfStaff);
                 drawText(rt, screenCoords, STR_STAFF_LABEL, ft);
             }
             screenCoords.y += kListRowHeight;
 
             // Draw number of guests in park
-            ft = Formatter();
+            auto ft = Formatter();
             ft.Add<uint32_t>(_parkData.numGuestsInPark);
             drawText(rt, screenCoords, STR_GUESTS_IN_PARK_LABEL, ft);
             screenCoords.y += kListRowHeight;
