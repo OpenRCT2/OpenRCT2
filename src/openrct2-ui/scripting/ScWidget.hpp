@@ -39,7 +39,7 @@ namespace OpenRCT2::Scripting
         }
         else if (JS_IsString(value))
         {
-            img = GetIconByName(JSToStdString(ctx, value));
+            img = GetIconByName(JS::ToStdString(ctx, value));
         }
         return img;
     }
@@ -69,9 +69,9 @@ namespace OpenRCT2::Scripting
             auto w = GetWindow(data->_class, data->_number);
             if (w != nullptr && IsCustomWindow(w))
             {
-                return JSFromStdString(ctx, GetWidgetName(w, data->_widgetIndex));
+                return JS::NewString(ctx, GetWidgetName(w, data->_widgetIndex)).release();
             }
-            return JSFromStdString(ctx, "");
+            return JS_NewString(ctx, "");
         }
 
         static JSValue name_set(JSContext* ctx, JSValue thisVal, JSValue value)
@@ -80,67 +80,69 @@ namespace OpenRCT2::Scripting
             auto w = GetWindow(data->_class, data->_number);
             if (w != nullptr && IsCustomWindow(w))
             {
-                SetWidgetName(w, data->_widgetIndex, JSToStdString(ctx, value));
+                SetWidgetName(w, data->_widgetIndex, JS::ToStdString(ctx, value));
             }
             return JS_UNDEFINED;
         }
 
         static JSValue type_get(JSContext* ctx, JSValue thisVal)
         {
+            using namespace JS;
+
             auto widget = GetWidget(thisVal);
             if (widget != nullptr)
             {
                 switch (widget->type)
                 {
                     case WidgetType::frame:
-                        return JSFromStdString(ctx, "frame");
+                        return NewString(ctx, "frame").release();
                     case WidgetType::resize:
-                        return JSFromStdString(ctx, "resize");
+                        return NewString(ctx, "resize").release();
                     case WidgetType::imgBtn:
                     case WidgetType::trnBtn:
                     case WidgetType::flatBtn:
                     case WidgetType::hiddenButton:
                     case WidgetType::button:
                     case WidgetType::closeBox:
-                        return JSFromStdString(ctx, "button");
+                        return NewString(ctx, "button").release();
                     case WidgetType::colourBtn:
-                        return JSFromStdString(ctx, "colourpicker");
+                        return NewString(ctx, "colourpicker").release();
                     case WidgetType::tab:
-                        return JSFromStdString(ctx, "tab");
+                        return NewString(ctx, "tab").release();
                     case WidgetType::labelCentred:
                     case WidgetType::label:
-                        return JSFromStdString(ctx, "label");
+                        return NewString(ctx, "label").release();
                     case WidgetType::tableHeader:
-                        return JSFromStdString(ctx, "table_header");
+                        return NewString(ctx, "table_header").release();
                     case WidgetType::spinner:
-                        return JSFromStdString(ctx, "spinner");
+                        return NewString(ctx, "spinner").release();
                     case WidgetType::dropdownMenu:
-                        return JSFromStdString(ctx, "dropdown");
+                        return NewString(ctx, "dropdown").release();
                     case WidgetType::viewport:
-                        return JSFromStdString(ctx, "viewport");
+                        return NewString(ctx, "viewport").release();
                     case WidgetType::groupbox:
-                        return JSFromStdString(ctx, "groupbox");
+                        return NewString(ctx, "groupbox").release();
                     case WidgetType::caption:
-                        return JSFromStdString(ctx, "caption");
+                        return NewString(ctx, "caption").release();
                     case WidgetType::scroll:
-                        return JSFromStdString(ctx, "listview");
+                        return NewString(ctx, "listview").release();
                     case WidgetType::checkbox:
-                        return JSFromStdString(ctx, "checkbox");
+                        return NewString(ctx, "checkbox").release();
                     case WidgetType::textBox:
-                        return JSFromStdString(ctx, "textbox");
+                        return NewString(ctx, "textbox").release();
                     case WidgetType::empty:
-                        return JSFromStdString(ctx, "empty");
+                        return NewString(ctx, "empty").release();
                     case WidgetType::placeholder:
-                        return JSFromStdString(ctx, "placeholder");
+                        return NewString(ctx, "placeholder").release();
                     case WidgetType::progressBar:
-                        return JSFromStdString(ctx, "progress_bar");
+                        return NewString(ctx, "progress_bar").release();
                     case WidgetType::horizontalSeparator:
-                        return JSFromStdString(ctx, "horizontal_separator");
+                        return NewString(ctx, "horizontal_separator").release();
                     case WidgetType::custom:
-                        return JSFromStdString(ctx, "custom");
+                        return NewString(ctx, "custom").release();
                 }
             }
-            return JSFromStdString(ctx, "unknown");
+            return NewString(ctx, "unknown").release();
         }
 
         static JSValue x_get(JSContext* ctx, JSValue thisVal)
@@ -319,9 +321,9 @@ namespace OpenRCT2::Scripting
             auto w = GetWindow(data->_class, data->_number);
             if (w != nullptr && IsCustomWindow(w))
             {
-                return JSFromStdString(ctx, GetWidgetTooltip(w, data->_widgetIndex));
+                return JS::NewString(ctx, GetWidgetTooltip(w, data->_widgetIndex)).release();
             }
-            return JSFromStdString(ctx, {});
+            return JS_NewString(ctx, "");
         }
         static JSValue tooltip_set(JSContext* ctx, JSValue thisVal, JSValue value)
         {
@@ -422,10 +424,10 @@ namespace OpenRCT2::Scripting
                 auto widget = GetWidget(w, data->_widgetIndex);
                 if (widget != nullptr && widget->flags.has(WidgetFlag::textIsString) && widget->string != nullptr)
                 {
-                    return JSFromStdString(ctx, widget->string);
+                    return JS::NewString(ctx, widget->string).release();
                 }
             }
-            return JSFromStdString(ctx, "");
+            return JS_NewString(ctx, "");
         }
 
         static JSValue text_set(JSContext* ctx, JSValue thisVal, JSValue value)
@@ -761,7 +763,9 @@ namespace OpenRCT2::Scripting
 
         static JSValue items_get(JSContext* ctx, JSValue thisVal)
         {
-            JSValue arr = JS_NewArray(ctx);
+            using namespace JS;
+
+            ScopedValue arr = NewArray(ctx);
             WidgetData data = GetWidgetData(thisVal);
             auto w = GetWindow(data._class, data._number);
             if (w != nullptr)
@@ -769,10 +773,10 @@ namespace OpenRCT2::Scripting
                 auto items = Ui::Windows::GetWidgetItems(w, data._widgetIndex);
                 for (size_t i = 0; i < items.size(); i++)
                 {
-                    JS_SetPropertyInt64(ctx, arr, i, JSFromStdString(ctx, items[i]));
+                    JS::SetPropertyInt64(ctx, arr.get(), i, JS::NewString(ctx, items[i]));
                 }
             }
-            return arr;
+            return arr.release();
         }
 
         static JSValue items_set(JSContext* ctx, JSValue thisVal, JSValue value)
@@ -787,8 +791,8 @@ namespace OpenRCT2::Scripting
             if (w != nullptr)
             {
                 std::vector<std::string> items;
-                JSIterateArray(
-                    ctx, value, [&items](JSContext* ctx2, JSValue val) { items.push_back(JSToStdString(ctx2, val)); });
+                JS::IterateArray(
+                    ctx, value, [&items](JSContext* ctx2, JSValue val) { items.push_back(JS::ToStdString(ctx2, val)); });
                 Ui::Windows::UpdateWidgetItems(w, data._widgetIndex, items);
             }
             return JS_UNDEFINED;
@@ -833,10 +837,10 @@ namespace OpenRCT2::Scripting
             {
                 if (widget->type == WidgetType::labelCentred)
                 {
-                    return JSFromStdString(ctx, "centred");
+                    return JS_NewString(ctx, "centred");
                 }
             }
-            return JSFromStdString(ctx, "left");
+            return JS_NewString(ctx, "left");
         }
 
         static JSValue textAlign_set(JSContext* ctx, JSValue thisVal, JSValue value)
@@ -932,7 +936,7 @@ namespace OpenRCT2::Scripting
             {
                 scrollType = listView->GetScrollbars();
             }
-            return ScrollbarTypeToJS(ctx, scrollType);
+            return ScrollbarTypeToJS(ctx, scrollType).release();
         }
 
         static JSValue scrollbars_set(JSContext* ctx, JSValue thisVal, JSValue value)
@@ -974,7 +978,7 @@ namespace OpenRCT2::Scripting
             auto listView = GetListView(thisVal);
             if (listView != nullptr && listView->LastHighlightedCell.has_value())
             {
-                return RowColumnToJS(ctx, listView->LastHighlightedCell.value());
+                return RowColumnToJS(ctx, listView->LastHighlightedCell.value()).release();
             }
             return JS_NULL;
         }
@@ -984,7 +988,7 @@ namespace OpenRCT2::Scripting
             auto listView = GetListView(thisVal);
             if (listView != nullptr && listView->SelectedCell.has_value())
             {
-                return RowColumnToJS(ctx, listView->SelectedCell.value());
+                return RowColumnToJS(ctx, listView->SelectedCell.value()).release();
             }
             return JS_NULL;
         }
@@ -1002,23 +1006,25 @@ namespace OpenRCT2::Scripting
 
         static JSValue items_get(JSContext* ctx, JSValue thisVal)
         {
-            JSValue arr = JS_NewArray(ctx);
+            using namespace JS;
+
+            ScopedValue arr = NewArray(ctx);
             auto listView = GetListView(thisVal);
             if (listView != nullptr)
             {
                 auto items = listView->GetItems();
                 for (size_t i = 0; i < items.size(); i++)
                 {
-                    JSValue cellArr = JS_NewArray(ctx);
+                    ScopedValue cellArr = NewArray(ctx);
                     auto cells = items[i].Cells;
                     for (size_t j = 0; j < cells.size(); j++)
                     {
-                        JS_SetPropertyInt64(ctx, cellArr, j, JSFromStdString(ctx, cells[j]));
+                        SetPropertyInt64(ctx, cellArr.get(), j, JS::NewString(ctx, cells[j]));
                     }
-                    JS_SetPropertyInt64(ctx, arr, i, cellArr);
+                    SetPropertyInt64(ctx, arr.get(), i, std::move(cellArr));
                 }
             }
-            return arr;
+            return arr.release();
         }
 
         static JSValue items_set(JSContext* ctx, JSValue thisVal, JSValue value)
@@ -1033,17 +1039,19 @@ namespace OpenRCT2::Scripting
 
         static JSValue columns_get(JSContext* ctx, JSValue thisVal)
         {
-            JSValue result = JS_NewArray(ctx);
+            using namespace JS;
+
+            ScopedValue result = NewArray(ctx);
             auto listView = GetListView(thisVal);
             if (listView != nullptr)
             {
                 size_t i = 0;
                 for (const auto& column : listView->GetColumns())
                 {
-                    JS_SetPropertyInt64(ctx, result, i++, ListViewColumnToJS(ctx, column));
+                    SetPropertyInt64(ctx, result.get(), i++, ListViewColumnToJS(ctx, column));
                 }
             }
-            return result;
+            return result.release();
         }
 
         static JSValue columns_set(JSContext* ctx, JSValue thisVal, JSValue value)

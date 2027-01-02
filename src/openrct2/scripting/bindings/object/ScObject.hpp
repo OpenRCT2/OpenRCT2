@@ -95,7 +95,7 @@ namespace OpenRCT2::Scripting
         static JSValue type_get(JSContext* ctx, JSValue thisVal)
         {
             auto* data = GetObjectData(thisVal);
-            return JSFromStdString(ctx, std::string(objectTypeToString(data->_type)));
+            return JS::NewString(ctx, objectTypeToString(data->_type)).release();
         }
 
         static JSValue index_get(JSContext* ctx, JSValue thisVal)
@@ -123,7 +123,7 @@ namespace OpenRCT2::Scripting
             {
                 str = "";
             }
-            return JSFromStdString(ctx, str);
+            return JS::NewString(ctx, str).release();
         }
 
         static JSValue legacyIdentifier_get(JSContext* ctx, JSValue thisVal)
@@ -131,15 +131,15 @@ namespace OpenRCT2::Scripting
             auto obj = GetObject(thisVal);
             if (obj != nullptr && obj->GetLegacyIdentifier().find('\0') == std::string::npos)
             {
-                return JSFromStdString(ctx, obj->GetLegacyIdentifier());
+                return JS::NewString(ctx, obj->GetLegacyIdentifier()).release();
             }
-            return JSFromStdString(ctx, {});
+            return JS_NewString(ctx, "");
         }
 
         static JSValue name_get(JSContext* ctx, JSValue thisVal)
         {
             auto obj = GetObject(thisVal);
-            return JSFromStdString(ctx, obj != nullptr ? obj->GetName() : "");
+            return JS::NewString(ctx, obj != nullptr ? obj->GetName() : "").release();
         }
 
         static JSValue baseImageId_get(JSContext* ctx, JSValue thisVal)
@@ -155,12 +155,12 @@ namespace OpenRCT2::Scripting
         }
 
     protected:
-        static ObjectData* GetObjectData(JSValue thisVal)
+        static ObjectData* GetObjectData(JSValueConst thisVal)
         {
             return gScObject.GetOpaque<ObjectData*>(thisVal);
         }
 
-        static Object* GetObject(JSValue thisVal)
+        static Object* GetObject(JSValueConst thisVal)
         {
             ObjectData* data = GetObjectData(thisVal);
             auto& objManager = GetContext()->GetObjectManager();
@@ -480,13 +480,13 @@ namespace OpenRCT2::Scripting
         static JSValue description_get(JSContext* ctx, JSValue thisVal)
         {
             auto obj = GetRideObject(thisVal);
-            return JSFromStdString(ctx, obj != nullptr ? obj->GetDescription() : "");
+            return JS::NewString(ctx, obj != nullptr ? obj->GetDescription() : "").release();
         }
 
         static JSValue capacity_get(JSContext* ctx, JSValue thisVal)
         {
             auto obj = GetRideObject(thisVal);
-            return JSFromStdString(ctx, obj != nullptr ? obj->GetCapacity() : "");
+            return JS::NewString(ctx, obj != nullptr ? obj->GetCapacity() : "").release();
         }
 
         static JSValue firstImageId_get(JSContext* ctx, JSValue thisVal)
@@ -503,17 +503,18 @@ namespace OpenRCT2::Scripting
 
         static JSValue rideType_get(JSContext* ctx, JSValue thisVal)
         {
-            JSValue result = JS_NewArray(ctx);
+            using namespace JS;
+            ScopedValue result = NewArray(ctx);
             auto rideEntry = GetEntry(thisVal);
             if (rideEntry != nullptr)
             {
                 int64_t index = 0;
                 for (auto rideType : rideEntry->ride_type)
                 {
-                    JS_SetPropertyInt64(ctx, result, index++, JS_NewUint32(ctx, rideType));
+                    SetPropertyInt64(ctx, result.get(), index++, NewUint32(ctx, rideType));
                 }
             }
-            return result;
+            return result.release();
         }
 
         static JSValue minCarsInTrain_get(JSContext* ctx, JSValue thisVal)
@@ -667,17 +668,18 @@ namespace OpenRCT2::Scripting
     private:
         static JSValue sceneryGroups_get(JSContext* ctx, JSValue thisVal)
         {
-            JSValue result = JS_NewArray(ctx);
+            using namespace JS;
+            ScopedValue result = NewArray(ctx);
             auto obj = GetSceneryObject(thisVal);
             if (obj != nullptr)
             {
                 auto& scgDescriptor = obj->GetPrimarySceneryGroup();
                 if (scgDescriptor.HasValue())
                 {
-                    JS_SetPropertyInt64(ctx, result, 0, JSFromStdString(ctx, scgDescriptor.ToString()));
+                    SetPropertyInt64(ctx, result.get(), 0, NewString(ctx, scgDescriptor.ToString()));
                 }
             }
-            return result;
+            return result.release();
         }
 
     protected:
@@ -792,7 +794,7 @@ namespace OpenRCT2::Scripting
         static JSValue offset_get(JSContext* ctx, JSValue thisVal)
         {
             TileData* data = GetObjectData(thisVal);
-            return ToJSValue(ctx, data->_tile.offset);
+            return JS::ToJSValue(ctx, data->_tile.offset).release();
         }
 
         static JSValue zClearance_get(JSContext* ctx, JSValue thisVal)
@@ -964,7 +966,8 @@ namespace OpenRCT2::Scripting
     private:
         static JSValue items_get(JSContext* ctx, JSValue thisVal)
         {
-            JSValue result = JS_NewArray(ctx);
+            using namespace JS;
+            ScopedValue result = NewArray(ctx);
             auto obj = GetSceneryGroupObject(thisVal);
             if (obj != nullptr)
             {
@@ -972,13 +975,13 @@ namespace OpenRCT2::Scripting
                 int64_t index = 0;
                 for (const auto& item : items)
                 {
-                    JS_SetPropertyInt64(ctx, result, index++, JSFromStdString(ctx, item.ToString()));
+                    SetPropertyInt64(ctx, result.get(), index++, JS::NewString(ctx, item.ToString()));
                 }
             }
-            return result;
+            return result.release();
         }
 
-        static SceneryGroupObject* GetSceneryGroupObject(JSValue thisVal)
+        static SceneryGroupObject* GetSceneryGroupObject(JSValueConst thisVal)
         {
             return static_cast<SceneryGroupObject*>(GetObject(thisVal));
         }

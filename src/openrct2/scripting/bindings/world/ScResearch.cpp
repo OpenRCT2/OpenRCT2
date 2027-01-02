@@ -47,22 +47,23 @@ namespace OpenRCT2::Scripting
             { "scenery", Research::EntryType::scenery },
         });
 
-    static inline JSValue ResearchItemToJSValue(JSContext* ctx, const ResearchItem& value)
+    static inline JS::ScopedValue ResearchItemToJSValue(JSContext* ctx, const ResearchItem& value)
     {
-        JSValue obj = JS_NewObject(ctx);
-        JS_SetPropertyStr(ctx, obj, "category", JSFromStdString(ctx, ResearchCategoryMap[value.category]));
-        JS_SetPropertyStr(ctx, obj, "type", JSFromStdString(ctx, ResearchEntryTypeMap[value.type]));
+        using namespace JS;
+        ScopedValue obj = NewObject(ctx);
+        SetPropertyStr(ctx, obj.get(), "category", JS::NewString(ctx, ResearchCategoryMap[value.category]));
+        SetPropertyStr(ctx, obj.get(), "type", JS::NewString(ctx, ResearchEntryTypeMap[value.type]));
         if (value.type == Research::EntryType::ride)
         {
-            JS_SetPropertyStr(ctx, obj, "rideType", JS_NewUint32(ctx, value.baseRideType));
+            SetPropertyStr(ctx, obj.get(), "rideType", NewUint32(ctx, value.baseRideType));
         }
-        JS_SetPropertyStr(ctx, obj, "object", JS_NewUint32(ctx, value.entryIndex));
+        SetPropertyStr(ctx, obj.get(), "object", NewUint32(ctx, value.entryIndex));
         return obj;
     }
 
     static inline Research::EntryType GetResearchType(JSContext* ctx, JSValue value)
     {
-        auto type = JSToOptionalStdString(ctx, value, "type");
+        auto type = JS::ToOptionalStdString(ctx, value, "type");
         if (type.has_value())
         {
             auto it = ResearchEntryTypeMap.find(type.value());
@@ -81,9 +82,9 @@ namespace OpenRCT2::Scripting
         result.category = {}; // We ignore category because it will be derived from ride type
         result.flags = 0;
         result.type = GetResearchType(ctx, value);
-        result.entryIndex = JSToUint(ctx, value, "object");
+        result.entryIndex = JS::ToUint(ctx, value, "object");
 
-        auto rideType = JSToOptionalUint(ctx, value, "rideType");
+        auto rideType = JS::ToOptionalUint(ctx, value, "rideType");
         if (rideType.has_value())
         {
             result.baseRideType = static_cast<uint8_t>(rideType.value());
@@ -107,17 +108,18 @@ namespace OpenRCT2::Scripting
 
     JSValue ScResearch::priorities_get(JSContext* ctx, JSValue thisVal)
     {
-        JSValue result = JS_NewArray(ctx);
+        using namespace JS;
+        ScopedValue result = NewArray(ctx);
         int64_t index = 0;
         for (auto i = EnumValue(ResearchCategory::transport); i <= EnumValue(ResearchCategory::sceneryGroup); i++)
         {
             auto category = static_cast<ResearchCategory>(i);
             if (getGameState().researchPriorities.has(category))
             {
-                JS_SetPropertyInt64(ctx, result, index++, JSFromStdString(ctx, ResearchCategoryMap[category]));
+                SetPropertyInt64(ctx, result.get(), index++, JS::NewString(ctx, ResearchCategoryMap[category]));
             }
         }
-        return result;
+        return result.release();
     }
 
     JSValue ScResearch::priorities_set(JSContext* ctx, JSValue thisVal, JSValue value)
@@ -126,8 +128,8 @@ namespace OpenRCT2::Scripting
         JS_UNPACK_ARRAY(values, ctx, value);
 
         ResearchPriorities priorities = {};
-        JSIterateArray(ctx, values, [&priorities](JSContext* ctx2, JSValue val) {
-            auto item = JSToStdString(ctx2, val);
+        JS::IterateArray(ctx, values, [&priorities](JSContext* ctx2, JSValue val) {
+            auto item = JS::ToStdString(ctx2, val);
             auto category = ResearchCategoryMap.TryGet(item);
             if (category)
             {
@@ -141,7 +143,7 @@ namespace OpenRCT2::Scripting
 
     JSValue ScResearch::stage_get(JSContext* ctx, JSValue thisVal)
     {
-        return JSFromStdString(ctx, ResearchStageMap[getGameState().researchProgressStage]);
+        return JS::NewString(ctx, ResearchStageMap[getGameState().researchProgressStage]).release();
     }
 
     JSValue ScResearch::stage_set(JSContext* ctx, JSValue thisVal, JSValue value)
@@ -190,7 +192,7 @@ namespace OpenRCT2::Scripting
         const auto& gameState = getGameState();
         if (!gameState.researchLastItem)
             return JS_NULL;
-        return ResearchItemToJSValue(ctx, *gameState.researchLastItem);
+        return ResearchItemToJSValue(ctx, *gameState.researchLastItem).release();
     }
 
     JSValue ScResearch::expectedItem_get(JSContext* ctx, JSValue thisVal)
@@ -198,18 +200,19 @@ namespace OpenRCT2::Scripting
         const auto& gameState = getGameState();
         if (gameState.researchProgressStage == RESEARCH_STAGE_INITIAL_RESEARCH || !gameState.researchNextItem)
             return JS_NULL;
-        return ResearchItemToJSValue(ctx, *gameState.researchNextItem);
+        return ResearchItemToJSValue(ctx, *gameState.researchNextItem).release();
     }
 
     JSValue ScResearch::inventedItems_get(JSContext* ctx, JSValue thisVal)
     {
-        JSValue result = JS_NewArray(ctx);
+        using namespace JS;
+        ScopedValue result = NewArray(ctx);
         int64_t index = 0;
         for (auto& item : getGameState().researchItemsInvented)
         {
-            JS_SetPropertyInt64(ctx, result, index++, ResearchItemToJSValue(ctx, item));
+            SetPropertyInt64(ctx, result.get(), index++, ResearchItemToJSValue(ctx, item));
         }
-        return result;
+        return result.release();
     }
 
     JSValue ScResearch::inventedItems_set(JSContext* ctx, JSValue thisVal, JSValue value)
@@ -224,13 +227,14 @@ namespace OpenRCT2::Scripting
 
     JSValue ScResearch::uninventedItems_get(JSContext* ctx, JSValue thisVal)
     {
-        JSValue result = JS_NewArray(ctx);
+        using namespace JS;
+        ScopedValue result = NewArray(ctx);
         int64_t index = 0;
         for (auto& item : getGameState().researchItemsUninvented)
         {
-            JS_SetPropertyInt64(ctx, result, index++, ResearchItemToJSValue(ctx, item));
+            SetPropertyInt64(ctx, result.get(), index++, ResearchItemToJSValue(ctx, item));
         }
-        return result;
+        return result.release();
     }
 
     JSValue ScResearch::uninventedItems_set(JSContext* ctx, JSValue thisVal, JSValue value)
@@ -285,7 +289,7 @@ namespace OpenRCT2::Scripting
     {
         auto& objManager = GetContext()->GetObjectManager();
         std::vector<ResearchItem> result;
-        JSIterateArray(ctx, value, [&result, &objManager](JSContext* ctx2, JSValue val) {
+        JS::IterateArray(ctx, value, [&result, &objManager](JSContext* ctx2, JSValue val) {
             auto researchItem = GetResearchItem(ctx2, val);
             researchItem.flags = 0;
             if (researchItem.type == Research::EntryType::ride)

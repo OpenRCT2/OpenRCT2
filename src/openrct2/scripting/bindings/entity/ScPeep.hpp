@@ -64,7 +64,7 @@ namespace OpenRCT2::Scripting
             auto peep = GetPeep(thisVal);
             if (peep != nullptr)
             {
-                return JSFromStdString(ctx, peep->is<Staff>() ? "staff" : "guest");
+                return JS::NewString(ctx, peep->is<Staff>() ? "staff" : "guest").release();
             }
             return JS_UNDEFINED;
         }
@@ -72,7 +72,7 @@ namespace OpenRCT2::Scripting
         static JSValue name_get(JSContext* ctx, JSValue thisVal)
         {
             auto peep = GetPeep(thisVal);
-            return JSFromStdString(ctx, peep != nullptr ? peep->getName() : std::string());
+            return JS::NewString(ctx, peep != nullptr ? peep->getName() : "").release();
         }
         static JSValue name_set(JSContext* ctx, JSValue thisVal, JSValue jsValue)
         {
@@ -118,7 +118,7 @@ namespace OpenRCT2::Scripting
             auto peep = GetPeep(thisVal);
             if (peep != nullptr)
             {
-                return ToJSValue(ctx, peep->getDestination());
+                return JS::ToJSValue(ctx, peep->getDestination()).release();
             }
             return JS_NULL;
         }
@@ -130,7 +130,7 @@ namespace OpenRCT2::Scripting
             auto peep = GetPeep(thisVal);
             if (peep != nullptr)
             {
-                auto pos = JStoCoordsXY(ctx, value);
+                auto pos = JS::ToCoordsXY(ctx, value);
                 peep->setDestination(pos);
                 peep->invalidate();
             }

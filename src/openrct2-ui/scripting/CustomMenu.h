@@ -33,10 +33,10 @@ namespace OpenRCT2::Scripting
         std::shared_ptr<Plugin> Owner;
         CustomToolbarMenuItemKind Kind;
         std::string Text;
-        JSCallback Callback;
+        JS::Callback Callback;
 
         CustomToolbarMenuItem(
-            std::shared_ptr<Plugin> owner, CustomToolbarMenuItemKind kind, const std::string& text, JSCallback callback)
+            std::shared_ptr<Plugin> owner, CustomToolbarMenuItemKind kind, const std::string& text, JS::Callback callback)
             : Owner(owner)
             , Kind(kind)
             , Text(text)
@@ -58,11 +58,11 @@ namespace OpenRCT2::Scripting
         std::string Id;
         std::string Text;
         std::vector<std::string> Bindings;
-        JSCallback Callback;
+        JS::Callback Callback;
 
         CustomShortcut(
             std::shared_ptr<Plugin> owner, std::string_view id, std::string_view text, const std::vector<std::string>& bindings,
-            JSCallback callback);
+            JS::Callback callback);
         CustomShortcut(CustomShortcut&&) = default;
         CustomShortcut(const CustomShortcut&) = delete;
         ~CustomShortcut();
@@ -82,11 +82,11 @@ namespace OpenRCT2::Scripting
         bool MouseDown{};
 
         // Event handlers
-        JSCallback onStart;
-        JSCallback onDown;
-        JSCallback onMove;
-        JSCallback onUp;
-        JSCallback onFinish;
+        JS::Callback onStart;
+        JS::Callback onDown;
+        JS::Callback onMove;
+        JS::Callback onUp;
+        JS::Callback onFinish;
 
         void Start();
         void OnUpdate(const ScreenCoordsXY& screenCoords);

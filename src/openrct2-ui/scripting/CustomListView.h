@@ -55,9 +55,9 @@ namespace OpenRCT2::Ui::Windows
         ColumnSortOrder SortOrder{};
         std::string Header;
         std::string HeaderTooltip;
-        std::optional<int32_t> RatioWidth{};
-        std::optional<int32_t> MinWidth{};
-        std::optional<int32_t> MaxWidth{};
+        std::optional<int32_t> RatioWidth;
+        std::optional<int32_t> MinWidth;
+        std::optional<int32_t> MaxWidth;
         int32_t Width{};
     };
 
@@ -67,9 +67,9 @@ namespace OpenRCT2::Ui::Windows
         std::vector<std::string> Cells;
 
         ListViewItem() = default;
-        explicit ListViewItem(std::string_view text)
+        explicit ListViewItem(std::string text)
+            : Cells({ std::move(text) })
         {
-            Cells.emplace_back(text);
         }
         explicit ListViewItem(std::vector<std::string>&& cells)
             : Cells(std::move(cells))
@@ -128,8 +128,8 @@ namespace OpenRCT2::Ui::Windows
         bool IsMouseDown{};
         bool CanSelect{};
 
-        JSCallback OnClick;
-        JSCallback OnHighlight;
+        JS::Callback OnClick;
+        JS::Callback OnHighlight;
 
         CustomListView(WindowBase* parent, size_t scrollIndex);
         ScrollbarType GetScrollbars() const;
@@ -168,25 +168,25 @@ namespace OpenRCT2::Scripting
 {
     using namespace OpenRCT2::Ui::Windows;
 
-    ColumnSortOrder ColumnSortOrderFromJS(JSContext* ctx, JSValue d);
+    ColumnSortOrder ColumnSortOrderFromJS(JSContext* ctx, JSValueConst d);
 
-    ListViewColumn ListViewColumnFromJS(JSContext* ctx, JSValue d);
+    ListViewColumn ListViewColumnFromJS(JSContext* ctx, JSValueConst d);
 
-    ListViewItem ListViewItemFromJS(JSContext* ctx, JSValue d);
+    ListViewItem ListViewItemFromJS(JSContext* ctx, JSValueConst d);
 
-    std::vector<ListViewColumn> ListViewColumnVecFromJS(JSContext* ctx, JSValue d);
+    std::vector<ListViewColumn> ListViewColumnVecFromJS(JSContext* ctx, JSValueConst d);
 
-    std::vector<ListViewItem> ListViewItemVecFromJS(JSContext* ctx, JSValue d);
+    std::vector<ListViewItem> ListViewItemVecFromJS(JSContext* ctx, JSValueConst d);
 
-    std::optional<RowColumn> RowColumnFromJS(JSContext* ctx, JSValue d);
+    std::optional<RowColumn> RowColumnFromJS(JSContext* ctx, JSValueConst d);
 
-    JSValue RowColumnToJS(JSContext* ctx, RowColumn value);
+    JS::ScopedValue RowColumnToJS(JSContext* ctx, RowColumn value);
 
-    JSValue ListViewColumnToJS(JSContext* ctx, const ListViewColumn& value);
+    JS::ScopedValue ListViewColumnToJS(JSContext* ctx, const ListViewColumn& value);
 
-    ScrollbarType ScrollbarTypeFromJS(JSContext* ctx, JSValue d);
+    ScrollbarType ScrollbarTypeFromJS(JSContext* ctx, JSValueConst d);
 
-    JSValue ScrollbarTypeToJS(JSContext* ctx, ScrollbarType value);
+    JS::ScopedValue ScrollbarTypeToJS(JSContext* ctx, ScrollbarType value);
 } // namespace OpenRCT2::Scripting
 
 #endif

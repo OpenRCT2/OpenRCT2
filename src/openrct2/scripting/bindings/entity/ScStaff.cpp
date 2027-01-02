@@ -62,13 +62,13 @@ namespace OpenRCT2::Scripting
             switch (peep->assignedStaffType)
             {
                 case StaffType::handyman:
-                    return JSFromStdString(ctx, "handyman");
+                    return JS_NewString(ctx, "handyman");
                 case StaffType::mechanic:
-                    return JSFromStdString(ctx, "mechanic");
+                    return JS_NewString(ctx, "mechanic");
                 case StaffType::security:
-                    return JSFromStdString(ctx, "security");
+                    return JS_NewString(ctx, "security");
                 case StaffType::entertainer:
-                    return JSFromStdString(ctx, "entertainer");
+                    return JS_NewString(ctx, "entertainer");
                 case StaffType::count:
                     break;
             }
@@ -144,17 +144,18 @@ namespace OpenRCT2::Scripting
 
     JSValue ScStaff::availableCostumes_get(JSContext* ctx, JSValue thisVal)
     {
-        JSValue availableCostumes = JS_NewArray(ctx);
+        using namespace JS;
+        ScopedValue availableCostumes = NewArray(ctx);
         auto peep = GetStaff(thisVal);
         if (peep != nullptr)
         {
             auto idx = 0;
             for (auto& costume : costumesByStaffType(peep->assignedStaffType))
             {
-                JS_SetPropertyInt64(ctx, availableCostumes, idx++, JSFromStdString(ctx, costume.scriptName));
+                SetPropertyInt64(ctx, availableCostumes.get(), idx++, JS::NewString(ctx, costume.scriptName));
             }
         }
-        return availableCostumes;
+        return availableCostumes.release();
     }
 
     JSValue ScStaff::getCostumeStrings(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
@@ -162,14 +163,15 @@ namespace OpenRCT2::Scripting
         auto peep = GetStaff(thisVal);
         auto animPeepType = getAnimationPeepType(peep->assignedStaffType);
 
-        JSValue availableCostumes = JS_NewArray(ctx);
+        using namespace JS;
+        ScopedValue availableCostumes = NewArray(ctx);
         auto idx = 0;
 
         for (auto& costume : getAvailableCostumeStrings(animPeepType))
         {
-            JS_SetPropertyInt64(ctx, availableCostumes, idx++, JSFromStdString(ctx, costume.friendlyName));
+            SetPropertyInt64(ctx, availableCostumes.get(), idx++, JS::NewString(ctx, costume.friendlyName));
         }
-        return availableCostumes;
+        return availableCostumes.release();
     }
 
     JSValue ScStaff::costume_get(JSContext* ctx, JSValue thisVal)
@@ -188,7 +190,7 @@ namespace OpenRCT2::Scripting
 
         if (costume != costumes.end())
         {
-            return JSFromStdString(ctx, costume->scriptName);
+            return JS::NewString(ctx, costume->scriptName).release();
         }
         else
             return JS_UNDEFINED;
@@ -281,7 +283,8 @@ namespace OpenRCT2::Scripting
 
     JSValue ScStaff::availableAnimations_get(JSContext* ctx, JSValue thisVal)
     {
-        JSValue availableAnimations = JS_NewArray(ctx);
+        using namespace JS;
+        ScopedValue availableAnimations = NewArray(ctx);
 
         auto* peep = GetStaff(thisVal);
         if (peep != nullptr)
@@ -289,30 +292,31 @@ namespace OpenRCT2::Scripting
             auto idx = 0;
             for (auto& animation : animationsByStaffType(peep->assignedStaffType))
             {
-                JS_SetPropertyInt64(ctx, availableAnimations, idx++, JSFromStdString(ctx, animation.first));
+                SetPropertyInt64(ctx, availableAnimations.get(), idx++, JS::NewString(ctx, animation.first));
             }
         }
 
-        return availableAnimations;
+        return availableAnimations.release();
     }
 
     JSValue ScStaff::getAnimationSpriteIds(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
     {
         JS_UNPACK_STR(groupKey, ctx, argv[0]);
         JS_UNPACK_UINT32(rotation, ctx, argv[1]);
-        JSValue spriteIds = JS_NewArray(ctx);
+        using namespace JS;
+        ScopedValue spriteIds = NewArray(ctx);
 
         auto* peep = GetStaff(thisVal);
         if (peep == nullptr)
         {
-            return spriteIds;
+            return spriteIds.release();
         }
 
         auto animationGroups = animationsByStaffType(peep->assignedStaffType);
         auto animationType = animationGroups.TryGet(groupKey);
         if (animationType == std::nullopt)
         {
-            return spriteIds;
+            return spriteIds.release();
         }
 
         auto& objManager = GetContext()->GetObjectManager();
@@ -328,10 +332,10 @@ namespace OpenRCT2::Scripting
             else
                 imageId += frameOffset;
 
-            JS_SetPropertyInt64(ctx, spriteIds, idx++, JS_NewUint32(ctx, imageId));
+            SetPropertyInt64(ctx, spriteIds.get(), idx++, NewUint32(ctx, imageId));
         }
 
-        return spriteIds;
+        return spriteIds.release();
     }
 
     JSValue ScStaff::animation_get(JSContext* ctx, JSValue thisVal)
@@ -339,11 +343,11 @@ namespace OpenRCT2::Scripting
         auto* peep = GetStaff(thisVal);
         if (peep == nullptr)
         {
-            return JSFromStdString(ctx, "");
+            return JS_NewString(ctx, "");
         }
 
         auto animationGroups = animationsByStaffType(peep->assignedStaffType);
-        return JSFromStdString(ctx, animationGroups[peep->animationType]);
+        return JS::NewString(ctx, animationGroups[peep->animationType]).release();
     }
 
     JSValue ScStaff::animation_set(JSContext* ctx, JSValue thisVal, JSValue jsValue)
@@ -635,32 +639,40 @@ namespace OpenRCT2::Scripting
         return getGameState().entities.getEntity<Staff>(data->staffId);
     }
 
-    void ScPatrolArea::ModifyArea(JSContext* ctx, JSValue thisVal, JSValue coordsOrRange, bool reset)
+    void ScPatrolArea::ModifyArea(
+        JSContext* ctx, JSValueConst thisVal, JSValueConst coordsOrRange, bool reset, bool clearPrevious)
     {
         auto staff = GetStaff(thisVal);
         if (staff != nullptr)
         {
+            std::vector<CoordsXY> newCoords;
             if (JS_IsArray(coordsOrRange))
             {
-                JSIterateArray(ctx, coordsOrRange, [staff, reset](JSContext* ctx2, JSValue v) {
-                    auto coord = JStoCoordsXY(ctx2, v);
-                    staff->setPatrolArea(coord, reset);
-                    MapInvalidateTileFull(coord);
+                JS::IterateArray(ctx, coordsOrRange, [&newCoords](JSContext* ctx2, JSValueConst v) {
+                    newCoords.emplace_back(JS::ToCoordsXY(ctx2, v));
                 });
             }
             else
             {
-                MapRange mapRange = { JSToCoordXY(ctx, coordsOrRange, "leftTop"),
-                                      JSToCoordXY(ctx, coordsOrRange, "rightBottom") };
+                const MapRange mapRange = { JS::ToCoordsXY(ctx, coordsOrRange, "leftTop"),
+                                            JS::ToCoordsXY(ctx, coordsOrRange, "rightBottom") };
                 for (int32_t y = mapRange.getY1(); y <= mapRange.getY2(); y += kCoordsXYStep)
                 {
                     for (int32_t x = mapRange.getX1(); x <= mapRange.getX2(); x += kCoordsXYStep)
                     {
-                        CoordsXY coord(x, y);
-                        staff->setPatrolArea(coord, reset);
-                        MapInvalidateTileFull(coord);
+                        newCoords.emplace_back(x, y);
                     }
                 }
+            }
+
+            if (clearPrevious)
+            {
+                staff->clearPatrolArea();
+            }
+            for (const auto& coord : newCoords)
+            {
+                staff->setPatrolArea(coord, reset);
+                MapInvalidateTileFull(coord);
             }
             UpdateConsolidatedPatrolAreas();
         }
@@ -668,7 +680,8 @@ namespace OpenRCT2::Scripting
 
     JSValue ScPatrolArea::tiles_get(JSContext* ctx, JSValue thisVal)
     {
-        auto array = JS_NewArray(ctx);
+        using namespace JS;
+        ScopedValue array = NewArray(ctx);
 
         auto staff = GetStaff(thisVal);
         if (staff != nullptr && staff->patrolInfo != nullptr)
@@ -678,28 +691,19 @@ namespace OpenRCT2::Scripting
             auto index = 0;
             for (const auto& tile : tiles)
             {
-                auto coords = ToJSValue(ctx, tile);
-                JS_SetPropertyInt64(ctx, array, index, coords);
+                SetPropertyInt64(ctx, array.get(), index, ToJSValue(ctx, tile));
                 index++;
             }
         }
 
-        return array;
+        return array.release();
     }
 
-    JSValue ScPatrolArea::tiles_set(JSContext* ctx, JSValue thisVal, JSValue value)
+    JSValue ScPatrolArea::tiles_set(JSContext* ctx, JSValue thisVal, JSValue jsValue)
     {
+        JS_UNPACK_ARRAY(value, ctx, jsValue);
         JS_THROW_IF_GAME_STATE_NOT_MUTABLE();
-
-        auto staff = GetStaff(thisVal);
-        if (staff != nullptr)
-        {
-            staff->clearPatrolArea();
-            if (JS_IsArray(value))
-            {
-                ModifyArea(ctx, thisVal, value, true);
-            }
-        }
+        ModifyArea(ctx, thisVal, value, true, true);
         return JS_UNDEFINED;
     }
 
@@ -738,7 +742,7 @@ namespace OpenRCT2::Scripting
         auto staff = GetStaff(thisVal);
         if (staff != nullptr)
         {
-            auto pos = JStoCoordsXY(ctx, coord);
+            auto pos = JS::ToCoordsXY(ctx, coord);
             return JS_NewBool(ctx, staff->isLocationInPatrol(pos));
         }
         return JS_NewBool(ctx, false);

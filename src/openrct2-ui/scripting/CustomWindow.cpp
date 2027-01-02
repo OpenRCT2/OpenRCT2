@@ -82,121 +82,113 @@ namespace OpenRCT2::Ui::Windows
         bool CanSelect{};
 
         // Event handlers
-        JSCallback OnClick;
-        JSCallback OnChange;
-        JSCallback OnDraw;
-        JSCallback OnIncrement;
-        JSCallback OnDecrement;
-        JSCallback OnHighlight;
+        JS::Callback OnClick;
+        JS::Callback OnChange;
+        JS::Callback OnDraw;
+        JS::Callback OnIncrement;
+        JS::Callback OnDecrement;
+        JS::Callback OnHighlight;
 
         static CustomWidgetDesc FromJSValue(JSContext* ctx, JSValue desc)
         {
+            using namespace JS;
+
             CustomWidgetDesc result;
-            result.Type = JSToStdString(ctx, desc, "type");
-            result.X = JSToInt(ctx, desc, "x");
-            result.Y = JSToInt(ctx, desc, "y");
-            result.Width = JSToInt(ctx, desc, "width");
-            result.Height = JSToInt(ctx, desc, "height");
-            result.IsDisabled = AsOrDefault(ctx, desc, "isDisabled", false);
-            result.IsVisible = AsOrDefault(ctx, desc, "isVisible", true);
-            result.Name = AsOrDefault(ctx, desc, "name", "");
-            result.Tooltip = AsOrDefault(ctx, desc, "tooltip", "");
+            result.Type = ToStdString(ctx, desc, "type");
+            result.X = ToInt(ctx, desc, "x");
+            result.Y = ToInt(ctx, desc, "y");
+            result.Width = ToInt(ctx, desc, "width");
+            result.Height = ToInt(ctx, desc, "height");
+            result.IsDisabled = ToOptionalBool(ctx, desc, "isDisabled").value_or(false);
+            result.IsVisible = ToOptionalBool(ctx, desc, "isVisible").value_or(true);
+            result.Name = ToOptionalStdString(ctx, desc, "name").value_or("");
+            result.Tooltip = ToOptionalStdString(ctx, desc, "tooltip").value_or("");
             if (result.Type == "button")
             {
-                JSValue jsImage = JS_GetPropertyStr(ctx, desc, "image");
-                if (JS_IsString(jsImage) || JS_IsNumber(jsImage))
+                ScopedValue jsImage = GetPropertyStr(ctx, desc, "image");
+                if (JS_IsString(jsImage.get()) || JS_IsNumber(jsImage.get()))
                 {
-                    result.Image = ImageId(ImageFromJSValue(ctx, jsImage));
+                    result.Image = ImageId(ImageFromJSValue(ctx, jsImage.get()));
                 }
                 else
                 {
-                    result.Text = AsOrDefault(ctx, desc, "text", "");
+                    result.Text = ToOptionalStdString(ctx, desc, "text").value_or("");
                 }
-                JS_FreeValue(ctx, jsImage);
-                result.IsPressed = AsOrDefault(ctx, desc, "isPressed", false);
-                result.OnClick = JSToCallback(ctx, desc, "onClick");
+                result.IsPressed = ToOptionalBool(ctx, desc, "isPressed").value_or(false);
+                result.OnClick = ToCallback(ctx, desc, "onClick");
             }
             else if (result.Type == "checkbox")
             {
-                result.Text = AsOrDefault(ctx, desc, "text", "");
-                result.IsChecked = AsOrDefault(ctx, desc, "isChecked", false);
-                result.OnChange = JSToCallback(ctx, desc, "onChange");
+                result.Text = ToOptionalStdString(ctx, desc, "text").value_or("");
+                result.IsChecked = ToOptionalBool(ctx, desc, "isChecked").value_or(false);
+                result.OnChange = ToCallback(ctx, desc, "onChange");
             }
             else if (result.Type == "colourpicker")
             {
-                auto colour = AsOrDefault(ctx, desc, "colour", 0);
+                auto colour = ToOptionalInt(ctx, desc, "colour").value_or(0);
                 if (colour < kColourNumTotal)
                 {
                     result.Colour = static_cast<Drawing::Colour>(colour);
                 }
-                result.OnChange = JSToCallback(ctx, desc, "onChange");
+                result.OnChange = ToCallback(ctx, desc, "onChange");
             }
             else if (result.Type == "custom")
             {
-                result.OnDraw = JSToCallback(ctx, desc, "onDraw");
+                result.OnDraw = ToCallback(ctx, desc, "onDraw");
             }
             else if (result.Type == "dropdown")
             {
-                JSIterateArray(ctx, desc, "items", [&result](JSContext* ctx2, JSValue val) {
-                    result.Items.push_back(JSToStdString(ctx2, val));
+                IterateArray(ctx, desc, "items", [&result](JSContext* ctx2, JSValue val) {
+                    result.Items.push_back(ToStdString(ctx2, val));
                 });
-                result.SelectedIndex = AsOrDefault(ctx, desc, "selectedIndex", 0);
-                result.OnChange = JSToCallback(ctx, desc, "onChange");
+                result.SelectedIndex = ToOptionalInt(ctx, desc, "selectedIndex").value_or(0);
+                result.OnChange = ToCallback(ctx, desc, "onChange");
             }
             else if (result.Type == "groupbox")
             {
-                result.Text = AsOrDefault(ctx, desc, "text", "");
+                result.Text = ToOptionalStdString(ctx, desc, "text").value_or("");
             }
             else if (result.Type == "label")
             {
-                result.Text = AsOrDefault(ctx, desc, "text", "");
-                if (JSToStdString(ctx, desc, "textAlign") == "centred")
+                result.Text = ToOptionalStdString(ctx, desc, "text").value_or("");
+                if (ToOptionalStdString(ctx, desc, "textAlign") == "centred")
                 {
                     result.TextAlign = TextAlignment::centre;
                 }
             }
             else if (result.Type == "listview")
             {
-                JSValue cols = JS_GetPropertyStr(ctx, desc, "columns");
-                JSValue items = JS_GetPropertyStr(ctx, desc, "items");
-                JSValue selected = JS_GetPropertyStr(ctx, desc, "selectedCell");
-                JSValue scrollbars = JS_GetPropertyStr(ctx, desc, "scrollbars");
-                result.ListViewColumns = ListViewColumnVecFromJS(ctx, cols);
-                result.ListViewItems = ListViewItemVecFromJS(ctx, items);
-                result.SelectedCell = RowColumnFromJS(ctx, selected);
-                result.ShowColumnHeaders = AsOrDefault(ctx, desc, "showColumnHeaders", false);
-                result.IsStriped = AsOrDefault(ctx, desc, "isStriped", false);
-                result.OnClick = JSToCallback(ctx, desc, "onClick");
-                result.OnHighlight = JSToCallback(ctx, desc, "onHighlight");
-                result.CanSelect = AsOrDefault(ctx, desc, "canSelect", false);
-                if (JS_IsUndefined(scrollbars))
+                ScopedValue cols = GetPropertyStr(ctx, desc, "columns");
+                ScopedValue items = GetPropertyStr(ctx, desc, "items");
+                ScopedValue selected = GetPropertyStr(ctx, desc, "selectedCell");
+                ScopedValue scrollbars = GetPropertyStr(ctx, desc, "scrollbars");
+                result.ListViewColumns = ListViewColumnVecFromJS(ctx, cols.get());
+                result.ListViewItems = ListViewItemVecFromJS(ctx, items.get());
+                result.SelectedCell = RowColumnFromJS(ctx, selected.get());
+                result.ShowColumnHeaders = ToOptionalBool(ctx, desc, "showColumnHeaders").value_or(false);
+                result.IsStriped = ToOptionalBool(ctx, desc, "isStriped").value_or(false);
+                result.OnClick = ToCallback(ctx, desc, "onClick");
+                result.OnHighlight = ToCallback(ctx, desc, "onHighlight");
+                result.CanSelect = ToOptionalBool(ctx, desc, "canSelect").value_or(false);
+                if (JS_IsUndefined(scrollbars.get()))
                     result.Scrollbars = ScrollbarType::vertical;
                 else
-                    result.Scrollbars = ScrollbarTypeFromJS(ctx, scrollbars);
-                JS_FreeValue(ctx, cols);
-                JS_FreeValue(ctx, items);
-                JS_FreeValue(ctx, selected);
-                JS_FreeValue(ctx, scrollbars);
+                    result.Scrollbars = ScrollbarTypeFromJS(ctx, scrollbars.get());
             }
             else if (result.Type == "spinner")
             {
-                result.Text = AsOrDefault(ctx, desc, "text", "");
-                result.OnIncrement = JSToCallback(ctx, desc, "onIncrement");
-                result.OnDecrement = JSToCallback(ctx, desc, "onDecrement");
-                result.OnClick = JSToCallback(ctx, desc, "onClick");
+                result.Text = ToOptionalStdString(ctx, desc, "text").value_or("");
+                result.OnIncrement = ToCallback(ctx, desc, "onIncrement");
+                result.OnDecrement = ToCallback(ctx, desc, "onDecrement");
+                result.OnClick = ToCallback(ctx, desc, "onClick");
             }
             else if (result.Type == "textbox")
             {
-                result.Text = AsOrDefault(ctx, desc, "text", "");
-                result.MaxLength = AsOrDefault(ctx, desc, "maxLength", 32);
-                result.OnChange = JSToCallback(ctx, desc, "onChange");
+                result.Text = ToOptionalStdString(ctx, desc, "text").value_or("");
+                result.MaxLength = ToOptionalInt(ctx, desc, "maxLength").value_or(32);
+                result.OnChange = ToCallback(ctx, desc, "onChange");
             }
-            JSValue jsBorder = JS_GetPropertyStr(ctx, desc, "border");
-            if (JS_IsBool(jsBorder))
-            {
-                result.HasBorder = JS_ToBool(ctx, jsBorder) > 0;
-            }
-            JS_FreeValue(ctx, jsBorder);
+            result.HasBorder = ToOptionalBool(ctx, desc, "border");
             return result;
         }
     };
@@ -211,31 +203,33 @@ namespace OpenRCT2::Ui::Windows
 
         static CustomTabDesc FromJSValue(JSContext* ctx, JSValue desc)
         {
+            using namespace JS;
+
             CustomTabDesc result;
-            JSValue jsImage = JS_GetPropertyStr(ctx, desc, "image");
-            if (JS_IsString(jsImage) || JS_IsNumber(jsImage))
+            ScopedValue jsImage = GetPropertyStr(ctx, desc, "image");
+            if (JS_IsString(jsImage.get()) || JS_IsNumber(jsImage.get()))
             {
-                result.imageFrameBase = ImageId(ImageFromJSValue(ctx, jsImage));
+                result.imageFrameBase = ImageId(ImageFromJSValue(ctx, jsImage.get()));
                 result.imageFrameCount = 0;
                 result.imageFrameDuration = 0;
             }
-            else if (JS_IsObject(jsImage))
+            else if (JS_IsObject(jsImage.get()))
             {
-                result.imageFrameBase = ImageId(JSToInt64(ctx, jsImage, "frameBase"));
-                result.imageFrameCount = AsOrDefault(ctx, jsImage, "frameCount", 0);
-                result.imageFrameDuration = AsOrDefault(ctx, jsImage, "frameDuration", 0);
+                result.imageFrameBase = ImageId(ToInt64(ctx, jsImage.get(), "frameBase"));
+                result.imageFrameCount = ToOptionalUint(ctx, jsImage.get(), "frameCount").value_or(0);
+                result.imageFrameDuration = ToOptionalUint(ctx, jsImage.get(), "frameDuration").value_or(0);
 
-                auto primaryCol = JSToOptionalInt64(ctx, jsImage, "primaryColour");
+                auto primaryCol = ToOptionalInt64(ctx, jsImage.get(), "primaryColour");
                 if (primaryCol.has_value())
                 {
                     result.imageFrameBase = result.imageFrameBase.WithPrimary(static_cast<Colour>(primaryCol.value()));
 
-                    auto secondaryCol = JSToOptionalInt64(ctx, jsImage, "secondaryColour");
+                    auto secondaryCol = ToOptionalInt64(ctx, jsImage.get(), "secondaryColour");
                     if (secondaryCol.has_value())
                     {
                         result.imageFrameBase = result.imageFrameBase.WithSecondary(static_cast<Colour>(secondaryCol.value()));
 
-                        auto tertiaryCol = JSToOptionalInt64(ctx, jsImage, "tertiaryColour");
+                        auto tertiaryCol = ToOptionalInt64(ctx, jsImage.get(), "tertiaryColour");
                         if (tertiaryCol.has_value())
                         {
                             result.imageFrameBase = result.imageFrameBase.WithTertiary(
@@ -244,16 +238,15 @@ namespace OpenRCT2::Ui::Windows
                     }
                 }
 
-                JSValue jsCoord = JS_GetPropertyStr(ctx, jsImage, "offset");
-                if (JS_IsObject(jsCoord))
+                ScopedValue jsCoord = GetPropertyStr(ctx, jsImage.get(), "offset");
+                if (JS_IsObject(jsCoord.get()))
                 {
-                    result.offset = { AsOrDefault(ctx, jsCoord, "x", 0), AsOrDefault(ctx, jsCoord, "y", 0) };
+                    result.offset = { ToOptionalInt(ctx, jsCoord.get(), "x").value_or(0),
+                                      ToOptionalInt(ctx, jsCoord.get(), "y").value_or(0) };
                 }
-                JS_FreeValue(ctx, jsCoord);
             }
-            JS_FreeValue(ctx, jsImage);
 
-            JSIterateArray(ctx, desc, "widgets", [&result](JSContext* ctx2, JSValue x) {
+            IterateArray(ctx, desc, "widgets", [&result](JSContext* ctx2, JSValue x) {
                 result.Widgets.push_back(CustomWidgetDesc::FromJSValue(ctx2, x));
             });
             return result;
@@ -278,9 +271,9 @@ namespace OpenRCT2::Ui::Windows
         std::optional<int32_t> TabIndex;
 
         // Event handlers
-        JSCallback OnClose;
-        JSCallback OnUpdate;
-        JSCallback OnTabChange;
+        JS::Callback OnClose;
+        JS::Callback OnUpdate;
+        JS::Callback OnTabChange;
 
         CustomWindowDesc() = default;
 
@@ -291,44 +284,47 @@ namespace OpenRCT2::Ui::Windows
 
         static CustomWindowDesc FromJSValue(JSContext* ctx, JSValue desc)
         {
-            CustomWindowDesc result;
-            result.Classification = JSToStdString(ctx, desc, "classification");
-            result.X = JSToOptionalInt(ctx, desc, "x");
-            result.Y = JSToOptionalInt(ctx, desc, "y");
-            result.size.width = JSToInt(ctx, desc, "width");
-            result.size.height = JSToInt(ctx, desc, "height");
-            result.MinWidth = JSToOptionalInt(ctx, desc, "minWidth");
-            result.MaxWidth = JSToOptionalInt(ctx, desc, "maxWidth");
-            result.MinHeight = JSToOptionalInt(ctx, desc, "minHeight");
-            result.MaxHeight = JSToOptionalInt(ctx, desc, "maxHeight");
-            result.Title = JSToStdString(ctx, desc, "title");
-            result.Id = JSToOptionalInt(ctx, desc, "id");
-            result.TabIndex = JSToOptionalInt(ctx, desc, "tabIndex");
+            using namespace JS;
 
-            JSIterateArray(ctx, desc, "widgets", [&result](JSContext* ctx2, JSValue val) {
+            CustomWindowDesc result;
+            result.Classification = ToStdString(ctx, desc, "classification");
+            result.X = ToOptionalInt(ctx, desc, "x");
+            result.Y = ToOptionalInt(ctx, desc, "y");
+            result.size.width = ToInt(ctx, desc, "width");
+            result.size.height = ToInt(ctx, desc, "height");
+            result.MinWidth = ToOptionalInt(ctx, desc, "minWidth");
+            result.MaxWidth = ToOptionalInt(ctx, desc, "maxWidth");
+            result.MinHeight = ToOptionalInt(ctx, desc, "minHeight");
+            result.MaxHeight = ToOptionalInt(ctx, desc, "maxHeight");
+            result.Title = ToStdString(ctx, desc, "title");
+            result.Id = ToOptionalInt(ctx, desc, "id");
+            result.TabIndex = ToOptionalInt(ctx, desc, "tabIndex");
+
+            IterateArray(ctx, desc, "widgets", [&result](JSContext* ctx2, JSValue val) {
                 result.Widgets.push_back(CustomWidgetDesc::FromJSValue(ctx2, val));
             });
 
-            JSIterateArray(ctx, desc, "tabs", [&result](JSContext* ctx2, JSValue x) {
+            IterateArray(ctx, desc, "tabs", [&result](JSContext* ctx2, JSValue x) {
                 result.Tabs.push_back(CustomTabDesc::FromJSValue(ctx2, x));
             });
 
-            JSIterateArray(ctx, desc, "colours", [&result](JSContext* ctx2, JSValue x) {
+            IterateArray(ctx, desc, "colours", [&result](JSContext* ctx2, JSValue x) {
                 ColourWithFlags c = { Colour::black };
-                if (JS_IsNumber(x))
+                if (!JS_IsNumber(x))
                 {
-                    int32_t xValue = JSToInt(ctx2, x);
-                    uint8_t colour = (xValue & ~kLegacyColourFlagTranslucent) % kColourNumTotal;
-                    bool isTranslucent = (xValue & kLegacyColourFlagTranslucent);
-                    c.colour = static_cast<Colour>(colour);
-                    c.flags.set(ColourFlag::translucent, isTranslucent);
+                    throw TypeException(ctx2, "Expected number");
                 }
+                int32_t xValue = ToInt(ctx2, x);
+                uint8_t colour = (xValue & ~kLegacyColourFlagTranslucent) % kColourNumTotal;
+                bool isTranslucent = (xValue & kLegacyColourFlagTranslucent);
+                c.colour = static_cast<Colour>(colour);
+                c.flags.set(ColourFlag::translucent, isTranslucent);
                 result.Colours.push_back(c);
             });
 
-            result.OnClose = JSToCallback(ctx, desc, "onClose");
-            result.OnUpdate = JSToCallback(ctx, desc, "onUpdate");
-            result.OnTabChange = JSToCallback(ctx, desc, "onTabChange");
+            result.OnClose = ToCallback(ctx, desc, "onClose");
+            result.OnUpdate = ToCallback(ctx, desc, "onUpdate");
+            result.OnTabChange = ToCallback(ctx, desc, "onTabChange");
 
             return result;
         }
@@ -383,9 +379,9 @@ namespace OpenRCT2::Ui::Windows
 
     class CustomWindow;
     static CustomWindowInfo& GetInfo(CustomWindow* w);
-    static void InvokeEventHandler(const std::shared_ptr<Plugin>& owner, const JSCallback& jsCallback);
+    static void InvokeEventHandler(const std::shared_ptr<Plugin>& owner, const JS::Callback& jsCallback);
     static void InvokeEventHandler(
-        const std::shared_ptr<Plugin>& owner, const JSCallback& jsCallback, const std::vector<JSValue>& args);
+        const std::shared_ptr<Plugin>& owner, const JS::Callback& jsCallback, const std::vector<JSValue>& args);
 
     class CustomWindow final : public Window
     {
@@ -568,12 +564,23 @@ namespace OpenRCT2::Ui::Windows
                             widgetRT, rt, { windowPos.x + widget.left, windowPos.y + widget.top }, widget.width() - 1,
                             widget.height() - 1))
                     {
+                        using namespace JS;
                         auto ctx = onDraw.context;
-                        auto jsWidget = gScWidget.New(ctx, this, widgetIndex);
-                        auto gfx = gScGraphicsContext.New(ctx, widgetRT);
-                        auto& scriptEngine = GetContext()->GetScriptEngine();
-                        scriptEngine.ExecutePluginCall(_info.Owner, onDraw.callback, jsWidget, { gfx }, false);
-                        JS_FreeValue(ctx, jsWidget);
+                        try
+                        {
+                            ScopedValue jsWidget(ctx, gScWidget.New(ctx, this, widgetIndex));
+                            ScopedValue gfx(ctx, gScGraphicsContext.New(ctx, widgetRT));
+                            auto& scriptEngine = GetContext()->GetScriptEngine();
+                            // Let ScopedValue throw the exception if it fails
+                            ScopedValue result(
+                                ctx,
+                                scriptEngine.ExecutePluginCall(
+                                    _info.Owner, onDraw.callback, jsWidget.get(), { gfx.get() }, false, true, true));
+                        }
+                        catch (const Exception& e)
+                        {
+                            GetContext()->WriteErrorLine(Stringify(ctx, e.extract(ctx).get()));
+                        }
                     }
                 }
             }
@@ -710,7 +717,7 @@ namespace OpenRCT2::Ui::Windows
 
                     std::vector<JSValue> args;
                     std::string textStr(text);
-                    args.push_back(JSFromStdString(widgetDesc->OnChange.context, textStr));
+                    args.push_back(JS::NewString(widgetDesc->OnChange.context, textStr).release());
                     InvokeEventHandler(_info.Owner, widgetDesc->OnChange, args);
                 }
             }
@@ -1152,14 +1159,14 @@ namespace OpenRCT2::Ui::Windows
         return w->getInfo();
     }
 
-    static void InvokeEventHandler(const std::shared_ptr<Plugin>& owner, const JSCallback& jsCallback)
+    static void InvokeEventHandler(const std::shared_ptr<Plugin>& owner, const JS::Callback& jsCallback)
     {
         std::vector<JSValue> args;
         InvokeEventHandler(owner, jsCallback, args);
     }
 
     static void InvokeEventHandler(
-        const std::shared_ptr<Plugin>& owner, const JSCallback& jsCallback, const std::vector<JSValue>& args)
+        const std::shared_ptr<Plugin>& owner, const JS::Callback& jsCallback, const std::vector<JSValue>& args)
     {
         auto& scriptEngine = GetContext()->GetScriptEngine();
         scriptEngine.ExecutePluginCall(owner, jsCallback.callback, args, false);

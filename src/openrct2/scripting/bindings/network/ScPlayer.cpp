@@ -41,10 +41,10 @@ namespace OpenRCT2::Scripting
     #ifndef DISABLE_NETWORK
         auto index = Network::GetPlayerIndex(GetPlayerId(thisVal));
         if (index == -1)
-            return JSFromStdString(ctx, {});
-        return JSFromStdString(ctx, Network::GetPlayerName(index));
+            return JS_NewString(ctx, "");
+        return JS::NewString(ctx, Network::GetPlayerName(index)).release();
     #else
-        return JSFromStdString(ctx, {});
+        return JS_NewString(ctx, "");
     #endif
     }
 
@@ -107,12 +107,12 @@ namespace OpenRCT2::Scripting
 
     JSValue ScPlayer::ipAddress_get(JSContext* ctx, JSValue thisVal)
     {
-        return JSFromStdString(ctx, Network::GetPlayerIPAddress(GetPlayerId(thisVal)));
+        return JS::NewString(ctx, Network::GetPlayerIPAddress(GetPlayerId(thisVal))).release();
     }
 
     JSValue ScPlayer::publicKeyHash_get(JSContext* ctx, JSValue thisVal)
     {
-        return JSFromStdString(ctx, Network::GetPlayerPublicKeyHash(GetPlayerId(thisVal)));
+        return JS::NewString(ctx, Network::GetPlayerPublicKeyHash(GetPlayerId(thisVal))).release();
     }
 
     JSValue ScPlayer::New(JSContext* ctx, int32_t id)

@@ -30,17 +30,9 @@ namespace OpenRCT2::GameActions
     public:
         virtual ~GameActionParameterVisitor() = default;
 
-        virtual void Visit(std::string_view name, bool& param)
-        {
-        }
-
-        virtual void Visit(std::string_view name, int32_t& param)
-        {
-        }
-
-        virtual void Visit(std::string_view name, std::string& param)
-        {
-        }
+        virtual void Visit(std::string_view name, bool& param) = 0;
+        virtual void Visit(std::string_view name, int32_t& param) = 0;
+        virtual void Visit(std::string_view name, std::string& param) = 0;
 
         void Visit(CoordsXY& param)
         {

@@ -234,7 +234,7 @@ JSValue ScTrackSegment::getSubpositions(JSContext* ctx, JSValue thisVal, int arg
     return result;
 }
 
-static JSValue _trackCurveToString(JSContext* ctx, TrackCurve curve)
+static JS::ScopedValue _trackCurveToString(JSContext* ctx, TrackCurve curve)
 {
     static const EnumMap<TrackCurve> map(
         {
@@ -249,8 +249,8 @@ static JSValue _trackCurveToString(JSContext* ctx, TrackCurve curve)
             { "right_large", TrackCurve::rightLarge },
         });
 
-    const auto text = std::string(map[curve]);
-    return JSFromStdString(ctx, text);
+    const auto text = map[curve];
+    return JS::NewString(ctx, text);
 }
 
 JSValue ScTrackSegment::nextCurveElement_get(JSContext* ctx, JSValue thisVal)
@@ -262,7 +262,7 @@ JSValue ScTrackSegment::nextCurveElement_get(JSContext* ctx, JSValue thisVal)
     if (nextInChain.isTrackType)
         return JS_NewInt32(ctx, EnumValue(nextInChain.trackType));
 
-    return _trackCurveToString(ctx, nextInChain.curve);
+    return _trackCurveToString(ctx, nextInChain.curve).release();
 }
 
 JSValue ScTrackSegment::previousCurveElement_get(JSContext* ctx, JSValue thisVal)
@@ -274,7 +274,7 @@ JSValue ScTrackSegment::previousCurveElement_get(JSContext* ctx, JSValue thisVal
     if (previousInChain.isTrackType)
         return JS_NewInt32(ctx, EnumValue(previousInChain.trackType));
 
-    return _trackCurveToString(ctx, previousInChain.curve);
+    return _trackCurveToString(ctx, previousInChain.curve).release();
 }
 
 JSValue ScTrackSegment::getMirrorElement(JSContext* ctx, JSValue thisVal)
@@ -321,28 +321,28 @@ JSValue ScTrackSegment::getTrackCurvature(JSContext* ctx, JSValue thisVal)
 {
     const auto* data = GetTrackSegmentData(thisVal);
     const auto& ted = GetTrackElementDescriptor(data->_type);
-    std::string curvature;
+    const char* curvature = "";
     if (ted.flags.has(TrackElementFlag::turnLeft))
         curvature = "left";
     else if (ted.flags.has(TrackElementFlag::turnRight))
         curvature = "right";
     else
         curvature = "straight";
-    return JSFromStdString(ctx, curvature);
+    return JS_NewString(ctx, curvature);
 }
 
 JSValue ScTrackSegment::getTrackPitchDirection(JSContext* ctx, JSValue thisVal)
 {
     const auto* data = GetTrackSegmentData(thisVal);
     const auto& ted = GetTrackElementDescriptor(data->_type);
-    std::string pitch;
+    const char* pitch = "";
     if (ted.flags.has(TrackElementFlag::up))
         pitch = "up";
     else if (ted.flags.has(TrackElementFlag::down))
         pitch = "down";
     else
         pitch = "flat";
-    return JSFromStdString(ctx, pitch);
+    return JS_NewString(ctx, pitch);
 }
 
 #endif

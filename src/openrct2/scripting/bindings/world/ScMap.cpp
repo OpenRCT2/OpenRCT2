@@ -40,7 +40,7 @@ namespace OpenRCT2::Scripting
 
     JSValue ScMap::size_get(JSContext* ctx, JSValue thisVal)
     {
-        return ToJSValue(ctx, getGameState().mapSize);
+        return JS::ToJSValue(ctx, getGameState().mapSize).release();
     }
 
     JSValue ScMap::numRides_get(JSContext* ctx, JSValue thisVal)
@@ -236,7 +236,7 @@ namespace OpenRCT2::Scripting
         JS_UNPACK_STR(type, ctx, argv[0]);
 
         // Get the tile position
-        const auto pos = JStoCoordsXY(ctx, argv[1]);
+        const auto pos = JS::ToCoordsXY(ctx, argv[1]);
 
         // Declare an array that will hold the result to return
         JSValue result = JS_NewArray(ctx);
@@ -337,6 +337,10 @@ namespace OpenRCT2::Scripting
     template<typename TEntityType, typename TScriptType>
     JSValue createEntityType(JSContext* ctx, JSValue initializer)
     {
+        auto entityPos = CoordsXYZ{ JS::ToOptionalInt(ctx, initializer, "x").value_or(0),
+                                    JS::ToOptionalInt(ctx, initializer, "y").value_or(0),
+                                    JS::ToOptionalInt(ctx, initializer, "z").value_or(0) };
+
         TEntityType* entity = getGameState().entities.createEntity<TEntityType>();
         if (entity == nullptr)
         {
@@ -344,8 +348,6 @@ namespace OpenRCT2::Scripting
             return JS_UNDEFINED;
         }
 
-        auto entityPos = CoordsXYZ{ AsOrDefault(ctx, initializer, "x", 0), AsOrDefault(ctx, initializer, "y", 0),
-                                    AsOrDefault(ctx, initializer, "z", 0) };
         entity->moveTo(entityPos);
 
         return TScriptType::New(ctx, entity->id);
@@ -359,6 +361,10 @@ namespace OpenRCT2::Scripting
         JSValue res;
         if (type == "car")
         {
+            auto entityPos = CoordsXYZ{ JS::ToOptionalInt(ctx, initializer, "x").value_or(0),
+                                        JS::ToOptionalInt(ctx, initializer, "y").value_or(0),
+                                        JS::ToOptionalInt(ctx, initializer, "z").value_or(0) };
+
             Vehicle* entity = getGameState().entities.createEntity<Vehicle>();
             if (entity == nullptr)
             {
@@ -367,8 +373,6 @@ namespace OpenRCT2::Scripting
             }
             else
             {
-                auto entityPos = CoordsXYZ{ AsOrDefault(ctx, initializer, "x", 0), AsOrDefault(ctx, initializer, "y", 0),
-                                            AsOrDefault(ctx, initializer, "z", 0) };
                 entity->moveTo(entityPos);
 
                 // Reset some important vehicle vars to their null values
@@ -446,7 +450,7 @@ namespace OpenRCT2::Scripting
         JS_UNPACK_OBJECT(pos, ctx, argv[0]);
         JS_UNPACK_UINT32(elementIndex, ctx, argv[1]);
 
-        const auto position = JStoCoordsXY(ctx, pos);
+        const auto position = JS::ToCoordsXY(ctx, pos);
         return ScTrackIterator::FromElement(ctx, position, elementIndex);
     }
 
@@ -456,10 +460,10 @@ namespace OpenRCT2::Scripting
         if (!JS_IsObject(obj))
             return options;
 
-        options.respectBanners = AsOrDefault(ctx, obj, "respectBanners", false);
-        options.includeGhosts = AsOrDefault(ctx, obj, "includeGhosts", false);
-        options.includeQueues = AsOrDefault(ctx, obj, "includeQueues", false);
-        options.includeWidePaths = AsOrDefault(ctx, obj, "includeWidePaths", false);
+        options.respectBanners = JS::ToOptionalBool(ctx, obj, "respectBanners").value_or(false);
+        options.includeGhosts = JS::ToOptionalBool(ctx, obj, "includeGhosts").value_or(false);
+        options.includeQueues = JS::ToOptionalBool(ctx, obj, "includeQueues").value_or(false);
+        options.includeWidePaths = JS::ToOptionalBool(ctx, obj, "includeWidePaths").value_or(false);
         return options;
     }
 
@@ -494,11 +498,11 @@ namespace OpenRCT2::Scripting
 
         if (hasElementIndex)
         {
-            const auto position = JStoCoordsXY(ctx, pos);
+            const auto position = JS::ToCoordsXY(ctx, pos);
             return ScPathNavigator::fromElement(ctx, position, elementIndex, options);
         }
 
-        const auto position = JStoCoordsXYZ(ctx, pos);
+        const auto position = JS::ToCoordsXYZ(ctx, pos);
         return ScPathNavigator::fromPosition(ctx, position, options);
     }
 

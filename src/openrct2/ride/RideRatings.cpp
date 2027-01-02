@@ -1076,27 +1076,37 @@ namespace OpenRCT2
             auto& hookEngine = GetContext()->GetScriptEngine().GetHookEngine();
             if (hookEngine.HasSubscriptions(HookType::rideRatingsCalculate))
             {
+                using namespace JS;
+
                 auto ctx = GetContext()->GetScriptEngine().GetContext();
-                auto originalRatings = ride.ratings;
+                const auto& originalRatings = ride.ratings;
+                try
+                {
+                    // Create event args object
+                    ScopedValue obj = NewObject(ctx);
+                    SetPropertyStr(ctx, obj.get(), "rideId", NewInt32(ctx, ride.id.ToUnderlying()));
+                    SetPropertyStr(ctx, obj.get(), "excitement", NewInt32(ctx, originalRatings.excitement));
+                    SetPropertyStr(ctx, obj.get(), "intensity", NewInt32(ctx, originalRatings.intensity));
+                    SetPropertyStr(ctx, obj.get(), "nausea", NewInt32(ctx, originalRatings.nausea));
 
-                // Create event args object
-                JSValue obj = JS_NewObject(ctx);
-                JS_SetPropertyStr(ctx, obj, "rideId", JS_NewInt32(ctx, ride.id.ToUnderlying()));
-                JS_SetPropertyStr(ctx, obj, "excitement", JS_NewInt32(ctx, originalRatings.excitement));
-                JS_SetPropertyStr(ctx, obj, "intensity", JS_NewInt32(ctx, originalRatings.intensity));
-                JS_SetPropertyStr(ctx, obj, "nausea", JS_NewInt32(ctx, originalRatings.nausea));
+                    // Call the subscriptions
+                    hookEngine.Call(HookType::rideRatingsCalculate, obj.get(), true, true);
 
-                // Call the subscriptions
-                hookEngine.Call(HookType::rideRatingsCalculate, obj, true, true);
+                    auto scriptExcitement = ToOptionalInt(ctx, obj.get(), "excitement")
+                                                .value_or(static_cast<int32_t>(originalRatings.excitement));
+                    auto scriptIntensity = ToOptionalInt(ctx, obj.get(), "intensity")
+                                               .value_or(static_cast<int32_t>(originalRatings.intensity));
+                    auto scriptNausea = ToOptionalInt(ctx, obj.get(), "nausea")
+                                            .value_or(static_cast<int32_t>(originalRatings.nausea));
 
-                auto scriptExcitement = AsOrDefault(ctx, obj, "excitement", static_cast<int32_t>(originalRatings.excitement));
-                auto scriptIntensity = AsOrDefault(ctx, obj, "intensity", static_cast<int32_t>(originalRatings.intensity));
-                auto scriptNausea = AsOrDefault(ctx, obj, "nausea", static_cast<int32_t>(originalRatings.nausea));
-                JS_FreeValue(ctx, obj);
-
-                ride.ratings.excitement = std::clamp<int32_t>(scriptExcitement, 0, INT16_MAX);
-                ride.ratings.intensity = std::clamp<int32_t>(scriptIntensity, 0, INT16_MAX);
-                ride.ratings.nausea = std::clamp<int32_t>(scriptNausea, 0, INT16_MAX);
+                    ride.ratings.excitement = std::clamp<int32_t>(scriptExcitement, 0, INT16_MAX);
+                    ride.ratings.intensity = std::clamp<int32_t>(scriptIntensity, 0, INT16_MAX);
+                    ride.ratings.nausea = std::clamp<int32_t>(scriptNausea, 0, INT16_MAX);
+                }
+                catch (const Exception& e)
+                {
+                    GetContext()->WriteErrorLine(Scripting::Stringify(ctx, e.extract(ctx).get()));
+                }
             }
         }
 #endif

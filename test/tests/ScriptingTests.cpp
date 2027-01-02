@@ -15,7 +15,6 @@
 #include <openrct2/actions/GameCommand.h>
 #include <openrct2/core/EnumUtils.hpp>
 #include <openrct2/scripting/ScriptEngine.h>
-#include <quickjs.h>
 
 using namespace OpenRCT2;
 using namespace OpenRCT2::Scripting;

@@ -31,7 +31,7 @@ namespace OpenRCT2::Scripting
 
     CustomShortcut::CustomShortcut(
         std::shared_ptr<Plugin> owner, std::string_view id, std::string_view text, const std::vector<std::string>& bindings,
-        JSCallback callback)
+        JS::Callback callback)
         : Owner(owner)
         , Id(id)
         , Text(text)
@@ -74,7 +74,7 @@ namespace OpenRCT2::Scripting
         auto idVal = EnumValue(id);
         if (idVal < kCursorNames.size())
         {
-            return JSFromStdString(ctx, kCursorNames[idVal]);
+            return JS::NewString(ctx, kCursorNames[idVal]).release();
         }
         return JS_UNDEFINED;
     }
@@ -83,7 +83,7 @@ namespace OpenRCT2::Scripting
     {
         if (JS_IsString(value))
         {
-            std::string valueStr = JSToStdString(ctx, value);
+            std::string valueStr = JS::ToStdString(ctx, value);
             for (uint8_t i = 0; i < EnumValue(CursorID::count); i++)
             {
                 if (kCursorNames[i] == valueStr)
@@ -114,7 +114,7 @@ namespace OpenRCT2::Scripting
     {
         if (JS_IsString(value))
         {
-            if (auto val = ToolFilterMap.TryGet(JSToStdString(ctx, value)); val.has_value())
+            if (auto val = ToolFilterMap.TryGet(JS::ToStdString(ctx, value)); val.has_value())
             {
                 return val.value();
             }
@@ -203,16 +203,18 @@ namespace OpenRCT2::Scripting
         JSContext* ctx = Owner->GetContext();
         if (JS_IsFunction(ctx, handler))
         {
+            using namespace JS;
+
             auto info = GetMapCoordinatesFromPos(screenCoords, Filter);
 
-            JSValue obj = JS_NewObject(ctx);
-            JS_SetPropertyStr(ctx, obj, "isDown", JS_NewBool(ctx, MouseDown));
-            JS_SetPropertyStr(ctx, obj, "screenCoords", ToJSValue(ctx, screenCoords));
-            JS_SetPropertyStr(ctx, obj, "mapCoords", ToJSValue(ctx, info.Loc));
+            ScopedValue obj = NewObject(ctx);
+            SetPropertyStr(ctx, obj.get(), "isDown", NewBool(ctx, MouseDown));
+            SetPropertyStr(ctx, obj.get(), "screenCoords", ToJSValue(ctx, screenCoords));
+            SetPropertyStr(ctx, obj.get(), "mapCoords", ToJSValue(ctx, info.Loc));
 
             if (info.interactionType == ViewportInteractionItem::entity && info.Entity != nullptr)
             {
-                JS_SetPropertyStr(ctx, obj, "entityId", JS_NewInt32(ctx, info.Entity->id.ToUnderlying()));
+                SetPropertyStr(ctx, obj.get(), "entityId", NewInt32(ctx, info.Entity->id.ToUnderlying()));
             }
             else if (info.Element != nullptr)
             {
@@ -221,7 +223,7 @@ namespace OpenRCT2::Scripting
                 {
                     if (el == info.Element)
                     {
-                        JS_SetPropertyStr(ctx, obj, "tileElementIndex", JS_NewInt32(ctx, index));
+                        SetPropertyStr(ctx, obj.get(), "tileElementIndex", NewInt32(ctx, index));
                         break;
                     }
                     index++;
@@ -229,7 +231,7 @@ namespace OpenRCT2::Scripting
             }
 
             auto& scriptEngine = GetContext()->GetScriptEngine();
-            scriptEngine.ExecutePluginCall(Owner, handler, { obj }, false);
+            scriptEngine.ExecutePluginCall(Owner, handler, { obj.get() }, false, true);
         }
     }
 
@@ -250,7 +252,7 @@ namespace OpenRCT2::Scripting
             CustomTool customTool;
             customTool.Owner = currentPlugin;
 
-            customTool.Id = JSToStdString(ctx, idVal);
+            customTool.Id = JS::ToStdString(ctx, idVal);
             JS_FreeValue(ctx, idVal);
 
             JSValue cursorVal = JS_GetPropertyStr(ctx, value, "cursor");
@@ -277,11 +279,11 @@ namespace OpenRCT2::Scripting
             }
             JS_FreeValue(ctx, filter);
 
-            customTool.onStart = JSToCallback(ctx, value, "onStart");
-            customTool.onDown = JSToCallback(ctx, value, "onDown");
-            customTool.onMove = JSToCallback(ctx, value, "onMove");
-            customTool.onUp = JSToCallback(ctx, value, "onUp");
-            customTool.onFinish = JSToCallback(ctx, value, "onFinish");
+            customTool.onStart = JS::ToCallback(ctx, value, "onStart");
+            customTool.onDown = JS::ToCallback(ctx, value, "onDown");
+            customTool.onMove = JS::ToCallback(ctx, value, "onMove");
+            customTool.onUp = JS::ToCallback(ctx, value, "onUp");
+            customTool.onFinish = JS::ToCallback(ctx, value, "onFinish");
 
             auto* windowMgr = GetWindowManager();
             auto toolbarWindow = windowMgr->FindByClass(WindowClass::topToolbar);

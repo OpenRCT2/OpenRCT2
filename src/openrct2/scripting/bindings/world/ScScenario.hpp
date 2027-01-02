@@ -43,7 +43,7 @@ namespace OpenRCT2::Scripting
     private:
         static JSValue type_get(JSContext* ctx, JSValue)
         {
-            return JSFromStdString(ctx, ScenarioObjectiveTypeMap[getGameState().scenarioOptions.objective.Type]);
+            return JS::NewString(ctx, ScenarioObjectiveTypeMap[getGameState().scenarioOptions.objective.Type]).release();
         }
 
         static JSValue type_set(JSContext* ctx, JSValue, JSValue jsValue)
@@ -222,7 +222,7 @@ namespace OpenRCT2::Scripting
     private:
         static JSValue name_get(JSContext* ctx, JSValue)
         {
-            return JSFromStdString(ctx, getGameState().scenarioOptions.name);
+            return JS::NewString(ctx, getGameState().scenarioOptions.name).release();
         }
 
         static JSValue name_set(JSContext* ctx, JSValue, JSValue jsValue)
@@ -235,7 +235,7 @@ namespace OpenRCT2::Scripting
 
         static JSValue details_get(JSContext* ctx, JSValue)
         {
-            return JSFromStdString(ctx, getGameState().scenarioOptions.details);
+            return JS::NewString(ctx, getGameState().scenarioOptions.details).release();
         }
 
         static JSValue details_set(JSContext* ctx, JSValue, JSValue jsValue)
@@ -248,7 +248,7 @@ namespace OpenRCT2::Scripting
 
         static JSValue completedBy_get(JSContext* ctx, JSValue)
         {
-            return JSFromStdString(ctx, getGameState().scenarioCompletedBy);
+            return JS::NewString(ctx, getGameState().scenarioCompletedBy).release();
         }
 
         static JSValue completedBy_set(JSContext* ctx, JSValue, JSValue jsValue)
@@ -261,7 +261,7 @@ namespace OpenRCT2::Scripting
 
         static JSValue filename_get(JSContext* ctx, JSValue)
         {
-            return JSFromStdString(ctx, getGameState().scenarioFileName);
+            return JS::NewString(ctx, getGameState().scenarioFileName).release();
         }
 
         static JSValue filename_set(JSContext* ctx, JSValue, JSValue jsValue)
@@ -312,10 +312,10 @@ namespace OpenRCT2::Scripting
         {
             const auto& gameState = OpenRCT2::getGameState();
             if (gameState.scenarioCompletedCompanyValue == kMoney64Undefined)
-                return JSFromStdString(ctx, "inProgress");
+                return JS_NewString(ctx, "inProgress");
             if (gameState.scenarioCompletedCompanyValue == kCompanyValueOnFailedObjective)
-                return JSFromStdString(ctx, "failed");
-            return JSFromStdString(ctx, "completed");
+                return JS_NewString(ctx, "failed");
+            return JS_NewString(ctx, "completed");
         }
         static JSValue status_set(JSContext* ctx, JSValue, JSValue jsValue)
         {

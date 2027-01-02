@@ -10,6 +10,7 @@
 - Improved: [#27524] The ‘Custom currency configuration’ window is now themeable, copying the Options window by default.
 - Improved: [#27571] The ‘Themes’ window has been reorganised, adding separate tabs for more groups of window classes.
 - Improved: [#27636] The Object Selection debugging info now shows the folder name for unpacked objects instead of ‘object.json’.
+- Improved: [#27642] [Plugin] Parameter validation is now stricter and invalid arguments produce more descriptive error messages.
 - Change: [#27675] Moved altering the map size to its own multiplayer group permission and limit it to sandbox & scenario editor mode only.
 - Fix: [#10338] Server log is not written if the server name contains characters not allowed in folder names.
 - Fix: [#12717] ‘Minimise fullscreen on focus loss’ only takes effect after restarting the game.

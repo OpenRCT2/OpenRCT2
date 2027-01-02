@@ -311,7 +311,7 @@ namespace OpenRCT2::Scripting
 
     JSValue ScPark::name_get(JSContext* ctx, JSValue thisVal)
     {
-        return JSFromStdString(ctx, getGameState().park.name);
+        return JS::NewString(ctx, getGameState().park.name).release();
     }
     JSValue ScPark::name_set(JSContext* ctx, JSValue thisVal, JSValue value)
     {
@@ -371,39 +371,26 @@ namespace OpenRCT2::Scripting
 
     JSValue ScPark::messages_set(JSContext* ctx, JSValue thisVal, JSValue value)
     {
-        size_t queueIndex = 0;
-        size_t archiveIndex = 0;
-        auto& newsItems = getGameState().park.newsItems;
-        JSIterateArray(ctx, value, [&queueIndex, &archiveIndex, &newsItems](JSContext* ctx2, JSValue item) {
-            auto isArchived = AsOrDefault(ctx2, item, "isArchived", false);
+        News::NewsQueue newQueue;
+        News::NewsArchive newArchive;
+
+        JS::IterateArray(ctx, value, [&newQueue, &newArchive](JSContext* ctx2, JSValueConst item) {
+            const bool isArchived = JS::ToBool(ctx2, item, "isArchived");
             auto newsItem = NewsItemFromJS(ctx2, item);
             if (isArchived)
             {
-                if (archiveIndex < newsItems.archive.capacity())
-                {
-                    newsItems.archive[archiveIndex] = newsItem;
-                    archiveIndex++;
-                }
+                newArchive.push_back(std::move(newsItem));
             }
             else
             {
-                if (queueIndex < newsItems.queue.capacity())
-                {
-                    newsItems.queue[queueIndex] = newsItem;
-                    queueIndex++;
-                }
+                newQueue.push_back(std::move(newsItem));
             }
         });
 
-        // End the lists by setting next item to null
-        if (queueIndex < newsItems.queue.capacity())
-        {
-            newsItems.queue[queueIndex].type = News::ItemType::null;
-        }
-        if (archiveIndex < newsItems.archive.capacity())
-        {
-            newsItems.archive[archiveIndex].type = News::ItemType::null;
-        }
+        auto& newsItems = getGameState().park.newsItems;
+        newsItems.archive = std::move(newArchive);
+        newsItems.queue = std::move(newQueue);
+
         return JS_UNDEFINED;
     }
 
@@ -416,12 +403,12 @@ namespace OpenRCT2::Scripting
         std::string text;
         if (JS_IsString(argv[0]))
         {
-            text = JSToStdString(ctx, argv[0]);
+            text = JS::ToStdString(ctx, argv[0]);
         }
         else
         {
-            auto textOption = JSToOptionalStdString(ctx, argv[0], "text");
-            auto typeOption = JSToOptionalStdString(ctx, argv[0], "type");
+            auto textOption = JS::ToOptionalStdString(ctx, argv[0], "text");
+            auto typeOption = JS::ToOptionalStdString(ctx, argv[0], "type");
             if (!textOption.has_value() || !typeOption.has_value())
             {
                 return JS_ThrowPlainError(ctx, "Invalid message argument.");
@@ -437,7 +424,7 @@ namespace OpenRCT2::Scripting
             auto subject = JS_GetPropertyStr(ctx, argv[0], "subject");
             if (JS_IsNumber(subject))
             {
-                assoc = JSToUint(ctx, subject);
+                assoc = JS::ToUint(ctx, subject);
             }
         }
         getGameState().park.newsItems.addItemToQueue(type, text.c_str(), assoc);

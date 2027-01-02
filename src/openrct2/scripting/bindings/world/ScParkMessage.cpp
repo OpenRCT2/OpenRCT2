@@ -110,9 +110,9 @@ namespace OpenRCT2::Scripting
         auto msg = GetMessage(thisVal);
         if (msg != nullptr)
         {
-            return JSFromStdString(ctx, GetParkMessageType(msg->type));
+            return JS::NewString(ctx, GetParkMessageType(msg->type)).release();
         }
-        return JSFromStdString(ctx, {});
+        return JS_NewString(ctx, "");
     }
 
     JSValue ScParkMessage::type_set(JSContext* ctx, JSValue thisVal, JSValue jsValue)
@@ -156,9 +156,9 @@ namespace OpenRCT2::Scripting
         auto msg = GetMessage(thisVal);
         if (msg != nullptr)
         {
-            return JSFromStdString(ctx, msg->text);
+            return JS::NewString(ctx, msg->text).release();
         }
-        return JSFromStdString(ctx, {});
+        return JS_NewString(ctx, "");
     }
 
     JSValue ScParkMessage::text_set(JSContext* ctx, JSValue thisVal, JSValue jsValue)

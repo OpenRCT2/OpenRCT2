@@ -77,9 +77,9 @@ namespace OpenRCT2::Scripting
             auto installedObject = GetInstalledObject(thisVal);
             if (installedObject != nullptr)
             {
-                return JSFromStdString(ctx, installedObject->Path);
+                return JS::NewString(ctx, installedObject->Path).release();
             }
-            return JSFromStdString(ctx, "");
+            return JS_NewString(ctx, "");
         }
 
         static JSValue generation_get(JSContext* ctx, JSValue thisVal)
@@ -88,28 +88,30 @@ namespace OpenRCT2::Scripting
             if (installedObject != nullptr)
             {
                 if (installedObject->Generation == ObjectGeneration::dat)
-                    return JSFromStdString(ctx, "dat");
+                    return JS_NewString(ctx, "dat");
                 else
-                    return JSFromStdString(ctx, "json");
+                    return JS_NewString(ctx, "json");
             }
-            return JSFromStdString(ctx, "");
+            return JS_NewString(ctx, "");
         }
 
         static JSValue sourceGames_get(JSContext* ctx, JSValue thisVal)
         {
+            using namespace JS;
+
             auto installedObject = GetInstalledObject(thisVal);
 
-            JSValue array = JS_NewArray(ctx);
+            ScopedValue array = NewArray(ctx);
             if (installedObject != nullptr)
             {
                 int64_t index = 0;
                 for (const auto& sourceGame : installedObject->Sources)
                 {
-                    JSValue sourceGameStr = JSFromStdString(ctx, std::string(ObjectSourceGameToString(sourceGame)));
-                    JS_SetPropertyInt64(ctx, array, index++, sourceGameStr);
+                    ScopedValue sourceGameStr = JS::NewString(ctx, ObjectSourceGameToString(sourceGame));
+                    SetPropertyInt64(ctx, array.get(), index++, std::move(sourceGameStr));
                 }
             }
-            return array;
+            return array.release();
         }
 
         static JSValue type_get(JSContext* ctx, JSValue thisVal)
@@ -117,9 +119,9 @@ namespace OpenRCT2::Scripting
             auto installedObject = GetInstalledObject(thisVal);
             if (installedObject != nullptr)
             {
-                return JSFromStdString(ctx, std::string(objectTypeToString(installedObject->Type)));
+                return JS::NewString(ctx, objectTypeToString(installedObject->Type)).release();
             }
-            return JSFromStdString(ctx, "");
+            return JS_NewString(ctx, "");
         }
 
         static JSValue identifier_get(JSContext* ctx, JSValue thisVal)
@@ -129,14 +131,14 @@ namespace OpenRCT2::Scripting
             {
                 if (installedObject->Generation == ObjectGeneration::dat)
                 {
-                    return JSFromStdString(ctx, ObjectEntryDescriptor(installedObject->ObjectEntry).ToString());
+                    return JS::NewString(ctx, ObjectEntryDescriptor(installedObject->ObjectEntry).ToString()).release();
                 }
                 else
                 {
-                    return JSFromStdString(ctx, installedObject->Identifier);
+                    return JS::NewString(ctx, installedObject->Identifier).release();
                 }
             }
-            return JSFromStdString(ctx, "");
+            return JS_NewString(ctx, "");
         }
 
         static JSValue legacyIdentifier_get(JSContext* ctx, JSValue thisVal)
@@ -149,7 +151,7 @@ namespace OpenRCT2::Scripting
                     auto str = installedObject->ObjectEntry.GetName();
                     if (str.find('\0') != std::string::npos)
                         str = {};
-                    return JSFromStdString(ctx, str);
+                    return JS::NewString(ctx, str).release();
                 }
             }
             return JS_NULL;
@@ -157,19 +159,21 @@ namespace OpenRCT2::Scripting
 
         static JSValue authors_get(JSContext* ctx, JSValue thisVal)
         {
+            using namespace JS;
+
             auto installedObject = GetInstalledObject(thisVal);
 
-            JSValue array = JS_NewArray(ctx);
+            ScopedValue array = NewArray(ctx);
             if (installedObject != nullptr)
             {
                 uint32_t index = 0;
                 for (const auto& author : installedObject->Authors)
                 {
-                    JSValue authorStr = JSFromStdString(ctx, author);
-                    JS_SetPropertyInt64(ctx, array, index++, authorStr);
+                    ScopedValue authorStr = JS::NewString(ctx, author);
+                    SetPropertyInt64(ctx, array.get(), index++, std::move(authorStr));
                 }
             }
-            return array;
+            return array.release();
         }
 
         static JSValue name_get(JSContext* ctx, JSValue thisVal)
@@ -177,9 +181,9 @@ namespace OpenRCT2::Scripting
             auto installedObject = GetInstalledObject(thisVal);
             if (installedObject != nullptr)
             {
-                return JSFromStdString(ctx, installedObject->Name);
+                return JS::NewString(ctx, installedObject->Name).release();
             }
-            return JSFromStdString(ctx, "");
+            return JS_NewString(ctx, "");
         }
 
         static const ObjectRepositoryItem* GetInstalledObject(JSValue thisVal)

@@ -56,7 +56,7 @@ HookEngine::HookEngine(ScriptEngine& scriptEngine)
     }
 }
 
-uint32_t HookEngine::Subscribe(HookType type, const std::shared_ptr<Plugin>& owner, const JSCallback& function)
+uint32_t HookEngine::Subscribe(HookType type, const std::shared_ptr<Plugin>& owner, const JS::Callback& function)
 {
     auto& hookList = GetHookList(type);
     auto cookie = _nextCookie++;
@@ -166,26 +166,27 @@ void HookEngine::Call(
         {
             continue;
         }
+        using namespace JS;
         JSContext* ctx = it->Owner.get()->GetContext();
 
         // Convert key/value pairs into an object
-        JSValue obj = JS_NewObject(ctx);
+        ScopedValue obj = NewObject(ctx);
         for (const auto& arg : args)
         {
-            JSValue member = std::visit(
+            ScopedValue member = std::visit(
                 HookValuesToJS{
-                    [ctx](int64_t v) { return JS_NewInt64(ctx, v); },
-                    [ctx](uint32_t v) { return JS_NewInt64(ctx, v); },
-                    [ctx](int32_t v) { return JS_NewInt32(ctx, v); },
-                    [ctx](uint16_t v) { return JS_NewInt32(ctx, v); },
-                    [ctx](int16_t v) { return JS_NewInt32(ctx, v); },
-                    [ctx](const std::string& v) { return JSFromStdString(ctx, v); },
+                    [ctx](int64_t v) { return NewInt64(ctx, v); },
+                    [ctx](uint32_t v) { return NewInt64(ctx, v); },
+                    [ctx](int32_t v) { return NewInt32(ctx, v); },
+                    [ctx](uint16_t v) { return NewInt32(ctx, v); },
+                    [ctx](int16_t v) { return NewInt32(ctx, v); },
+                    [ctx](const std::string& v) { return NewString(ctx, v); },
                 },
                 arg.second);
-            JS_SetPropertyStr(ctx, obj, arg.first.c_str(), member);
+            SetPropertyStr(ctx, obj.get(), arg.first, std::move(member));
         }
 
-        _scriptEngine.ExecutePluginCall(it->Owner, it->Function.callback, { obj }, isGameStateMutable);
+        _scriptEngine.ExecutePluginCall(it->Owner, it->Function.callback, { obj.get() }, isGameStateMutable, true);
     }
 }
 

@@ -70,7 +70,7 @@ namespace OpenRCT2::Scripting
         auto data = gScTileElement.GetOpaque<OpaqueTileElementData*>(thisValue);
         auto element = data->element;
         auto type = TileElementTypeToString(element);
-        return JSFromStdString(ctx, type);
+        return JS::NewString(ctx, type).release();
     }
 
     JSValue ScTileElement::type_set(JSContext* ctx, JSValue thisValue, JSValue jsValue)
@@ -2256,7 +2256,7 @@ namespace OpenRCT2::Scripting
         if (idx == BannerIndex::GetNull())
             return JS_NULL;
         else
-            return JSFromStdString(ctx, GetBanner(idx)->getText());
+            return JS::NewString(ctx, GetBanner(idx)->getText()).release();
     }
     JSValue ScTileElement::bannerText_set(JSContext* ctx, JSValue thisValue, JSValue jsValue)
     {

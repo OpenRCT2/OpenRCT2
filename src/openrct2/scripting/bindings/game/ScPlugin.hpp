@@ -31,13 +31,14 @@ namespace OpenRCT2::Scripting
         static JSValue plugins_get(JSContext* ctx, JSValue)
         {
             auto& allPlugins = getallPlugins();
-            return formatMetadata(ctx, allPlugins);
+            return formatMetadata(ctx, allPlugins).release();
         }
 
-        static JSValue formatMetadata(
+        static JS::ScopedValue formatMetadata(
             JSContext* ctx, const std::vector<std::shared_ptr<OpenRCT2::Scripting::Plugin>>& allPlugins)
         {
-            JSValue formattedMetadata = JS_NewArray(ctx);
+            using namespace JS;
+            ScopedValue formattedMetadata = NewArray(ctx);
             // Iterate through all plugins and and cast their data to JSValue objects
             int64_t index = 0;
             for (const auto& pluginPtr : allPlugins)
@@ -46,21 +47,20 @@ namespace OpenRCT2::Scripting
                 Plugin& plugin = *pluginPtr;
                 PluginMetadata metadata = plugin.GetMetadata();
                 // Create object using context
-                JSValue val = JS_NewObject(ctx);
+                ScopedValue val = NewObject(ctx);
                 // Name and Version
-                JS_SetPropertyStr(ctx, val, "name", JSFromStdString(ctx, metadata.Name));
-                JS_SetPropertyStr(ctx, val, "version", JSFromStdString(ctx, metadata.Version));
+                SetPropertyStr(ctx, val.get(), "name", NewString(ctx, metadata.Name));
+                SetPropertyStr(ctx, val.get(), "version", NewString(ctx, metadata.Version));
                 // Authors
-                JSValue authorsArray = JS_NewArray(ctx);
+                ScopedValue authorsArray = NewArray(ctx);
 
                 int64_t idx = 0;
                 for (auto& str : metadata.Authors)
                 {
-                    JSValue authorStr = JSFromStdString(ctx, str);
-                    JS_SetPropertyInt64(ctx, authorsArray, idx++, authorStr);
+                    SetPropertyInt64(ctx, authorsArray.get(), idx++, NewString(ctx, str));
                 }
-                JS_SetPropertyStr(ctx, val, "authors", authorsArray);
-                JS_SetPropertyInt64(ctx, formattedMetadata, index++, val);
+                SetPropertyStr(ctx, val.get(), "authors", std::move(authorsArray));
+                SetPropertyInt64(ctx, formattedMetadata.get(), index++, std::move(val));
             }
             return formattedMetadata;
         }

@@ -15,12 +15,13 @@
     #include "../management/Finance.h"
     #include "HookEngine.h"
     #include "Plugin.h"
+    #include "QuickJS.hpp"
+    #include "ScriptUtil.hpp"
 
     #include <future>
     #include <memory>
     #include <mutex>
     #include <queue>
-    #include <quickjs.h>
     #include <string>
     #include <unordered_map>
     #include <unordered_set>
@@ -44,13 +45,14 @@ namespace OpenRCT2
 namespace OpenRCT2::Scripting
 {
     // Grepped from CI (.github/workflows/publish-plugin-types.yml); keep the format `kPluginApiVersion = N`.
-    static constexpr int32_t kPluginApiVersion = 135;
+    static constexpr int32_t kPluginApiVersion = 136;
 
     // Versions marking breaking changes.
     static constexpr int32_t kApiVersionPeepDeprecation = 33;
     static constexpr int32_t kApiVersionG2Reorder = 63;
     static constexpr int32_t kApiVersionCustomActionArgs = 68;
     static constexpr int32_t kApiVersionNetworkIDs = 77;
+    static constexpr int32_t kApiVersionStrictTypeChecks = 136;
 
     // This stack limit is not precise as quickjs-ng just sets a hard boundary offset from the stack frame
     // where the limit is updated. The actual limit available to quickjs will be more or less depending on
@@ -110,7 +112,7 @@ namespace OpenRCT2::Scripting
         std::shared_ptr<Plugin> Owner;
         uint32_t Delay{};
         int64_t LastTimestamp{};
-        JSCallback Callback;
+        JS::Callback Callback;
         bool Repeat{};
         bool Deleted{};
     };
@@ -132,8 +134,8 @@ namespace OpenRCT2::Scripting
         uint32_t _lastHotReloadCheckTick{};
         HookEngine _hookEngine;
         ScriptExecutionInfo _execInfo;
-        JSValue _sharedStorage = JS_UNDEFINED;
-        JSValue _parkStorage = JS_UNDEFINED;
+        JS::ScopedValue _sharedStorage;
+        JS::ScopedValue _parkStorage;
 
         uint32_t _lastIntervalTimestamp{};
         std::map<IntervalHandle, ScriptInterval> _intervals;
@@ -156,8 +158,8 @@ namespace OpenRCT2::Scripting
         {
             std::shared_ptr<Plugin> Owner;
             std::string Name;
-            JSCallback Query;
-            JSCallback Execute;
+            JS::Callback Query;
+            JS::Callback Execute;
         };
 
         std::unordered_map<std::string, CustomActionInfo> _customActions;
@@ -188,13 +190,13 @@ namespace OpenRCT2::Scripting
         {
             return _execInfo;
         }
-        JSValue GetSharedStorage()
+        JSValueConst GetSharedStorage() const
         {
-            return _sharedStorage;
+            return _sharedStorage.get();
         }
-        JSValue GetParkStorage()
+        JSValueConst GetParkStorage() const
         {
-            return _parkStorage;
+            return _parkStorage.get();
         }
         std::vector<std::shared_ptr<Plugin>>& GetPlugins()
         {
@@ -229,7 +231,7 @@ namespace OpenRCT2::Scripting
         void ExecutePluginCall(
             std::shared_ptr<Plugin> plugin, JSValue func, const std::vector<JSValue>& args, bool isGameStateMutable,
             bool keepArgsAlive = false);
-        JSValue ExecutePluginCall(
+        [[nodiscard]] JSValue ExecutePluginCall(
             std::shared_ptr<Plugin> plugin, JSValue func, JSValue thisValue, const std::vector<JSValue>& args,
             bool isGameStateMutable, bool keepArgsAlive = false, bool keepRetValueAlive = false);
 
@@ -253,17 +255,17 @@ namespace OpenRCT2::Scripting
         [[nodiscard]] GameActions::Result QueryOrExecuteCustomGameAction(
             const GameActions::CustomAction& action, bool isExecute);
         bool RegisterCustomAction(
-            std::shared_ptr<Plugin> plugin, std::string action, const JSCallback& query, const JSCallback& execute);
+            std::shared_ptr<Plugin> plugin, std::string action, const JS::Callback& query, const JS::Callback& execute);
         void RunGameActionHooks(const GameActions::GameAction& action, GameActions::Result& result, bool isExecute);
-        [[nodiscard]] std::pair<std::unique_ptr<GameActions::GameAction>, bool> CreateGameAction(
+        [[nodiscard]] std::unique_ptr<GameActions::GameAction> CreateGameAction(
             JSContext* ctx, std::string actionid, JSValue args, std::string sourceName);
-        [[nodiscard]] JSValue GameActionResultToJS(
+        [[nodiscard]] JS::ScopedValue GameActionResultToJS(
             JSContext* ctx, const GameActions::GameAction& action, const GameActions::Result& result);
 
-        void SaveSharedStorage();
+        void SaveSharedStorage(JSContext* ctx);
 
         IntervalHandle AddInterval(
-            const std::shared_ptr<Plugin>& plugin, int32_t delay, bool repeat, const JSCallback& callback);
+            const std::shared_ptr<Plugin>& plugin, int32_t delay, bool repeat, const JS::Callback& callback);
         void RemoveInterval(const std::shared_ptr<Plugin>& plugin, IntervalHandle handle);
 
         static std::string_view ExpenditureTypeToString(ExpenditureType expenditureType);
@@ -312,7 +314,7 @@ namespace OpenRCT2::Scripting
     bool IsGameStateMutable();
     int32_t GetTargetAPIVersion();
 
-    std::string Stringify(JSContext* context, JSValue value);
+    std::string Stringify(JSContext* context, JSValueConst value);
 
     // Returns the plugin API name for a game action, or an empty string if it is not exposed to scripts.
     std::string getActionName(GameCommand commandId);

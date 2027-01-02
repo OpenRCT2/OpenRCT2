@@ -29,14 +29,14 @@ namespace OpenRCT2::Scripting
         switch (Network::GetMode())
         {
             case Network::Mode::server:
-                return JSFromStdString(ctx, "server");
+                return JS_NewString(ctx, "server");
             case Network::Mode::client:
-                return JSFromStdString(ctx, "client");
+                return JS_NewString(ctx, "client");
             default:
                 break;
         }
     #endif
-        return JSFromStdString(ctx, "none");
+        return JS_NewString(ctx, "none");
     }
 
     JSValue ScNetwork::numPlayers_get(JSContext* ctx, JSValue thisVal)
@@ -277,8 +277,8 @@ namespace OpenRCT2::Scripting
             if (Network::GetMode() == Network::Mode::server)
             {
                 std::vector<uint8_t> playerIds;
-                JSIterateArray(ctx, players, [&playerIds](JSContext* ctx2, JSValue val) {
-                    playerIds.push_back(static_cast<uint8_t>(JSToInt(ctx2, val)));
+                JS::IterateArray(ctx, players, [&playerIds](JSContext* ctx2, JSValue val) {
+                    playerIds.push_back(static_cast<uint8_t>(JS::ToInt(ctx2, val)));
                 });
                 if (!playerIds.empty())
                 {

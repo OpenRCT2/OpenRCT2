@@ -66,7 +66,7 @@ namespace OpenRCT2::Scripting
         if (station != nullptr)
         {
             auto start = CoordsXYZ(station->start, station->getBaseZ());
-            return ToJSValue(ctx, start);
+            return JS::ToJSValue(ctx, start).release();
         }
         return JS_NULL;
     }
@@ -78,7 +78,7 @@ namespace OpenRCT2::Scripting
         auto station = GetRideStation(thisVal);
         if (station != nullptr)
         {
-            auto start = JStoCoordsXYZ(ctx, value);
+            auto start = JS::ToCoordsXYZ(ctx, value);
             station->start = { start.x, start.y };
             station->setBaseZ(start.z);
         }
@@ -115,7 +115,7 @@ namespace OpenRCT2::Scripting
         auto station = GetRideStation(thisVal);
         if (station != nullptr)
         {
-            return ToJSValue(ctx, station->entrance.toCoordsXYZD());
+            return JS::ToJSValue(ctx, station->entrance.toCoordsXYZD()).release();
         }
         return JS_NULL;
     }
@@ -127,7 +127,7 @@ namespace OpenRCT2::Scripting
         auto station = GetRideStation(thisVal);
         if (station != nullptr)
         {
-            station->entrance = JStoCoordsXYZD(ctx, value);
+            station->entrance = JS::ToCoordsXYZD(ctx, value);
         }
         return JS_UNDEFINED;
     }
@@ -137,7 +137,7 @@ namespace OpenRCT2::Scripting
         auto station = GetRideStation(thisVal);
         if (station != nullptr)
         {
-            return ToJSValue(ctx, station->exit.toCoordsXYZD());
+            return JS::ToJSValue(ctx, station->exit.toCoordsXYZD()).release();
         }
         return JS_NULL;
     }
@@ -149,7 +149,7 @@ namespace OpenRCT2::Scripting
         auto station = GetRideStation(thisVal);
         if (station != nullptr)
         {
-            station->exit = JStoCoordsXYZD(ctx, value);
+            station->exit = JS::ToCoordsXYZD(ctx, value);
         }
         return JS_UNDEFINED;
     }

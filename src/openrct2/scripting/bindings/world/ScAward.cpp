@@ -58,20 +58,20 @@ namespace OpenRCT2::Scripting
     {
         auto award = GetAward(thisVal);
         if (award == nullptr)
-            return JSFromStdString(ctx, {});
+            return JS_NewString(ctx, "");
 
-        return JSFromStdString(ctx, AwardTypeToString(award->type).value_or(std::string()));
+        return JS::NewString(ctx, AwardTypeToString(award->type).value_or("")).release();
     }
 
     JSValue ScAward::text_get(JSContext* ctx, JSValue thisVal)
     {
         auto award = GetAward(thisVal);
         if (award == nullptr)
-            return JSFromStdString(ctx, {});
+            return JS_NewString(ctx, "");
 
         Formatter ft{};
         ft.Add<StringId>(AwardGetText(award->type));
-        return JSFromStdString(ctx, FormatStringIDLegacy(STR_STRINGID, ft.Data()));
+        return JS::NewString(ctx, FormatStringIDLegacy(STR_STRINGID, ft.Data())).release();
     }
 
     JSValue ScAward::monthsRemaining_get(JSContext* ctx, JSValue thisVal)
