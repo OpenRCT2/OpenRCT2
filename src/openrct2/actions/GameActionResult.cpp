@@ -3,15 +3,16 @@
 #include "../localisation/Formatting.h"
 
 #include <algorithm>
+#include <utility>
 
 using namespace OpenRCT2;
 
 namespace OpenRCT2::GameActions
 {
-    Result::Result(Status status, StringId title, StringId message, uint8_t* args /*= nullptr*/)
+    Result::Result(Status status, StringVariant title, StringVariant message, uint8_t* args /*= nullptr*/)
         : error(status)
-        , errorTitle(title)
-        , errorMessage(message)
+        , errorTitle(std::move(title))
+        , errorMessage(std::move(message))
     {
         if (args != nullptr)
         {
