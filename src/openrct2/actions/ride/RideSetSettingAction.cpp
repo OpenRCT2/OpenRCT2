@@ -18,6 +18,7 @@
 #include "../../ride/Ride.h"
 #include "../../ride/RideData.h"
 #include "../../ui/WindowManager.h"
+#include "../../windows/Intent.h"
 #include "../../world/Map.h"
 
 namespace OpenRCT2::GameActions
@@ -238,6 +239,11 @@ namespace OpenRCT2::GameActions
                 ride->type = _value;
                 ride->updateRideTypeForAllPieces();
                 Drawing::GfxInvalidateScreen();
+                {
+                    // Refresh the construction window so it offers the pieces of the new ride type.
+                    auto intent = Intent(INTENT_ACTION_RIDE_CONSTRUCTION_UPDATE_ACTIVE_ELEMENTS);
+                    ContextBroadcastIntent(&intent);
+                }
                 break;
         }
 

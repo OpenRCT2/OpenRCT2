@@ -3134,6 +3134,12 @@ namespace OpenRCT2::Ui::Windows
      */
     void WindowRideConstructionUpdateActiveElementsImpl()
     {
+        // The ride type can change while the construction window is open (arbitrary ride type changes cheat),
+        // so recompute which pieces the current ride type's vehicles support.
+        if (auto currentRide = GetRide(_currentRideIndex); currentRide != nullptr)
+        {
+            WindowRideConstructionUpdateDisabledPieces(currentRide->type);
+        }
         WindowRideConstructionUpdateEnabledTrackPieces();
         if (auto currentRide = GetRide(_currentRideIndex);
             !currentRide || currentRide->getRideTypeDescriptor().specialType == RtdSpecialType::maze)
