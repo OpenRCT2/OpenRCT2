@@ -545,9 +545,10 @@ public:
                         break;
                     }
 #endif
-                    _textComposition.HandleMessage(&e);
                     auto ie = GetInputEventFromSDLEvent(e);
                     ie.state = InputEventState::down;
+                    ie.textInputActive = _textComposition.IsActive();
+                    _textComposition.HandleMessage(&e);
                     _inputManager.queueInputEvent(std::move(ie));
                     break;
                 }
