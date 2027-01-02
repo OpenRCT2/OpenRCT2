@@ -299,6 +299,13 @@ namespace OpenRCT2
             return true;
         }
 
+        // There is nothing to stand on outside the map
+        if (MapIsEdge(nextLoc))
+        {
+            setState(PeepState::falling);
+            return false;
+        }
+
         auto mapType = TileElementType::path;
         if (getNextIsSurface())
         {
@@ -796,57 +803,61 @@ namespace OpenRCT2
         TileElement* saved_map = nullptr;
         int32_t saved_height = 0;
 
-        for (auto* tileElement : TileElementsView(CoordsXY{ x, y }))
+        if (!MapIsEdge({ x, y }))
         {
-            // If a path check if we are on it
-            if (tileElement->getType() == TileElementType::path)
+            for (auto* tileElement : TileElementsView(CoordsXY{ x, y }))
             {
-                int32_t height = MapHeightFromSlope(
-                                     { x, y }, tileElement->asPath()->getSlopeDirection(), tileElement->asPath()->isSloped())
-                    + tileElement->getBaseZ();
-
-                if (height < z - 1 || height > z + 8)
-                    continue;
-
-                saved_height = height;
-                saved_map = tileElement;
-                break;
-            } // If a surface get the height and see if we are on it
-            else if (tileElement->getType() == TileElementType::surface)
-            {
-                // If the surface is water check to see if we could be drowning
-                if (tileElement->asSurface()->getWaterHeight() > 0)
+                // If a path check if we are on it
+                if (tileElement->getType() == TileElementType::path)
                 {
-                    int32_t height = tileElement->asSurface()->getWaterHeight();
+                    int32_t height = MapHeightFromSlope(
+                                         { x, y }, tileElement->asPath()->getSlopeDirection(),
+                                         tileElement->asPath()->isSloped())
+                        + tileElement->getBaseZ();
 
-                    if (height - 4 >= z && height < z + 20)
+                    if (height < z - 1 || height > z + 8)
+                        continue;
+
+                    saved_height = height;
+                    saved_map = tileElement;
+                    break;
+                } // If a surface get the height and see if we are on it
+                else if (tileElement->getType() == TileElementType::surface)
+                {
+                    // If the surface is water check to see if we could be drowning
+                    if (tileElement->asSurface()->getWaterHeight() > 0)
                     {
-                        // Looks like we are drowning!
-                        moveTo({ x, y, height });
+                        int32_t height = tileElement->asSurface()->getWaterHeight();
 
-                        if (auto* guest = as<Guest>(); guest != nullptr)
+                        if (height - 4 >= z && height < z + 20)
                         {
-                            // Drop balloon if held
-                            GuestReleaseBalloon(guest, height);
-                            guest->insertNewThought(PeepThoughtType::drowning);
+                            // Looks like we are drowning!
+                            moveTo({ x, y, height });
+
+                            if (auto* guest = as<Guest>(); guest != nullptr)
+                            {
+                                // Drop balloon if held
+                                GuestReleaseBalloon(guest, height);
+                                guest->insertNewThought(PeepThoughtType::drowning);
+                            }
+
+                            action = PeepActionType::drowning;
+                            animationFrameNum = 0;
+                            animationImageIdOffset = 0;
+
+                            updateCurrentAnimationType();
+                            PeepWindowStateUpdate(this);
+                            return;
                         }
-
-                        action = PeepActionType::drowning;
-                        animationFrameNum = 0;
-                        animationImageIdOffset = 0;
-
-                        updateCurrentAnimationType();
-                        PeepWindowStateUpdate(this);
-                        return;
                     }
+                    int32_t map_height = TileElementHeight({ x, y });
+                    if (map_height < z || map_height - 4 > z)
+                        continue;
+                    saved_height = map_height;
+                    saved_map = tileElement;
                 }
-                int32_t map_height = TileElementHeight({ x, y });
-                if (map_height < z || map_height - 4 > z)
-                    continue;
-                saved_height = map_height;
-                saved_map = tileElement;
+                // If not a path or surface go see next element
             }
-            // If not a path or surface go see next element
         }
 
         // This will be null if peep is falling
