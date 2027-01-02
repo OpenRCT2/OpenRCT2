@@ -21,6 +21,7 @@ namespace OpenRCT2
     u8string gCustomRCT2DataPath = {};
     u8string gCustomPassword = {};
     u8string gSilentRecordingName = {};
+    u8string gScriptedSessionPath = {};
 
     bool gOpenRCT2Headless = false;
     bool gOpenRCT2NoGraphics = false;
